@@ -1,0 +1,7 @@
+ {id:'baaahs',w:12.6,song:'heart',b:'A two-story sheep over a school bus. It is a rolling queer disco, and you climb in through the back.',file:'models/baaahs.json',size:5.9e6,y:2013,n:'BAAAHS',by:'The BAAAHS crew, built at NIMBY in Oakland',
+  d:'The Big-Ass Amazingly Awesome Homosexual Sheep: a school bus under about 140 light-up cloth panels, with a DJ bay and dance deck on top. The mirrored eyes come out at night and searchlights go in.',
+  f:[['Under the wool','A school bus'],['Lit panels','About 140'],['Way in','Up the stairs, down the slide']],src:['The crew’s site','https://www.baaahs.org/'],
+  k:2.2,sf:-1,view:[11.5,1.5,-14.5],ty:3.1,tall:6.4,wb:3.95,R:.505,hit:3.1,top:11,acc:2.1,grip:1.2,chase:18,seat:[-2.3,5.85,-.2],box:[-.2,3.0,2.2],under:[.26,.28,.34],act:'Change lights',
+  fire:[],whistle:[],fk:1,flame:[0,6,0],flameI:0,
+  rig:{head:[0xe8f0ff,34,[4.9,4.6,0],[16,-.3,0]],neck:[0xffffff,9,[.3,6.3,.5],[-.5,0,.4]],a:[0xffffff,7,[.6,2.0,-4.0]],b:[0xffffff,7,[.6,2.0,4.0]],c:[0xfff2e0,9,[3.95,2.0,.2]],d:[0xff5a50,7,[-5.4,3.0,0]]},
+  glow:{baapanel:.95,baamesh:.8,baasign:1.2,baaglow:1.1,baatulle:.01,glow:6,red:2.4},beams:[],bl:12},

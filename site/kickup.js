@@ -9,7 +9,7 @@ export const DUSTS=[
  {n:'Cloud',h:1,m:1,thin:0,g:0,life:3.4},
  {n:'Skim',h:.46,m:1.15,thin:1,g:0,life:2.6},
  {n:'Grit',h:.5,m:.42,thin:.3,g:1.6,life:1.3},
- {n:'Full',h:1,m:.95,thin:0,g:.8,life:3.2}];
+ {n:'Full',h:1,m:.95,thin:0,g:.8,life:2.3}];
 const G=60,NS=14,V4=THREE.Vector4,vs='varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 export class KickUp{
  constructor(R,{low=false,noise,noise2,amb,keyC,gl,gc,ug,ugC}){this.R=R;this.low=low;this.st=4;this.q=1;this.C=new THREE.Vector2();this.live=0;this.S=[];this.time=0;
@@ -26,13 +26,13 @@ export class KickUp{
     // a pile of dust pushes itself outwards, and the shear between moving and still air rolls it up
     s.zw-=vec2(r.x-l.x,u.x-d.x)/(2.*c)*uDt*2.2*uP.x;float cl=((r.w-l.w)-(u.z-d.z))/(2.*c);vec2 ed=texture(uNz,P*.045+vec2(uT*.013,-uT*.011)).rr-.5;s.zw+=vec2(-s.w,s.z)*clamp(cl,-3.,3.)*uDt*.5+(vec2(ed.x,texture(uNz,P.yx*.05+.37).r-.5))*uDt*(.8+length(s.zw)*4.2)*step(.004,s.x);
     s.zw*=exp(-uDt*1.55);float sp=length(s.zw);
-    s.y+=s.x*uDt*uP.x*(.46+.20*sp)*exp(-H/(1.5*uP.x));s.xy*=exp(-uDt/uP.y*(1.+1.2*exp(-H*3.)))*(1.-smoothstep(.0,1.,1.-s.x*400.));
+    s.y+=s.x*uDt*uP.x*(.27+.20*sp)*exp(-H/(1.5*uP.x));s.xy*=exp(-uDt/uP.y*(1.+1.2*exp(-H*3.)))*(1.-smoothstep(.0,1.,1.-s.x*400.));
     for(int i=0;i<nS;i++){vec2 a=sA[i].xy,b=sA[i].zw-a;float t=clamp(dot(P-a,b)/max(dot(b,b),1e-4),0.,1.);vec2 q=P-a-b*t;float R=sB[i].x,D=length(q),g=exp(-D*D/(R*R));
      if(sC[i].w>1.5){float k=.5+texture(uNz,P*.4+sB[i].w).r;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw+=(sC[i].xy*.6+q/max(D,.05)*smoothstep(0.,R*.5,D)*(sC[i].w-1.))*g*.9;}
      else if(sC[i].w>.5){// a bass hit: the front lifts in tongues, uneven along the ground, and is shoved away from the speakers
       vec2 n=sC[i].xy;float o=dot(P-a-b*t,n),k=texture(uNz,P*.21+sB[i].w).r,k2=texture(uNz,P*.067+sB[i].w*1.7).r;float f=g*smoothstep(-.25*R,.35*R,o+.2*R)*smoothstep(.30,.80,k*.6+k2*.5);s.x+=sB[i].y*f;s.y+=sB[i].y*f*sB[i].z;s.zw+=(n*.8+normalize(q+n*.3)*.35)*sC[i].z*g*(.45+.9*k);
       float near=exp(-D*D/(R*R*5.));s.y+=s.x*near*.30*uP.x;s.zw+=n*near*sC[i].z*.24;}
-     else{float k=texture(uNz,P*.13+sB[i].w*.002).r*.7+texture(uNz,P*.31+uT*.7).r*.6;k=.12+1.7*k*k;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw=mix(s.zw,sC[i].xy,g*sC[i].z);}}
+     else{float k=texture(uNz,P*.13+sB[i].w*.002).r*.7+texture(uNz,P*.31+uT*.7).r*.6;k=(.12+1.7*k*k)*(1.-smoothstep(.15,1.,s.x));s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw=mix(s.zw,sC[i].xy,g*sC[i].z);}}
     s.x=min(s.x,2.2);s.y=clamp(s.y,0.,s.x*2.6);vec2 uq=(Q-uO)/G+.5;vec4 f=textureLod(t1,uq,0.)-(s.zw+uW*smoothstep(0.,1.2,H)).xyxy*uDt;f.xy*=uR.x;f.zw*=uR.y;o0=s;o1=f;}`});
   this.w=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t0:{value:null},t1:{value:null},uC:{value:this.C},tDepth:{value:null},uInv:{value:new THREE.Matrix4()},uCamW:{value:new THREE.Matrix4()},uP:this.sim.uniforms.uP,uF:{value:new THREE.Vector2()},uN:{value:noise},uAmb:amb,uKey:keyC,uSunDir:shared.uSunDir,uKd:{value:new THREE.Vector3(0,1,0)},tSh:{value:null},uShM:{value:new THREE.Matrix4()},uShOn:{value:0},uGL:gl,uGC:gc,uUg:ug,uUgC:ugC,uNk:{value:new V4()},uNkC:{value:new THREE.Color(0,0,0)},uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky,uStorm:shared.uStorm,uT:{value:0}},vertexShader:vs,
    fragmentShader:`precision highp sampler3D;precision highp sampler2DShadow;varying vec2 vU;uniform sampler2D t0,t1,tDepth,uGL;uniform sampler3D uN;uniform sampler2DShadow tSh;uniform mat4 uInv,uCamW,uShM;uniform vec2 uC,uF;uniform vec4 uP,uGC,uUg,uNk;uniform vec3 uAmb,uKey,uKd,uUgC,uNkC;uniform float uShOn,uStorm,uT;${FOG}const float G=${G}.;const int N=${low?11:16};
@@ -63,13 +63,13 @@ export class KickUp{
  set(i){this.st=i;if(!i){this.live=0;this.S.length=0;this.grain.visible=false}}
  _s(){return this.S.length<NS?(this.S.push([new V4(),new V4(),new V4()]),this.S[this.S.length-1]):null}
  // one wheel rolling from (x0,z0) to (x1,z1). amt 0..1 how hard it digs, vx/vz the car's velocity, k car size
- wheel(x0,z0,x1,z1,vx,vz,amt,k,dt){const D=DUSTS[this.st];if(!D.m||!this.q||amt<=0)return;const s=this._s();if(!s)return;const l=Math.hypot(x1-x0,z1-z0),r=.34+.16*k;s[0].set(x0,z0,x1,z1);s[1].set(r,D.m*(amt/(1+.9*amt))*1.0*Math.min(1,l/(r*1.6)+dt*1.5),(.22+.55*amt)*(.35+.65*D.h),Math.random()*9);s[2].set(vx*.22,vz*.22,Math.min(1,l/r),0);this.live=D.life*2.2;this.roll=2;
+ wheel(x0,z0,x1,z1,vx,vz,amt,k,dt){const D=DUSTS[this.st];if(!D.m||!this.q||amt<=0)return;const s=this._s();if(!s)return;const l=Math.hypot(x1-x0,z1-z0),r=.34+.16*k;s[0].set(x0,z0,x1,z1);s[1].set(r,D.m*(amt/(1+.9*amt))*1.0*Math.min(1,l/(r*1.6)+dt*1.5),(.22+.55*amt)*(.35+.65*D.h),Math.random()*9);s[2].set(vx*.22,vz*.22,Math.min(1,l/r),0);this.live=D.life*3;this.roll=Math.max(this.roll||0,1);
   const v=Math.hypot(vx,vz);if(D.g&&v>.5){let n=dt*D.g*amt*(this.low?260:900);while(n>Math.random()){n--;const u=Math.random(),b=(.1+Math.random()*.5);this._g(x0+(x1-x0)*u+(Math.random()-.5)*.25*k,.03,z0+(z1-z0)*u+(Math.random()-.5)*.25*k,vx*(.55-b)+(Math.random()-.5)*1.6,(.7+Math.random()*Math.random()*3.4)*(.35+amt*.75),vz*(.55-b)+(Math.random()-.5)*1.6)}}}
  // the body slams the ground at x,z. pow 0..1, k car size
- hit(x,z,vx,vz,pow,k){const D=DUSTS[this.st];if(!D.m||!this.q||pow<=0)return;const s=this._s(),r=.4+.22*k;if(s){s[0].set(x-vx*.02,z-vz*.02,x+vx*.02,z+vz*.02);s[1].set(r,(.35+.65*D.m)*(.35+.9*pow),.22+.3*pow,Math.random()*9);s[2].set(vx*.35,vz*.35,.7,2+pow*2.6)}this.live=Math.max(1,D.life)*2.2;this.roll=Math.max(this.roll||0,1.2);
+ hit(x,z,vx,vz,pow,k){const D=DUSTS[this.st];if(!D.m||!this.q||pow<=0)return;const s=this._s(),r=.4+.22*k;if(s){s[0].set(x-vx*.02,z-vz*.02,x+vx*.02,z+vz*.02);s[1].set(r,(.35+.65*D.m)*(.10+1.15*pow),.22+.3*pow,Math.random()*9);s[2].set(vx*.35,vz*.35,.7,2+pow*2.6)}this.live=Math.max(1,D.life)*2.2;this.roll=Math.max(this.roll||0,.8);
   let c=(this.low?40:130)*(.3+pow);while(c-->0){const a=Math.random()*6.283,q=Math.random()*r,v=.5+Math.random()*2.4;this._g(x+Math.cos(a)*q,.02,z+Math.sin(a)*q,vx*.45+Math.cos(a)*v,(.6+Math.random()*2.6)*(.6+.7*pow),vz*.45+Math.sin(a)*v)}}
  // a kick drum under a row of speakers from a to b (Vector3), n points out into the crowd
- thump(a,b,n,pow){const D=DUSTS[this.st];if(!D.m||!this.q)return;const s=this._s();if(s){s[0].set(a.x+n.x*.5,a.z+n.z*.5,b.x+n.x*.5,b.z+n.z*.5);s[1].set(1.15,D.m*.70*pow,.14+.24*D.h,Math.random()*9);s[2].set(n.x,n.z,4.6*pow*(D.thin>.8?1.5:1),1)}this.live=D.life*2.2;
+ thump(a,b,n,pow){const D=DUSTS[this.st];if(!D.m||!this.q)return;const s=this._s();if(s){s[0].set(a.x+n.x*.5,a.z+n.z*.5,b.x+n.x*.5,b.z+n.z*.5);pow*=1-.8*Math.min(1,this.roll||0);s[1].set(1.15,D.m*.70*pow,.14+.24*D.h,Math.random()*9);s[2].set(n.x,n.z,4.6*pow*(D.thin>.8?1.5:1),1)}this.live=D.life*2.2;
   if(D.g){let c=(this.low?130:520)*D.g*pow;while(c-->0){const u=Math.random(),o=.1+Math.pow(Math.random(),1.6)*3.6,f=Math.exp(-o*.42);this._g(a.x+(b.x-a.x)*u+n.x*o,.0,a.z+(b.z-a.z)*u+n.z*o,n.x*(.2+Math.random()*1.3)*f+(Math.random()-.5)*.7,(.9+Math.random()*2.5)*f*(.6+.4*pow),n.z*(.2+Math.random()*1.3)*f+(Math.random()-.5)*.7,-o*.016)}}}
  _g(x,y,z,vx,vy,vz,t=0){const i=this.gi=(this.gi+1)%this.M;this.ga.array.set([x,y,z],i*3);this.gb.array.set([vx,vy,vz,this.time-t],i*4);this.lo=Math.min(this.lo,i);this.hi=Math.max(this.hi,i);this.gEnd=this.time+2.2}
  _draw(m,to){const R=this.R,o=R.getRenderTarget(),s=R.shadowMap.autoUpdate,ac=R.autoClear;R.shadowMap.autoUpdate=false;R.autoClear=false;this.quad.material=m;R.setRenderTarget(to);R.render(this.sc,this.cam);R.setRenderTarget(o);R.shadowMap.autoUpdate=s;R.autoClear=ac}

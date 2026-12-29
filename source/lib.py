@@ -62,8 +62,8 @@ class B:
             up=(up-t*up.dot(t)).normalized(); sd=t.cross(up)
             if i:l+=(p-pts[i-1]).length
             P.append([p+(up*math.cos(2*pi*j/n)+sd*math.sin(2*pi*j/n))*rs[i] for j in range(n)]); UV.append([(l*uvs,j/n*.2) for j in range(n)])
-        s.grid(m,P,UV,close_u=closed,close_v=True)
-        if cap and not closed: s.add(m,P[0],[tuple(range(n))],smooth=False); s.add(m,P[-1],[tuple(reversed(range(n)))],smooth=False)
+        s.grid(m,P,UV,close_u=closed,close_v=True,flip=True)  # faces outwards, or the baked shading turns black
+        if cap and not closed: s.add(m,P[0],[tuple(reversed(range(n)))],smooth=False); s.add(m,P[-1],[tuple(range(n))],smooth=False)
     def lathe(s,m,o,ax,prof,n=24,ref=None):
         ax=V(ax).normalized(); u=ax.orthogonal().normalized() if ref is None else V(ref); w=ax.cross(u)
         s.grid(m,[[V(o)+ax*h+(u*math.cos(2*pi*j/n)+w*math.sin(2*pi*j/n))*r for h,r in prof] for j in range(n)],[[(j/n,h) for h,r in prof] for j in range(n)],close_u=True)

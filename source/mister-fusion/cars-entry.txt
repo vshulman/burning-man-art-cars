@@ -1,0 +1,7 @@
+ {id:'mister-fusion',w:8.6,b:'Miles of polished steel tube wrapped around a chamber from real fusion experiments.',file:'models/mister-fusion.json',size:7.4e6,y:2012,n:'Mister Fusion',by:'Henry Chang, Las Vegas',
+  d:'A long, low hot rod of bent and welded stainless steel tube, with a V8 behind the seats. It was Henry Chang’s first art car, built around a vacuum chamber once used in fusion research. This is its 2022 look, with doubled front tires.',
+  f:[['Engine','Chevy V8'],['Exhausts','16'],['Also listed as','Steel Lattice']],src:['Burning Man Journal on Henry Chang','https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/'],
+  k:1.2,view:[8.4,1.0,-6.6],ty:1.0,tall:2.6,wb:6.33,R:.49,hit:1.9,top:26,acc:4.8,grip:1.05,chase:10.5,seat:[.88,1.36,-.52],box:[-.6,1.1,.75],under:[.05,.30,.55],act:'',trk:[1.02,6.33],
+  fire:[],fk:1,flame:[0,3,0],flameI:0,
+  rig:{head:[0xfff4e2,28,[3.9,.72,0],[16,-.35,0]],neck:[0x1c8cff,60,[-1.5,3.1,0],[-1.5,0,0]],a:[0x40ff70,5,[1.5,.62,0]],b:[0xff40c0,4,[.45,.42,0]],c:[0x1884ff,14,[-1.5,1.25,0]],d:[0xfff0dc,4,[3.2,.62,0]]},
+  glow:{lamp:3.2,glow:6},beams:['head_L','head_R'],bl:10},

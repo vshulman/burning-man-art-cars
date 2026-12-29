@@ -1,6 +1,7 @@
 // Propane flames as real volumes. One gas jet was simulated in 3D (source/fire3d/jet.py) and stored as 80 little blocks of heat, 64 x 64 x 160
 // cells each: 40 frames of lighting up, then 40 that loop. Every flame on screen marches through those blocks, so it has a front, a back and
 // an inside. They are drawn small, after the scene, with the scene's depth: arms and heads cut into the fire instead of hiding or showing it whole.
+import {unpack,bite,next,sendVolume} from './load.js';
 import * as THREE from 'three';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';import {shared} from './sky.js';
 export const FIRE_LAYER=2,NS=80,H=5.183,W=2.17;const COLS=10,ROWS=8,LOOP=40,FPS=30,Y0=.11;
 const VERT=`attribute vec4 ia,ib,ic;varying vec3 vP;varying vec4 vA,vB,vC;
@@ -44,24 +45,24 @@ function curls(N=48){const g=new Float32Array(768);for(let i=0;i<256;i++){const 
  const d=new Uint8Array(N*N*N*4);let i=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){for(let c=0;c<3;c++)d[i++]=Math.max(0,Math.min(255,127.5+255*(.95*n(x/N*5,y/N*5,z/N*5,5,c*50)+.6*n(x/N*11,y/N*11,z/N*11,11,c*50+20))));d[i++]=255}
  const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 export class Flames{
- constructor(R,low,noise){this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.5:.8;this.floor=low?400:600;this.thin=.67;
+ constructor(R,low,noise){this.R=R;this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.5:.8;this.floor=low?400:600;this.thin=.67;
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.BoxGeometry(2,1,2,1,3,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;
   const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');g.instanceCount=0;this.g=g;
   this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01'},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
    uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(low?32:48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
   this.sheet=new THREE.DataTexture(new Uint8Array(4),1,1);this.pass=new FirePass(this)}
- async load(url){const j=await(await fetch(url)).json(),b=atob(j.z),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);
-  const X=j.x,Y=j.y;this.m.defines.VX=(.6/X).toFixed(5);this.m.needsUpdate=true;const d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ async load(url){const rest=async()=>{const w=bite();if(w)await w},[j,u]=await unpack(new Uint8Array(await(await fetch(url)).arrayBuffer()),'z');
+  const X=j.x,Y=j.y;const d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   // blocks go side by side in one volume; the same loop adds up a flat view of each frame, for the reflections in the cars
   const w=X*COLS,h=X*ROWS,v=new Uint8Array(w*h*Y),s=new Float32Array(w*Y*ROWS);let i=0;
-  for(let f=0;f<NS;f++){const cx=(f%COLS)*X,cy=Math.floor(f/COLS);for(let z=0;z<Y;z++)for(let y=0;y<X;y++){const o=(z*h+cy*X+y)*w+cx,p=(cy*Y+z)*w+cx;v.set(d.subarray(i,i+X),o);for(let x=0;x<X;x++){const e=d[i+x];if(e>40)s[p+x]+=e-40}i+=X}if(f%16==15)await new Promise(r=>setTimeout(r))}
-  const t=new THREE.Data3DTexture(v,w,h,Y);t.format=THREE.RedFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;this.m.uniforms.uV.value=t;
-  const oz=Math.ceil(Y/8),ox=8,B=X/ox,oc=new Uint8Array(NS*oz*ox*ox);i=0;for(let f=0;f<NS;f++)for(let z=0;z<Y;z++)for(let y=0;y<X;y++)for(let x=0;x<X;x++,i++)if(d[i]>8)oc[((f*oz+Math.floor(z/Y*oz))*ox+Math.floor(y/B))*ox+Math.floor(x/B)]=1;
-  const ow=ox*COLS,oh=ox*ROWS,om=new Uint8Array(ow*oh*oz);for(let f=0;f<NS;f++){const f2=f+1<NS?f+1:LOOP;for(let z=0;z<oz;z++)for(let y=0;y<ox;y++)for(let x=0;x<ox;x++){let v=z<4&&Math.abs(x-3.5)<1&&Math.abs(y-3.5)<1?1:0;for(const g of[f,f2])for(let a=-1;a<2&&!v;a++)for(let b=-1;b<2&&!v;b++)for(let c=-1;c<2&&!v;c++){const X_=x+c,Y_=y+b,Z=z+a;if(X_>=0&&Y_>=0&&Z>=0&&X_<ox&&Y_<ox&&Z<oz)v=oc[((g*oz+Z)*ox+Y_)*ox+X_]}om[(z*oh+Math.floor(f/COLS)*ox+y)*ow+(f%COLS)*ox+x]=v*255}}
-  const O=new THREE.Data3DTexture(om,ow,oh,oz);O.format=THREE.RedFormat;O.minFilter=O.magFilter=THREE.NearestFilter;O.unpackAlignment=1;O.needsUpdate=true;this.m.uniforms.uO.value=O;
-  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++)c[q]=255*Math.sqrt(Math.min(1,s[q]/(23*X)));const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;
-  this.top=j.top;this.L=j.lum;this.ready=true;return this}
+  for(let f=0;f<NS;f++){const cx=(f%COLS)*X,cy=Math.floor(f/COLS);for(let z=0;z<Y;z++){for(let y=0;y<X;y++){const o=(z*h+cy*X+y)*w+cx,p=(cy*Y+z)*w+cx;v.set(d.subarray(i,i+X),o);for(let x=0;x<X;x++){const e=d[i+x];if(e>40)s[p+x]+=e-40}i+=X}if(z%16==15)await rest()}}
+  const t=new THREE.Data3DTexture(v,w,h,Y);t.format=THREE.RedFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;await sendVolume(this.R,t);
+  const oz=Math.ceil(Y/8),ox=8,B=X/ox,oc=new Uint8Array(NS*oz*ox*ox);i=0;for(let f=0;f<NS;f++)for(let z=0;z<Y;z++){for(let y=0;y<X;y++)for(let x=0;x<X;x++,i++)if(d[i]>8)oc[((f*oz+Math.floor(z/Y*oz))*ox+Math.floor(y/B))*ox+Math.floor(x/B)]=1;if(z%16==15)await rest()}
+  const ow=ox*COLS,oh=ox*ROWS,om=new Uint8Array(ow*oh*oz);for(let f=0;f<NS;f++){const f2=f+1<NS?f+1:LOOP;for(let z=0;z<oz;z++)for(let y=0;y<ox;y++)for(let x=0;x<ox;x++){let v=z<4&&Math.abs(x-3.5)<1&&Math.abs(y-3.5)<1?1:0;for(const g of[f,f2])for(let a=-1;a<2&&!v;a++)for(let b=-1;b<2&&!v;b++)for(let c=-1;c<2&&!v;c++){const X_=x+c,Y_=y+b,Z=z+a;if(X_>=0&&Y_>=0&&Z>=0&&X_<ox&&Y_<ox&&Z<oz)v=oc[((g*oz+Z)*ox+Y_)*ox+X_]}om[(z*oh+Math.floor(f/COLS)*ox+y)*ow+(f%COLS)*ox+x]=v*255}await rest()}
+  const O=new THREE.Data3DTexture(om,ow,oh,oz);O.format=THREE.RedFormat;O.minFilter=O.magFilter=THREE.NearestFilter;O.unpackAlignment=1;O.needsUpdate=true;this.R.initTexture(O);await next();
+  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++){c[q]=255*Math.sqrt(Math.min(1,s[q]/(23*X)));if(!(q&65535))await rest()}const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;
+  this.m.uniforms.uV.value=t;this.m.uniforms.uO.value=O;this.m.defines.VX=(.6/X).toFixed(5);this.m.needsUpdate=true;this.top=j.top;this.L=j.lum;this.ready=true;return this}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
  hold(id,o){let p=this.held[id];if(!p||p.off>=0){const r=Math.random()*6.283;p=this.held[id]={a:0,off:-1,seed:Math.random()*7,c:Math.cos(r),q:Math.sin(r),lx:o.tx,lz:o.tz,sp:.92+Math.random()*.16,sz:.88+Math.random()*.24};this.list.push(p);if(this.list.length>this.n)this.list.shift()}
   p.live=1;p.x=o.x;p.y=o.y;p.z=o.z;p.s=o.s*p.sz;p.tx=o.tx;p.tz=o.tz;p.vx=o.vx||0;p.vz=o.vz||0;return p.a==0}

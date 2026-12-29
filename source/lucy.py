@@ -7,10 +7,7 @@ M['lucyled']=mat('lucyled',(.85,.85,.83),.35,0,emit=(1,1,1))
 M['lucynet']=mat('lucynet',(.75,.76,.78),.5,0,emit=(1,1,1))
 M['bead']=mat('glow',(1,.8,.5),.3,0,emit=(1,.62,.25)); M['bead'].name='glow'
 M['blue']=mat('blue',(.03,.10,.26),.45,.2)
-class B3(B2): # B.tube winds its sides inward, which bakes black on single-sided paint: turn them round
-    def tube(s,m,*a,**k):
-        q=s.p.setdefault(m,[[],[],[],[]]); i=len(q[1]); super().tube(m,*a,**k)
-        for j in range(i,len(q[1])): q[1][j]=q[1][j][::-1]
+B3=B2 # lib.py's tube faces outwards since 2026-12-29
 XC,ZC=-3.9,3.25; b=B3(); g=B3()   # g: everything that shines (kept out of the shading bake)
 RED=(.62,.045,.03); BK=(.05,.05,.055)
 # ================= shell. One spiral R(t), t in turns: 0 front, .25 top, .5 rear, .75 bottom, then on inwards

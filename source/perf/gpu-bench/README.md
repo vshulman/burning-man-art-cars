@@ -6,3 +6,8 @@
 5. `node bench.js <version folder under /w/s> jobs.json out.json`, jobs are [{name, setup, abl:[[name, js on, js off]]}]; `show.py out.json` prints it. The page runs with `?still` and the bench calls tick itself.
 6. The card is so fast that at normal size only the processor side shows. Setting `dpr=5;resize()` makes the pixel cost visible.
 Terminate the pod when done: mutation `podTerminate(input:{podId:"..."})`.
+
+## Added 2026-12-29 evening
+- `setup2.sh`: use this one. The default Debian mirror was very slow on the pod; it switches to cloudfront. The second browser download (headless shell) is not needed.
+- `trace.js <ver>`: first visitor, drives one second after loading, lists long frames and shaders built mid-drive. Run with `__GL_SHADER_DISK_CACHE=0` or a second run looks far better than a first visit. `BURN=8` draws every frame 8 extra times, to stand in for a slow computer.
+- `lucy.json`: Vlad's 23 fps scene. HDR can't be measured here: Linux copies the picture through the processor (300 ms), a Mac should not.

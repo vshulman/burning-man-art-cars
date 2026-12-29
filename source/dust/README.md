@@ -1,0 +1,8 @@
+# New dust (kickup.js)
+Try it: copy `kickup.js` into a copy of the site folder, then `python3 hook.py <folder>`. It patches app.js only and stops if any line it expects is missing (written against the site of 2026-12-29, 13:00 Pacific, with perf.js).
+- One small simulation on the ground around the car plus one low-resolution pass. Pass order: RenderPass, dust (no swap), then fire, bloom, grade. The grade shader lays the dust over the picture.
+- `kd.wheel`, `kd.thump` (each kick), `kd.hit` (body scrape, from rig.dig / rig.digAt).
+- Styles: 1 Cloud, 2 Skim, 3 Grit, 4 Both (default). hook.py adds "Dust style" to the Performance panel. `kd.q=0` is the Dust off switch.
+- The old puffs stay for the smokestack, steam whistle, roll-in and storm.
+- Measured on an RTX PRO 4500 at 4x pixel ratio, Robot Heart at night with bass: old dust 10 to 15 ms a frame, new about 1 ms. Not measured on a Mac.
+- `record-clip.js` records the clips on a RunPod machine (see ../perf/gpu-bench).

@@ -22,8 +22,11 @@ Older looks are kept in the history, one commit each. Click a commit to browse i
 | [`fc16a03`](https://github.com/vshulman/burning-man-art-cars/tree/fc16a03b397cc3f4e1d93f9ec26300eec874c384) | 2026-12-29 19:07 | Ten cars in the lineup, the first simulated fire, stronger dust and tire tracks, louder car sound |
 | [`9048a27`](https://github.com/vshulman/burning-man-art-cars/tree/9048a2751dbe2d9b830bceec5d150fa12c6f53a1) | 2026-12-29 19:32 | Ten cars with the new volumetric fire styles, ground glow, 3D dust and the Performance panel; lighter La Contessa hull, no mud |
 | [`9b84baa`](https://github.com/vshulman/burning-man-art-cars/tree/9b84baae67454fe52dab3c4f453d21bd934e0b2c) | 2026-12-29 19:52 | Thirteen cars with the after-rain mud mode, before the dust, frame rate and car switching buttons |
+| [`7b02577`](https://github.com/vshulman/burning-man-art-cars/tree/7b02577aaddd1a05bae81e6d20831dd71166014b) | 2026-12-29 20:44 | Thirteen cars with the dust, frame rate and car switching buttons |
+| [`09c7476`](https://github.com/vshulman/burning-man-art-cars/tree/09c7476b823a21dbbe9942a19ef563cbecc20390) | 2026-12-29 20:55 | Same look but faster; the last one with the five fire styles |
+| [`f723275`](https://github.com/vshulman/burning-man-art-cars/tree/f723275233f04f134f51cb1fcc5a25e810a2cb26) | 2026-12-29 21:01 | First with the new simulated fire, still with the old puff dust |
 
-Versions published between these (2, 3 and 5 to 9) were not saved. From version 10 on, every published version is kept.
+Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 
 To run one next to the current version, use its commit id:
 

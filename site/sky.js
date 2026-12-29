@@ -26,7 +26,9 @@ vec3 skyFull(vec3 rd){vec3 c=atmo(rd);float h=max(rd.y,0.);c+=vec3(.0011,.0017,.
  float az=dot(normalize(rd.xz+1e-5),normalize(vec2(-.25,1.)));c+=uNight*uCity*exp(-h*9.)*smoothstep(-.75,.9,az);if(uStorm>0.){float l=dot(c,vec3(.25,.6,.15));c=mix(c,vec3(l)*vec3(1.20,.98,.74),uStorm*.72);c*=1.+uStorm*.5;c/=1.+uStorm*l*2.6;}return c;}`;
 const NOISE=`
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+// whole numbers on purpose: with decimals, graphics cards round the shared corner of two cells differently and the clouds get straight cuts
+float hi(ivec2 i){uvec2 q=uvec2(i)*uvec2(1597334673u,3812015801u);uint n=(q.x^q.y)*1597334673u;n^=n>>15u;n*=2246822519u;return float(n>>8u)*(1./16777216.);}
+float vn(vec2 p){vec2 g=floor(p),f=p-g;ivec2 i=ivec2(g);f=f*f*(3.-2.*f);return mix(mix(hi(i),hi(i+ivec2(1,0)),f.x),mix(hi(i+ivec2(0,1)),hi(i+1),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}`;
 export class Sky{
  constructor(renderer){

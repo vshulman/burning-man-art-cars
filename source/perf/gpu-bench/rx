@@ -1,0 +1,4 @@
+#!/bin/bash
+# rx cmd | rx -p local remote | rx -g remote local
+P=$(cat ~/work/pod);T=$(cat ~/work/tok);U=https://$P-8000.proxy.runpod.net
+case $1 in -p) curl -sf -H "x-tok: $T" --data-binary @"$2" "$U/put?p=$3";; -g) curl -sf -H "x-tok: $T" "$U/get?p=$2" -o "$3";; *) curl -s -m 100 -H "x-tok: $T" --data-binary "$1" $U/exec;; esac

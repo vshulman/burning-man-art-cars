@@ -9,7 +9,7 @@ if multi: # spread separate props so they do not occlude each other
 bpy.ops.mesh.primitive_plane_add(size=4000); g=bpy.context.object
 sc.render.bake.target='VERTEX_COLORS'
 for o in obs:
-    if any(k in o.name for k in('neon','light','bulb','jar','lamp','cone','glow','_red','sign','dots','neo')) and 'black' not in o.name: continue
+    if any(k in o.name for k in('neon','light','bulb','jar','lamp','cone','glow','_red','sign','dots','neo','axn','axw','mosaic')) and 'black' not in o.name: continue
     a=o.data.color_attributes.new('ao','BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a; o.data.color_attributes.render_color_index=o.data.color_attributes.active_color_index
     for x in bpy.context.selected_objects: x.select_set(False)
     o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.bake(type='AO')

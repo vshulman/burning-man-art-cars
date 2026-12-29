@@ -11,3 +11,6 @@ What changes
 - AutoRes now aims for 30 fps or better instead of 60 (Vlad, 2026-12-29).
 
 If you add a toggle to `PF`, nothing else is needed. `makeRig` no longer fills `r.low`; `ensure` and `boot` do, before the car is used.
+
+## Second patch (after version 1798582633-fa2b)
+`python3 patch2.py <site>/` edits app.js and perf.js only. The first measurement came out too careful on a fast card and cars shown / fire detail stayed low. Now they come back by themselves when the page runs smoothly at full resolution, and stop coming back once a step had to be taken back. Automatic resolution also keeps working while cars load.

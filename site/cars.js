@@ -64,7 +64,7 @@ export const CARS=[
   fire:[],fk:1,flame:[0,3,0],flameI:0,
   rig:{head:[0xffe2b8,22,[2.0,.6,0],[12,-.3,0]],neck:[0xffd9a8,3,[-.2,2.2,0],[.3,0,0]],a:[0xffffff,11,[0,1.3,-2.5]],b:[0xffffff,11,[0,1.3,2.5]],c:[0xffb060,3,[2.4,.8,0]],d:[0xff2010,2,[-2.0,.6,0]]},
   glow:{gho:.44,glow:5,win:2.2,red:3},beams:['head_L','head_R'],bl:8},
- {id:'axolotl',w:15.6,b:'A 50-foot axolotl of lit plywood planks, with a stage on its back and gills that breathe fire.',file:'models/axolotl.json',size:6.5e6,y:2016,n:'¡AXOLOTL! The Earth Guardian',by:'La Calaca Village, designed by Elias Cattan and Ludovic Celle',
+ {id:'axolotl',w:15.6,b:'A 50-foot axolotl of lit plywood planks, with a stage on its back and gills that breathe fire.',file:'models/axolotl.json',size:6.7e6,y:2016,n:'¡AXOLOTL! The Earth Guardian',by:'La Calaca Village, designed by Elias Cattan and Ludovic Celle',
   d:'Mexico City’s endangered salamander, built over a 1993 Blue Bird school bus from more than 130 interlocking plywood planes. Bands and DJs play on its two-level back, and fire shoots from its gills.',
   f:[['Length','About 50 ft'],['Base','1993 Blue Bird bus'],['Sound system','20,000 watts']],src:['The builders’ site','https://axolotlartcar.com/'],
   k:2.75,view:[14.5,1.7,-16],ty:4.3,tall:10.2,wb:5.59,R:.5,hit:3.9,top:10,acc:2,grip:1.2,chase:23,seat:[-1.72,7.35,0],box:[-1,4.9,1.4],under:[.34,.06,.60],act:'Fire',

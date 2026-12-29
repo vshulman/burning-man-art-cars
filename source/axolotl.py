@@ -7,6 +7,8 @@ M['axo']=mat('axo',(.86,.84,.79),.62,0,emit=(1,1,1)); M['axn']=mat('axn',(.84,.8
 M['axw']=mat('axw',(.86,.85,.81),.55,0,emit=(1,1,1))
 M['axn'].surface_render_method='BLENDED'
 M['woof']=mat('woof',(.045,.045,.05),.7,0)
+M['mosaic']=mat('mosaic',tex='mosaic_c.jpg',rough=.6)
+M['axb']=mat('axb',rough=.75); M['axg']=mat('axg',rough=.6)
 BLUE=(.03,.085,.38); DK=(.06,.06,.065); W1=(1,1,1); GAL=(.95,.96,.98)
 px=lambda x,z:((757-x)/100,(1245-z)/100)
 ID=lambda k:(k+.5)/32
@@ -62,7 +64,7 @@ def cone(c,r):
 for a,c in SPK:
     w=(a-c)/2
     for i in(0,1):
-        x=a-w*(i+.5); b.tint=(.17,.21,.25); b.box('matte',(x,1.58,2.68),(w-.02,.62,1.62),bev=.02); y=1.895
+        x=a-w*(i+.5); b.tint=(.66,.67,.66); b.box('matte',(x,1.58,2.68),(w-.02,.62,1.62),bev=.02); y=1.895
         b.tint=(.02,.02,.022); b.box('dark',(x,y,3.29),(w-.16,.02,.28)); b.tint=(.30,.31,.33)
         for q in(-1,0,1): b.box('steel',(x+q*(w-.2)/3.2,y+.012,3.29),(.014,.02,.26))
         b.box('steel',(x,y+.012,3.29),(w-.2,.02,.014))
@@ -127,14 +129,16 @@ b.tint=W1
 hx=-1.72; O8=lambda r,z,k:V((hx+r*math.cos(pi/8+k*pi/4),r*math.sin(pi/8+k*pi/4),z)); P8=lambda r,z:[O8(r,z,k) for k in range(8)]
 b.tint=(.16,.19,.28); b.grid('matte',[P8(1.80,5.62),P8(1.80,5.70)],close_v=True,smooth=False,flip=True); b.tint=(.30,.31,.33); b.add('matte',P8(1.80,5.70),[tuple(range(8))],smooth=False)
 b.tint=W1; b.add('axo',P8(1.80,5.62),[tuple(range(8))[::-1]],[(ID(29),.6)]*8,smooth=False)
-FR=(.22,.22,.24)
+FR=(.20,.48,.90)
 for k in range(8):
-    bar3('steel',O8(1.42,5.62,k),O8(1.42,7.76,k),.045,FR)
-    for z in(6.22,6.72,7.76): bar3('steel',O8(1.42,z,k),O8(1.42,z,k+1),.036,FR)
-    p=O8(1.42,5.62,k); d=V((hx+(p.x-hx)*1.18,max(-1.2,min(1.2,p.y*1.05)),3.44)); bar3('steel',p,d,.05,FR)
-    e=O8(1.42,5.62,k+1); bar3('steel',d,V((hx,0,5.60)).lerp(p,.75).lerp(e,.4),.03,FR); bar3('steel',O8(1.78,5.60,k),V((hx,0,5.54)),.034,FR)
+    bar3('matte',O8(1.42,5.62,k),O8(1.42,7.76,k),.045,FR)
+    for z in(6.22,6.72,7.76): bar3('matte',O8(1.42,z,k),O8(1.42,z,k+1),.036,FR)
+    p=O8(1.42,5.62,k); d=V((hx+(p.x-hx)*1.18,max(-1.2,min(1.2,p.y*1.05)),3.44)); bar3('matte',p,d,.05,FR)
+    e=O8(1.42,5.62,k+1); bar3('matte',d,V((hx,0,5.60)).lerp(p,.75).lerp(e,.4),.03,FR); bar3('matte',O8(1.78,5.60,k),V((hx,0,5.54)),.034,FR)
     panel([[O8(1.56,7.74,k),O8(1.56,7.74,k+1)],[V((hx+(O8(1,0,k).x-hx)*.05,0,8.14)),V((hx+(O8(1,0,k+1).x-hx)*.05,.0,8.14))]],.012,29+k%2,[[.7,.7],[.1,.1]],tint=(.92,.95,1.0) if k%2 else (.80,.84,.92),edge=(.5,.5,.5))
-b.tint=(.2,.2,.2); b.tube('steel',[(hx,0,8.12),(hx,0,8.55)],.03,6); b.tint=(.05,.17,.46); b.box('matte',(hx,.55,4.42),(2.5,.72,.05)); b.tint=DK
+for k in range(8): # patterned cloth lines the underside
+    q=[O8(1.53,7.725,k),O8(1.53,7.725,k+1),V((hx,0,8.115))]; b.tint=(1,1,1); b.add('mosaic',q,[(2,1,0)],[(p.x*.55,p.y*.55) for p in q],smooth=False); b.tint=(.30,.20,.13); b.tube('matte',[q[0]-V((0,0,.01)),q[2]-V((0,0,.02))],.018,4); b.tube('matte',[q[0],q[1]],.02,4)
+b.tint=(.62,.63,.62); b.box('matte',(hx,0,8.34),(.20,.16,.42)); b.tint=(.05,.17,.46); b.box('matte',(hx,.55,4.42),(2.5,.72,.05)); b.tint=DK
 for x in(-1.1,1.1): b.box('dark',(hx+x,.55,3.92),(.05,.6,.96))
 for i in range(4): b.box('dark',(hx-.75+i*.5,.55,4.48),(.36,.44,.08),bev=.01); b.lathe('steel',(hx-.75+i*.5,.55,4.52),(0,0,1),[(0,.12),(.012,.12),(.014,0)],18)
 for s in(-1,1): b.tint=(.45,.45,.47); b.tube('steel',[(-4.35,.7+s*.2,3.44),(-3.42,.7+s*.2,5.72)],.02,6)
@@ -215,7 +219,7 @@ for s in(-1,1):
     # shelves: each one runs from the edge of the outer plate to the edge of the inner one at the same height
     for i in(0,1):
         o,q=PL[i],PL[i+1]
-        for h in(.10,.34,.58,.80,.95):
+        for h in(.30,.62,.88):
             z=o[3]+(o[2]-o[3])*h; xo,xi=xedge(o,z),xedge(q,z); Y=lambda e:s*(e[0]+.05*(4.47-z)); k=20+(i*2+int(h*9))%6
             panel([[(xo-.30,Y(o),z),(xo-.01,Y(o),z)],[(xo-.30,Y(q),z),(xi-.01,Y(q),z)]],.014,k,[[.55,.35],[.3,.15]])
         z=q[2]-.10; panel([[(3.45,s*o[0],o[2]-.15),(4.7,s*o[0],o[2]-.12)],[(3.45,s*q[0],q[2]-.16),(5.0,s*q[0],q[2]-.16)]],.012,21+i,[[.6,.6],[.5,.5]],edge=None)
@@ -229,7 +233,11 @@ for s in(-1,1):
     G=[]
     for i,(x,y,z) in enumerate(RIM):
         d=.05 if i==0 else .32*min(1,max(.15,(x-4.4)/1.9)); inn=1.24 if x<5.05 else 0; f=min(1,max(0,(x-5.05)/1.5)); G.append([V((x,s*y,z)),V((x-.10*f,s*max(inn,y-.05),z-d)),V((max(x-.35*f,3.4) if x<5.05 else x-.5*f,s*(inn if x<5.05 else y*.55),z-d+.03)),V((x if x<5.05 else max(5.05,x-1.0*f),s*inn,z-d+.05))])
-    panel(G,.014,23,[[.75,.85,.9,.9]]*len(G),tint=(.60,.59,.56),edge=None)
+    BR=(.030,.015,.011)
+    for i in range(len(G)-1):
+        for j in range(3):
+            v=[G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]]; g=rr(.85,1.15); b.tint=tuple(q*g for q in BR); b.add('axb',v,[(0,1,2,3),(3,2,1,0)],smooth=False)
+    b.tint=W1
     panel([[(3.40,s*1.97,2.74),(3.40,s*1.98,3.3),(3.42,s*1.80,3.95),(3.42,s*1.10,4.25),(3.42,s*.0,4.36)],[(3.38,s*1.26,2.70),(3.38,s*1.30,3.3),(3.38,s*1.25,3.46),(3.38,s*.9,3.46),(3.38,0,3.46)]],.014,24,None,edge=None)
 # cheeks: one drilled sheet a side with a wavy outline, fins opening from the corner of the mouth
 CK=[(3.36,2.78),(3.40,3.12),(3.55,3.50),(3.82,3.76),(4.22,3.90),(4.62,3.87),(4.95,3.70),(5.16,3.46),(5.34,3.28),(5.58,3.22),(5.80,3.10),(5.95,2.88),(5.94,2.66),(5.78,2.52),(5.2,2.47),(4.4,2.52)]
@@ -250,43 +258,59 @@ for s in(-1,1):
         R0=reach(rad(a)); T_=[.03,.3,.6,.85,1.0]; P0=[V((3.37+math.cos(rad(a))*R0*t,0,2.79+math.sin(rad(a))*R0*t)) for t in T_]; A=[V((p.x,s*cky(p.x,p.z),p.z)) for p in P0]; O=[p+V((0,s*(.30*t*(1.0 if t<.99 else .55)),-.03*t)) for p,t in zip(A,T_)]
         panel([A,O],.014,20+i%6,[[.08,.2,.4,.6,.75]]*2)
         if i in(0,3): b.tint=W1; b0=len(b.p['axo'][0]); b.tube('axo',[A[j]+V((0,s*.05,-.05)) for j in(1,2,3)],.013,5); b.p['axo'][2][b0:]=[(ID(20+i),1.)]*(len(b.p['axo'][0])-b0)
-    # eye: a cage of bent black strips around an amber ball with a slit
+    # eye: a cage of bent black strips around a cluster of purple lights
     c=V((5.62,s*2.02,3.53)); b.tint=(.30,.30,.31)
-    for i in range(16):
-        t=2*pi*i/16; b.tube('dark',[c+V((.40*math.cos(q),.29*math.sin(q)*math.cos(t),.29*math.sin(q)*math.sin(t))) for q in np.linspace(.12,pi-.12,9)],.014,4)
-    b.tube('steel',[c+V((-.40,0,0)),c+V((-.55,-s*.25,-.12))],.02,5); b.tint=W1; b0=len(b.p['axo'][0]); b.lathe('axo',c-V((0,s*.13,0)),(0,s,0),[(0,.004)]+[(.13-.13*math.cos(q),.13*math.sin(q)) for q in np.linspace(.2,pi-.2,10)]+[(.26,.004)],20); b.p['axo'][2][b0:]=[(ID(26),1.)]*(len(b.p['axo'][0])-b0); b.box('dark',c+V((0,s*.128,0)),(.24,.02,.014),bev=.002)
+    for i in range(12):
+        t=2*pi*i/12; b.tube('dark',[c+V((.42*math.cos(q),.31*math.sin(q)*math.cos(t),.31*math.sin(q)*math.sin(t))) for q in np.linspace(.08,pi-.08,11)],.019,4)
+    for q in(-1,1): b.lathe('dark',c+V((q*.42,0,0)),(q,0,0),[(-.02,.07),(.02,.07),(.03,0)],10)
+    b.tube('steel',[c+V((-.42,0,0)),c+V((-.55,-s*.25,-.12))],.02,5); b.lathe('dark',c-V((0,s*.13,0)),(0,s,0),[(0,.004)]+[(.13-.13*math.cos(q),.13*math.sin(q)) for q in np.linspace(.2,pi-.2,8)]+[(.26,.004)],14); b.tint=W1
+    b.tint=(.42,.10,.85); n0=V((.62,s*.78,.02)).normalized(); u=V((0,0,1)); w=n0.cross(u).normalized(); u=w.cross(n0)
+    for q,rg in((1,0),(6,.42),(12,.84)):
+        for i in range(q):
+            t=2*pi*i/q; n=(n0*math.cos(rg)+(u*math.cos(t)+w*math.sin(t))*math.sin(rg)).normalized(); b0=len(b.p['axo'][0]); b.lathe('axo',c+n*.128,n,[(0,.027),(.012,.020),(.016,.001)],7); b.p['axo'][2][b0:]=[(ID(26),1.)]*(len(b.p['axo'][0])-b0)
 # ---------------- lower jaw: open plywood wings along the bus, a lip of small cells, and a grey faceted mouth
-YJ=[(3.3,1.97),(4.9,1.97),(5.4,1.88),(5.7,1.70),(5.9,1.48)]
+YJ=[(3.3,1.97),(4.9,2.03),(5.4,2.02),(5.7,1.90),(5.95,1.68)]
 def yj(x): return itp(YJ,x)
+FC=[0]
+def facet(t): # one flat grey sheet, both sides
+    if (t[1]-t[0]).cross(t[2]-t[0]).length<1e-5: return
+    FC[0]+=1; g=(.105,.20,.135,.175)[FC[0]%4]*rr(.9,1.1); b.tint=(g*.96,g,g*1.02); f=(0,1,2) if (t[1]-t[0]).cross(t[2]-t[0]).dot(V((1,0,.6)))>0 else (2,1,0); n=(t[f[1]]-t[f[0]]).cross(t[f[2]]-t[f[0]]).normalized()*.006; b.add('axg',[p+n for p in t],[f],smooth=False); b.add('axg',[p-n for p in t],[f[::-1]],smooth=False)
 for s in(-1,1):
-    E=[(5.86,.98),(5.92,.70),(5.72,.36),(5.20,.24),(4.55,.30),(4.02,.50),(3.68,.90)]; nE=len(E); PX,PZ=3.42,2.58
+    E=[(5.70,1.62),(6.00,.84),(5.60,.28),(4.60,.28),(3.74,.88)]; nE=len(E); PX,PZ=3.42,2.58
     def J(k,r,o):
-        i=int(k); f=k-i; e=E[min(i,nE-1)]; g=E[min(nE-1,i+1)]; sc=1+.05*math.sin(pi*f)*r; x=PX+(e[0]+(g[0]-e[0])*f-PX)*r*sc; z=PZ+(e[1]+(g[1]-e[1])*f-PZ)*r*sc
+        i=int(k); f=k-i; e=E[min(i,nE-1)]; g=E[min(nE-1,i+1)]; sc=1+.07*math.sin(pi*f)*r; x=PX+(e[0]+(g[0]-e[0])*f-PX)*r*sc; z=PZ+(e[1]+(g[1]-e[1])*f-PZ)*r*sc
         y=(yj(x-.06)+2*yj(x)+yj(x+.06))/4-.14*max(0,(1.0-z))*r+.10*math.sin(pi*r); dy=(yj(x+.12)-yj(x-.12))/.24; n=V((-dy,1,-.25)).normalized(); p=V((x,y,z))-n*o; return V((p.x,s*p.y,p.z))
-    ks=[i/3 for i in range(3*(nE-1)+1)]; rs=[.04,.2,.4,.6,.72,.84,.92,1.0]; D=.26
-    panel([[J(k,r,D*min(1,r*3)) for r in rs] for k in ks],.014,20+(1 if s>0 else 4),[[.1,.15,.3,.45,.55,.65,.75,.85]]*len(ks))
-    for k in range(nE): panel([[J(k,r,D*min(1,r*3)) for r in rs],[J(k,r,0) for r in rs]],.016,20+k%6,[[.1,.2,.3,.4,.5,.6,.65,.7]]*2)
-    for r in(.46,.74,1.0): panel([[J(k,r,D) for k in ks],[J(k,r,0) for k in ks]],.016,21+int(r*4)%5,None)
+    ks=[i/3 for i in range(3*(nE-1)+1)]; rs=[.04,.2,.4,.6,.7,.8,.9,1.0]; D=.40
+    DD=lambda k,r:D*min(1,r*3)*(1-.88*max(0,min(1,(r-.6)/.4))*max(0,min(1,1-(k-1)*1.5)))
+    panel([[J(k,r,DD(k,r)) for r in rs] for k in ks],.014,20+(1 if s>0 else 4),[[.1,.15,.3,.45,.55,.65,.75,.85]]*len(ks))
+    for k in range(nE): panel([[J(k,r,DD(k,r)) for r in rs],[J(k,r,-.13*abs(math.sin(pi*r/.6 if r<.6 else pi*(r-.6)/.4))) for r in rs]],.018,20+k%6,[[.1,.2,.3,.4,.5,.6,.65,.7]]*2)
+    for r in(.60,1.0): panel([[J(k,r,DD(k,r)) for k in ks],[J(k,r,0) for k in ks]],.016,21+int(r*4)%5,None)
     for k in(.5,2.5): b.tint=W1; b0=len(b.p['axo'][0]); b.tube('axo',[J(k,r,D-.05) for r in(.50,.7,.95)],.014,5); b.p['axo'][2][b0:]=[(ID(21),1.)]*(len(b.p['axo'][0])-b0)
     # grey sheet from the top of the wing across to the side of the bus
-    b.tint=(.36,.37,.36); top=[J(0,r,D*min(1,r*3)) for r in(.04,.3,.6,.85,1.0)]; inn=[V((3.42,s*1.24,2.45)),V((4.15,s*1.24,2.14)),V((4.80,s*1.24,1.98)),V((5.12,s*1.22,1.74)),V((5.55,s*1.30,1.30))]
+    top=[J(0,r,-.02*r) for r in(.04,.3,.6,.85,1.0)]; inn=[V((3.42,s*1.24,2.45)),V((4.15,s*1.24,2.10)),V((4.80,s*1.25,1.78)),V((5.34,s*1.27,1.40)),V((5.34,s*1.27,1.40))]
     for i in range(4):
-        for t in((top[i],top[i+1],inn[i+1]),(top[i],inn[i+1],inn[i])): f=(0,1,2) if (t[1]-t[0]).cross(t[2]-t[0]).z>0 else (2,1,0); b.add('matte',list(t),[f],smooth=False)
+        for t in((top[i],top[i+1],inn[i+1]),(top[i],inn[i+1],inn[i])): facet(t)
+    # rounded corner of the mouth
+    cr=V((5.34,s*1.27,1.40)); edge=[top[4]]+[J(k,1,-.02)+V((.03,0,.01)) for k in(.25,.5,.75,1.0)]+[V((6.05,s*1.42,.74)),V((6.06,s*1.18,.66))]
+    for i in range(6): facet((cr,edge[i],edge[i+1]))
     b.tint=(.3,.3,.32); b.tube('steel',[(3.42,s*1.90,2.58),(3.42,s*1.22,2.4)],.04,6)
 XL=lambda y:6.22-.34*(y/1.5)**2
 YS=np.linspace(-1.46,1.46,9); fr=lambda o,z:[V((XL(y)-o,y,z+.10*(y/1.46)**2)) for y in YS]
 panel([fr(.30,.30),fr(.10,.62)],.014,21,[[.35]*9,[.7]*9]); panel([fr(.32,.29),fr(.16,.27)],.014,22,[[.4]*9]*2)
 for y in YS: x=XL(y); c=.10*(y/1.46)**2; panel([[(x-.30,y,.30+c),(x-.16,y,.27+c)],[(x-.10,y,.62+c),(x-.03,y,.62+c)]],.014,21+int(abs(y)*3)%4,[[.3,.3],[.7,.7]])
 for i in range(8): p=[V((XL(y)-.15,y,z_+.10*(y/1.46)**2)) for y,z_ in((YS[i]+.05,.45),((YS[i]+YS[i+1])/2,.39),(YS[i+1]-.05,.42))]; b.tint=W1; b0=len(b.p['axo'][0]); b.tube('axo',p,.013,5); b.p['axo'][2][b0:]=[(ID(21),1.)]*(len(b.p['axo'][0])-b0)
-low=fr(.05,.63); mid=[V((5.62+(.03 if i%2 else -.04),y*.92,1.30+[.02,.12,-.05,.10,-.02,.10,-.05,.12,.02][i])) for i,y in enumerate(YS)]; up=[V((5.12,y*.84,[1.93,1.90,1.74,1.88,1.94,1.88,1.74,1.90,1.93][i])) for i,y in enumerate(YS)]
-for A,C in((low,mid),(mid,up)):
-    for i in range(8):
-        T3=((A[i],A[i+1],C[i+1]),(A[i],C[i+1],C[i])) if i%2 else ((A[i],A[i+1],C[i]),(A[i+1],C[i+1],C[i]))
-        for t in T3: g=rr(.30,.38); b.tint=(g,g*1.02,g); f=(0,1,2) if (t[1]-t[0]).cross(t[2]-t[0]).dot(V((1,0,.6)))>0 else (2,1,0); b.add('matte',list(t),[f],smooth=False)
-for s in(-1,1): 
-    t=[low[8 if s>0 else 0],V((5.84,s*1.36,1.02)),V((5.55,s*1.30,1.30)),mid[8 if s>0 else 0]]; b.tint=(.33,.34,.33); f=(0,1,2,3); b.add('matte',t,[f,f[::-1]],smooth=False)
-    t=[mid[8 if s>0 else 0],V((5.55,s*1.30,1.30)),V((5.12,s*1.22,1.74)),up[8 if s>0 else 0]]; b.add('matte',t,[f,f[::-1]],smooth=False)
-    b.tint=(.5,.5,.5); b.lathe('chrome',(5.30,s*1.36,1.93),(1,0,0),[(-.05,0),(-.04,.08),(0,.11),(.03,.09),(.05,0)],18); b.tube('steel',[(5.30,s*1.36,1.93),(5.02,s*1.2,1.98)],.012,5)
+RG=[V((5.34,-1.27,1.40)),V((5.56,-.76,1.56)),V((5.38,-.26,1.46)),V((5.38,.26,1.46)),V((5.56,.76,1.56)),V((5.34,1.27,1.40))]
+LP=[V((6.06,-1.18,.66)),V((XL(.55)-.04,-.55,.63)),V((XL(0)-.03,0,.62)),V((XL(.55)-.04,.55,.63)),V((6.06,1.18,.66))]
+for i in range(5):
+    facet((RG[i],LP[i],RG[i+1]))
+    if i<4: facet((LP[i],LP[i+1],RG[i+1]))
+# dark brown boards under and over the windscreen, with a zigzag cut along the glass
+BR=(.032,.014,.011); b.tint=BR; b.box('axb',(5.19,0,1.55),(.22,2.60,.56)); b.box('axb',(5.12,0,2.80),(.14,2.56,.22))
+ZB=[(-1.28,1.98),(-.96,1.86),(-.42,2.00),(0,1.88),(.42,2.00),(.96,1.86),(1.28,1.98)]; ZT=[(-1.28,2.60),(-.96,2.70),(-.42,2.56),(0,2.68),(.42,2.56),(.96,2.70),(1.28,2.60)]
+for L,z in((ZB,1.80),(ZT,2.78)):
+    for (y0,a0),(y1,a1) in zip(L,L[1:]):
+        v=[V((5.20,y0,z)),V((5.20,y1,z)),V((5.20,y1,a1)),V((5.20,y0,a0))]; f=(0,1,2,3) if (v[1]-v[0]).cross(v[2]-v[0]).x>0 else (3,2,1,0); b.add('axb',v,[f],smooth=False)
+for s in(-1,1): b.tint=(.5,.5,.5); b.lathe('chrome',(5.34,s*1.40,2.02),(1,0,0),[(-.05,0),(-.04,.08),(0,.11),(.03,.09),(.05,0)],18); b.tube('steel',[(5.34,s*1.40,2.02),(5.10,s*1.24,2.05)],.012,5)
 b.tint=W1
 # ---------------- gills: four wire-frame stalks a side, three of them plumbed for fire
 def stalk(P,R,k,n=9,rings=8,pole=None,fire=None):

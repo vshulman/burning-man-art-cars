@@ -175,7 +175,7 @@ for s in(-1,1):
         for q in(-1,1): b.box('steel',c+R_@V((q*.632,.1,0)),(.02,.16,.10),R_,.004)
     mover(P(s*1.95,3.42,3.02),(-s*.2,.9,.5),.55)
 b.tint=(1,1,1)
-# ---- tower: two LED planks splaying into an A, and right behind them two box trusses with bulbs (Vlad's own photo from behind, and photo 19)
+# ---- tower: two LED planks splaying into an A, and right behind them two box trusses with bulbs (a private photo from behind, and photo 19)
 YT=-1.0; YK=YT-.80; STL=(.68,.72,.77); BY=-FY
 
 def rib(p,r,w=.05,y=YK,d=.022): beam('steel',P(p[0],p[1],y),P(r[0],r[1],y),w,d,(0,-1,0))

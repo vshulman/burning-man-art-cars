@@ -10,4 +10,4 @@ Terminate the pod when done: mutation `podTerminate(input:{podId:"..."})`.
 ## Added 2026-12-29 evening
 - `setup2.sh`: use this one. The default Debian mirror was very slow on the pod; it switches to cloudfront. The second browser download (headless shell) is not needed.
 - `trace.js <ver>`: first visitor, drives one second after loading, lists long frames and shaders built mid-drive. Run with `__GL_SHADER_DISK_CACHE=0` or a second run looks far better than a first visit. `BURN=8` draws every frame 8 extra times, to stand in for a slow computer.
-- `lucy.json`: Vlad's 23 fps scene. HDR can't be measured here: Linux copies the picture through the processor (300 ms), a Mac should not.
+- `lucy.json`: a slow scene reported from a Mac. HDR can't be measured here: Linux copies the picture through the processor (300 ms), a Mac should not.

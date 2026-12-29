@@ -12,4 +12,4 @@ GPU note: on the 5090 pod headless Chrome fell back to software; headed on Xvfb 
 
 ## Fire brightness switch (3:20 PM Pacific 2026-12-29)
 Base: the live site with patch3 in (setting called fgrade). Copy `site/flame.js` over the site's flame.js (adds `fl.setBright(b)`), then run `python3 patch4.py <site folder>` on a copy. Adds Performance row "Fire brightness" 1 to 5 (.35 .5 .65 .8 1 of the old strength), default 3. Old look = 5. Checked at grades 5 and 6 with HDR off; HDR on can't be shown on the test machines.
-Mac numbers (Apple M5 MacBook Air, Chrome, El Pulpo Mecanico at night, about 2300 x 1400, two passes): whole frame with no fire 23 to 34 ms; fire adds about 4 to 8 ms at grades 3 and 6, 6 to 17 at grades 5, 7 and 8, 12 to 24 at grade 9, 12 to 22 at grade 10. Passes varied a lot.
+Mac numbers (a Mac laptop, Chrome, El Pulpo Mecanico at night, about 2300 x 1400, two passes): whole frame with no fire 23 to 34 ms; fire adds about 4 to 8 ms at grades 3 and 6, 6 to 17 at grades 5, 7 and 8, 12 to 24 at grade 9, 12 to 22 at grade 10. Passes varied a lot.

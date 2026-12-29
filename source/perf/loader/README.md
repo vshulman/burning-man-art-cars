@@ -8,7 +8,7 @@ What changes
 - `queue()` no longer stops while driving. The nearest car comes first, and it rolls into its place.
 - flame.json is decoded and sent to the graphics card in slices too.
 - `gauge()` times a few hidden frames before the first picture and picks resolution, cars shown, fire detail and reflections (`setQ`, `lighter`). Anything the visitor clicked in Performance stays as they set it (now stored as `artcars-mine`; the old `artcars-perf` is ignored).
-- AutoRes now aims for 30 fps or better instead of 60 (Vlad, 2026-12-29).
+- AutoRes now aims for 30 fps or better instead of 60.
 
 If you add a toggle to `PF`, nothing else is needed. `makeRig` no longer fills `r.low`; `ensure` and `boot` do, before the car is used.
 

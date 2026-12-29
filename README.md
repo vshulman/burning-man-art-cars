@@ -1,63 +1,80 @@
-# Burning Man Art Cars
+# Art cars of the playa
 
-A web page for exploring famous Burning Man art cars by year and test driving them around the playa. The cars are 3D models made with Blender scripts, and the page draws them with three.js.
+Fifteen famous Burning Man art cars, rebuilt in 3D and parked on the playa. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+
+![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.jpg)
+
+| | |
+| --- | --- |
+| ![The axolotl breathing fire at night](renders/axolotl-fire.jpg) | ![Mister Fusion lit up at night](renders/mister-fusion-night.jpg) |
 
 ## Run it
 
+You need Python and a recent browser. The download is about 200 MB.
+
 ```sh
-cd site
+git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
+cd burning-man-art-cars/site
 python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. There is no build step. three.js and the fonts load from the web, so you need to be online.
 
-## Earlier versions
+A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and **Performance** lets you change them.
 
-Older looks are kept in the history, one commit each. Click a commit to browse it.
+## Drive
 
-| Version | Published (UTC) | What it looked like |
+| Key | What it does |
+| --- | --- |
+| Arrow keys or WASD | Drive |
+| Left Shift | Handbrake |
+| Space | Fire, or whatever the car does best |
+| `[` and `]` | Previous and next car |
+| C | Change the camera |
+| H, L, M, X | Horn, lights, music, lasers |
+| R | Put the car back |
+| Esc | Back to the lineup |
+
+On a phone, use the buttons on screen.
+
+## The cars and the people who made them
+
+The real cars are the work of these artists and crews. Each link goes to a page about the car.
+
+| Year | Car | Made by |
 | --- | --- | --- |
-| [`0b9a111`](https://github.com/vshulman/burning-man-art-cars/tree/0b9a111a5411bd75a5bba76465ac37eb0c1a5e23) | 2026-12-29 06:45 | One car, The Golden Mean, with sunrise, sunset and night |
-| [`cb911c9`](https://github.com/vshulman/burning-man-art-cars/tree/cb911c919edc785f43e6e5bc1c7ce6671067b11a) | 2026-12-29 07:08 | Four cars picked by year, before the lineup view: simple puff fire, no music or HDR. Night shows black on some Macs |
-| [`fc16a03`](https://github.com/vshulman/burning-man-art-cars/tree/fc16a03b397cc3f4e1d93f9ec26300eec874c384) | 2026-12-29 19:07 | Ten cars in the lineup, the first simulated fire, stronger dust and tire tracks, louder car sound |
-| [`9048a27`](https://github.com/vshulman/burning-man-art-cars/tree/9048a2751dbe2d9b830bceec5d150fa12c6f53a1) | 2026-12-29 19:32 | Ten cars with the new volumetric fire styles, ground glow, 3D dust and the Performance panel; lighter La Contessa hull, no mud |
-| [`9b84baa`](https://github.com/vshulman/burning-man-art-cars/tree/9b84baae67454fe52dab3c4f453d21bd934e0b2c) | 2026-12-29 19:52 | Thirteen cars with the after-rain mud mode, before the dust, frame rate and car switching buttons |
-| [`7b02577`](https://github.com/vshulman/burning-man-art-cars/tree/7b02577aaddd1a05bae81e6d20831dd71166014b) | 2026-12-29 20:44 | Thirteen cars with the dust, frame rate and car switching buttons |
-| [`09c7476`](https://github.com/vshulman/burning-man-art-cars/tree/09c7476b823a21dbbe9942a19ef563cbecc20390) | 2026-12-29 20:55 | Same look but faster; the last one with the five fire styles |
-| [`f723275`](https://github.com/vshulman/burning-man-art-cars/tree/f723275233f04f134f51cb1fcc5a25e810a2cb26) | 2026-12-29 21:01 | First with the new simulated fire, still with the old puff dust |
-| [`697cfa7`](https://github.com/vshulman/burning-man-art-cars/tree/697cfa734024801e4d066033629dc86a453b96b8) | 2026-12-29 21:07 | New dust simulation and cloud fix, with thicker chimney smoke on the Neverwas Haul |
-| [`703a5e4`](https://github.com/vshulman/burning-man-art-cars/tree/703a5e42133e0f533c1fd8d6ca50e4f3017741dc) | 2026-12-29 21:26 | Thinner chimney smoke on the Neverwas Haul, with the heavier whistle steam |
-| [`16ce44e`](https://github.com/vshulman/burning-man-art-cars/tree/16ce44e077a1a23b23be8f62ba4ef38868ad420e) | 2026-12-29 21:34 | Lighter whistle steam on the Neverwas Haul; the last one with the first 3D fire |
-| [`e2fe2b6`](https://github.com/vshulman/burning-man-art-cars/tree/e2fe2b65452f1910193cae74836c690cc32f535b) | 2026-12-29 21:41 | Sharper fire, before dust rose where a car's corners scrape the ground |
-| [`5a41e58`](https://github.com/vshulman/burning-man-art-cars/tree/5a41e58acb38f5e8fd5537560f783d41ac151d7c) | 2026-12-29 21:45 | Thirteen cars, with dust where corners scrape the ground |
-| [`0e71b49`](https://github.com/vshulman/burning-man-art-cars/tree/0e71b490f08214165e115ccaff76997998e1fbb3) | 2026-12-29 21:58 | Fourteen cars with Mister Fusion; metal tubes on older cars still shaded too dark |
-| [`a20c63c`](https://github.com/vshulman/burning-man-art-cars/tree/a20c63cb4b7c0d6930a517325648342fcced2891) | 2026-12-29 22:10 | Fifteen cars with BAAAHS and heavier driving dust; cars load only while parked |
-| [`d2be936`](https://github.com/vshulman/burning-man-art-cars/tree/d2be93685418d19e83a787fe537f7788ad8ea88d) | 2026-12-29 22:17 | Fifteen cars that load while driving, with lighter dust; before the new Mayan Warrior's center laser |
-| [`02618be`](https://github.com/vshulman/burning-man-art-cars/tree/02618be8869d3ffb32b6cfa543887759147b1585) | 2026-12-29 22:22 | New Mayan Warrior's thick center laser, with the older Low, Medium and High fire |
-| [`ce03dce`](https://github.com/vshulman/burning-man-art-cars/tree/ce03dcefa5babe3585d1f6134441325c6e51bb47) | 2026-12-29 22:29 | Fire grades 3 to 10 with a speed test; the axolotl before it was matched to a daytime photo |
-| [`1ed1251`](https://github.com/vshulman/burning-man-art-cars/tree/1ed1251d64e5b14d5922e6df0c49f06071dac23a) | 2026-12-29 22:32 | Axolotl matched to a daytime photo; the new Mayan Warrior before it was rebuilt at its measured size |
-| [`4e3715a`](https://github.com/vshulman/burning-man-art-cars/tree/4e3715a54dabd223703985f681f2f23afe8c9c76) | 2026-12-29 22:44 | New Mayan Warrior at its measured size, before the fire brightness setting |
+| 2002 | [La Contessa](https://www.core77.com/reactor/burning_man.html) | Simon Cheffins, Greg Jones and about 55 volunteers |
+| 2006 | [Neverwas Haul](https://www.obtainiumworks.net/neverwas-haul) | Shannon O’Hare and the Neverwas crew |
+| 2008 | [The Golden Mean](https://formandreform.com/golden-mean/) | Kyrsten Mate, Jon Sarriugarte and friends |
+| 2008 | [Robot Heart](https://www.billboard.com/music/music-news/burning-man-robot-heart-george-mueller-geo-founder-died-9630680) | George Mueller and the Robot Heart crew |
+| 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |
+| 2012 | [Mayan Warrior](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas and a Mexico City crew |
+| 2012 | [Mister Fusion](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang, Las Vegas |
+| 2013 | [BAAAHS](https://www.baaahs.org/) | The BAAAHS crew, built at NIMBY in Oakland |
+| 2014 | [The Ghost](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Matt Theinert and Ghost Frequencies, Tacoma |
+| 2016 | [¡AXOLOTL! The Earth Guardian](https://axolotlartcar.com/) | La Calaca Village, designed by Elias Cattan and Ludovic Celle |
+| 2022 | [Sepia Lux](https://makezine.com/article/drones-vehicles/cars/sepia-lux-the-illuminated-cuttlefish/) | Bill Kennedy, Brian Willison, Loren Crotty, Skyler Brand and Marilyn Rodriguez |
+| 2022 | [El Pulpo Magnifico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo, Jerry Kunkel, Will Startare and crew, Eureka, California |
+| 2023 | [Lucy EsCarGo](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | The Preservation Society |
+| 2024 | [Mayan Warrior Galaxyer](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas, Álvaro Manzo, Paolo Montiel and Daniel Coello |
+| 2025 | [RetroMan](https://www.retroman.build/gallery/) | Zachary Priddy and Arta Razavi, Walnut Creek |
 
-Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
+The year is the car's first year on the playa where we could find it, and otherwise the year of the earliest dated photos. If you made one of these and something is wrong, or you would rather not be included, please open an issue.
 
-The 22:10 version here has brighter metal on eleven cars, but the page then had it on six. The axolotl, The Golden Mean, the new Mayan Warrior, RetroMan and Sepia Lux still looked as they do in the 21:58 version.
+## How it works
 
-To run one next to the current version, use its commit id:
+The cars are modeled by Python scripts that run in Blender, so nearly every shape, dent and light is code. The page draws them with [three.js](https://threejs.org). The textures are generated by scripts, the fire comes from a 3D gas simulation, and the music is written in code and played live by the browser.
 
-```sh
-git worktree add ../old-version fc16a03
-cd ../old-version/site && python3 -m http.server 8001
-```
-
-## What's here
+The whole thing was made with [Claude](https://claude.com/claude-code), from the Blender scripts to the page.
 
 | Folder | Contents |
 | --- | --- |
 | `site/` | The page. `cars.js` holds each car's story, size, lights and driving feel. |
-| `site/models/` | The finished models. Each `.json` file holds one base64 `.glb` under the key `glb`. |
-| `source/` | Blender Python scripts that build the cars and the playa, their textures, and test scripts. |
-| `blend/` | Blender files produced by those scripts. |
-| `renders/` | Progress images. |
+| `site/models/` | The finished models. Each car's `.json` file holds one base64 `.glb` under the key `glb`. |
+| `source/` | Blender scripts, one per car, with their textures. The short-named scripts are quick tests kept as they were. |
+| `blend/` | Blender files made by those scripts. |
+| `renders/` | Pictures of the page and the models. |
+| `docs/` | [Earlier versions](docs/VERSIONS.md) of the page, and how to run them. |
 
 To get a normal `.glb` out of a model file:
 
@@ -65,6 +82,13 @@ To get a normal `.glb` out of a model file:
 python3 -c "import json,base64;open('robot-heart.glb','wb').write(base64.b64decode(json.load(open('site/models/robot-heart.json'))['glb']))"
 ```
 
-The scripts in `source/` were written for one working setup and have its folder paths in them (`~/work`, `~/site`, `~/three`, `~/v`), so adjust those before running them elsewhere.
+The scripts in `source/` have one working setup's folder paths in them (`~/work`, `~/site`, `~/three`, `~/v`), so adjust those before running them elsewhere.
 
-The BAAAHS panel shapes come from the crew's own model, used under the MIT License in `source/data/baaahs-model.LICENSE.txt`. The other models were made by looking at photos taken by other people. Those photos are not in this repository. The art cars themselves are the work of the artists credited on the page.
+## Credits
+
+- The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
+- [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
+- The Barlow and Barlow Condensed fonts, by Jeremy Tribby, are under the SIL Open Font License and load from Google Fonts.
+- The other models were made by looking at photos. The photos belong to their photographers and aren't in this repository.
+
+This is a fan project. It isn't affiliated with or endorsed by Burning Man Project or the makers of the cars.

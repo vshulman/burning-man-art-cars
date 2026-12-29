@@ -35,6 +35,7 @@ Older looks are kept in the history, one commit each. Click a commit to browse i
 | [`d2be936`](https://github.com/vshulman/burning-man-art-cars/tree/d2be93685418d19e83a787fe537f7788ad8ea88d) | 2026-12-29 22:17 | Fifteen cars that load while driving, with lighter dust; before the new Mayan Warrior's center laser |
 | [`02618be`](https://github.com/vshulman/burning-man-art-cars/tree/02618be8869d3ffb32b6cfa543887759147b1585) | 2026-12-29 22:22 | New Mayan Warrior's thick center laser, with the older Low, Medium and High fire |
 | [`ce03dce`](https://github.com/vshulman/burning-man-art-cars/tree/ce03dcefa5babe3585d1f6134441325c6e51bb47) | 2026-12-29 22:29 | Fire grades 3 to 10 with a speed test; the axolotl before it was matched to a daytime photo |
+| [`1ed1251`](https://github.com/vshulman/burning-man-art-cars/tree/1ed1251d64e5b14d5922e6df0c49f06071dac23a) | 2026-12-29 22:32 | Axolotl matched to a daytime photo; the new Mayan Warrior before it was rebuilt at its measured size |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

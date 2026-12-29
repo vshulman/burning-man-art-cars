@@ -18,6 +18,7 @@ import {CARS} from './cars.js';
 import {Puffs,Drift,Sound} from './fx.js';
 import {KickUp,DUSTS,LAY,layU} from './kickup.js';
 import {uLC,LUCY_DEFS,LUCY_GLOW,LUCY_DUST,LUCY_EMIT,lucySkin,lucyMat,lucyTick} from './lucy.js';
+import {uBA,BAA_DEFS,BAA_GLOW,BAA_DUST,BAA_EMIT,baaMat,baaTick} from './baaahs.js';
 window.__app={};const $=s=>document.querySelector(s),V3=THREE.Vector3,lerp=THREE.MathUtils.lerp,clamp=THREE.MathUtils.clamp,ss=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const touch=matchMedia('(pointer:coarse)').matches,low=touch||new URLSearchParams(location.search).has('low'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const canvas=$('#c');let R;
@@ -127,11 +128,11 @@ const GLOW={mled:`float P_=26.;vec2 g=vEU*P_,c=floor(g),f=fract(g)-.5;float fw=f
   vec2 hq=vec2(fract(c.x/1.5+t*.06)*1.5-.75,c.y-.46)*2.7;float hy=hq.y*1.15-.55*sqrt(abs(hq.x)),hd=hq.x*hq.x+hy*hy;vec3 B=mix(vec3(1.,.20,.01)*.55,vec3(1.,.03,.10)*1.8,smoothstep(1.0,.86,hd));e=mix(A,B,ph)*emissiveK*px*(1.+uBeat);`,
  disc:`float g=dot(diffuseColor.rgb,vec3(.4,.4,.2));e=mix(vec3(.9,.035,.008),vec3(1.,.28,.05),smoothstep(.05,.35,g))*emissiveK*(.05+2.6*g)*(.8+.2*sin(uTime*1.5+vEP.x*2.));`,
  mandala:`e=diffuseColor.rgb*emissiveK;`,face:`e=diffuseColor.rgb*emissiveK;`};
-Object.assign(EMIT,LUCY_EMIT);Object.assign(GLOW,LUCY_GLOW);
+Object.assign(EMIT,LUCY_EMIT,BAA_EMIT);Object.assign(GLOW,LUCY_GLOW,BAA_GLOW);
 // ¡AXOLOTL!: every plank and gill has its own lamp, the head is washed by a few big ones. uv.x says which lamp, uv.y how far from it (1 is a light strip). Four looks take turns
 const AXO=`float id=floor(vEU.x*32.),v=vEU.y,k=uTime/13.,m=smoothstep(.80,1.,fract(k)),a=mod(floor(k),4.),hd=step(19.5,id)*step(id,26.5)*step(1.8,vEP.x)*step(vEP.y,5.2),z=hd>.5?mix(1.,2.,smoothstep(-.5,.5,sin(vEP.x*1.9+vEP.y*1.3+uTime*.25))):id;vec3 c=vec3(0.);for(int i=0;i<2;i++){float q=mod(a+float(i),4.),h=.84-z*.29,s=.95;if(q>2.5){h=mix(.50,.90,hd>.5?z-1.:step(.5,fract(z*.31+.1)));}else if(q>1.5){h=.78+.07*sin(z*1.3);s=hd>.5?.75:fract(z*.37)>.45?.95:.45;}else if(q>.5){h=.94+(hd>.5?.09*(z-1.):.22*fract(z*.41));}if(abs(id-26.)<.5){h=.075;s=1.;}if(id>28.5){s=.35;}c+=mix(vec3(1.),hu(h),s)*(i==0?1.-m:m);}
   float st=step(.97,v),ao=clamp(vEC.r*1.15,0.,1.);diffuseColor.rgb*=mix(1.,.22,smoothstep(0.,.25,emissiveK));e=c*c*c*emissiveK*(mix(1.35,.22,min(1.,v))*mix(.30,1.,ao*ao)+st*2.4)*(1.+uBeat*.40);`;GLOW.axo=GLOW.axn=GLOW.axw=AXO;
-const DUST={axo:.30,axn:.2,axw:.2,...LUCY_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
+const DUST={axo:.30,axn:.2,axw:.2,...LUCY_DUST,...BAA_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
 function makeRig(g,c){const by={},seen={},r={c,root:new THREE.Group(),inv:{value:new THREE.Matrix4()},uWoof:{value:0},uKL:{value:new THREE.Vector4(0,2,0,0)},uKC:{value:new THREE.Color()},body:new THREE.Group(),wheels:{},mats:[],glows:[],beams:[],lasers:[]};g.scene.updateMatrixWorld(true);
  g.scene.traverse(o=>{by[o.name]=o;if(!o.isMesh)return;o.layers.set(1);o.castShadow=o.receiveShadow=true;let m=o.material;const nm=m.name.replace(/\.\d+$/,'');if(seen[nm]){o.material=seen[nm];if(m.userData.noCast||seen[nm].userData.noCast)o.castShadow=false;return}
   if(nm=='copper'){const ph=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(ph,m);ph.defines={STANDARD:'',PHYSICAL:''};m=ph;m.clearcoat=.32;m.clearcoatRoughness=.28;m.color.multiplyScalar(.82)}
@@ -143,6 +144,7 @@ function makeRig(g,c){const by={},seen={},r={c,root:new THREE.Group(),inv:{value
   if(nm in EMIT){if(nm=='reflect')m.emissive=new THREE.Color(1,.72,.38);else if(EMIT[nm]&&/skin|eyed|dots|pac|gho|mled|neo|ax[onw]/.test(nm)||nm=='bulb'||nm=='face'||nm=='disc'||nm=='mandala'||nm=='led')m.emissive.set(1,1,1);else{m.color.multiplyScalar(.75)}m.emissiveMap=null;r.glows.push([m,c.glow[nm]??1])}
   if(/^(wood|paint)$/.test(nm)&&c.id=='la-contessa'){m.color.multiply(new THREE.Color(.42,.36,.33));m.roughness=Math.max(m.roughness,.9)}
   if(nm=='led'){m.roughness=.5}
+  if(/^baa/.test(nm)){baaMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(/^lucy/.test(nm)){lucyMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   finish(m,nm,r);o.material=seen[nm]=m;r.mats.push(m)});
  for(const n in by)if(/^wheel_[FR][LR]\d?$/.test(n)){by[n].rotation.order='YXZ';r.wheels[n.slice(6)]=by[n]}
@@ -155,13 +157,14 @@ function makeRig(g,c){const by={},seen={},r={c,root:new THREE.Group(),inv:{value
  for(const n of c.beams){const b=new THREE.Mesh(cg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{k:{value:0}},vertexShader:'varying float vX;varying vec3 vN,vP;void main(){vX=position.x;vN=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'varying float vX;varying vec3 vN,vP;uniform float k;void main(){float e=clamp(abs(dot(vN,vP))/max(1e-5,length(vN)*length(vP)),1e-4,1.);gl_FragColor=vec4(vec3(1.,.78,.46)*k*pow(e,2.2)*pow(clamp(1.-vX,1e-4,1.),2.6)*smoothstep(0.,.02,vX),1.);}'}));b.scale.set(c.bl,c.bl*.236,c.bl*.236);b.position.copy(wp(n));b.rotation.z=-.05;b.renderOrder=4;b.layers.set(1);r.body.add(b);r.beams.push(b)}
  if(c.lasers)for(let i=0;i<44;i++){const m=new THREE.Mesh(beamGeo,beamMat(new THREE.Color(...(i<22?[.05,1,.16]:[.06,.22,1])).multiplyScalar(.5),'3.'));m.material.uniforms.uNight={value:0};m.frustumCulled=false;m.layers.set(1);m.visible=false;scene.add(m);r.lasers.push(m)}
  return r}
-function finish(m,nm,rg){const g=GLOW[nm],em=nm in EMIT,amt=DUST[nm]??(em?.08:1);const ex=s=>{Object.assign(s.uniforms,{uLC,uCarInv:rg.inv,uWoof:rg.uWoof,uKL:rg.uKL,uKC:rg.uKC,uFB,uFP,uFN,uFT,uFG,uPac0:uPac[0],uPac1:uPac[1],uPM,uG0,uG1,uDustA:uDust,uNz:gr.u.uNz,uTime:shared.uTime,uBeat});
+function finish(m,nm,rg){const g=GLOW[nm],em=nm in EMIT,amt=DUST[nm]??(em?.08:1);const ex=s=>{Object.assign(s.uniforms,{uLC,uBA,uCarInv:rg.inv,uWoof:rg.uWoof,uKL:rg.uKL,uKC:rg.uKC,uFB,uFP,uFN,uFT,uFG,uPac0:uPac[0],uPac1:uPac[1],uPM,uG0,uG1,uDustA:uDust,uNz:gr.u.uNz,uTime:shared.uTime,uBeat});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uCarInv;uniform float uWoof;varying vec3 vO,vON,vCO,vFW;varying vec2 vEU;varying vec3 vEC,vEP;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(nm=='woof'?'transformed.z-=uWoof/length(modelMatrix[2].xyz);':'')+'vFW=(modelMatrix*vec4(position,1.)).xyz;vO=(uCarInv*vec4(vFW,1.)).xyz;vCO=(uCarInv*vec4(cameraPosition,1.)).xyz;vON=mat3(uCarInv)*mat3(modelMatrix)*objectNormal;vEU=uv;vEP=vO;\n#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)\nvEC=color.rgb;\n#else\nvEC=vec3(1.);\n#endif');
   let f=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vO,vON,vCO,vFW;varying vec2 vEU;varying vec3 vEC,vEP;uniform float uDustA,uTime,uBeat,uFG;uniform sampler2D uNz,uFT;uniform vec4 uKL,uFB[${NF}],uFP[${NF}];uniform vec3 uKC;uniform int uFN;uniform vec4 uPac0,uPac1,uPM;uniform vec3 uG0,uG1;
 ${/skin|eyed|dots|ax[onw]/.test(nm)?HUE:''}
 ${nm=='skin'?SK_:''}
-${/^lucy/.test(nm)?LUCY_DEFS:''}`);
+${/^lucy/.test(nm)?LUCY_DEFS:''}
+${/^baa/.test(nm)?BAA_DEFS:''}`);
   if(nm=='lucyskin')f=lucySkin(f);
   if(nm=='sail'||nm=='skin')f=f.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{float bk=max(0.,-dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),directionalLights[0].direction));reflectedLight.directDiffuse+=directionalLights[0].color*bk*.24*material.diffuseColor*vec3(1.05,.95,.78);}\n#endif');
   if(nm=='mane'||nm=='hex')f=f.replace('#include <color_fragment>','');
@@ -251,7 +254,7 @@ const pg={sc:0,g:0,was:0,v:0,on:0,dir:0,m:.6,tr:null};
 // the rebuilt warrior's screens drift between four moods: amber, electric blue, violet and green, fire red
 const GPAL=[[[1,.34,.03],[1,.74,.30]],[[.02,.17,1],[.35,.80,1]],[[.40,.05,1],[.12,1,.55]],[[1,.06,.03],[1,.45,.10]]];
 function galaxy(){const i=CARS.findIndex(c=>c.id=='mayan-warrior-galaxyer'),r=rigs[i];if(!r)return;const t=shared.uTime.value,k=t/16,m=ss(k%1,.80,1),A=GPAL[Math.floor(k)%4],B=GPAL[(Math.floor(k)+1)%4],f=j=>[0,1,2].map(q=>lerp(A[j][q],B[j][q],m)),a=f(0),b=f(1);uG0.value.setRGB(...a);uG1.value.setRGB(...b);r.tint=a.map((x,q)=>x*.7+b[q]*.3);r.und=r.tint.map(x=>x*.22);r.uKC.value.setRGB(...r.tint);if(r==rig)for(const l of[jarA,jarB,neck,inside,cowl])l.color.setRGB(...r.tint)}
-function chase(dt){galaxy();{const i=CARS.findIndex(c=>c.id=='lucy-escargo'),r=rigs[i];if(r)lucyTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl})}const ip=CARS.findIndex(c=>c.pal=='pac'),ig=CARS.findIndex(c=>c.pal=='gho');if(ip<0||(!rigs[ip]&&!rigs[ig]))return;const t=shared.uTime.value,on=(keys.fire||inp.fire)&&document.activeElement?.type!='range',me=rig&&rig.c.pal;
+function chase(dt){galaxy();{const i=CARS.findIndex(c=>c.id=='baaahs'),r=rigs[i];if(r)baaTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl},{scene,cam,night:L.night,lights:state.lights,speed:S.v,wind:state.wind,gl:GL_,calm})}{const i=CARS.findIndex(c=>c.id=='lucy-escargo'),r=rigs[i];if(r)lucyTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl})}const ip=CARS.findIndex(c=>c.pal=='pac'),ig=CARS.findIndex(c=>c.pal=='gho');if(ip<0||(!rigs[ip]&&!rigs[ig]))return;const t=shared.uTime.value,on=(keys.fire||inp.fire)&&document.activeElement?.type!='range',me=rig&&rig.c.pal;
  if(me=='pac'&&on)pg.sc=9;if(me=='gho'&&on&&!pg.was)pg.g=(pg.g+1)%4;pg.was=on;pg.sc=Math.max(0,pg.sc-dt);const k=Math.floor(t/9)%8,a=.5+.5*Math.sin(t*(me=='pac'&&(state.mode=='drive'&&Math.abs(S.v)>1||pg.sc>0)?9:2.2)),P=PCOL[k],flash=pg.sc>0&&pg.sc<2.5&&Math.sin(t*16)>0,G=pg.sc>0?(flash?[.8,.85,1]:[.02,.05,1]):GCOL[pg.g];
  uPac[0].value.set(...P,1);uPac[1].value.set(...G,1);uPM.value.set(PMOD[k],calm?.55:.06+.78*a,pg.sc>0?1:0,flash?1:0);
  for(const[i,c]of[[ip,P],[ig,G]])if(rigs[i]){const r=rigs[i];r.und=c.map(x=>x*.32);r.uKC.value.setRGB(...c);r.tint=c;if(r==rig&&L.night>.01)for(const l of[jarA,jarB])l.color.setRGB(...c)}

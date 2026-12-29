@@ -7,13 +7,13 @@ const TAU=Math.PI*2;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2
 export const at=(clock,r)=>{const a=clock/12*TAU;return new THREE.Vector3(Math.sin(a)*r,0,-Math.cos(a)*r)}; // 12:00 is -z
 const hues=['#ff2d6f','#ff7a1a','#ffc23a','#27e0a0','#19b8ff','#7a4dff','#ff3df0','#fff0d0'].map(c=>new THREE.Color(c));
 export function ground(texC,texN,noise){
- for(const t of[texC,texN,noise]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=12}texC.colorSpace=THREE.SRGBColorSpace;
- const u={uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector3(-.35,1.55,.52))},uTrk:{value:null},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uWind:shared.uWind,uGL:{value:null},uGC:{value:new THREE.Vector4(0,0,1/150,1)},uMir:{value:null},uMirM:{value:new THREE.Matrix4()},uMirK:{value:0}};
+ for(const t of[texC,texN,noise]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=t==noise?2:8}texC.colorSpace=THREE.SRGBColorSpace;
+ const u={uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector3(-.35,1.55,.52))},uTrk:{value:null},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uWind:shared.uWind,uGL:{value:null},uGC:{value:new THREE.Vector4(0,0,1/150,1)},uMir:{value:null},uMirM:{value:new THREE.Matrix4()},uMirK:{value:0},uMirL:{value:0},uLn:{value:NL}};
  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,metalness:0});
  let ex=s=>{Object.assign(s.uniforms,u,{uNight:shared.uNight,uSunDir:shared.uSunDir});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec3 uBox[${NC}];uniform float uNight,uMirK,uWet;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;float gTrk;vec2 gRut;`)
+varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec3 uBox[${NC}];uniform float uNight,uMirK,uMirL,uWet;uniform int uLn;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;float gTrk;vec2 gRut;`)
   .replace('#include <map_fragment>',`
  vec2 p=vW.xz;float dist=length(vFogDir);
  float n1=texture2D(uNz,p*.0043).r,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
@@ -32,7 +32,7 @@ varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform vec3
   .replace('#include <aomap_fragment>',`
  float k=1.-.82*occ;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*.6;reflectedLight.directDiffuse*=1.-.25*occ;
  vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
- for(int i=0;i<${NL};i++){vec3 L=uLp[i].xyz-vW;float d2=dot(L,L);float r=uLp[i].w;float w=clamp(1.-d2*d2/(r*r*r*r),0.,1.);vec3 l=L*inversesqrt(d2);float nl=max(dot(wn,l),0.);reflectedLight.directDiffuse+=diffuseColor.rgb*uLc[i]*(nl*w*w/(d2+1.));
+ for(int i=0;i<uLn;i++){vec3 L=uLp[i].xyz-vW;float d2=dot(L,L);float r=uLp[i].w;if(d2>=r*r)continue;float w=clamp(1.-d2*d2/(r*r*r*r),0.,1.);vec3 l=L*inversesqrt(d2);float nl=max(dot(wn,l),0.);reflectedLight.directDiffuse+=diffuseColor.rgb*uLc[i]*(nl*w*w/(d2+1.));
   vec3 hv=normalize(l+normalize(-vFogDir));reflectedLight.directSpecular+=uLc[i]*(pow(max(dot(wn,hv),0.),28.)*w*w/(d2+3.)*.10);}
  reflectedLight.directDiffuse+=diffuseColor.rgb*under;
  {vec2 q=(p-uGC.xy)*uGC.z;float e=1.-smoothstep(.36,.5,max(abs(q.x),abs(q.y)));vec3 g=texture2D(uGL,q+.5).rgb;
@@ -40,7 +40,7 @@ varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform vec3
   reflectedLight.directDiffuse+=diffuseColor.rgb*g*e*uGC.w*(.82+.5*(n2-.4)+.9*(wn.x+wn.z)*.5);}
  // sheen: the lit cars and beams smeared down the ground, stronger towards grazing angles
  if(uMirK>.001){vec3 vd=normalize(-vFogDir);float fr=pow(1.-clamp(vd.y,0.,1.),4.);vec4 mp=uMirM*vec4(vW,1.);vec2 q=mp.xy/mp.w;vec3 c=vec3(0.);float W=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  for(int i=0;i<7;i++){float o=(float(i)+j)/7.;vec2 d=vec2(wn.x*.05+(fract(o*4.7+j)-.5)*.035,o*.34*(.35+fr)+wn.z*.03);float k=exp(-o*2.4);c+=min(textureLod(uMir,q+d,3.2+o*1.8).rgb,vec3(14.))*k;W+=k;}
+  for(int i=0;i<7;i++){float o=(float(i)+j)/7.;vec2 d=vec2(wn.x*.05+(fract(o*4.7+j)-.5)*.035,o*.34*(.35+fr)+wn.z*.03);float k=exp(-o*2.4);c+=min(textureLod(uMir,q+d,3.2+o*1.8-uMirL).rgb,vec3(14.))*k;W+=k;}
   reflectedLight.directSpecular+=c/W*uMirK*(.012+.20*fr)*(.75+.5*n2);}
  reflectedLight.directDiffuse*=woc;reflectedLight.indirectDiffuse*=woc;`)};{const o=ex;ex=s=>{o(s);wetGround(s)}}ex.key='ground';haze(m,ex);
  const g=new THREE.CircleGeometry(15000,96);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.receiveShadow=true;return{mesh:o,u};
@@ -63,13 +63,15 @@ const Y_=new THREE.Vector3(),bx=new THREE.Vector3(),bz=new THREE.Vector3(),bM=ne
 // turn a flat beam to face the camera
 export function aim(m,d,pos,cam,w,l){bz.subVectors(cam,pos);bx.crossVectors(d,bz).normalize();bz.crossVectors(bx,d);bM.makeBasis(bx,d,bz);m.quaternion.setFromRotationMatrix(bM);m.position.copy(pos);m.scale.set(w,l,1)}
 export function build(gltf,low){
- const G=new THREE.Group(),lights=[],solid=[],mats={},em=[];gltf.scene.updateMatrixWorld(true);
+ const casters=[],G=new THREE.Group(),lights=[],solid=[],mats={},em=[];gltf.scene.updateMatrixWorld(true);
  const fix=m=>{if(mats[m.name])return mats[m.name];m.vertexColors=!/neon|light/.test(m.name);if(m.map)m.map.anisotropy=4;if(/neon|light/.test(m.name)){m.emissive.set(m.name=='neon'?0xffffff:0xffb066);m.color.set(.5,.5,.5);em.push(m);m.vertexColors=false;
    const ex=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vIC;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING_COLOR\nvIC=instanceColor;\n#else\nvIC=vec3(1.);\n#endif');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vIC;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vIC;')};ex.key='em';haze(m,ex)}else haze(m);if(m.name=='canvas'||m.name=='cloth')m.side=THREE.DoubleSide;return mats[m.name]=m};
  const inst=(name,list,sectors=1)=>{const root=gltf.scene.getObjectByName(name);const inv=root.matrixWorld.clone().invert();const S=Array.from({length:sectors},()=>[]);for(const e of list)S[Math.floor(((Math.atan2(e.p.z,e.p.x)/TAU+1)%1)*sectors)].push(e);
   root.traverse(o=>{if(!o.isMesh)return;const L=inv.clone().multiply(o.matrixWorld),m=fix(o.material);for(const s of S){if(!s.length)continue;const im=new THREE.InstancedMesh(o.geometry,m,s.length);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
    s.forEach((e,i)=>{q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP,e.r||0);M.compose(e.p,q,sc.setScalar(e.s||1)).multiply(L);im.setMatrixAt(i,M);const c=m.name=='neon'?(e.c||hues[0]):m.name=='cloth'?(e.k||hues[7]):null;if(c)im.setColorAt(i,c);else if(m.name=='light')im.setColorAt(i,hues[7])});
-   im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;G.add(im)}})};
+   im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;G.add(im);o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(L);casters.push({im,h:bb.max.y*1.25,r:Math.hypot(Math.max(-bb.min.x,bb.max.x),Math.max(-bb.min.z,bb.max.z))*1.25,p:s.map(e=>[e.p.x,e.p.z])})}})};
+ // only things whose shadow can land near the cars are drawn into the shadow maps. d: direction to the sun or moon
+ const cast=(x,z,d,h)=>{const l=Math.hypot(d.x,d.z)||1,sx=d.x/l,sz=d.z/l,tn=Math.max(.002,d.y/l),R=h*1.45;for(const c of casters)c.im.castShadow=c.p.some(q=>{const a=q[0]-x,b=q[1]-z,u=a*sx+b*sz,v=Math.abs(b*sx-a*sz);return a*a+b*b<(30+c.r)**2||v<R+c.r&&u>-R-c.r&&u<270+c.r&&(u-R-c.r)*tn<c.h})};
  const pick=()=>hues[Math.floor(rnd()*hues.length)],cloth=()=>new THREE.Color().setHSL(rnd(),.15+rnd()*.5,.25+rnd()*.35);
  inst('man',[{p:new THREE.Vector3(),r:0,c:new THREE.Color('#2f7bff')}]);solid.push([0,0,7.6]);lights.push([0,9,0,60,new THREE.Color(.45,.7,1.6),120],[0,5,3.4,24,new THREE.Color(1.5,.85,.35),60]);
  const T=at(12,430);inst('temple',[{p:T}]);solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
@@ -107,5 +109,5 @@ export function build(gltf,low){
  const Y=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),x=new THREE.Vector3(),z=new THREE.Vector3(),M=new THREE.Matrix4();
  const update=(t,cam,night)=>{for(const m of beams){m.visible=night>.02;if(!m.visible)continue;const{s,k,i,w,l}=m.userData;const a=s?t*.07*(i%2?1:-1)+i*2:Math.atan2(-m.position.z,-m.position.x)+Math.sin(t*.4+i*2.1)*.9+(k-1.5)*.13*Math.sin(t*.9+i);const e=s?1.15+.15*Math.sin(t*.11+i):.10+.09*Math.sin(t*.7+i+k*.5);d.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));z.subVectors(cam,m.position);x.crossVectors(d,z).normalize();z.crossVectors(x,d);M.makeBasis(x,d,z);m.quaternion.setFromRotationMatrix(M);m.scale.set(s?w:w*(1+cam.distanceTo(m.position)*.0012),l,1)}
   for(const m of em)m.emissiveIntensity=(m.name=='neon'?3.4:4.2)*night;};
- return{group:G,lights,solid,update,points:pt.material.uniforms.uPx};
+ return{group:G,lights,solid,update,cast,points:pt.material.uniforms.uPx};
 }

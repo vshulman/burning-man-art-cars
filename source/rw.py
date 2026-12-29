@@ -1,0 +1,3 @@
+import sys
+from shot import run
+run([('r0',"(()=>{const A=__app;A.set(%s);for(let i=0;i<6;i++)A.tick(.04);return [Object.keys(A.rigs).length,A.R.info.render.triangles]})()"%sys.argv[1]),('r1',"(async()=>{const A=__app;for(let i=0;i<40&&Object.keys(A.rigs).length<6;i++){await new Promise(r=>setTimeout(r,1000))}const o=[];for(let i=0;i<80;i++){A.quick=1;A.tick(.05)}A.quick=0;for(let i=0;i<3;i++)A.tick(.03);for(const n of[0,0,0]){document.querySelectorAll('#pr button')[0].click();A.tick(.01);A.R.info.reset();A.tick(.01);o.push([document.querySelectorAll('#pr b')[0].textContent,A.R.info.render.triangles,A.R.info.render.calls])}return [Object.keys(A.rigs).length,o]})()")],1600,760,q='?still#robot-heart')

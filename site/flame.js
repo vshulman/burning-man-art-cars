@@ -1,54 +1,66 @@
-// Propane flames as real volumes. One gas jet was simulated in 3D (source/fire3d/jet.py) and stored as 96 little blocks of heat, 48 x 48 x 104
-// cells each: 40 frames of lighting up, then 56 that loop. Every flame on screen marches through those blocks, so it has a front, a back and
+// Propane flames as real volumes. One gas jet was simulated in 3D (source/fire3d/jet.py) and stored as 80 little blocks of heat, 64 x 64 x 160
+// cells each: 40 frames of lighting up, then 40 that loop. Every flame on screen marches through those blocks, so it has a front, a back and
 // an inside. They are drawn small, after the scene, with the scene's depth: arms and heads cut into the fire instead of hiding or showing it whole.
 import * as THREE from 'three';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';import {shared} from './sky.js';
-export const FIRE_LAYER=2,NS=96,H=4.9,W=2.25;const X=48,Y=104,COLS=12,ROWS=8,LOOP=40,FPS=30,Y0=.11;
+export const FIRE_LAYER=2,NS=80,H=5.183,W=2.17;const COLS=10,ROWS=8,LOOP=40,FPS=30,Y0=.11;
 const VERT=`attribute vec4 ia,ib,ic;varying vec3 vP;varying vec4 vA,vB,vC;
-void main(){vA=ia;vB=ib;vC=ic;float y=position.y*ib.w,pad=.13*length(ic.xy)*${H};float r=min(${(W/2).toFixed(2)},.22+y*.62)+pad;vec3 p=vec3(position.x*r,y-${Y0},position.z*r);p.xz+=ic.xy*max(0.,p.y);vP=ia.xyz+p*ia.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN;uniform sampler2D uD;uniform mat4 uIV;uniform vec2 uRes;uniform float uUseD,uSt,uTime,uNight,uGain;varying vec3 vP;varying vec4 vA,vB,vC;
+void main(){vA=ia;vB=ib;vC=ic;float y=position.y*ib.w,pad=.13*length(ic.xy)*${H};float r=min(${(W/2).toFixed(2)},.16+y*.46)+pad;vec3 p=vec3(position.x*r,y-${Y0},position.z*r);p.xz+=ic.xy*max(0.,p.y);vP=ia.xyz+p*ia.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN,uO;uniform sampler2D uD;uniform mat4 uIV;uniform vec2 uRes;uniform float uFr,uUseD,uSt,uTime,uNight,uGain;varying vec3 vP;varying vec4 vA,vB,vC;
+const mat3 TW=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
 // a: base xyz, scale. b: frame, seconds since the valve shut (-1 while open), seed, height. c: lean xz, turn cos sin
-float cell(float f,vec3 u){f=floor(f+.5);u.xy=clamp(u.xy,vec2(${(.6/X).toFixed(5)}),vec2(${(1-.6/X).toFixed(5)}));return texture(uV,vec3((vec2(mod(f,${COLS}.),floor(f/${COLS}.))+u.xy)/vec2(${COLS}.,${ROWS}.),u.z)).r;}
+float cell(float f,vec3 u){f=floor(f+.5);u.xy=clamp(u.xy,vec2(VX),vec2(1.-VX));return texture(uV,vec3((vec2(mod(f,${COLS}.),floor(f/${COLS}.))+u.xy)/vec2(${COLS}.,${ROWS}.),u.z)).r;}
 void main(){vec3 ro=(cameraPosition-vA.xyz)/vA.w,rd=normalize(vP-cameraPosition);vec2 ln=vC.xy;float top=vB.w-${Y0};
  // straighten the lean, then clip the ray to a box that widens upwards like the flame does
  ro.xz-=ln*ro.y;rd.xz-=ln*rd.y;float k_=length(rd);float pad=.13*length(ln)*${H};float t0=0.,t1=1e4;
- vec4 pl[7];pl[0]=vec4(0,1,0,-top);pl[1]=vec4(0,-1,0,-${Y0});float a=.22+pad+.62*${Y0};pl[2]=vec4(1,-.62,0,-a);pl[3]=vec4(-1,-.62,0,-a);pl[4]=vec4(0,-.62,1,-a);pl[5]=vec4(0,-.62,-1,-a);
+ vec4 pl[7];pl[0]=vec4(0,1,0,-top);pl[1]=vec4(0,-1,0,-${Y0});float a=.16+pad+.46*${Y0};pl[2]=vec4(1,-.46,0,-a);pl[3]=vec4(-1,-.46,0,-a);pl[4]=vec4(0,-.46,1,-a);pl[5]=vec4(0,-.46,-1,-a);
  for(int i=0;i<6;i++){float d=dot(pl[i].xyz,rd),n=-(dot(pl[i].xyz,ro)+pl[i].w);if(abs(d)<1e-5){if(n<0.)discard;}else if(d>0.)t1=min(t1,n/d);else t0=max(t0,n/d);}
  {vec2 iv=1./(rd.xz+vec2(1e-6)),m=(-vec2(${(W/2).toFixed(2)}+pad)-ro.xz)*iv,n=(vec2(${(W/2).toFixed(2)}+pad)-ro.xz)*iv,lo=min(m,n),hi=max(m,n);t0=max(t0,max(lo.x,lo.y));t1=min(t1,min(hi.x,hi.y));}
  if(uUseD>.5){vec2 s=gl_FragCoord.xy/uRes;float z=texture(uD,s).r;vec4 q=uIV*vec4(s*2.-1.,z*2.-1.,1.);t1=min(t1,distance(q.xyz/q.w,cameraPosition)/vA.w);}
  if(t1<=t0)discard;
- float ds=max((t1-t0)/uSt,.05),fr=vB.x,f0=floor(fr),k=fr-f0,f1=f0+1.;if(f1>${NS-1}.)f1=${LOOP}.;
- ivec2 g=ivec2(gl_FragCoord.xy)&1;float j=(float(g.x*2+(g.x^g.y))+.5)*.25;
+ float ds=1.6/uSt/k_,fr=vB.x,f0=floor(fr),k=fr-f0,f1=f0+1.;if(f1>${NS-1}.)f1=${LOOP}.;
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));
  float off=vB.y,cut=off<0.?-9.:off*6.2-.3,tr=1.;vec3 col=vec3(0.);
- for(float t=t0+ds*j;t<t1;t+=ds){vec3 p=ro+rd*t;float y=p.y+${Y0},yn=y/${H};p.xz-=ln*(p.y*p.y/${H}-p.y);vec3 q=vec3(p.x*vC.z-p.z*vC.w,p.x*vC.w+p.z*vC.z,y);
+ float t=t0+ds*j;for(int i=0;i<96;i++){if(t>=t1)break;float t_=t;t+=ds;vec3 p=ro+rd*t_;float y=p.y+${Y0},yn=y/${H};p.xz-=ln*(p.y*p.y/${H}-p.y);vec3 q=vec3(p.x*vC.z-p.z*vC.w,p.x*vC.w+p.z*vC.z,y);
+  // a rough map says where a frame has any fire near, and the ray strides over the rest
+  {vec3 c=vec3(clamp(q.xy/${W}+.5,.01,.99),clamp(q.z/${H},.01,.99));if(texture(uO,vec3((vec2(mod(f0,${COLS}.),floor(f0/${COLS}.))+c.xy)/vec2(${COLS}.,${ROWS}.),c.z)).r<.5){t+=max(0.,.24/k_-ds);continue;}}
+  // curls finer than a cell come from noise that rises with the gas. It also bends the lookup below, so the edges of the cells never line up
+  vec3 nq=vec3(q.xy,(y-uTime*4.8/sqrt(vA.w))*.62)*.72+vB.z;nq=TW*nq;vec4 n=texture(uN,nq);
+  vec3 wq=q+(n.rgb-.5)*vec3(.17,.17,.13)*smoothstep(.1,.6,y);
   // follow the gas between two frames instead of fading one into the other
-  float v=mix(3.8,6.2,min(1.,y*.7))/${FPS}.;vec3 u=vec3(q.xy/${W}+.5,0.);float h=mix(cell(f0,vec3(u.xy,(y-v*k)/${H})),cell(f1,vec3(u.xy,(y+v*(1.-k))/${H})),k);
-  // the stem right above the burner is thinner than a block can hold
-  float yb=y-.10,stem=(1.-smoothstep(.03,.055+.16*yb,length(q.xy)))*smoothstep(0.,.03,yb)*(1.-smoothstep(.25,.75,yb))*step(y,vB.w);h=max(h,stem*.34);if(h<.03)continue;
-  // finer curls than the blocks can hold, carried upwards by the same gas
-  vec3 nq=vec3(q.xy,(y-uTime*6./sqrt(vA.w))*.62)*.72+vB.z;vec4 n=texture(uN,nq),n2=texture(uN,nq*2.7+.37);float nn=(n.g-.5)*.55+(n2.g-.5)*.85;
-  h+=nn*(.15+.17*yn)*smoothstep(.02,.18,h);if(off>=0.)h-=off*.20+(1.-smoothstep(cut-.35,cut+.35,y+nn*.8))*.9;
+  float v=(4.1+1.3*yn+4.*exp(-y*3.))/${FPS}.;vec2 u=wq.xy/${W}+.5;float h=cell(f0,vec3(u,(wq.z-v*k)/${H}));if(h<.004&&y>.75)continue;h=mix(h,cell(f1,vec3(u,(wq.z+v*(1.-k))/${H})),k);
+  // the stem right above the burner is thinner than a cell
+  float yb=y-.10,stem=(1.-smoothstep(.03,.055+.16*yb,length(q.xy)))*smoothstep(0.,.03,yb)*(1.-smoothstep(.25,.75,yb))*step(y,vB.w);h=max(h,stem*.34);if(h<.05)continue;
+  vec4 n2=texture(uN,TW*nq*2.3+.37);float nn=(n.b-.5)*.6+(n2.r-.5)*1.0;h+=nn*(.10+.10*yn)*smoothstep(.02,.18,h);if(off>=0.)h-=off*.20+(1.-smoothstep(cut-.35,cut+.35,y+nn*.8))*.9;
   float e=smoothstep(.15,.22,h);if(e<=0.)continue;
-  float hot=smoothstep(.17,.56,h),root=1.-smoothstep(.14,.46,y+nn*.5);
+  float hot=smoothstep(.16,.50,h),root=1.-smoothstep(.14,.46,y+nn*.5);
   float a_=1.-exp(-e*mix(2.2,5.2,hot)*mix(1.,.45,root)*ds*k_*1.);
-  vec3 c=mix(vec3(1.,.13,.012),mix(vec3(1.,.27,.035),vec3(1.,.50,.15),smoothstep(.45,1.,hot)),smoothstep(0.,.45,hot))*(.22+6.6*hot*hot);
+  vec3 c=mix(vec3(1.,.13,.012),mix(vec3(1.,.27,.035),vec3(1.,.50,.15),smoothstep(.45,1.,hot)),smoothstep(0.,.45,hot))*(.22+6.2*hot*hot);
   c=mix(c,vec3(.05,.22,1.)*(.9+.6*uNight),root*.8);
-  col+=tr*a_*c;tr*=1.-a_;if(tr<.03)break;}
+  col+=tr*a_*c;tr*=1.-a_;if(tr<.05)break;}
  float al=1.-tr;if(al<.004)discard;gl_FragColor=vec4(col*uGain,al);}`;
+// three independent channels of smooth turbulence that tiles. Gradient noise, because the page's cloud noise shows its square grid when a flame is seen side on
+function curls(N=48){const g=new Float32Array(768);for(let i=0;i<256;i++){const z=Math.random()*2-1,a=Math.random()*6.283,q=Math.sqrt(1-z*z);g.set([q*Math.cos(a),q*Math.sin(a),z],i*3)}const P=Uint8Array.from({length:256},(_,i)=>i);for(let i=255;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+ const f=t=>t*t*t*(t*(t*6-15)+10),n=(x,y,z,m,o)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;const u=f(x),v=f(y),w=f(z);let s=0;for(let k=0;k<8;k++){const a=k&1,b=k>>1&1,c=k>>2,h=P[(P[(P[(X+a)%m+o]+(Y+b)%m)&255]+(Z+c)%m)&255]*3;s+=(a?u:1-u)*(b?v:1-v)*(c?w:1-w)*(g[h]*(x-a)+g[h+1]*(y-b)+g[h+2]*(z-c))}return s};
+ const d=new Uint8Array(N*N*N*4);let i=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){for(let c=0;c<3;c++)d[i++]=Math.max(0,Math.min(255,127.5+255*(.95*n(x/N*5,y/N*5,z/N*5,5,c*50)+.6*n(x/N*11,y/N*11,z/N*11,11,c*50+20))));d[i++]=255}
+ const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 export class Flames{
- constructor(R,low,noise){this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.4:.5;
+ constructor(R,low,noise){this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.5:.8;this.floor=low?400:600;this.thin=.67;
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.BoxGeometry(2,1,2,1,3,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;
   const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');g.instanceCount=0;this.g=g;
-  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
-   uniforms:{uV:{value:null},uN:{value:noise},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
+  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01'},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
+   uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(low?32:48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
   this.sheet=new THREE.DataTexture(new Uint8Array(4),1,1);this.pass=new FirePass(this)}
  async load(url){const j=await(await fetch(url)).json(),b=atob(j.z),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);
-  const d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const X=j.x,Y=j.y;this.m.defines.VX=(.6/X).toFixed(5);this.m.needsUpdate=true;const d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   // blocks go side by side in one volume; the same loop adds up a flat view of each frame, for the reflections in the cars
   const w=X*COLS,h=X*ROWS,v=new Uint8Array(w*h*Y),s=new Float32Array(w*Y*ROWS);let i=0;
   for(let f=0;f<NS;f++){const cx=(f%COLS)*X,cy=Math.floor(f/COLS);for(let z=0;z<Y;z++)for(let y=0;y<X;y++){const o=(z*h+cy*X+y)*w+cx,p=(cy*Y+z)*w+cx;v.set(d.subarray(i,i+X),o);for(let x=0;x<X;x++){const e=d[i+x];if(e>40)s[p+x]+=e-40}i+=X}if(f%16==15)await new Promise(r=>setTimeout(r))}
   const t=new THREE.Data3DTexture(v,w,h,Y);t.format=THREE.RedFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;this.m.uniforms.uV.value=t;
-  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++)c[q]=255*Math.sqrt(Math.min(1,s[q]/1100));const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;
+  const oz=Math.ceil(Y/8),ox=8,B=X/ox,oc=new Uint8Array(NS*oz*ox*ox);i=0;for(let f=0;f<NS;f++)for(let z=0;z<Y;z++)for(let y=0;y<X;y++)for(let x=0;x<X;x++,i++)if(d[i]>8)oc[((f*oz+Math.floor(z/Y*oz))*ox+Math.floor(y/B))*ox+Math.floor(x/B)]=1;
+  const ow=ox*COLS,oh=ox*ROWS,om=new Uint8Array(ow*oh*oz);for(let f=0;f<NS;f++){const f2=f+1<NS?f+1:LOOP;for(let z=0;z<oz;z++)for(let y=0;y<ox;y++)for(let x=0;x<ox;x++){let v=z<4&&Math.abs(x-3.5)<1&&Math.abs(y-3.5)<1?1:0;for(const g of[f,f2])for(let a=-1;a<2&&!v;a++)for(let b=-1;b<2&&!v;b++)for(let c=-1;c<2&&!v;c++){const X_=x+c,Y_=y+b,Z=z+a;if(X_>=0&&Y_>=0&&Z>=0&&X_<ox&&Y_<ox&&Z<oz)v=oc[((g*oz+Z)*ox+Y_)*ox+X_]}om[(z*oh+Math.floor(f/COLS)*ox+y)*ow+(f%COLS)*ox+x]=v*255}}
+  const O=new THREE.Data3DTexture(om,ow,oh,oz);O.format=THREE.RedFormat;O.minFilter=O.magFilter=THREE.NearestFilter;O.unpackAlignment=1;O.needsUpdate=true;this.m.uniforms.uO.value=O;
+  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++)c[q]=255*Math.sqrt(Math.min(1,s[q]/(23*X)));const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;
   this.top=j.top;this.L=j.lum;this.ready=true;return this}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
  hold(id,o){let p=this.held[id];if(!p||p.off>=0){const r=Math.random()*6.283;p=this.held[id]={a:0,off:-1,seed:Math.random()*7,c:Math.cos(r),q:Math.sin(r),lx:o.tx,lz:o.tz,sp:.92+Math.random()*.16,sz:.88+Math.random()*.24};this.list.push(p);if(this.list.length>this.n)this.list.shift()}
@@ -65,15 +77,30 @@ export class Flames{
  lights(pos,par,max){const F=this.list.filter(p=>p.l>.01).sort((a,b)=>b.l-a.l);let n=0;for(;n<max&&n<F.length&&this.ready;n++){const p=F[n];pos[n].set(p.x,p.y,p.z,p.s);par[n].set(p.f,p.l,p.h,p.off)}return n}
 }
 class FirePass extends Pass{
- constructor(F){super();this.F=F;this.needsSwap=true;this.enabled=false;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});this.w=this.h=4;this.cc=new THREE.Color();
-  this.q=new FullScreenQuad(new THREE.ShaderMaterial({toneMapped:false,depthTest:false,depthWrite:false,uniforms:{a:{value:null},f:{value:this.rt.texture},uT:shared.uTime,px:{value:new THREE.Vector2()}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   // a four-tap average hides the marching pattern; hot air above and around a flame bends what is behind it
-   fragmentShader:`varying vec2 v;uniform sampler2D a,f;uniform vec2 px;uniform float uT;void main(){vec2 o=px*.5;vec4 c=.25*(texture2D(f,v+vec2(o.x,o.y))+texture2D(f,v+vec2(-o.x,o.y))+texture2D(f,v+vec2(o.x,-o.y))+texture2D(f,v-o));vec4 b=texture2D(a,v);gl_FragColor=vec4(b.rgb*(1.-c.a)+c.rgb,b.a);}`}))}
- setSize(w,h){this.w=w;this.h=h;const s=this.F.scale;this.rt.setSize(Math.max(2,Math.round(w*s)),Math.max(2,Math.round(h*s)))}
- dispose(){this.rt.dispose();this.q.dispose()}
+ constructor(F){super();this.F=F;this.needsSwap=true;this.enabled=false;const T=()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});this.rt=T();this.hist=[T(),T()];this.w=this.h=4;this.cc=new THREE.Color();this.vp=new THREE.Matrix4();this.inv=new THREE.Matrix4();this.d=new THREE.Vector3();this.last=-9;this.fr=0;
+  const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',S=(u,f)=>new FullScreenQuad(new THREE.ShaderMaterial({toneMapped:false,depthTest:false,depthWrite:false,uniforms:u,vertexShader:V,fragmentShader:f}));
+  // each frame marches only a few steps, from a different start; this adds it to what the last frames saw, moved along with the camera and the rising gas
+  this.t=S({f:{value:this.rt.texture},p:{value:null},px:{value:new THREE.Vector2()},uK:{value:0},uIV:{value:new THREE.Matrix4()},uPV:{value:new THREE.Matrix4()},uC:{value:new THREE.Vector4()},uD:{value:new THREE.Vector3()},uUp:{value:0},uJ:{value:new THREE.Vector2()}},
+   `varying vec2 v;uniform sampler2D f,p;uniform vec2 px,uJ;uniform float uK,uUp;uniform mat4 uIV,uPV;uniform vec4 uC;uniform vec3 uD;vec4 g(vec4 c){return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),c.a);}
+    void main(){vec4 c=vec4(0.),c2=vec4(0.);float W=0.;vec2 tp=(v+uJ)/px-.5,b0=floor(tp+.5);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 q=b0+vec2(x,y),d=q-tp;vec4 a=g(texture2D(f,(q+.5)*px));float w=exp(-1.1*dot(d,d));c+=a*w;c2+=a*a*w;W+=w;}
+     // what the old picture may say is limited by the spread of the rays around here. Weighted by distance, or the coarser grid of rays prints through as rows of dots
+     c/=W;vec4 sd=sqrt(max(vec4(0.),c2/W-c*c))*1.3+.002,cur=c,o=c;
+     if(uK>0.){vec4 q=uIV*vec4(v*2.-1.,.5,1.);vec3 r=normalize(q.xyz/q.w-cameraPosition);float k=uC.w/max(.05,dot(r,uD));vec4 s=uPV*vec4(cameraPosition+r*k-vec3(0.,uUp,0.),1.);vec2 b=s.xy/s.w*.5+.5;if(b==clamp(b,0.,1.)){vec4 h=g(texture2D(p,b))-c,z=abs(h)/sd;o=mix(cur,max(vec4(0.),c+h/max(1.,max(max(z.r,z.g),max(z.b,z.a)))),uK);}}
+     gl_FragColor=vec4(o.rgb/max(.004,1.-max(o.r,max(o.g,o.b))),o.a);}`);
+  this.q=S({a:{value:null},f:{value:null}},'varying vec2 v;uniform sampler2D a,f;void main(){vec4 c=texture2D(f,v),b=texture2D(a,v);gl_FragColor=vec4(b.rgb*(1.-c.a)+c.rgb,b.a);}')}
+ // the fire keeps a floor under its own resolution, so it stays sharp when the page lowers everything else to keep up
+ setSize(w,h){this.w=w;this.h=h;const F=this.F,s=Math.min(1,Math.max(F.scale,F.floor/Math.max(1,h))),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
+ dispose(){for(const t of[this.rt,...this.hist])t.dispose();this.q.dispose();this.t.dispose()}
  bind(scene,cam){this.scene=scene;this.cam=cam;return this}
- render(R,wb,rb){const F=this.F,u=F.m.uniforms,cam=this.cam,al=R.getClearAlpha(),m=cam.layers.mask,sh=R.shadowMap.autoUpdate,bg=this.scene.background;R.getClearColor(this.cc);
-  u.uD.value=rb.depthTexture;u.uUseD.value=rb.depthTexture?1:0;u.uRes.value.set(this.rt.width,this.rt.height);u.uIV.value.copy(cam.projectionMatrixInverse).premultiply(cam.matrixWorld);R.setRenderTarget(this.rt);R.setClearColor(0,0);R.clear();R.shadowMap.autoUpdate=false;cam.layers.set(FIRE_LAYER);
-  if(!this.S){this.S=new THREE.Scene();}const par=F.mesh.parent;this.S.add(F.mesh);R.render(this.S,cam);par?.add(F.mesh);cam.layers.mask=m;R.shadowMap.autoUpdate=sh;R.setClearColor(this.cc,al);u.uUseD.value=0;u.uD.value=null;
-  const q=this.q.material.uniforms;q.a.value=rb.texture;q.px.value.set(1/this.rt.width,1/this.rt.height);R.setRenderTarget(this.renderToScreen?null:wb);this.q.render(R)}
+ // the part of the picture the flames cover, so the rest costs nothing
+ crop(cam,T){const w=T.width,h=T.height,p=this.b||(this.b=new THREE.Vector4()),m=this.vm||(this.vm=new THREE.Matrix4());m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);let x0=1,x1=-1,y0=1,y1=-1;for(const f of this.F.list){const r=1.15*f.s;for(let i=0;i<8;i++){const t=i>3?f.h*H*f.s:-.15*f.s,l=i>3?f.h*H*f.s:0;p.set(f.x+(i&1?r:-r)+f.lx*l,f.y+t,f.z+(i&2?r:-r)+f.lz*l,1).applyMatrix4(m);if(p.w<.2)return[0,0,w,h];const x=p.x/p.w,y=p.y/p.w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  const a=Math.max(0,Math.floor((x0*.5+.5)*w)-4),b=Math.max(0,Math.floor((y0*.5+.5)*h)-4),c=Math.min(w,Math.ceil((x1*.5+.5)*w)+4),d=Math.min(h,Math.ceil((y1*.5+.5)*h)+4);return[a,b,Math.max(1,c-a),Math.max(1,d-b)]}
+ render(R,wb,rb){const F=this.F,u=F.m.uniforms,cam=this.cam,al=R.getClearAlpha(),m=cam.layers.mask,sh=R.shadowMap.autoUpdate,now=shared.uTime.value;R.getClearColor(this.cc);
+  // fewer rays than pixels: they land between the pixels in a new place each frame, and the history below fills in the rest
+  const pe=cam.projectionMatrix.elements,e8=pe[8],e9=pe[9],fk=this.fr%16+1,ha=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r-.5},jx=ha(fk,2)/this.rt.width,jy=ha(fk,3)/this.rt.height;this.vn=(this.vn||new THREE.Matrix4()).multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.vi=(this.vi||new THREE.Matrix4()).copy(this.vn).invert();const cA=[this.hist[1],this.rt].map(t=>this.crop(cam,t));pe[8]+=2*jx;pe[9]+=2*jy;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  u.uD.value=rb.depthTexture;u.uUseD.value=rb.depthTexture?1:0;u.uRes.value.set(this.rt.width,this.rt.height);u.uIV.value.copy(cam.projectionMatrixInverse).premultiply(cam.matrixWorld);u.uFr.value=this.fr=(this.fr+1)%64;R.setClearColor(0,0);for(const t of[this.rt,...this.hist]){t.scissorTest=false}for(const t of[this.hist[1],this.rt]){R.setRenderTarget(t);R.clear()}[this.hist[1],this.rt].forEach((t,i)=>{t.scissor.set(...cA[i]);t.scissorTest=true});R.setRenderTarget(this.rt);R.shadowMap.autoUpdate=false;cam.layers.set(FIRE_LAYER);
+  if(!this.S)this.S=new THREE.Scene();const par=F.mesh.parent;this.S.add(F.mesh);R.render(this.S,cam);par?.add(F.mesh);pe[8]=e8;pe[9]=e9;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.layers.mask=m;R.shadowMap.autoUpdate=sh;R.setClearColor(this.cc,al);u.uUseD.value=0;u.uD.value=null;
+  const t=this.t.material.uniforms,dt=now-this.last,[o,n]=this.hist;t.p.value=o.texture;t.px.value.set(1/this.rt.width,1/this.rt.height);t.uIV.value.copy(this.vi);t.uJ.value.set(-jx,-jy);t.uPV.value.copy(this.vp);cam.getWorldDirection(this.d);t.uD.value.copy(this.d);t.uC.value.w=Math.max(.5,(F.at.x-cam.position.x)*this.d.x+(F.at.y-cam.position.y)*this.d.y+(F.at.z-cam.position.z)*this.d.z);
+  t.uUp.value=5*dt;t.uK.value=dt>0&&dt<.2?.8*Math.min(1,Math.pow(.78,dt*60-1)):0;R.setRenderTarget(n);this.t.render(R);this.hist=[n,o];this.vp.copy(this.vn);this.last=now;
+  const q=this.q.material.uniforms;q.a.value=rb.texture;q.f.value=n.texture;R.setRenderTarget(this.renderToScreen?null:wb);this.q.render(R)}
 }

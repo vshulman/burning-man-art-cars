@@ -27,6 +27,7 @@ Older looks are kept in the history, one commit each. Click a commit to browse i
 | [`f723275`](https://github.com/vshulman/burning-man-art-cars/tree/f723275233f04f134f51cb1fcc5a25e810a2cb26) | 2026-12-29 21:01 | First with the new simulated fire, still with the old puff dust |
 | [`697cfa7`](https://github.com/vshulman/burning-man-art-cars/tree/697cfa734024801e4d066033629dc86a453b96b8) | 2026-12-29 21:07 | New dust simulation and cloud fix, with thicker chimney smoke on the Neverwas Haul |
 | [`703a5e4`](https://github.com/vshulman/burning-man-art-cars/tree/703a5e42133e0f533c1fd8d6ca50e4f3017741dc) | 2026-12-29 21:26 | Thinner chimney smoke on the Neverwas Haul, with the heavier whistle steam |
+| [`16ce44e`](https://github.com/vshulman/burning-man-art-cars/tree/16ce44e077a1a23b23be8f62ba4ef38868ad420e) | 2026-12-29 21:34 | Lighter whistle steam on the Neverwas Haul; the last one with the first 3D fire |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

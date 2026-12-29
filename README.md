@@ -18,7 +18,10 @@ Older looks are kept in the history, one commit each. Click a commit to browse i
 | Version | Published (UTC) | What it looked like |
 | --- | --- | --- |
 | [`0b9a111`](https://github.com/vshulman/burning-man-art-cars/tree/0b9a111a5411bd75a5bba76465ac37eb0c1a5e23) | 2026-12-29 06:45 | One car, The Golden Mean, with sunrise, sunset and night |
+| [`cb911c9`](https://github.com/vshulman/burning-man-art-cars/tree/cb911c919edc785f43e6e5bc1c7ce6671067b11a) | 2026-12-29 07:08 | Four cars picked by year, before the lineup view: simple puff fire, no music or HDR. Night shows black on some Macs |
 | [`fc16a03`](https://github.com/vshulman/burning-man-art-cars/tree/fc16a03b397cc3f4e1d93f9ec26300eec874c384) | 2026-12-29 19:07 | Ten cars in the lineup, the first simulated fire, stronger dust and tire tracks, louder car sound |
+
+Versions published between these (2, 3 and 5 to 9) were not saved. From version 10 on, every published version is kept.
 
 To run one next to the current version, use its commit id:
 

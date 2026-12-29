@@ -84,6 +84,14 @@ python3 -c "import json,base64;open('robot-heart.glb','wb').write(base64.b64deco
 
 The scripts in `source/` have one working setup's folder paths in them (`~/work`, `~/site`, `~/three`, `~/v`), so adjust those before running them elsewhere.
 
+## License
+
+- **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
+- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.jpg`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
+
+These licenses cover the work in this repository. The designs of the real cars belong to the people who made them.
+
 ## Credits
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).

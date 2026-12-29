@@ -86,25 +86,25 @@ def lattice(q00,q10,q11,q01,nu,nv,y,t=.018): # tan struts over a dark sheet, bet
     for p,q in((f(0,0),f(1,0)),(f(1,0),f(1,1)),(f(1,1),f(0,1)),(f(0,1),f(0,0))): beam('matte',p,q,t*2.6,t*2.4)
 # ---- hull: stepped LED stripe on both long sides, lattice below
 for sd in(1,-1):
-    y=1.52 if sd>0 else -1.52
+    y=1.52 if sd>0 else -1.52; hc_=lambda s,v:(6.85 if s<0 else v) # the head covers this end
     if sd<0: # the far side gets the same stripe, seen from behind
         n0=len(b.p); 
     for s in(-1,1):
-        T=[(s*7.95,3.10),(s*3.72,3.10),(s*2.98,2.28),(s*1.85,2.28),(s*1.20,1.45)]; B_=[(s*7.55,2.72),(s*3.90,2.72),(s*3.16,1.90),(s*2.02,1.90),(s*1.66,1.45)]
+        T=[(s*(7.20 if s<0 else 7.95),3.10),(s*3.72,3.10),(s*2.98,2.28),(s*1.85,2.28),(s*1.20,1.45)]; B_=[(s*(6.90 if s<0 else 7.55),2.72),(s*3.90,2.72),(s*3.16,1.90),(s*2.02,1.90),(s*1.66,1.45)]
         if sd>0: slab(T,B_,y,.12)
-        if sd>0: b.tint=(.40,.32,.22); lattice((s*4.0,1.45),(s*8.0,1.45),(s*7.6,2.60),(s*3.75,2.60),7,2,y-.10*sd,.016)
-        b.tint=(.028,.026,.026); face('matte',[P(s*3.0,.62,y-.2*sd),P(s*8.1,.95,y-.2*sd),P(s*7.6,2.7,y-.2*sd),P(s*3.0,2.7,y-.2*sd)],None,FY*sd); face('matte',[P(0,.55,y-.2*sd),P(s*3.0,.62,y-.2*sd),P(s*3.0,1.95,y-.2*sd),P(0,1.95,y-.2*sd)],None,FY*sd)
+        if sd>0: b.tint=(.40,.32,.22); lattice((s*4.0,1.45),(s*hc_(s,8.0),1.45),(s*hc_(s,7.6),2.60),(s*3.75,2.60),7,2,y-.10*sd,.016)
+        b.tint=(.028,.026,.026); face('matte',[P(s*3.0,.62,y-.2*sd),P(s*hc_(s,7.5),.95,y-.2*sd),P(s*hc_(s,7.6),2.7,y-.2*sd),P(s*3.0,2.7,y-.2*sd)],None,FY*sd); face('matte',[P(0,.55,y-.2*sd),P(s*3.0,.62,y-.2*sd),P(s*3.0,1.95,y-.2*sd),P(0,1.95,y-.2*sd)],None,FY*sd)
         if sd<0: continue
-        b.tint=(.34,.27,.19); beam('matte',P(s*1.2,1.42,y-.06*sd),P(s*8.1,1.42,y-.06*sd),.06,.05)
+        b.tint=(.34,.27,.19); beam('matte',P(s*1.2,1.42,y-.06*sd),P(s*hc_(s,8.1),1.42,y-.06*sd),.06,.05)
         for i in range(12): a=pi*.5*(i/11); beam('matte',P(0,1.42,y-.08*sd),P(s*math.sin(a)*1.55,1.42-math.cos(a)*.78,y-.08*sd),.014,.014)
         for r in(.45,.8,1.15,1.5): 
             pts=[P(s*math.sin(a)*r,1.42-math.cos(a)*r*.5,y-.08*sd) for a in np.linspace(0,pi/2,9)]
             for i in range(8): beam('matte',pts[i],pts[i+1],.014,.014)
 # stepped shoulder ribbon behind the arrays
-for s in(-1,1): slab([(s*8.45,3.98),(s*3.05,3.98)],[(s*7.85,3.32),(s*3.05,3.32)],.55,.12); b.tint=TAN; beam('matte',P(s*7.75,3.22,.60),P(s*3.1,3.22,.60),.05,.05)
+for s in(-1,1): slab([(s*(7.10 if s<0 else 8.0),3.98),(s*3.05,3.98)],[(s*(6.9 if s<0 else 7.5),3.32),(s*3.05,3.32)],.55,.12); b.tint=TAN; beam('matte',P(s*(6.9 if s<0 else 7.5),3.22,.60),P(s*3.1,3.22,.60),.05,.05)
 # decks
 b.tint=(.085,.08,.075)
-for s in(-1,1): b.box('matte',(-s*5.35,0,2.72),(5.1,2.86,.10)); b.box('matte',(-s*5.55,-.45,3.94),(4.9,1.75,.08)); b.box('dark',(-s*5.2,0,1.75),(5.2,2.3,1.75))
+for s in(-1,1): b.box('matte',((5.0 if s<0 else -5.35),0,2.72),((4.4 if s<0 else 5.1),2.86,.10)); b.box('matte',(-s*5.55,-.45,3.94),(4.9,1.75,.08)); b.box('dark',(-s*5.2,0,1.75),(5.2,2.3,1.75))
 b.box('matte',(0,0,1.86),(6.0,2.86,.10)); b.box('dark',(0,-.1,1.25),(5.6,2.0,1.1)); b.tint=DK
 for y in(-.75,.75): b.box('steel',(-.1,y,.80),(15.4,.16,.30))
 for x in(-6.5,-3.2,0,3.2,6.5): b.box('steel',(x,0,.80),(.14,2.4,.22))
@@ -160,45 +160,67 @@ for s in(-1,1):
         for y in(.10,.45): beam('steel',P(X+q*.25,2.8,y),P(X+q*.25,7.2,y),.05,.05)
         for i in range(7): beam('steel',P(X+q*.25,2.9+i*.6,.10),P(X+q*.25,3.45+i*.6,.45),.028,.028); beam('steel',P(X-q*.25,2.9+i*.6,.10),P(X+q*.25,3.45+i*.6,.10),.028,.028)
     mover(P(X-.88,6.75,.75),(.9,.45,.1),1.05); mover(P(X+.88,6.75,.75),(-.9,.45,.1),1.05); b.tint=(.05,.05,.05); b.box('dark',P(X,7.35,.7),(.62,.5,.32),bev=.02); mover(P(X+.10,7.58,.75),(s*.2,.4,.9),1.1)
-    b.tint=(.30,.30,.31); b.tube('steel',[P(X-.24,7.4,.55),P(X-.24,8.35,.55)],.035,8); b.lathe('steel',P(X-.24,8.35,.55),Z_,[(0,.05),(.10,.14),(.20,.15),(.19,.13),(.09,.04)],16); empty(f'fire_{0 if s<0 else 1}',P(X-.24,8.58,.55)); b.lathe('steel',P(X-.62,4.3,-.05),Z_,[(0,.0),(0,.16),(.9,.16),(1.0,.05),(1.05,0)],16)
+    b.tint=(.30,.30,.31); b.tube('steel',[P(X-.24,7.4,.55),P(X-.24,8.36,.55)],.024,8); b.lathe('steel',P(X-.24,8.32,.55),Z_,[(-.02,.024),(0,.06),(.15,.06),(.16,.115),(.19,.115),(.20,.05),(.17,.04)],14); empty(f'fire_{0 if s<0 else 1}',P(X-.24,8.58,.55));
     b.tint=(1,1,1); mover(P(s*4.45,2.86,1.05),(0,.9,.25),1.1)
     b.lathe('glow',P(s*3.3,1.62,1.46),FY,[(0,.075),(.02,.06),(.03,0)],14)
 b.lathe('glow',P(0,1.62,1.46),FY,[(0,.075),(.02,.06),(.03,0)],14)
-# rails and back of the stage: truss, generator, ladder
+# deck rails: only the bent loops that show in photos 02 and 11. The back itself has no photo and stays plain
 for s in(-1,1):
-    b.tint=DK; q=[P(s*3.2,4.0,-1.30),P(s*7.9,4.0,-1.30)]
-    for z in(.5,1.0): b.tube('steel',[p+Z_*z for p in q],.022,6)
-    for i in range(6): p=q[0].lerp(q[1],i/5); b.tube('steel',[p,p+Z_],.022,6)
-    b.tube('steel',[P(s*7.9,5.0,-1.30),P(s*7.9,5.0,.40),P(s*7.9,4.0,.40)],.022,6); beam('steel',P(s*.8,8.6,-.3),P(s*2.6,3.98,-1.25),.08,.08); beam('steel',P(s*.8,5.2,-.3),P(s*1.6,2.0,-1.25),.06,.06)
-    b.tint=(1,1,1); b.box('red',P(8.05,1.55,s*1.2),(.04,.3,.10),bev=.006)
-# ---- the animal's head: flat bronze facets
-R_=[(6.9,1.36,.85,3.55),(7.75,1.42,.95,4.05),(8.55,1.30,1.45,4.45),(9.35,1.02,2.0,4.10),(10.15,.66,2.32,3.60),(10.85,.30,2.48,3.12)]
-def sect(x,w,zb,zt): h=zt-zb; return [(x,.0,zt+.06*h),(x+.10,.55*w,zt-.03*h),(x-.06,w,zt-.36*h),(x+.08,.86*w,zb+.30*h),(x-.04,.42*w,zb),(x,0,zb-.03*h)]
-S=[sect(*r) for r in R_]; tip_=(11.35,0,2.72)
+    b.tint=DK; b.tube('steel',[P(s*4.30,3.98,-.95),P(s*4.30,4.92,-.95),P(s*3.20,4.86,-.95),P(s*2.72,3.98,-.95)],.026,7); b.tube('steel',[P(s*7.75,3.98,-1.10),P(s*7.75,4.85,-1.10),P(s*7.55,4.98,-.95),P(s*7.55,4.98,-.25),P(s*7.75,4.70,-.15),P(s*7.75,3.98,-.15)],.026,7)
+    beam('steel',P(s*.8,8.6,-.3),P(s*2.6,3.98,-1.25),.08,.08); beam('steel',P(s*.8,5.2,-.3),P(s*1.6,2.0,-1.25),.06,.06)
+# ---- the animal's head, traced in side view from photos 15 and 03: snout, crest, brow and a chest with a round slatted grille.
+# Its front and width have no clear photo (widths are a guess); the side away from the crowd keeps the same plain facets without the grille
+GOLDS=(1.0,.88,1.12,.80,1.02,.93); gi=[0]; ref=V((7.9,0,3.0))
+def tri(*v,ref=ref,dk=1):
+    v=[V(p) for p in v]; n=(v[1]-v[0]).cross(v[2]-v[0]); c=sum(v,V())/len(v); gi[0]+=1; k=GOLDS[gi[0]*7%6]*dk; b.tint=(k,k*.97,k*.93); f=tuple(range(len(v))); b.add('gold',v,[f if n.dot(c-ref)>0 else f[::-1]],smooth=False)
+def seam(*v):
+    b.tint=(.06,.05,.045); v=[V(p) for p in v]
+    for p,q in zip(v,v[1:]+v[:1]): b.tube('steel',[p,q],.011,4,cap=False)
+def fac(*v,**k): tri(*v,**k); seam(*v)
 for s in(-1,1):
-    G=[[V((p[0]+.05*math.sin(i*3.1+j*2),s*p[1],p[2]+.05*math.sin(i*2.3+j*1.7))) if 0<j<5 else V((p[0],0,p[2])) for j,p in enumerate(r)] for i,r in enumerate(S)]
-    def tri(a,c,d,ref):
-        n=(c-a).cross(d-a); k=rr(.72,1.25); b.tint=(k,k*rr(.92,1.02),k*rr(.85,1.05)); b.add('gold',[a,c,d],[(0,1,2) if n.dot((a+c+d)/3-ref)>0 else (0,2,1)],smooth=False)
-    for i in range(5):
-        for j in range(5):
-            a,c,d,e=G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1]; ref=V((R_[i][0]+.4,0,(R_[i][2]+R_[i][3])/2))
-            if (i+j)%2: tri(a,c,d,ref); tri(a,d,e,ref)
-            else: tri(a,c,e,ref); tri(c,d,e,ref)
-            b.tint=TAN; beam('matte',a,c,.022,.022); beam('matte',c,d,.022,.022); beam('matte',(a if (i+j)%2 else c),(d if (i+j)%2 else e),.016,.016)
-    for j in range(5): tri(G[5][j],V(tip_),G[5][j+1],V((10.7,0,2.8)))
-    # brow, ear crest swept back, glowing eye
-    a,c,d,e=V((9.75,s*.80,3.62)),V((8.75,s*1.42,4.12)),V((7.35,s*1.72,4.72)),V((8.35,s*1.15,4.45)); ref=V((8.6,0,3.4)); tri(a,c,e,ref); tri(c,d,e,ref); tri(a,V((8.7,s*1.30,3.78)),c,ref); tri(c,V((8.7,s*1.30,3.78)),d,ref)
-    a,c,d=V((8.3,s*.55,4.45)),V((7.55,s*.95,4.10)),V((6.5,s*1.0,5.15)); tri(a,c,d,V((8,0,3))); tri(V((8.3,s*.25,4.5)),a,d,V((8,s*2,3)))
-    b.tint=(1,1,1); q=[V((9.62,s*.93,3.42)),V((9.02,s*1.21,3.62)),V((9.10,s*1.19,3.40))]; n=(q[1]-q[0]).cross(q[2]-q[0]); q=[p+V((.05,s*.05,.01)) for p in q]; b.add('neo',q,[(0,1,2) if n.y*s>0 else (0,2,1)],smooth=False)
-# tail: open lattice wing sweeping up on both sides
-for y in(-1.15,1.15): b.tint=(.40,.17,.09); lattice((6.9,1.05),(8.05,1.05),(9.85,3.75),(8.75,3.75),3,7,y,.022)
-b.tint=(.40,.17,.09)
-for i in range(6): t=i/5; [beam('matte',P(u0+(u1-u0)*t,1.05+2.7*t,-1.15),P(u0+(u1-u0)*t,1.05+2.7*t,1.15),.04,.04) for u0,u1 in((6.9,8.75),(8.05,9.85))]
-b.tint=DK
-for y in(-.9,.9): b.tube('steel',[P(8.6,3.7,y),P(9.6,5.9,y)],.022,6); b.tint=(.02,.02,.02); p=P(9.6,5.9,y); b.add('cloth',[p,p+V((-.75,.05,-.25)),p-V((-.18,0,.60))],[(0,1,2),(2,1,0)]); b.tint=DK
+    Q=lambda x,y,z:(x,y*s,z)
+    A=Q(10.21,.07,3.62); R1=Q(9.72,0,3.86); R2=Q(8.86,0,4.02); R4=Q(8.47,0,4.45); R5=Q(7.73,0,4.36); R6=Q(6.95,0,4.10)
+    S1=Q(9.62,.40,3.70); S2=Q(9.28,.66,3.44); S3=Q(8.80,.66,3.94); J1=Q(9.33,.46,2.92); J2=Q(8.67,.92,3.17); J3=Q(7.88,1.28,3.23); K1=Q(8.28,1.04,3.86); K2=Q(7.18,1.40,4.20); K3=Q(7.50,1.46,3.78); K4=Q(6.73,1.52,3.62); C=Q(8.24,.52,4.05); CB=Q(8.82,.10,4.23); J4=Q(6.95,1.50,3.16)
+    for t in((A,R1,S1),(A,S1,J1),(S1,S2,J1),(R1,S3,S1),(R1,R2,S3),(S1,S3,S2),(S2,S3,K1),(S2,K1,J2),(S2,J2,J1),(K1,J3,J2),(K1,K3,J3),(K1,K2,K3),(K3,K4,J3),(K2,K4,K3),(S3,C,K1),(C,K2,K1),(J3,K4,J4),(S3,R2,CB),(S3,CB,C),(CB,R4,C),(C,R4,R5),(C,R5,K2),(R5,R6,K2)): fac(*t)
+    if s>0: CM=(CB[0],-CB[1],CB[2]); fac(R2,CB,CM); fac(CB,R4,CM); b.tint=(.02,.018,.016); b.box('dark',(8.35,0,2.95),(1.5,1.3,.5),bev=.02)
+    mj=Q(9.33,0,2.90); mk=Q(8.67,0,3.05); ml=Q(7.88,0,3.05); fac(A,J1,mj,dk=.8); fac(J1,J2,mk,mj,dk=.8); fac(J2,J3,ml,mk,dk=.8)
+    # chest
+    cr=V((7.9,0,2.2)); N0=Q(9.14,.52,3.00); N1=Q(9.49,.58,1.98); N2=Q(9.17,.80,2.33); N3=Q(8.82,.92,2.88); N4=Q(8.47,1.18,2.78); N5=Q(8.62,1.12,1.98); N6=Q(7.10,1.50,3.20); N7=Q(6.63,1.52,3.00); N8=Q(6.87,1.50,2.06); B0=Q(9.36,.60,1.15); B1=Q(8.50,1.14,1.15); B2_=Q(7.0,1.50,1.15); M0=Q(9.22,0,3.0); M1=Q(9.56,0,1.98); M2=Q(9.42,0,1.15); J5=Q(7.88,1.30,3.20)
+    for t in((N0,N1,N2),(N0,N2,N3),(N3,N4,N5),(N3,N5,N2),(N2,N5,N1),(N4,J5,N5),(N6,N7,N8),(N1,N5,B1,B0),(M0,N0,N1,M1),(M1,N1,B0,M2)): fac(*t,ref=cr)
+    fac(J5,N6,N8,B2_,B1,N5,ref=cr); fac(N0,N3,J2,ref=V((9,0,2))); fac(N3,N4,J5,ref=V((8.4,0,2)))
+    if s>0: # crowd side: the narrow dark slit and the round grille with slanted slats
+        o_=V((.03,.03,0)); b.tint=(.02,.018,.016); p=[V(N2)*.86+V(N3)*.14+o_,V(N3)*.80+V(N2)*.20+o_,V(N3)*.62+V(N5)*.30+V(N2)*.08+o_]; b.add('dark',p,[(0,1,2),(2,1,0)],smooth=False)
+        gc=V((7.86,0,2.30)); a_,b_,c_=V(J5),V(N8),V(B1); pn=(b_-a_).cross(c_-a_).normalized(); pn=pn if pn.y>0 else -pn
+        def on(x,z,o=.0): y=a_.y-(pn.x*(x-a_.x)+pn.z*(z-a_.z))/pn.y; return V((x,y,z))+pn*o
+        Rg=.50; pts=[on(gc.x+Rg*math.cos(2*pi*i/36),gc.z+Rg*math.sin(2*pi*i/36),.018) for i in range(36)]; b.tint=(.03,.026,.022); b.add('dark',pts,[tuple(range(36)),tuple(reversed(range(36)))],smooth=False); b.tint=(.80,.76,.70); b.tube('gold',[p+pn*.01 for p in pts],.022,6,closed=True)
+        e1=(on(gc.x-1,gc.z+1)-on(gc.x,gc.z)).normalized(); e2=pn.cross(e1)
+        for i in range(-4,5):
+            d_=i*.108; h_=math.sqrt(max(0,Rg*Rg-d_*d_))*.97; c0=on(gc.x,gc.z,.040)+e2*d_; k=.9+.1*(i%2); b.tint=(k,k*.97,k*.93); b.box('gold',c0,(2*h_,.052,.03),Matrix((e1,e2,pn)).transposed(),.006)
+b.tint=(.03,.028,.026); b.box('dark',(7.45,0,2.1),(1.0,2.4,1.9),bev=.02)
+# ---- tail: a solid dark wing leaning out at about 45 degrees with one patterned stripe (photo 15); flags stand on top
+YF,YB=1.60,-1.40; WT,WB=3.86,1.35; sl=lambda u,z:u-(WT-z)*.93
+def wing(u0,u1,z0,z1,y,m,t,n=FY): b.tint=t; face(m,[P(sl(u0,z1),z1,y),P(sl(u1,z1),z1,y),P(sl(u1,z0),z0,y),P(sl(u0,z0),z0,y)],None,n)
+BR=(.085,.066,.058); wing(7.97,10.04,WB,WT,YF,'matte',BR); wing(7.97,10.04,WB,WT,YB,'matte',(.05,.045,.042),-FY)
+b.tint=(.055,.05,.046); e_=[P(10.04,WT,YF),P(10.04,WT,YB),P(sl(10.04,WB),WB,YB),P(sl(10.04,WB),WB,YF)]; face('matte',e_,None,V((-1,0,-.8))); face('matte',[P(7.97,WT,YF),P(10.04,WT,YF),P(10.04,WT,YB),P(7.97,WT,YB)],None,Z_); face('matte',[P(sl(7.97,WB),WB,YF),P(sl(10.04,WB),WB,YF),P(sl(10.04,WB),WB,YB),P(sl(7.97,WB),WB,YB)],None,-Z_); face('matte',[P(7.97,WT,YF),P(7.97,WT,YB),P(sl(7.97,WB),WB,YB),P(sl(7.97,WB),WB,YF)],None,V((1,0,0)))
+b.tint=(.30,.235,.17)
+for u in(7.97,10.04): beam('matte',P(u,WT,YF+.012),P(sl(u,WB),WB,YF+.012),.035,.03)
+for z in(WT,WB): beam('matte',P(sl(7.97,z),z,YF+.012),P(sl(10.04,z),z,YF+.012),.035,.03)
+ZP=3.78; pa=lambda u,z,o=.016:P(sl(u+.075,z),z,YF+o); wing(8.33,9.42,WB+.10,ZP,YF+.010,'matte',(.27,.125,.085)); b.tint=(.52,.38,.25)
+for u in(8.36,9.40): beam('matte',pa(u-.075,ZP),pa(u-.075,WB+.1),.035,.02)
+b.tint=(.12,.055,.042); nz=18; nu=8 # small repeated fret pattern on the stripe
+for i in range(nz):
+    for j in range(nu):
+        z=WB+.17+(ZP-WB-.22)*(i+.5)/nz; u=8.36+1.0*(j+.5)/nu-.03; q=.045; c0=pa(u,z,.020)
+        if (i+j)%2: beam('matte',c0+V((-q,0,-q)),c0+V((q,0,q)),.016,.008); beam('matte',c0+V((-q,0,q)),c0+V((q,0,-q)),.016,.008)
+        else:
+            for a,c in(((-q,-q),(q,-q)),((q,-q),(q,q)),((q,q),(-q,q))): beam('matte',c0+V((a[0],0,a[1])),c0+V((c[0],0,c[1])),.013,.008)
+for u,y,L in((8.45,.95,1.35),(8.95,.35,1.6)): # black flags on leaning poles
+    p,q=P(u,WT,y),P(u+L*.55,WT+L*1.0,y); b.tint=DK; b.tube('steel',[p,q],.018,6); d=(q-p).normalized(); G_=[]
+    for i in range(9): k=i/8; G_.append([q-d*(.06+.95*j/4*(1-.80*k))+V((-(.50*k),.07*math.sin(k*7+j),-.62*k)) for j in range(5)])
+    b.tint=(.022,.02,.02); b.grid('cloth',G_); 
 b.tint=(1,1,1)
-for y in(-.62,.62): b.lathe('glow',(10.55,y*.75,2.62),(1,0,0),[(0,.07),(.02,.055),(.03,0)],12)
-for s in(-1,1): empty('head_'+('L' if s>0 else 'R'),(10.6,s*.47,2.62))
+for y in(-1.0,1.2): p=P(sl(10.04,2.1),2.1,y); b.box('red',p+V((-.03,0,0)),(.04,.28,.09),bev=.006)
+for s in(-1,1): empty('head_'+('L' if s>0 else 'R'),(9.62,s*.40,1.60))
 # wireless driving console on the front deck
 st=empty('steer',(6.18,-.45,5.0)); w=B2(); w.torus('black',(0,0,0),V((-.6,0,.8)).normalized(),.15,.014,20,6)
 q=V((.8,0,.6))

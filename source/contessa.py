@@ -3,13 +3,13 @@ from vic import *
 random.seed(21); b=B2()
 M['sail']=mat('sail',tex='sail_c.png',rough=.95,alpha=True)
 OAK=(.72,.58,.42); NAVY=(.085,.10,.125); RED=(.26,.055,.04); GOLD=(.62,.48,.20); IRON=(.10,.09,.085); ROPE=(.52,.44,.33); PALE=(.72,.66,.50)
-XB,XS=5.35,-5.35
+XB,XS=5.35,-5.35; ZW=2.70 # ZW: height of the waist, where the upper stern steps out over the lower one (photo 18)
 def lerpt(x,T):
     for (a,p),(c,q) in zip(T,T[1:]):
         if x<=c: return p+(q-p)*sm(a,c,x)
     return T[-1][1]
 gun=lambda x: lerpt(x,[(XS,5.30),(-4.0,4.85),(-2.4,4.12),(-1.2,3.88),(1.6,3.90),(2.3,4.25),(3.2,4.42),(XB,4.62)])
-MID=[(.10,1.60),(.6,2.02),(1.3,2.32),(2.0,2.36),(2.8,2.18),(3.6,1.98),(5.3,1.90)]; STN=[(.10,1.50),(.6,1.92),(1.2,2.08),(1.9,1.92),(2.6,1.55),(3.4,1.36),(4.4,1.24),(5.3,1.15)]
+MID=[(.10,1.60),(.6,2.02),(1.3,2.32),(2.0,2.36),(2.8,2.18),(3.6,1.98),(5.3,1.90)]; STN=[(.10,1.62),(.7,1.98),(1.25,2.08),(1.8,2.02),(2.3,1.80),(2.60,1.50),(ZW,1.60),(3.4,1.46),(4.4,1.29),(5.3,1.14)]
 def hw(x,z):
     m,s=lerpt(z,MID),lerpt(z,STN); t=sm(XS,-1.4,x); w=s+(m-s)*t
     if x>1.6: u=min(1,(x-1.6)/(XB-1.6)); w*=max(0,1-u**2.7)**.52*(1-.10*u*(1-min(z,4)/4))
@@ -24,7 +24,7 @@ for sd in(-1,1):
     for i in range(NS):
         v0,v1=i/NS,(i+1)/NS; band_=v0>.775 ; k=0
         while k<len(xs)-1:
-            n=min(len(xs)-1-k,random.randint(3,6)) if k else random.randint(1,5); sh=rr(.62,1.12); g=rr(0,.12); o=rr(.0,.013); 
+            n=min(len(xs)-1-k,random.randint(3,6)) if k else random.randint(1,5); sh=rr(.62,1.12); g=rr(0,.12); o=rr(.0,.013); band_=v0>.775-.10*(1-sm(-4.2,-2.6,xs[k])); 
             col=NAVY if band_ else OAK; wear=(rr(.85,1.25) if band_ else sh)
             if not band_ and rr(0,1)<.10: col=(.42,.36,.30)
             b.tint=tuple(c*wear+(0 if band_ else (g-.04)*(.5)) for c in col); u=rr(0,5); G=[]
@@ -34,37 +34,67 @@ for sd in(-1,1):
             b.add('dark',[pt(xs[k],v0,sd,o+.013),pt(xs[k]+.012,v0,sd,o+.013),pt(xs[k]+.012,v1,sd,o+.005),pt(xs[k],v1,sd,o+.005)],[(0,1,2,3),(3,2,1,0)],smooth=False); k+=n
     # inside of the bulwark, wales and cap rail
     b.tint=(.30,.22,.15); b.grid('wood',[[pt(x,.70,sd,-.05),pt(x,1,sd,-.05)] for x in xs],flip=sd>0,smooth=False)
-    for v,r,c in((1.0,.055,RED),(.775,.045,RED),(.50,.04,(.30,.21,.14)),(.30,.04,(.30,.21,.14))): b.tint=c; b.tube('wood' if v<.7 else 'paint',[pt(x,v,sd,.02) for x in xs],r,7)
+    for v,r,c in((1.0,.045,(.10,.085,.08)),): b.tint=c; b.tube('wood' if v<.7 else 'paint',[pt(x,v,sd,.02) for x in xs],r,7)
     # carved scroll painted along the dark band
     b.tint=PALE
     for x in np.arange(-.6,3.4,.44):
         c=pt(x,.885,sd,.022); t=(pt(x+.05,.885,sd,.022)-pt(x-.05,.885,sd,.022)).normalized(); u=(pt(x,.93,sd,.022)-pt(x,.84,sd,.022)).normalized(); s=1 if int(round(x/.44))%2 else -1
         scroll(b,c+t*.08,t,u*s,.12,'paint',.013,1.5); scroll(b,c-t*.10,-t,u*s,.085,'paint',.011,1.3)
     # gun ports aft with lids
-    for x in(-3.0,-4.0):
-        c=pt(x,.80,sd,.03); t=(pt(x+.05,.8,sd)-pt(x-.05,.8,sd)).normalized(); u=(pt(x,.85,sd)-pt(x,.75,sd)).normalized(); n=t.cross(u); R=Matrix((t,n,u)).transposed(); b.tint=PALE; b.box('paint',c,(.44,.05,.36),R); b.tint=(1,1,1); b.box('dark',c+n*sd*-.0+(n if n.y*sd>0 else -n)*.03,(.30,.02,.22),R,.004)
-# stern panel
-b.tint=(1,1,1); zs=np.linspace(.10,5.30,39); 
-for i in range(38):
-    z0,z1=zs[i],zs[i+1]; a=-hw(XS,(z0+z1)/2)-.02; e=-a
+    for x in(-3.05,-3.95):
+        c=pt(x,.735,sd,.03); t=(pt(x+.05,.735,sd)-pt(x-.05,.735,sd)).normalized(); u=(pt(x,.78,sd)-pt(x,.69,sd)).normalized(); n=t.cross(u); R=Matrix((t,n,u)).transposed(); b.tint=PALE; b.box('paint',c,(.44,.05,.36),R); b.tint=(1,1,1); b.box('dark',c+n*sd*-.0+(n if n.y*sd>0 else -n)*.03,(.30,.02,.22),R,.004); m_=(n if n.y*sd>0 else -n); m_=(m_+V((0,0,-.10))).normalized(); b.tint=(.42,.39,.36); b.lathe('steel',c+m_*.02,m_,[(-.02,.085),(.20,.085),(.21,.105),(.29,.105),(.295,.066),(.06,.06),(.05,0)],16); b.tint=(1,1,1)
+# stern, after photos 18 and 02: lower face with a cut-out for the door, upper face stepping out over it at the waist
+XU=XS-.26; b.tint=(1,1,1); zs=sorted({*np.linspace(.10,ZW,19),*np.linspace(ZW,5.30,19)}); DY0,DY1,DZ0,DZ1=-.44,.44,.62,2.0
+for i in range(len(zs)-1):
+    z0,z1=zs[i],zs[i+1]; up=z0>=ZW-1e-6; xf=XU if up else XS; w0,w1=hw(XS,z0+.001)+.012,hw(XS,z1-.001)+.012; e=max(w0,w1); a=-e; ed=lambda y,w_:max(-w_,min(w_,y))
     while a<e-.02:
-        c=min(e,a+rr(.7,1.6)); k=rr(.55,1.05); g=rr(0,.08); col=(.40,.25,.16) if z0<4.6 else (.30,.19,.13); b.tint=tuple(q*k+g*.4 for q in col); o=rr(0,.012); x=XS-.03-o-.10*sm(2.0,3.2,z0)
-        P_=[(a,c)] if not(.30<z0<1.78 and a<.36 and c>-.36) else [(a,min(c,-.36)),(max(a,.36),c)]
+        c=min(e,a+rr(1.1,2.6)); k=rr(.62,1.10); g=rr(0,.09); lowk=1-sm(.1,1.5,z0); col=(.255,.168,.118); b.tint=tuple(q*k+g*.35+lowk*q2 for q,q2 in zip(col,(.05,.055,.055))); o=rr(0,.014); x=xf-.02-o
+        P_=[(a,c)]
+        if not up and z1>.10 and z0<DZ1-.02: P_=[(a,min(c,DY0)),(max(a,DY1),c)] # door and the open gap under it
         for a_,c_ in P_:
-            if c_-a_<.01: continue
-            b.add('wood',[(x,a_+.004,z0+.004),(x,c_-.004,z0+.004),(x,c_-.004,z1-.002),(x,a_+.004,z1-.002)],[(3,2,1,0)],[(a*.5+i,i*.15),(c*.5+i,i*.15),(c*.5+i,i*.15+.13),(a*.5+i,i*.15+.13)],smooth=False)
+            if c_-a_<.02: continue
+            b.add('wood',[(x,ed(a_+.004,w0),z0+.004),(x,ed(c_-.004,w0),z0+.004),(x+.008,ed(c_-.004,w1),z1-.002),(x+.008,ed(a_+.004,w1),z1-.002)],[(3,2,1,0)],[(a*.5+i,i*.15),(c*.5+i,i*.15),(c*.5+i,i*.15+.13),(a*.5+i,i*.15+.13)],smooth=False)
         a=c
-b.tint=(.05,.035,.03); b.add('dark',[(XS-.02,s*hw(XS,z),z) for z in zs for s in(-1,1)],[(2*i+1,2*i,2*i+2,2*i+3) for i in range(38)],smooth=False)
-for s in(-1,1): b.tint=(.24,.15,.10); b.tube('wood',[(XS-.08,s*(hw(XS,z)+.01),z) for z in zs],.06,7)
-b.tint=RED
-for z in(2.45,3.95,5.30): b.box('paint',(XS-.15,0,z),(.10,2*hw(XS,z)+.12,.10),bev=.015)
-w=Wall((XS-.15,-1.0),(XS-.15,1.0),True); w=w if w.n.x<0 else Wall((XS-.15,-1.0),(XS-.15,1.0))
-b.tint=(1,1,1); window(b,w,1.0,.36,.62,1.38,trim=(.26,.17,.11),rise=.16,back=.03,o=.02)
-for a in(.52,.84,1.16,1.48): window(b,w,a,3.0,.22,.52,trim=(.58,.47,.28),rise=.10,back=.03,o=.02,case=.04)
-b.tint=GOLD
-for z in(2.90,3.62): b.box('paint',(XS-.19,0,z),(.10,1.42,.07),bev=.01)
-for i in range(9): b.lathe('paint',(XS-.22,-.64+i*.16,2.78),(0,0,1),[(-.08,.0),(-.03,.045),(.03,.035),(.08,.05)],8)
-b.tint=(1,1,1)
+b.tint=(.05,.035,.03)
+for lo,hi,xf in((.10,ZW,XS+.005),(ZW,5.30,XU+.005)): # dark sheet behind the planks, leaving the doorway open
+    q=[z for z in zs if lo-1e-6<=z<=hi+1e-6]
+    for z0,z1 in zip(q,q[1:]):
+        for y0_,y1_ in (((-9,DY0),(DY1,9)) if xf>XU+.1 and z0<DZ1-.02 else ((-9,9),)): b.add('dark',[(xf,max(-hw(XS,z0),y0_),z0),(xf,min(hw(XS,z0),y1_),z0),(xf,min(hw(XS,z1),y1_),z1),(xf,max(-hw(XS,z1),y0_),z1)],[(3,2,1,0)],smooth=False)
+for s in(-1,1): # cheeks and underside of the overhang
+    q=[z for z in zs if z>=ZW-1e-6]
+    for z0,z1 in zip(q,q[1:]):
+        k=rr(.6,1.1); band=z0>.10+5.2*.675; b.tint=tuple(c*k for c in(NAVY if band else (.40,.27,.18))); v=[(XU-.015,s*(hw(XS,z0)+.012),z0+.003),(XS+.02,s*(hw(XS,z0)+.012),z0+.003),(XS+.02,s*(hw(XS,z1)+.012),z1),(XU-.015,s*(hw(XS,z1)+.012),z1)]; b.add('paint' if band else 'wood',v,[(3,2,1,0) if s>0 else (0,1,2,3)],[(p[0]*.45,z0*1.2+(p[2]-z0)) for p in v],smooth=False)
+wz=hw(XS,ZW)+.012; b.tint=(.10,.07,.05); b.add('wood',[(XU-.015,-wz,ZW),(XU-.015,wz,ZW),(XS+.05,wz,ZW),(XS+.05,-wz,ZW)],[(0,3,2,1)],smooth=False)
+w0=hw(XS,5.3)+.012; b.tint=(.16,.11,.08); b.box('wood',((XU+XS)/2,0,5.31),(.34,2*w0+.02,.05),bev=.01)
+# doorway: dark inside, left leaf shut, right leaf ajar, plank step under it
+b.tint=(.02,.016,.013); b.box('dark',(XS+.62,0,1.31),(.03,1.0,1.5),bev=.002); 
+for y in(DY0-.01,DY1+.01): b.box('dark',(XS+.31,y,1.05),(.62,.02,1.95),bev=.002)
+b.box('dark',(XS+.31,0,2.03),(.62,.92,.03),bev=.002); b.box('dark',(XS+.31,0,.60),(.62,.92,.03),bev=.002)
+def leaf(hy,dirn,ang): # hinge at y=hy, leaf runs in y direction dirn, swung open by ang about the hinge
+    R=Matrix.Rotation(ang,3,'Z'); W_=.425
+    def at(a,z,o): return V((XS-.03,hy,z))+R@V((-o,dirn*a,0))
+    for i in range(3): k=rr(.7,1.15); b.tint=(.30*k,.19*k,.125*k); b.box('wood',at((i+.5)*W_/3,1.31,0),(.035,W_/3-.006,1.34),R,.004)
+    b.tint=(.24,.15,.10)
+    for z in(.76,1.31,1.86): b.box('wood',at(W_/2,z,.026),(.02,W_-.02,.10),R,.004)
+    b.tint=IRON
+    for z in(.86,1.76): b.box('steel',at(.13,z,.040),(.012,.25,.035),R,.003)
+b.tint=(.20,.13,.09); b.box('wood',(XS-.03,0,2.03),(.05,.96,.11),bev=.006); leaf(DY1,-1,0); leaf(DY0,1,-1.05)
+b.tint=(.34,.26,.19)
+for i in range(2): b.box('wood',(XS-.10-.17*i,.03,.55),(.15,.98,.045),bev=.006)
+for y in(-.38,.42): b.box('wood',(XS-.08,y,.47),(.34,.05,.10),bev=.006)
+b.tint=(.40,.32,.24); b.box('wood',(XS-.02,0,.60),(.08,.94,.05),bev=.006)
+# carved name board: weathered silver-grey frame, dark field, LA CONTESSA
+NX=XU-.05; NZ=3.42; SIL=(.36,.335,.30); b.tint=(.10,.075,.06); b.box('wood',(NX,0,NZ),(.05,1.42,.46),bev=.01); b.tint=SIL
+for z in(-.17,.17): b.box('paint',(NX-.03,0,NZ+z),(.03,1.36,.022),bev=.006)
+Y_=V((0,1,0))
+for z,s_ in((.245,1),(-.245,-1)):
+    for i in range(9): y=-.60+i*.15; h_=.055+.030*math.cos((i-4)/4*pi/2); scroll(b,V((NX-.03,y,NZ+z*(.93+.0*i))),Y_*(1 if i%2 else -1),Z_*s_,h_,'paint',.013,1.4)
+    b.tube('paint',[V((NX-.02,-.70+1.40*t,NZ+z*1.0+s_*.055*math.sin(pi*t))) for t in np.linspace(0,1,13)],.018,6)
+for s_ in(-1,1): scroll(b,V((NX-.03,s_*.735,NZ+.10)),Y_*s_,Z_,.10,'paint',.018,1.5); scroll(b,V((NX-.03,s_*.735,NZ-.10)),Y_*s_,-Z_,.10,'paint',.018,1.5); b.tint=(.36,.19,.15); b.tube('paint',[(NX-.03,s_*.71,NZ+.27),(NX-.04,s_*.78,NZ),(NX-.03,s_*.71,NZ-.27)],.022,6); b.tint=SIL
+v_,p_=text('LA CONTESSA',.215,.012); b.tint=(.40,.37,.32); b.add('paint',[(NX-.028-q[2],-q[0]*.93,NZ+q[1]) for q in v_],p_,smooth=False)
+# boom over the name board, its ropes run down to the lower stern
+BT=V((XU-.95,-.12,4.62)); BB=V((XU,.12,4.02)); b.tint=(.34,.26,.20); b.tube('wood',[BB,BT],[.055,.040],9); b.tint=(.46,.42,.36); b.lathe('cloth',BT,(BT-BB),[(-.10,.05),(-.08,.062),(.02,.06),(.04,.03)],9)
+b.tint=(1,1,1); STERN_ROPES=[(BT,V((XS-.10,1.28,1.12))),(BT,V((XS-.06,-.92,1.55)))]
 # decks
 def deck(x0,x1,z,o=.10):
     n=28; X=np.linspace(x0,x1,9); m=max(hw(x,z) for x in X)
@@ -79,7 +109,7 @@ b.tint=(.32,.22,.15); b.box('wood',(-.2,0,3.48),(1.5,1.2,.34),bev=.02);
 for i in range(6): b.box('wood',(-.8+i*.24,0,3.66),(.06,1.1,.03))
 # balustrades
 def balus(P,h=.55,step=.24):
-    b.tint=(.30,.08,.05); P=[V(p) for p in P]; b.tube('paint',[p+Z_*h for p in P],.05,7); L=0
+    b.tint=(.24,.10,.07); P=[V(p) for p in P]; b.tube('paint',[p+Z_*h for p in P],.05,7); L=0
     for p,q in zip(P,P[1:]):
         n=max(1,round((q-p).length/step))
         for i in range(n): c=p.lerp(q,(i+.5)/n); b.tint=(.24,.10,.07); b.lathe('paint',c,(0,0,1),[(0,.045),(.06,.045),(.09,.025),(.20,.05),(.30,.025),(h-.10,.022),(h-.06,.042),(h,.042)],8)
@@ -87,8 +117,10 @@ def balus(P,h=.55,step=.24):
 fc=[pt(x,1,1,-.05)+Z_*.03 for x in np.linspace(2.35,5.25,9)]; balus(fc+[V((p.x,-p.y,p.z)) for p in fc[::-1]]); balus([V((2.35,-1.8,4.28)),V((2.35,1.8,4.28))])
 for sd in(-1,1): balus([pt(x,1,sd,-.04)+Z_*.03 for x in np.linspace(-3.6,-1.0,7)],.50)
 # ---------- masts, yards, sails, rigging
+IR2=(.10,.09,.085)
 def rope(p,q,r=.012,sag=0):
     p,q=V(p),V(q); b.tint=ROPE; b.tube('cloth',[p.lerp(q,t)-Z_*sag*4*t*(1-t) for t in (np.linspace(0,1,7) if sag else (0,1))],r,4,cap=False)
+for p,q in STERN_ROPES: rope(p,q,.014); b.tint=IR2; b.lathe('steel',q,(-1,0,0),[(-.06,.03),(.0,.05),(.03,.05),(.04,0)],8)
 def yard(x,z,L,r=.075,yaw=0):
     d=V((math.sin(yaw),math.cos(yaw),0)); c=V((x+.22,0,z)); b.tint=(.42,.30,.20); b.tube('wood',[c-d*L,c-d*L*.5,c,c+d*L*.5,c+d*L],[r*.55,r*.9,r,r*.9,r*.55],8)
     b.tint=ROPE; b.torus('cloth',c-V((.1,0,0)),(0,0,1),.17,.02,14,5); 
@@ -128,7 +160,7 @@ for x,zt in((FM,7.2),(MM,8.3)):
         for f in F: rope(f,T_,.014); b.tint=IRON; b.lathe('wood',f+Z_*.04,(0,0,1),[(0,.0),(.0,.05),(.09,.05),(.09,0)],8)
         for k in range(1,14): t=k/15; b.tint=ROPE; b.tube('cloth',[f.lerp(T_,t) for f in F],.008,3,cap=False)
         rope(pt(x-1.1,.99,s,.05),(x-.06,0,zt+3.0),.011); rope(T_+V((0,s*.45,.05)),(x-.06,0,zt+2.9),.010)
-tip=V((8.95,0,5.35)); rope(tip,(FM,0,7.2),.014); rope(tip,(FM-.05,0,10.2),.013); rope((FM-.05,0,10.2),(MM-.03,0,8.9),.012,.1); rope((FM-.05,0,10.1),(MM-.05,0,11.8),.011,.05); rope((MM-.05,0,11.8),(XS,.9,5.3),.012); rope((MM-.05,0,11.8),(XS,-.9,5.3),.012); rope((MM,0,8.2),(XS,0,5.3),.012)
+tip=V((8.95,0,5.35)); rope(tip,(FM,0,7.2),.014); rope(tip,(FM-.05,0,10.2),.013); rope((FM-.05,0,10.2),(MM-.03,0,8.9),.012,.1); rope((FM-.05,0,10.1),(MM-.05,0,11.8),.011,.05); rope((MM-.05,0,11.8),(XU,.9,5.3),.012); rope((MM-.05,0,11.8),(XU,-.9,5.3),.012); rope((MM,0,8.2),BT,.013)
 # flags
 for x,z,s in((FM-.08,13.45,.9),(MM-.08,15.45,1.15)):
     for q,(c,v0,v1) in enumerate((((.05,.06,.10),0,.42),((.42,.05,.05),.42,.58),((.05,.06,.10),.58,1))):
@@ -169,9 +201,23 @@ def lantern(c,s=1,hang=False):
     for i in range(n): t=2*pi*i/n; d=V((math.cos(t),math.sin(t),0)); b.tube('steel',[c+d*.12*s,c+d*.25*s+Z_*.62*s],.013*s,5)
     for k in(.2,.42): b.torus('steel',c+Z_*k*s,(0,0,1),(.12+.13*k/.62)*s,.010*s,n,4)
     b.tint=(1,1,1); b.lathe('glow',c,(0,0,1),[(.03*s,.03*s),(.04*s,.105*s),(.58*s,.225*s),(.60*s,0)],n)
-for y,s in((0,1.45),(-.85,1.05),(.85,1.05)): z=5.62+(.18 if y==0 else 0); b.tint=IRON; b.tube('steel',[V(c) for c in cat([(XS+.02,y,5.25),(XS-.22,y,5.35),(XS-.28,y,z)],5)],.035,7); lantern((XS-.28,y,z),s)
+def cage(c,s):
+    c=V(c); n=8; prof=lambda k:(.085+.135*k**.9)*s; H=.92*s; ring=lambda z,r_,t: b.tube('steel',[c+V((math.cos(2*pi*i/n)*r_,math.sin(2*pi*i/n)*r_,z)) for i in range(n)],t*s,4,closed=True); b.tint=(.17,.155,.145)
+    for i in range(n):
+        d=V((math.cos(2*pi*i/n),math.sin(2*pi*i/n),0)); d2=V((math.cos(2*pi*(i+1)/n),math.sin(2*pi*(i+1)/n),0)); b.tube('steel',[c+d*prof(0),c+d*prof(1)+Z_*H],.014*s,4); b.lathe('steel',c+d*prof(1)+Z_*H,d+Z_*1.6,[(0,.022*s),(.05*s,.028*s),(.13*s,.0)],5)
+        for k in range(5):
+            a,e=k/5,(k+1)/5; p,q=c+d*prof(a)+Z_*H*a,c+d2*prof(e)+Z_*H*e; p2,q2=c+d2*prof(a)+Z_*H*a,c+d*prof(e)+Z_*H*e; b.tube('steel',[p,q],.0075*s,3,cap=False); b.tube('steel',[p2,q2],.0075*s,3,cap=False)
+        m_=c+(d+d2)*.5*prof(1)*.98+Z_*(H+.05*s); b.torus('steel',m_,d+d2,.052*s,.008*s,8,3)
+    for z in(0,.5,1): ring(H*z,prof(z),.015)
+    b.lathe('steel',c,(0,0,1),[(-.16*s,.030*s),(-.05*s,.045*s),(-.03*s,.10*s),(.0,.10*s),(.01*s,0)],n)
+    for i in range(4): d=V((math.cos(i*pi/2+.4),math.sin(i*pi/2+.4),0)); b.tube('steel',[c+d*prof(1)+Z_*H,c+d*.06*s+Z_*(H+.17*s),c+Z_*(H+.24*s)],.011*s,4)
+    b.lathe('steel',c+Z_*(H+.20*s),(0,0,1),[(0,.03*s),(.05*s,.045*s),(.09*s,.02*s),(.16*s,0)],6)
+    b.tint=(1,1,1); b.lathe('glow',c+Z_*.10*s,(0,0,1),[(0,.03*s),(.02*s,.05*s),(.20*s,.05*s),(.26*s,0)],8) # lamp inside: no photo shows the lanterns lit
+for y,s in((0,1.22),(-.93,.92),(.93,.92)):
+    c=V((XU-.52*s,y*1.04,5.30+.42*s)); b.tint=(.13,.12,.115)
+    for q in(-.045,.045): b.tube('steel',[(XU-.02,y+q*1.3,4.98),(c.x,c.y+q*.5,c.z-.13*s)],.021*s,6)
+    b.box('steel',(XU-.03,y,4.98),(.03,.17,.24),bev=.006); b.box('steel',(XU-.03,y,5.22),(.03,.15,.06),bev=.006); cage(c,s)
 rope(tip-V((.12,0,.05)),(8.75,0,4.55),.014); lantern((8.75,0,3.95),.85)
-for x,y in((2.35,1.75),(2.35,-1.75),(-3.35,1.35),(-3.35,-1.35)): b.tint=IRON; z=5.0 if x>0 else 5.3; b.tube('steel',[(x,y,4.2),(x,y,z)],.022,6); lantern((x,y,z),.55)
 # folded side platforms
 for sd in(-1,1):
     for x0,x1,v in((-.2,1.5,.76),(-3.4,-1.9,.70)):

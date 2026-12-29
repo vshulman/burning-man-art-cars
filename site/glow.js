@@ -24,7 +24,7 @@ export class Mirror{
  size(w,h){this.rt.setSize(Math.max(2,Math.round(w)),Math.max(2,Math.round(h)))}
  // all: the whole world for wet ground, otherwise only the cars, beams and fire against black
  draw(scene,cam,all,hide){const c=this.cam,R=this.R;cam.updateMatrixWorld();this.a.setFromMatrixPosition(cam.matrixWorld);this.r.extractRotation(cam.matrixWorld);this.b.set(0,0,-1).applyMatrix4(this.r).add(this.a);this.b.y*=-1;this.a.y*=-1;c.position.copy(this.a);c.up.set(0,1,0).applyMatrix4(this.r);c.up.y*=-1;c.up.negate();c.lookAt(this.b);
-  c.near=cam.near;c.far=cam.far;c.updateMatrixWorld();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);c.layers.mask=all?3:2;
+  c.near=cam.near;c.far=cam.far;c.updateMatrixWorld();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrix.elements[9]*=-1;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.layers.mask=all?3:2;
   this.m.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   const o=R.getRenderTarget(),s=R.shadowMap.autoUpdate,bg=scene.background,al=R.getClearAlpha();R.getClearColor(this.cc);R.shadowMap.autoUpdate=false;R.setClearColor(0,1);const v=hide.map(h=>h.visible);hide.forEach(h=>h.visible=false);R.setRenderTarget(this.rt);R.clear();R.render(scene,c);hide.forEach((h,i)=>h.visible=v[i]);R.setRenderTarget(o);R.setClearColor(this.cc,al);R.shadowMap.autoUpdate=s}
 }

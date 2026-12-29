@@ -74,5 +74,5 @@ float fogAmt(vec3 v){float L=length(v);float y0=max(cameraPosition.y,0.),y1=max(
 vec3 fogCol(vec3 v){vec3 d=normalize(v);return skyAt(vec3(d.x,max(d.y,0.)*.6+.012,d.z))*.97+uGlow;}
 `;
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nvarying vec3 vFogDir;'+FOG+'\n#endif';
-THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogCol(vFogDir),fogAmt(vFogDir));\n#endif';
+THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=mix(max(gl_FragColor.rgb,vec3(0.)),fogCol(vFogDir),fogAmt(vFogDir));\n#endif';
 export function haze(m,extra){const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{s.uniforms.tSky=shared.tSky;s.uniforms.uFog=shared.uFog;s.uniforms.uGlow=shared.uGlow;if(extra)extra(s,r);};m.customProgramCacheKey=()=>'hz'+(extra?extra.key||extra.toString().length:'');return m;}

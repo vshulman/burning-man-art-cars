@@ -6,3 +6,7 @@ Try it: copy `kickup.js` into a copy of the site folder, then `python3 hook.py <
 - The old puffs stay for the smokestack, steam whistle, roll-in and storm.
 - Measured on an RTX PRO 4500 at 4x pixel ratio, Robot Heart at night with bass: old dust 10 to 15 ms a frame, new about 1 ms. Not measured on a Mac.
 - `record-clip.js` records the clips on a RunPod machine (see ../perf/gpu-bench).
+
+## Scrape dust (scrape_hook.py, 2026-12-29)
+`python3 scrape_hook.py <site folder>`: run once, on a copy first. Changes app.js (finer `rig.low` list, `scrape()` replaces the single `dig` puff) and one line of kickup.js (caps grain size near the lens). It stops without writing app.js if any text it expects is missing.
+Each corner of the car makes its own puff on contact and a plume while it drags. A corner within about 7 cm at most also counts. The bounce and dip are unchanged.

@@ -1,0 +1,2 @@
+from shot import run
+run([('_a',"(async()=>{const w=s=>new Promise(r=>setTimeout(r,s*1000));document.querySelector('#load')?.remove();__app.setMode('show');await w(5);const g=document.querySelector('#go'),b=g.getBoundingClientRect(),e=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);const o=[b.x,b.y,b.width,b.height,e&&(e.id||e.className||e.tagName),g.disabled];return o})()"),('ck',"0"),('_b',"(async()=>{document.querySelector('#go').click();return __app.state.mode})()")],640,400,q='#mayan-warrior')

@@ -1,0 +1,5 @@
+__pycache__/
+*.blend1
+.DS_Store
+# Reference photos belong to their photographers and stay out of the repository.
+/references/

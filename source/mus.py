@@ -1,0 +1,4 @@
+import json
+from shot import run
+js="""(async()=>{const M=(await import('./music.js')).Music,o={};for(const n of['heart','maya'])for(const sec of[0,3,5,7]){const T=9,c=new OfflineAudioContext(2,44100*T,44100);Object.defineProperty(c,'state',{value:'running'});const m=new M(c,c.destination);m.place(10,0,true);m.play(n);m.step=sec*128;for(let t=.1;t<T-.1;t+=.1)c.suspend(t).then(()=>{m.tick();c.resume()});m.tick();const b=await c.startRendering(),d=b.getChannelData(0);let pk=0,q=0,lo=0,l1=0,bad=0;const k=1-Math.exp(-2*Math.PI*120/44100);for(let i=44100;i<d.length;i++){const v=d[i];if(!isFinite(v))bad++;pk=Math.max(pk,Math.abs(v));q+=v*v;l1+=(v-l1)*k;lo+=l1*l1}const N=d.length-44100;o[n+sec]={pk:+pk.toFixed(2),rms:+Math.sqrt(q/N).toFixed(3),low:+Math.sqrt(lo/N).toFixed(3),bad,steps:m.step-sec*128}}return o})()"""
+run([('_mus',js)],400,300,q='?still')

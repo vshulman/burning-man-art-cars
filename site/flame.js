@@ -119,7 +119,9 @@ export class Flames{
   this.m.uniforms.uV.value=t;this.m.uniforms.uO.value=O;this.m.defines.VX=(.6/X).toFixed(5);this.fine=X>64;this.m.needsUpdate=true;this.top=j.top;this.L=j.lum;this.ready=true;return this}
  // ten grades, cheapest to dearest. 9 and 10 want the fine volume loaded
  setLevel(n){const L=LEVELS[n],d=this.m.defines,P=this.pass;for(const k of['CARD','BARE','NOJIT','DEEP'])delete d[k];if(L.card)d.CARD=1;if(L.bare)d.BARE=d.NOJIT=1;if(L.deep)d.DEEP=1;d.SHADE=L.shade||0;d.FRINGE=L.fr||0;this.m.needsUpdate=true;
-  this.m.uniforms.uSt.value=L.st;this.scale=L.scale;this.floor=L.floor;this.thin=L.thin;P.hk=L.hk??1;P.halo=L.halo||0;P.shim=L.shim||0;const mm=!!(L.halo||L.shim);for(const t of P.hist){t.texture.generateMipmaps=mm;t.texture.minFilter=mm?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.dispose()}P.setSize(P.w,P.h);this.level=n}
+  this.m.uniforms.uSt.value=L.st;this.scale=L.scale;this.floor=L.floor;this.thin=L.thin;P.hk=L.hk??1;P.halo=L.halo||0;P.shim=L.shim||0;const mm=!!(L.halo||L.shim);for(const t of P.hist){t.texture.generateMipmaps=mm;t.texture.minFilter=mm?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.dispose()}P.setSize(P.w,P.h);this.level=n;this.setBright(this.bright??1)}
+ // 1 is full strength. The hot-core grades dim their core, so the orange skin and the edges keep their look; the older grades dim as a whole
+ setBright(b){this.bright=b;const u=this.m.uniforms,hc=this.m.defines.SHADE>0;u.uHot.value=4.2*(hc?b:1);u.uGain.value=hc?.75+.25*b:.4+.6*b}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
  hold(id,o){let p=this.held[id];if(!p||p.off>=0){const r=Math.random()*6.283;p=this.held[id]={a:0,off:-1,seed:Math.random()*7,c:Math.cos(r),q:Math.sin(r),lx:o.tx,lz:o.tz,sp:.92+Math.random()*.16,sz:.88+Math.random()*.24};this.list.push(p);if(this.list.length>this.n)this.list.shift()}
   p.live=1;p.x=o.x;p.y=o.y;p.z=o.z;p.s=o.s*p.sz;p.tx=o.tx;p.tz=o.tz;p.vx=o.vx||0;p.vz=o.vz||0;return p.a==0}

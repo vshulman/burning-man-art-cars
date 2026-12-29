@@ -11,6 +11,22 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. There is no build step. three.js and the fonts load from the web, so you need to be online.
 
+## Earlier versions
+
+Older looks are kept in the history, one commit each. Click a commit to browse it.
+
+| Version | Published (UTC) | What it looked like |
+| --- | --- | --- |
+| [`0b9a111`](https://github.com/vshulman/burning-man-art-cars/tree/0b9a111a5411bd75a5bba76465ac37eb0c1a5e23) | 2026-12-29 06:45 | One car, The Golden Mean, with sunrise, sunset and night |
+| [`fc16a03`](https://github.com/vshulman/burning-man-art-cars/tree/fc16a03b397cc3f4e1d93f9ec26300eec874c384) | 2026-12-29 19:07 | Ten cars in the lineup, the first simulated fire, stronger dust and tire tracks, louder car sound |
+
+To run one next to the current version, use its commit id:
+
+```sh
+git worktree add ../old-version fc16a03
+cd ../old-version/site && python3 -m http.server 8001
+```
+
 ## What's here
 
 | Folder | Contents |

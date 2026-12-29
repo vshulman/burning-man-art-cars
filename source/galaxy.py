@@ -115,13 +115,30 @@ b.box('dark',P(0,3.10,1.40),(.34,.46,.12),bev=.012)
 for s in(-1,1):
     for k in range(2): b.tint=(.05,.05,.055); b.box('matte',P(s*2.05,2.25+k*.66,.85),(.80,.62,.62),bev=.02); b.lathe('dark',P(s*2.05,2.25+k*.66,1.165),FY,[(0,.27),(.012,.25),(-.05,.10),(-.02,0)],24)
 b.tint=(1,1,1)
-# ---- tower: two beams splaying into an A, screen, diamonds
-YT=.05
+# ---- tower: two beams splaying into an A, screen, diamonds. Its back follows Vlad's own photo from behind (Dec 29): cut-out steel posts,
+# bulbs down both edges, cross bars, an equipment box and cables
+YT=.05; YK=YT-.235; STL=(.68,.72,.77); BY=-FY
+def rib(p,r,w=.05,y=YK,d=.022): beam('steel',P(p[0],p[1],y),P(r[0],r[1],y),w,d,(0,-1,0))
+def web(q00,q10,q11,q01,y=YK): # one cut-out module between four corners: solid border, crossed ribs, a small diamond of ribs in the middle
+    L=lambda i,j:tuple((q00[k]*(1-i)+q10[k]*i)*(1-j)+(q01[k]*(1-i)+q11[k]*i)*j for k in(0,1)); b.tint=STL; I=[L(.17,.07),L(.83,.07),L(.83,.93),L(.17,.93)]; O=[q00,q10,q11,q01]
+    b.tint=(.4,.4,.4); face('dark',[P(*c,y+.010) for c in O],None,BY); b.tint=STL
+    for k in range(4): face('steel',[P(*O[k],y),P(*O[(k+1)%4],y),P(*I[(k+1)%4],y),P(*I[k],y)],None,BY)
+    for a,c in((0,2),(1,3)): rib(I[a],I[c],.026,y)
+    m=[L(.5,.07),L(.83,.5),L(.5,.93),L(.17,.5)]
+    for k in range(4): rib(m[k],m[(k+1)%4],.022,y)
+    rib(m[1],m[3],.024,y); rib(m[0],m[2],.018,y)
+def bulb(p,d): # frosted bulb on a short holder
+    p=V(p); d=V(d).normalized(); b.tint=(.07,.07,.075); b.lathe('dark',p,d,[(0,.02),(.05,.022),(.055,.032),(.075,.032)],8); b.tint=(1,1,1); b.lathe('glow',p+d*.075,d,[(0,.026),(.03,.040),(.06,.036),(.085,.0)],8)
+def backpost(s):
+    To=[(s*.98,9.85),(s*1.0,6.30),(s*3.6,3.05)]; Ti=[(s*.52,10.15),(s*.50,6.02),(s*2.35,3.05)]; mix=lambda p,q,t:(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t)
+    for k,n in((0,8),(1,7)):
+        for i in range(n): a,c=i/n+.004,(i+1)/n-.004; web(mix(Ti[k],Ti[k+1],a),mix(To[k],To[k+1],a),mix(To[k],To[k+1],c),mix(Ti[k],Ti[k+1],c))
+    for i in range(14): z=6.45+i*.25; bulb(P(s*1.0,z,YT-.12),(-s,0,0)); (z<9.4) and bulb(P(s*.50,z,YT-.12),(s,0,0))
+    n_=V((-s*3.25,0,2.6)).normalized()
+    for i in range(6): p=mix(To[1],To[2],(i+.6)/6.4); bulb(P(p[0],p[1],YT-.12),n_)
 for s in(-1,1):
     slab([(s*.98,9.85),(s*1.00,6.30),(s*3.60,3.05)],[(s*.52,10.15),(s*.50,6.02),(s*2.35,3.05)],YT,.22)
-    b.tint=DK; beam('steel',P(s*.75,3.0,YT-.45),P(s*.75,9.9,YT-.35),.09,.09); 
-    for i in range(9): z=3.2+i*.74; beam('steel',P(s*.75,z,YT-.45),P(s*.75,z+.70,YT-.2),.035,.035)
-    for i in range(15): z=6.4+i*.24; b.tint=(.05,.05,.05); b.box('dark',P(s*1.06,z,YT-.05),(.10,.05,.05),bev=.006); b.tint=(1,1,1); b.lathe('glow',P(s*1.115,z,YT-.05),(-s,0,0),[(0,.018),(.012,.012),(.016,0)],6)
+    backpost(s)
     slab([(s*1.0,6.72),(s*1.72,6.72)],[(s*1.0,6.36),(s*1.72,6.36)],YT-.02,.16); slab([(s*2.20,4.90),(s*3.95,4.90)],[(s*2.05,4.58),(s*3.62,4.58)],-.35,.10)
     b.tint=DK; beam('steel',P(s*3.7,4.7,-.45),P(s*4.4,3.98,-.45),.05,.05); beam('steel',P(s*3.3,4.6,-.45),P(s*3.0,3.98,-.45),.05,.05)
     diamond(s*2.28,6.55,.76,YT+.16)
@@ -137,6 +154,18 @@ for s in(-1,1):
     for p,r in(((s*.06,5.66),(s*2.02,3.70)),((s*2.02,3.24),(s*1.30,2.52))):
         b.tint=(.05,.05,.05); beam('dark',P(*p,YT+.20),P(*r,YT+.20),.09,.08); b.tint=(1,1,1); a,c=P(*p,YT+.245),P(*r,YT+.245); n=round((c-a).length/.115)
         for i in range(n): b.lathe('neo',a.lerp(c,(i+.5)/n),FY,[(0,.043),(.014,.034),(.02,0)],8)
+# the tower from behind: cut-out steel triangle behind the screen, cross bars, box, cables
+b.tint=(.4,.4,.4); face('dark',[P(0,5.45,YT-.03),P(1.95,3.50,YT-.03),P(1.10,2.65,YT-.03),P(-1.10,2.65,YT-.03),P(-1.95,3.50,YT-.03)],None,BY)
+for s in(-1,1):
+    b.tint=STL; rib((0,5.42),(s*1.98,3.44),.20,YT-.06); rib((s*1.98,3.50),(s*1.10,2.62),.14,YT-.06)
+    for a,c in(((0,4.98),(s*.85,3.5)),((s*.45,4.72),(0,3.5)),((s*.85,3.5),(s*.98,4.2)),((s*.85,3.5),(s*1.55,3.62)),((0,3.5),(s*.62,2.68)),((s*.85,3.5),(s*.62,2.68)),((s*1.6,3.5),(s*.9,2.72))): rib(a,c,.05,YT-.055)
+b.tint=STL; rib((-1.65,3.5),(1.65,3.5),.08,YT-.06); rib((0,5.2),(0,2.7),.05,YT-.055)
+for z,w,h in((9.72,.62,.09),(8.42,.54,.06),(7.02,.56,.17)): b.tint=(.34,.37,.41); b.box('steel',P(0,z,YT-.18),(2*w,.10,h),bev=.012)
+b.tint=(.17,.20,.23); b.box('steel',P(-.18,8.20,YT-.30),(.52,.24,.36),bev=.02); b.box('dark',P(-.18,8.20,YT-.425),(.42,.012,.26),bev=.004); b.box('steel',P(.02,9.62,YT-.26),(.38,.08,.12),bev=.01)
+b.tint=(.30,.33,.37)
+for i in range(16): # loose cables
+    z=(9.6,8.45,6.95,6.1)[i%4]+rr(-.1,.1); u=rr(-.34,.34); q=[(u,z,YT-.22),(u+rr(-.2,.2),z+rr(.0,.18),YT-.30-rr(0,.08)),(u+rr(-.28,.28),z-rr(.15,.40),YT-.28),(rr(-.42,.42),z-rr(.35,.75),YT-.20)]; b.tube('black',[P(*c_) for c_ in cat(q,4)],.009,4,cap=False)
+b.tint=(1,1,1)
 # white flower star floating over the booth
 c=P(0,4.12,.62); b.tint=(1.1,1.08,1.02)
 for i in range(12):
@@ -167,7 +196,7 @@ b.lathe('glow',P(0,1.62,1.46),FY,[(0,.075),(.02,.06),(.03,0)],14)
 # deck rails: only the bent loops that show in photos 02 and 11. The back itself has no photo and stays plain
 for s in(-1,1):
     b.tint=DK; b.tube('steel',[P(s*4.30,3.98,-.95),P(s*4.30,4.92,-.95),P(s*3.20,4.86,-.95),P(s*2.72,3.98,-.95)],.026,7); b.tube('steel',[P(s*7.75,3.98,-1.10),P(s*7.75,4.85,-1.10),P(s*7.55,4.98,-.95),P(s*7.55,4.98,-.25),P(s*7.75,4.70,-.15),P(s*7.75,3.98,-.15)],.026,7)
-    beam('steel',P(s*.8,8.6,-.3),P(s*2.6,3.98,-1.25),.08,.08); beam('steel',P(s*.8,5.2,-.3),P(s*1.6,2.0,-1.25),.06,.06)
+    beam('steel',P(s*.8,5.2,-.3),P(s*1.6,2.0,-1.25),.06,.06)
 # ---- the animal's head, traced in side view from photos 15 and 03: snout, crest, brow and a chest with a round slatted grille.
 # Its front and width have no clear photo (widths are a guess); the side away from the crowd keeps the same plain facets without the grille
 GOLDS=(1.0,.88,1.12,.80,1.02,.93); gi=[0]; ref=V((7.9,0,3.0))

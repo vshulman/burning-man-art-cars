@@ -58,6 +58,15 @@ export function mountains(){ // ridged noise terrain around the basin
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
  return new THREE.Mesh(g,haze(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide})));
 }
+// The new Mayan Warrior's center laser: eight parallel beams (yellow-green, red, blue-violet) that merge into one white column from far away.
+// uP: camera distance, how the row of beams is turned to the camera (x, z), size of a pixel at one metre
+export const midMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uC:{value:new THREE.Color(.80,.92,1.)},uNight:{value:0},uP:{value:new THREE.Vector4(20,1,0,.001)},uT:shared.uTime},
+ vertexShader:'varying vec2 vU;varying float vW;void main(){vU=uv;vec4 p=modelViewMatrix*vec4(position,1.);vW=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*p;}',
+ fragmentShader:`varying vec2 vU;varying float vW;uniform vec3 uC;uniform float uNight,uT;uniform vec4 uP;
+ void main(){float x=(vU.x-.5)*vW,y=vU.y*420.,D=length(vec2(uP.x,y)),px=D*uP.w,far=smoothstep(9.,28.,uP.x);vec3 c=vec3(0.);
+  for(int i=0;i<8;i++){float f=float(i),o=(f-3.5)*.056,q=mod(f,2.)*.05-.025;vec3 k=i==3?vec3(.20,.03,1.5):i==1||i==4||i==6?vec3(.70,.0,.03):vec3(.46,.85,.0);float r0=i==3?.021:.013,r=max(r0,px*.75),t=(x-(o*uP.y+q*uP.z))/r;c+=k*exp(-t*t)*r0/r*(.86+.14*sin(y*31.+f*9.-uT*23.)*sin(y*7.3-uT*11.+f));}
+  c*=mix(.62,.35,far);float w=max(.085,px*1.1),h=x/w;c+=uC*(exp(-h*h)*far*2.6+exp(-abs(x)*5.5)*mix(.012,.034,far)*(1.-smoothstep(vW*.32,vW*.5,abs(x))));
+  gl_FragColor=vec4(c*uNight*pow(clamp(1.-vU.y,1e-4,1.),.9)*smoothstep(0.,.004,vU.y),1.);}`});
 export const beamGeo=new THREE.PlaneGeometry(1,1).translate(0,.5,0),beamMat=(c,w)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uC:{value:c},uNight:shared.uNight},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 vU;uniform vec3 uC;uniform float uNight;void main(){float x=abs(vU.x-.5)*2.;gl_FragColor=vec4(uC*uNight*pow(clamp(1.-x,1e-4,1.),${w})*pow(clamp(1.-vU.y,1e-4,1.),1.4)*smoothstep(0.,.01,vU.y),1.);}`});
 const Y_=new THREE.Vector3(),bx=new THREE.Vector3(),bz=new THREE.Vector3(),bM=new THREE.Matrix4();
 // turn a flat beam to face the camera

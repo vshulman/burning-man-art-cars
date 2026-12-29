@@ -32,6 +32,7 @@ Older looks are kept in the history, one commit each. Click a commit to browse i
 | [`5a41e58`](https://github.com/vshulman/burning-man-art-cars/tree/5a41e58acb38f5e8fd5537560f783d41ac151d7c) | 2026-12-29 21:45 | Thirteen cars, with dust where corners scrape the ground |
 | [`0e71b49`](https://github.com/vshulman/burning-man-art-cars/tree/0e71b490f08214165e115ccaff76997998e1fbb3) | 2026-12-29 21:58 | Fourteen cars with Mister Fusion; metal tubes on older cars still shaded too dark |
 | [`a20c63c`](https://github.com/vshulman/burning-man-art-cars/tree/a20c63cb4b7c0d6930a517325648342fcced2891) | 2026-12-29 22:10 | Fifteen cars with BAAAHS and heavier driving dust; cars load only while parked |
+| [`d2be936`](https://github.com/vshulman/burning-man-art-cars/tree/d2be93685418d19e83a787fe537f7788ad8ea88d) | 2026-12-29 22:17 | Fifteen cars that load while driving, with lighter dust; before the new Mayan Warrior's center laser |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

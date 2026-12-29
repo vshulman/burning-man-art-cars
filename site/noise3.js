@@ -1,0 +1,7 @@
+import * as THREE from 'three';
+// tiling noise volume: r soft clouds, g cauliflower billows
+export function noise3(N=48){const d=new Uint8Array(N*N*N*4),rnd=s=>{let x=s;return()=>(x=(x*16807)%2147483647)/2147483647},r=rnd(77);
+ const lat=f=>{const a=new Float32Array(f*f*f);for(let i=0;i<a.length;i++)a[i]=r();return(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-X),v=s(y-Y),w=s(z-Z),g=(i,j,k)=>a[((X+i)%f)+((Y+j)%f)*f+((Z+k)%f)*f*f],l=(p,q,t)=>p+(q-p)*t;return l(l(l(g(0,0,0),g(1,0,0),u),l(g(0,1,0),g(1,1,0),u),v),l(l(g(0,0,1),g(1,0,1),u),l(g(0,1,1),g(1,1,1),u),v),w)}};
+ const cell=f=>{const P=new Float32Array(f*f*f*3);for(let i=0;i<P.length;i++)P[i]=r();return(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let m=9;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const o=(((X+i+f)%f)+((Y+j+f)%f)*f+((Z+k+f)%f)*f*f)*3,a=X+i+P[o]-x,b=Y+j+P[o+1]-y,c=Z+k+P[o+2]-z;m=Math.min(m,a*a+b*b+c*c)}return Math.max(0,1-Math.sqrt(m))}};
+ const L=[4,8,16].map(lat),C=[4,9].map(cell);let o=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=(f,g)=>g(x/N*f,y/N*f,z/N*f);const a=q(4,L[0])*.55+q(8,L[1])*.3+q(16,L[2])*.15,b=q(4,C[0])*.65+q(9,C[1])*.35;d[o++]=Math.min(255,Math.max(0,(a-.5)*1.5+.5)*255);d[o++]=Math.min(255,b*1.35*255);d[o++]=0;d[o++]=255}
+ const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}

@@ -6,7 +6,7 @@ import * as THREE from 'three';import {Pass,FullScreenQuad} from 'three/addons/p
 export const FIRE_LAYER=2,NS=80,H=5.183,W=2.17;const COLS=10,ROWS=8,LOOP=40,FPS=30,Y0=.11;
 const VERT=`attribute vec4 ia,ib,ic;varying vec3 vP;varying vec4 vA,vB,vC;
 void main(){vA=ia;vB=ib;vC=ic;float y=position.y*ib.w,pad=.13*length(ic.xy)*${H};float r=min(${(W/2).toFixed(2)},.16+y*.46)+pad;vec3 p=vec3(position.x*r,y-${Y0},position.z*r);p.xz+=ic.xy*max(0.,p.y);vP=ia.xyz+p*ia.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN,uO;uniform sampler2D uD;uniform mat4 uIV;uniform vec2 uRes;uniform float uFr,uUseD,uSt,uTime,uNight,uGain;varying vec3 vP;varying vec4 vA,vB,vC;
+const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN,uO;uniform sampler2D uD,uS;uniform float uHot;uniform mat4 uIV;uniform vec2 uRes;uniform float uFr,uUseD,uSt,uTime,uNight,uGain;varying vec3 vP;varying vec4 vA,vB,vC;
 const mat3 TW=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
 // a: base xyz, scale. b: frame, seconds since the valve shut (-1 while open), seed, height. c: lean xz, turn cos sin
 float cell(float f,vec3 u){f=floor(f+.5);u.xy=clamp(u.xy,vec2(VX),vec2(1.-VX));return texture(uV,vec3((vec2(mod(f,${COLS}.),floor(f/${COLS}.))+u.xy)/vec2(${COLS}.,${ROWS}.),u.z)).r;}
@@ -18,25 +18,77 @@ void main(){vec3 ro=(cameraPosition-vA.xyz)/vA.w,rd=normalize(vP-cameraPosition)
  {vec2 iv=1./(rd.xz+vec2(1e-6)),m=(-vec2(${(W/2).toFixed(2)}+pad)-ro.xz)*iv,n=(vec2(${(W/2).toFixed(2)}+pad)-ro.xz)*iv,lo=min(m,n),hi=max(m,n);t0=max(t0,max(lo.x,lo.y));t1=min(t1,min(hi.x,hi.y));}
  if(uUseD>.5){vec2 s=gl_FragCoord.xy/uRes;float z=texture(uD,s).r;vec4 q=uIV*vec4(s*2.-1.,z*2.-1.,1.);t1=min(t1,distance(q.xyz/q.w,cameraPosition)/vA.w);}
  if(t1<=t0)discard;
+
+#ifdef CARD
+ // cheapest of all: one flat picture of the flame on a card that turns to face the camera
+ {vec2 n=normalize(ro.xz);float dn=dot(rd.xz,n);if(abs(dn)<1e-4)discard;float t=-dot(ro.xz,n)/dn;if(t<=0.||t>t1)discard;vec3 p=ro+rd*t;float y=p.y+${Y0},u=dot(p.xz,vec2(n.y,-n.x))/${W}+.5,v=y/${H};if(u<.01||u>.99||v<.004||v>.99)discard;
+  float fr=vB.x,f0=floor(fr),k=fr-f0,f1=f0+1.;if(f1>${NS-1}.)f1=${LOOP}.;
+  float h=mix(texture(uS,vec2((mod(f0,${COLS}.)+u)/${COLS}.,(floor(f0/${COLS}.)+v)/${ROWS}.)).r,texture(uS,vec2((mod(f1,${COLS}.)+u)/${COLS}.,(floor(f1/${COLS}.)+v)/${ROWS}.)).r,k);
+  if(vB.y>=0.)h*=smoothstep(vB.y*6.2-.65,vB.y*6.2+.05,y)*max(0.,1.-vB.y*1.1);
+  h*=h;float a=smoothstep(.015,.22,h);if(a<.004)discard;vec3 c=mix(vec3(1.,.13,.012),vec3(1.,.5,.15),smoothstep(.08,.6,h))*(.25+2.6*h);float root=1.-smoothstep(.14,.46,y);c=mix(c,vec3(.05,.22,1.)*(.9+.6*uNight),root*.8);gl_FragColor=vec4(c*a*uGain,a);return;}
+#endif
  float ds=1.6/uSt/k_,fr=vB.x,f0=floor(fr),k=fr-f0,f1=f0+1.;if(f1>${NS-1}.)f1=${LOOP}.;
+
+#ifdef NOJIT
+ float j=.5;
+#else
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uFr,vec2(.06711056,.00583715))));
+#endif
+
  float off=vB.y,cut=off<0.?-9.:off*6.2-.3,tr=1.;vec3 col=vec3(0.);
- float t=t0+ds*j;for(int i=0;i<96;i++){if(t>=t1)break;float t_=t;t+=ds;vec3 p=ro+rd*t_;float y=p.y+${Y0},yn=y/${H};p.xz-=ln*(p.y*p.y/${H}-p.y);vec3 q=vec3(p.x*vC.z-p.z*vC.w,p.x*vC.w+p.z*vC.z,y);
+ float t=t0+ds*j;for(int i=0;i<220;i++){if(t>=t1)break;float t_=t;t+=ds;vec3 p=ro+rd*t_;float y=p.y+${Y0},yn=y/${H};p.xz-=ln*(p.y*p.y/${H}-p.y);vec3 q=vec3(p.x*vC.z-p.z*vC.w,p.x*vC.w+p.z*vC.z,y);
   // a rough map says where a frame has any fire near, and the ray strides over the rest
   {vec3 c=vec3(clamp(q.xy/${W}+.5,.01,.99),clamp(q.z/${H},.01,.99));if(texture(uO,vec3((vec2(mod(f0,${COLS}.),floor(f0/${COLS}.))+c.xy)/vec2(${COLS}.,${ROWS}.),c.z)).r<.5){t+=max(0.,.24/k_-ds);continue;}}
+
+#ifdef BARE
+  vec3 wq=q;
+#else
   // curls finer than a cell come from noise that rises with the gas. It also bends the lookup below, so the edges of the cells never line up
   vec3 nq=vec3(q.xy,(y-uTime*4.8/sqrt(vA.w))*.62)*.72+vB.z;nq=TW*nq;vec4 n=texture(uN,nq);
   vec3 wq=q+(n.rgb-.5)*vec3(.17,.17,.13)*smoothstep(.1,.6,y);
+
+#endif
   // follow the gas between two frames instead of fading one into the other
   float v=(4.1+1.3*yn+4.*exp(-y*3.))/${FPS}.;vec2 u=wq.xy/${W}+.5;float h=cell(f0,vec3(u,(wq.z-v*k)/${H}));if(h<.004&&y>.75)continue;h=mix(h,cell(f1,vec3(u,(wq.z+v*(1.-k))/${H})),k);
   // the stem right above the burner is thinner than a cell
   float yb=y-.10,stem=(1.-smoothstep(.03,.055+.16*yb,length(q.xy)))*smoothstep(0.,.03,yb)*(1.-smoothstep(.25,.75,yb))*step(y,vB.w);h=max(h,stem*.34);if(h<.05)continue;
-  vec4 n2=texture(uN,TW*nq*2.3+.37);float nn=(n.b-.5)*.6+(n2.r-.5)*1.0;h+=nn*(.10+.10*yn)*smoothstep(.02,.18,h);if(off>=0.)h-=off*.20+(1.-smoothstep(cut-.35,cut+.35,y+nn*.8))*.9;
+
+#ifdef BARE
+  float nn=0.;
+#else
+  vec4 n2=texture(uN,TW*nq*2.3+.37);float nn=(n.b-.5)*.6+(n2.r-.5)*1.0;h+=nn*(.10+.10*yn)*smoothstep(.02,.18,h);
+#if FRINGE>0
+  // fine threads drawn out along the flow, for the feathered edge real propane has
+  {vec3 fq=vec3(mat2(.8,.6,-.6,.8)*q.xy*3.6,(y-uTime*5.6/sqrt(vA.w))*.95)+vB.z*1.7;vec4 n3=texture(uN,fq);float th=n3.g-.5;
+#if FRINGE>1
+   th+=(texture(uN,fq.yzx*vec3(2.1,.9,2.1)+.21).r-.5)*.7;
+#endif
+   h+=th*(.07+.13*yn)*smoothstep(.03,.16,h)*(1.-.6*smoothstep(.3,.6,h));}
+#endif
+#endif
+#ifdef DEEP
+  // how much fire is around this point: light from deep inside a billow, dimmer thin skin
+  float hb=(cell(f0,vec3((wq.xy+vec2(.13,0.))/${W}+.5,(wq.z+.10)/${H}))+cell(f0,vec3((wq.xy+vec2(-.065,.115))/${W}+.5,(wq.z-.10)/${H}))+cell(f0,vec3((wq.xy+vec2(-.065,-.115))/${W}+.5,(wq.z+.02)/${H})))/3.;float core=smoothstep(.10,.40,hb);
+#endif
+  if(off>=0.)h-=off*.20+(1.-smoothstep(cut-.35,cut+.35,y+nn*.8))*.9;
   float e=smoothstep(.15,.22,h);if(e<=0.)continue;
+
+#if SHADE>0
+  // a thin orange skin over a body bright enough to burn out to yellow-white, as it does in photos and to the eye
+  float hot=smoothstep(.15,.36,h),root=1.-smoothstep(.10,.55,y+nn*.5);
+#ifdef DEEP
+  hot*=mix(.5,1.2,core);
+#endif
+  float a_=1.-exp(-e*mix(1.5,3.0,hot)*mix(1.,.5,root)*ds*k_);
+  vec3 c=mix(vec3(1.,.12,.01)*.55,vec3(1.,.47,.13)*uHot,hot*hot);
+  c=mix(c,vec3(.06,.24,1.)*(1.6+.8*uNight),root*.85*(1.-.5*hot*step(.3,y)));
+#else
   float hot=smoothstep(.16,.50,h),root=1.-smoothstep(.14,.46,y+nn*.5);
   float a_=1.-exp(-e*mix(2.2,5.2,hot)*mix(1.,.45,root)*ds*k_*1.);
   vec3 c=mix(vec3(1.,.13,.012),mix(vec3(1.,.27,.035),vec3(1.,.50,.15),smoothstep(.45,1.,hot)),smoothstep(0.,.45,hot))*(.22+6.2*hot*hot);
   c=mix(c,vec3(.05,.22,1.)*(.9+.6*uNight),root*.8);
+
+#endif
   col+=tr*a_*c;tr*=1.-a_;if(tr<.05)break;}
  float al=1.-tr;if(al<.004)discard;gl_FragColor=vec4(col*uGain,al);}`;
 // three independent channels of smooth turbulence that tiles. Gradient noise, because the page's cloud noise shows its square grid when a flame is seen side on
@@ -44,12 +96,14 @@ function curls(N=48){const g=new Float32Array(768);for(let i=0;i<256;i++){const 
  const f=t=>t*t*t*(t*(t*6-15)+10),n=(x,y,z,m,o)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;const u=f(x),v=f(y),w=f(z);let s=0;for(let k=0;k<8;k++){const a=k&1,b=k>>1&1,c=k>>2,h=P[(P[(P[(X+a)%m+o]+(Y+b)%m)&255]+(Z+c)%m)&255]*3;s+=(a?u:1-u)*(b?v:1-v)*(c?w:1-w)*(g[h]*(x-a)+g[h+1]*(y-b)+g[h+2]*(z-c))}return s};
  const d=new Uint8Array(N*N*N*4);let i=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){for(let c=0;c<3;c++)d[i++]=Math.max(0,Math.min(255,127.5+255*(.95*n(x/N*5,y/N*5,z/N*5,5,c*50)+.6*n(x/N*11,y/N*11,z/N*11,11,c*50+20))));d[i++]=255}
  const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
+export const LEVELS=[null,{card:1,st:1,scale:.45,floor:400,thin:.6},{bare:1,st:8,scale:.4,floor:300,thin:.5,hk:0},{st:11,scale:.45,floor:400,thin:.6},{st:16,scale:.6,floor:600,thin:.67},{st:26,scale:.9,floor:900,thin:1},
+ {shade:1,st:16,scale:.6,floor:600,thin:.67},{shade:1,fr:1,st:26,scale:.9,floor:900,thin:1},{shade:1,fr:1,st:26,scale:.9,floor:900,thin:1,halo:1,shim:1},{shade:1,fr:1,st:40,scale:1,floor:1080,thin:1,halo:1,shim:1,fine:1},{shade:1,fr:2,deep:1,st:64,scale:1,floor:2160,thin:1,halo:1,shim:1,fine:1}];
 export class Flames{
  constructor(R,low,noise){this.R=R;this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.5:.8;this.floor=low?400:600;this.thin=.67;
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.BoxGeometry(2,1,2,1,3,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;
   const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');g.instanceCount=0;this.g=g;
-  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01'},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
-   uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(low?32:48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
+  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01',SHADE:0,FRINGE:0},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
+   uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(low?32:48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uS:{value:null},uHot:{value:4.2},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
   this.sheet=new THREE.DataTexture(new Uint8Array(4),1,1);this.pass=new FirePass(this)}
  async load(url){const rest=async()=>{const w=bite();if(w)await w},[j,u]=await unpack(new Uint8Array(await(await fetch(url)).arrayBuffer()),'z');
@@ -61,8 +115,11 @@ export class Flames{
   const oz=Math.ceil(Y/8),ox=8,B=X/ox,oc=new Uint8Array(NS*oz*ox*ox);i=0;for(let f=0;f<NS;f++)for(let z=0;z<Y;z++){for(let y=0;y<X;y++)for(let x=0;x<X;x++,i++)if(d[i]>8)oc[((f*oz+Math.floor(z/Y*oz))*ox+Math.floor(y/B))*ox+Math.floor(x/B)]=1;if(z%16==15)await rest()}
   const ow=ox*COLS,oh=ox*ROWS,om=new Uint8Array(ow*oh*oz);for(let f=0;f<NS;f++){const f2=f+1<NS?f+1:LOOP;for(let z=0;z<oz;z++)for(let y=0;y<ox;y++)for(let x=0;x<ox;x++){let v=z<4&&Math.abs(x-3.5)<1&&Math.abs(y-3.5)<1?1:0;for(const g of[f,f2])for(let a=-1;a<2&&!v;a++)for(let b=-1;b<2&&!v;b++)for(let c=-1;c<2&&!v;c++){const X_=x+c,Y_=y+b,Z=z+a;if(X_>=0&&Y_>=0&&Z>=0&&X_<ox&&Y_<ox&&Z<oz)v=oc[((g*oz+Z)*ox+Y_)*ox+X_]}om[(z*oh+Math.floor(f/COLS)*ox+y)*ow+(f%COLS)*ox+x]=v*255}await rest()}
   const O=new THREE.Data3DTexture(om,ow,oh,oz);O.format=THREE.RedFormat;O.minFilter=O.magFilter=THREE.NearestFilter;O.unpackAlignment=1;O.needsUpdate=true;this.R.initTexture(O);await next();
-  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++){c[q]=255*Math.sqrt(Math.min(1,s[q]/(23*X)));if(!(q&65535))await rest()}const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;
-  this.m.uniforms.uV.value=t;this.m.uniforms.uO.value=O;this.m.defines.VX=(.6/X).toFixed(5);this.m.needsUpdate=true;this.top=j.top;this.L=j.lum;this.ready=true;return this}
+  const c=new Uint8Array(s.length);for(let q=0;q<c.length;q++){c[q]=255*Math.sqrt(Math.min(1,s[q]/(23*X)));if(!(q&65535))await rest()}const f=new THREE.DataTexture(c,w,Y*ROWS,THREE.RedFormat);f.minFilter=f.magFilter=THREE.LinearFilter;f.unpackAlignment=1;f.needsUpdate=true;this.sheet=f;this.m.uniforms.uS.value=f;
+  this.m.uniforms.uV.value=t;this.m.uniforms.uO.value=O;this.m.defines.VX=(.6/X).toFixed(5);this.fine=X>64;this.m.needsUpdate=true;this.top=j.top;this.L=j.lum;this.ready=true;return this}
+ // ten grades, cheapest to dearest. 9 and 10 want the fine volume loaded
+ setLevel(n){const L=LEVELS[n],d=this.m.defines,P=this.pass;for(const k of['CARD','BARE','NOJIT','DEEP'])delete d[k];if(L.card)d.CARD=1;if(L.bare)d.BARE=d.NOJIT=1;if(L.deep)d.DEEP=1;d.SHADE=L.shade||0;d.FRINGE=L.fr||0;this.m.needsUpdate=true;
+  this.m.uniforms.uSt.value=L.st;this.scale=L.scale;this.floor=L.floor;this.thin=L.thin;P.hk=L.hk??1;P.halo=L.halo||0;P.shim=L.shim||0;const mm=!!(L.halo||L.shim);for(const t of P.hist){t.texture.generateMipmaps=mm;t.texture.minFilter=mm?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.dispose()}P.setSize(P.w,P.h);this.level=n}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
  hold(id,o){let p=this.held[id];if(!p||p.off>=0){const r=Math.random()*6.283;p=this.held[id]={a:0,off:-1,seed:Math.random()*7,c:Math.cos(r),q:Math.sin(r),lx:o.tx,lz:o.tz,sp:.92+Math.random()*.16,sz:.88+Math.random()*.24};this.list.push(p);if(this.list.length>this.n)this.list.shift()}
   p.live=1;p.x=o.x;p.y=o.y;p.z=o.z;p.s=o.s*p.sz;p.tx=o.tx;p.tz=o.tz;p.vx=o.vx||0;p.vz=o.vz||0;return p.a==0}
@@ -88,7 +145,10 @@ class FirePass extends Pass{
      c/=W;vec4 sd=sqrt(max(vec4(0.),c2/W-c*c))*1.3+.002,cur=c,o=c;
      if(uK>0.){vec4 q=uIV*vec4(v*2.-1.,.5,1.);vec3 r=normalize(q.xyz/q.w-cameraPosition);float k=uC.w/max(.05,dot(r,uD));vec4 s=uPV*vec4(cameraPosition+r*k-vec3(0.,uUp,0.),1.);vec2 b=s.xy/s.w*.5+.5;if(b==clamp(b,0.,1.)){vec4 h=g(texture2D(p,b))-c,z=abs(h)/sd;o=mix(cur,max(vec4(0.),c+h/max(1.,max(max(z.r,z.g),max(z.b,z.a)))),uK);}}
      gl_FragColor=vec4(o.rgb/max(.004,1.-max(o.r,max(o.g,o.b))),o.a);}`);
-  this.q=S({a:{value:null},f:{value:null}},'varying vec2 v;uniform sampler2D a,f;void main(){vec4 c=texture2D(f,v),b=texture2D(a,v);gl_FragColor=vec4(b.rgb*(1.-c.a)+c.rgb,b.a);}')}
+  this.hk=1;this.halo=this.shim=0;this.q=S({a:{value:null},f:{value:null},uH:{value:0},uW:{value:0},uT:shared.uTime},`varying vec2 v;uniform sampler2D a,f;uniform float uH,uW,uT;void main(){vec2 w=v;
+   // hot air above the flames bends what is behind it; dust in the air glows around them
+   if(uW>0.){float m=max(textureLod(f,v-vec2(0.,.035),4.).a,textureLod(f,v-vec2(0.,.08),5.).a*.8);w+=vec2(sin(v.y*150.+uT*11.+2.*sin(v.x*95.+uT*6.)),sin(v.x*130.-uT*8.+2.*sin(v.y*75.-uT*5.)))*m*uW*.0022;}
+   vec4 c=texture2D(f,v),b=texture2D(a,w);vec3 o=b.rgb*(1.-c.a)+c.rgb;if(uH>0.)o+=(textureLod(f,v,4.5).rgb*.35+textureLod(f,v,6.).rgb*.65)*uH;gl_FragColor=vec4(o,b.a);}`)}
  // the fire keeps a floor under its own resolution, so it stays sharp when the page lowers everything else to keep up
  setSize(w,h){this.w=w;this.h=h;const F=this.F,s=Math.min(1,Math.max(F.scale,F.floor/Math.max(1,h))),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
  dispose(){for(const t of[this.rt,...this.hist])t.dispose();this.q.dispose();this.t.dispose()}
@@ -102,6 +162,6 @@ class FirePass extends Pass{
   u.uD.value=rb.depthTexture;u.uUseD.value=rb.depthTexture?1:0;u.uRes.value.set(this.rt.width,this.rt.height);u.uIV.value.copy(cam.projectionMatrixInverse).premultiply(cam.matrixWorld);u.uFr.value=this.fr=(this.fr+1)%64;R.setClearColor(0,0);for(const t of[this.rt,...this.hist]){t.scissorTest=false}for(const t of[this.hist[1],this.rt]){R.setRenderTarget(t);R.clear()}[this.hist[1],this.rt].forEach((t,i)=>{t.scissor.set(...cA[i]);t.scissorTest=true});R.setRenderTarget(this.rt);R.shadowMap.autoUpdate=false;cam.layers.set(FIRE_LAYER);
   if(!this.S)this.S=new THREE.Scene();const par=F.mesh.parent;this.S.add(F.mesh);R.render(this.S,cam);par?.add(F.mesh);pe[8]=e8;pe[9]=e9;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.layers.mask=m;R.shadowMap.autoUpdate=sh;R.setClearColor(this.cc,al);u.uUseD.value=0;u.uD.value=null;
   const t=this.t.material.uniforms,dt=now-this.last,[o,n]=this.hist;t.p.value=o.texture;t.px.value.set(1/this.rt.width,1/this.rt.height);t.uIV.value.copy(this.vi);t.uJ.value.set(-jx,-jy);t.uPV.value.copy(this.vp);cam.getWorldDirection(this.d);t.uD.value.copy(this.d);t.uC.value.w=Math.max(.5,(F.at.x-cam.position.x)*this.d.x+(F.at.y-cam.position.y)*this.d.y+(F.at.z-cam.position.z)*this.d.z);
-  t.uUp.value=5*dt;t.uK.value=dt>0&&dt<.2?.8*Math.min(1,Math.pow(.78,dt*60-1)):0;R.setRenderTarget(n);this.t.render(R);this.hist=[n,o];this.vp.copy(this.vn);this.last=now;
-  const q=this.q.material.uniforms;q.a.value=rb.texture;q.f.value=n.texture;R.setRenderTarget(this.renderToScreen?null:wb);this.q.render(R)}
+  t.uUp.value=5*dt;t.uK.value=dt>0&&dt<.2?this.hk*.8*Math.min(1,Math.pow(.78,dt*60-1)):0;R.setRenderTarget(n);this.t.render(R);this.hist=[n,o];this.vp.copy(this.vn);this.last=now;
+  const q=this.q.material.uniforms;q.a.value=rb.texture;q.f.value=n.texture;q.uH.value=this.halo*.16;q.uW.value=this.shim;R.setRenderTarget(this.renderToScreen?null:wb);this.q.render(R)}
 }

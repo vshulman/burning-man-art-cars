@@ -1,37 +1,39 @@
 // The playa: cracked ground, mountains, the Man, the Temple, camps and every light that stands on it.
 import * as THREE from 'three';
 import {haze,shared} from './sky.js';
-export const CITY_R=430,NL=22;
+export const CITY_R=430,NL=22,NC=4,TRK=240;
 const TAU=Math.PI*2;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 export const at=(clock,r)=>{const a=clock/12*TAU;return new THREE.Vector3(Math.sin(a)*r,0,-Math.cos(a)*r)}; // 12:00 is -z
 const hues=['#ff2d6f','#ff7a1a','#ffc23a','#27e0a0','#19b8ff','#7a4dff','#ff3df0','#fff0d0'].map(c=>new THREE.Color(c));
 export function ground(texC,texN,noise){
  for(const t of[texC,texN,noise]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=12}texC.colorSpace=THREE.SRGBColorSpace;
- const u={uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:new THREE.Vector4(0,0,1,0)},uUnder:{value:new THREE.Vector3()},uWh:{value:new THREE.Vector2(1.2,.7)},uTrk:{value:null},uTrkC:{value:new THREE.Vector4(0,0,1/160,0)}};
+ const u={uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector3(-.35,1.55,.52))},uTrk:{value:null},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uWind:shared.uWind};
  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,metalness:0});
  const ex=s=>{Object.assign(s.uniforms,u,{uNight:shared.uNight,uSunDir:shared.uSunDir});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec4 uTrkC;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar;uniform vec3 uUnder;uniform vec2 uWh;uniform float uNight;float gTrk;`)
+varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec3 uBox[${NC}];uniform float uNight;float gTrk;vec2 gRut;`)
   .replace('#include <map_fragment>',`
  vec2 p=vW.xz;float dist=length(vFogDir);
  float n1=texture2D(uNz,p*.0043).r,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
  vec3 a=texture2D(uC,p*.24).rgb;vec3 b=texture2D(uC,p.yx*.071+.31).rgb;vec3 c0=mix(a,b,.38*smoothstep(3.,40.,dist)+.10);
  c0=mix(c0,vec3(.427,.315,.203),smoothstep(30.,260.,dist)*.55);
  c0*=.80+.34*n1+.10*(n2-.5)+.10*(n3-.5);c0=mix(c0,c0*vec3(1.05,.99,.90),n3);
- vec2 tuv=(p-uTrkC.xy)*uTrkC.z+.5;gTrk=(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)?texture2D(uTrk,vec2(tuv.x,1.-tuv.y)).r:0.;
+ // tyre tracks: a height map drawn by the wheels. Low is the rut, high the ridge of dust pushed up beside it
+ {vec2 q=abs(p-uTrkC.xy)*${(1/TRK).toFixed(7)};float m=(1.-smoothstep(.40,.49,max(q.x,q.y)))*.5;vec2 tuv=p*${(1/TRK).toFixed(7)};float e=uTrkC.z;float h=texture2D(uTrk,tuv).r;gRut=vec2(texture2D(uTrk,tuv+vec2(e,0.)).r-texture2D(uTrk,tuv-vec2(e,0.)).r,texture2D(uTrk,tuv+vec2(0.,e)).r-texture2D(uTrk,tuv-vec2(0.,e)).r)*m;gTrk=(h-.502)*2.*m;}
  float bk=0.;{vec2 q=p*mat2(.96,.28,-.28,.96);float l=abs(fract(q.x*.05+.35*texture2D(uNz,q*.004).r*3.)-.5);bk=smoothstep(.018,.0,l)*n2*.5;}
- c0*=1.-.20*gTrk-.13*bk*smoothstep(120.,20.,dist);
- vec2 cp=vec2(dot(p-uCar.xy,vec2(uCar.z,-uCar.w)),dot(p-uCar.xy,vec2(uCar.w,uCar.z)));
- vec2 bx=max(abs(cp-vec2(-.35,0.))-vec2(1.55,.52),0.);float occ=exp(-dot(bx,bx)*5.5);vec2 wq=(abs(cp)-uWh)*vec2(1.,1.7);float woc=1.-.9*exp(-dot(wq,wq)*16.);
+ c0*=1.+(gTrk<0.?.42*gTrk:.16*gTrk)-.13*bk*smoothstep(120.,20.,dist);
+ // wind-blown sand snaking over the ground
+ if(uWind.z>.01){vec2 wd=vec2(.94,.34);float al=dot(p,wd),ac=dot(p,vec2(-wd.y,wd.x));float w1=texture2D(uNz,vec2(al*.0065-uWind.x*.055,ac*.045+.12*n1)).r,w2=texture2D(uNz,vec2(al*.021-uWind.x*.13,ac*.15+.3)).r;c0=mix(c0,vec3(.52,.42,.31),smoothstep(.50,.86,w1*.62+w2*.46)*uWind.z*.42*smoothstep(220.,60.,dist));}
+ float occ=0.,woc=1.;vec3 under=vec3(0.);for(int i=0;i<${NC};i++){vec2 q=p-uCar[i].xy;if(dot(q,q)>420.)continue;vec2 cp=vec2(dot(q,vec2(uCar[i].z,-uCar[i].w)),dot(q,vec2(uCar[i].w,uCar[i].z)));vec2 bx=max(abs(cp-vec2(uBox[i].x,0.))-uBox[i].yz,0.);float bb=dot(bx,bx);occ=max(occ,exp(-bb*5.5));vec2 wq=(abs(cp)-uWh[i])*vec2(1.,1.7);woc*=1.-.9*exp(-dot(wq,wq)*16.);under+=uUnder[i]*exp(-bb*2.2)*(.55+.45*sin(cp.x*2.+1.));}
  diffuseColor.rgb=c0*vec3(.93,1.10,1.43)*.98;`)
-  .replace('#include <normal_fragment_maps>',`{float nf=1.-smoothstep(15.,130.,dist);vec3 t1=texture2D(uN,vW.xz*.24).xyz*2.-1.;vec3 t2=texture2D(uN,vW.zx*.071+.31).xyz*2.-1.;vec2 g=(t1.xy*1.05*(1.-.6*gTrk)+vec2(t2.y,t2.x)*.55)*nf+(vec2(n1,n2)-.5)*.04;normal=normalize((viewMatrix*vec4(normalize(vec3(g.x,1.,-g.y)),0.)).xyz);}`)
+  .replace('#include <normal_fragment_maps>',`{float nf=1.-smoothstep(15.,130.,dist);vec3 t1=texture2D(uN,vW.xz*.24).xyz*2.-1.;vec3 t2=texture2D(uN,vW.zx*.071+.31).xyz*2.-1.;vec2 g=(t1.xy*1.05*(1.-.6*clamp(-gTrk,0.,1.))+vec2(t2.y,t2.x)*.55)*nf+(vec2(n1,n2)-.5)*.04-gRut*vec2(1.,-1.)*1.5;normal=normalize((viewMatrix*vec4(normalize(vec3(g.x,1.,-g.y)),0.)).xyz);}`)
   .replace('#include <aomap_fragment>',`
  float k=1.-.82*occ;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*.6;reflectedLight.directDiffuse*=1.-.25*occ;
  vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);
  for(int i=0;i<${NL};i++){vec3 L=uLp[i].xyz-vW;float d2=dot(L,L);float r=uLp[i].w;float w=clamp(1.-d2*d2/(r*r*r*r),0.,1.);vec3 l=L*inversesqrt(d2);float nl=max(dot(wn,l),0.);reflectedLight.directDiffuse+=diffuseColor.rgb*uLc[i]*(nl*w*w/(d2+1.));
   vec3 hv=normalize(l+normalize(-vFogDir));reflectedLight.directSpecular+=uLc[i]*(pow(max(dot(wn,hv),0.),28.)*w*w/(d2+3.)*.10);}
- reflectedLight.directDiffuse+=diffuseColor.rgb*uUnder*exp(-dot(bx,bx)*2.2)*(.55+.45*sin(cp.x*2.+1.));reflectedLight.directDiffuse*=woc;reflectedLight.indirectDiffuse*=woc;`)};ex.key='ground';haze(m,ex);
+ reflectedLight.directDiffuse+=diffuseColor.rgb*under;reflectedLight.directDiffuse*=woc;reflectedLight.indirectDiffuse*=woc;`)};ex.key='ground';haze(m,ex);
  const g=new THREE.CircleGeometry(15000,96);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.receiveShadow=true;return{mesh:o,u};
 }
 export function mountains(){ // ridged noise terrain around the basin
@@ -47,6 +49,10 @@ export function mountains(){ // ridged noise terrain around the basin
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
  return new THREE.Mesh(g,haze(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide})));
 }
+export const beamGeo=new THREE.PlaneGeometry(1,1).translate(0,.5,0),beamMat=(c,w)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uC:{value:c},uNight:shared.uNight},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 vU;uniform vec3 uC;uniform float uNight;void main(){float x=abs(vU.x-.5)*2.;gl_FragColor=vec4(uC*uNight*pow(clamp(1.-x,1e-4,1.),${w})*pow(clamp(1.-vU.y,1e-4,1.),1.4)*smoothstep(0.,.01,vU.y),1.);}`});
+const Y_=new THREE.Vector3(),bx=new THREE.Vector3(),bz=new THREE.Vector3(),bM=new THREE.Matrix4();
+// turn a flat beam to face the camera
+export function aim(m,d,pos,cam,w,l){bz.subVectors(cam,pos);bx.crossVectors(d,bz).normalize();bz.crossVectors(bx,d);bM.makeBasis(bx,d,bz);m.quaternion.setFromRotationMatrix(bM);m.position.copy(pos);m.scale.set(w,l,1)}
 export function build(gltf,low){
  const G=new THREE.Group(),lights=[],solid=[],mats={},em=[];gltf.scene.updateMatrixWorld(true);
  const fix=m=>{if(mats[m.name])return mats[m.name];m.vertexColors=!/neon|light/.test(m.name);if(m.map)m.map.anisotropy=4;if(/neon|light/.test(m.name)){m.emissive.set(m.name=='neon'?0xffffff:0xffb066);m.color.set(.5,.5,.5);em.push(m);m.vertexColors=false;
@@ -59,9 +65,9 @@ export function build(gltf,low){
  inst('man',[{p:new THREE.Vector3(),r:0,c:new THREE.Color('#2f7bff')}]);solid.push([0,0,7.6]);lights.push([0,9,0,60,new THREE.Color(.45,.7,1.6),120],[0,5,3.4,24,new THREE.Color(1.5,.85,.35),60]);
  const T=at(12,430);inst('temple',[{p:T}]);solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
  // lamplighter spires along the promenades
- const lamps=[];for(const[ck,a,b]of[[6,26,CITY_R-8],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}
+ const lamps=[];for(const[ck,a,b]of[[6,26,112],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}
  inst('lamp',lamps,4);for(const l of lamps){solid.push([l.p.x,l.p.z,.45]);lights.push([l.p.x,2.9,l.p.z,17,new THREE.Color(1.5,.82,.34),17])}
- const art=[['art_bloom',10.4,150,0],['art_bloom',1.3,235,1],['art_bloom',7.6,250,4],['art_ring',5.2,205,3],['art_ring',10.9,300,6],['art_ring',2.4,330,5]];
+ const art=[['art_bloom',10.4,150,0],['art_bloom',1.3,235,1],['art_bloom',7.6,250,4],['art_ring',4.35,250,3],['art_ring',10.9,300,6],['art_ring',2.4,330,5]];
  for(const n of['art_bloom','art_ring'])inst(n,art.filter(a=>a[0]==n).map(a=>({p:at(a[1],a[2]),r:a[1],c:hues[a[3]]})));
  for(const a of art){const p=at(a[1],a[2]);solid.push([p.x,p.z,n5(a)]);const c=hues[a[3]].clone().multiplyScalar(1.4);lights.push([p.x,3.2,p.z,34,c,70])}function n5(a){return a[0]=='art_bloom'?3.2:3}
  // bikes leaning around the art, and near the parking spot
@@ -87,8 +93,7 @@ export function build(gltf,low){
   vertexShader:`attribute vec3 color;attribute vec4 mv;varying vec3 vC;uniform float uNight,uTime,uPx;void main(){vec3 p=position;float t=fract((uTime+mv.z)/90.)*90.-45.;p.xz+=mv.xy*t;p.y+=length(mv.xy)>0.?.05*sin(uTime*5.+mv.z):0.;vec4 q=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;float d=-q.z;float s=uPx*150./d;gl_PointSize=clamp(s,1.4*uPx,7.*uPx);float bl=mv.w>.5?.45+.55*sin(uTime*(2.+fract(mv.z)*6.)+mv.z):1.;vC=color*uNight*bl*min(1.,s/(1.4*uPx)+.25)*exp(-d*.0006)*(length(mv.xy)>0.?smoothstep(45.,38.,abs(t)):1.);}`,
   fragmentShader:'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*pow(max(0.,1.-r),1.6)*3.2,1.);}'}));pt.frustumCulled=false;G.add(pt);
  // lasers and searchlights from the sound camps
- const beams=[],bg=new THREE.PlaneGeometry(1,1).translate(0,.5,0);
- const bm=(c,w)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uC:{value:c},uNight:shared.uNight},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 vU;uniform vec3 uC;uniform float uNight;void main(){float x=abs(vU.x-.5)*2.;gl_FragColor=vec4(uC*uNight*pow(1.-x,${w})*pow(1.-vU.y,1.4)*smoothstep(0.,.01,vU.y),1.);}`});
+ const beams=[],bg=beamGeo,bm=beamMat;
  for(let i=0;i<9;i++){const s=i<4,c=[2.35,4.4,7.2,9.6,2.7,3.6,5.6,8.1,9.1][i],o=at(c,CITY_R+10);const col=(s?new THREE.Color(.75,.85,1):[hues[3],hues[4],hues[6]][i%3].clone()).multiplyScalar(s?.028:.30);for(let k=0;k<(s?1:4);k++){const m=new THREE.Mesh(bg,bm(col,s?'1.3':'3.'));m.position.set(o.x,s?2:8,o.z);m.frustumCulled=false;m.userData={s,k,i,w:s?26:.9,l:s?900:700};G.add(m);beams.push(m)}}
  const Y=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),x=new THREE.Vector3(),z=new THREE.Vector3(),M=new THREE.Matrix4();
  const update=(t,cam,night)=>{for(const m of beams){m.visible=night>.02;if(!m.visible)continue;const{s,k,i,w,l}=m.userData;const a=s?t*.07*(i%2?1:-1)+i*2:Math.atan2(-m.position.z,-m.position.x)+Math.sin(t*.4+i*2.1)*.9+(k-1.5)*.13*Math.sin(t*.9+i);const e=s?1.15+.15*Math.sin(t*.11+i):.10+.09*Math.sin(t*.7+i+k*.5);d.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));z.subVectors(cam,m.position);x.crossVectors(d,z).normalize();z.crossVectors(x,d);M.makeBasis(x,d,z);m.quaternion.setFromRotationMatrix(M);m.scale.set(s?w:w*(1+cam.distanceTo(m.position)*.0012),l,1)}

@@ -1,6 +1,6 @@
 // Sky, haze and the key light. One small sky texture feeds the dome, the fog and the reflections, so they always agree.
 import * as THREE from 'three';
-export const shared={tSky:{value:null},uFog:{value:new THREE.Vector4(4.2e-5,6e-4,14,1)},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uNight:{value:0},uTime:{value:0},uGlow:{value:new THREE.Color(0,0,0)}};
+export const shared={tSky:{value:null},uFog:{value:new THREE.Vector4(4.2e-5,6e-4,14,1)},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uNight:{value:0},uTime:{value:0},uWind:{value:new THREE.Vector3(0,0,0)},uGlow:{value:new THREE.Color(0,0,0)}};
 export const SKYLOOK=`
 uniform sampler2D tSky;
 vec3 skyAt(vec3 d){ d.y=max(d.y,.0015); d=normalize(d); float u=atan(d.z,d.x)*.15915494+.5; float v=sqrt(asin(clamp(d.y,0.,1.))*.63661977); return textureLod(tSky,vec2(u,v),0.).rgb; }`;
@@ -53,7 +53,7 @@ export class Sky{
     if(uCloud>0.&&d.y>.012){vec2 p=d.xz/(d.y+.09);p+=vec2(uTime*.0016,0.);float cover=fbm(p*.42+11.);float q=fbm(p*2.3+vec2(3.,9.)+cover);float de=smoothstep(.56,.80,q*.62+cover*.52)*smoothstep(.012,.10,d.y)*uCloud;
      float q2=fbm((p+uSunDir.xz*.05)*2.3+vec2(3.,9.)+cover);float lit=clamp(.55+(q-q2)*4.,0.,1.5);float mu=max(0.,dot(d,uSunDir));
      vec3 cl=skyAt(normalize(vec3(d.x,.55,d.z)))*.75+uSunCol*vec3(1.,.8,.85)*((.030+.10*smoothstep(.25,.0,uSunDir.y))*lit*(1.+3.*pow(mu,6.)));cl+=vec3(.0010,.0013,.002)*uNight;c=mix(c,cl,de*.72);}
-    if(uDisc>.5){float mu=dot(d,uSunDir);float sd=smoothstep(.99990,.99996,mu);c+=uSunCol*sd*22.;c+=uSunCol*(.10*pow(max(mu,0.),900.)+.012*pow(max(mu,0.),60.));
+    if(uDisc>.5){float mu=dot(d,uSunDir);float sd=smoothstep(.99990,.99996,mu);c+=uSunCol*sd*190.;c+=uSunCol*(.9*pow(max(mu,0.),2600.)+.22*pow(max(mu,0.),420.)+.030*pow(max(mu,0.),48.));
      float mm=dot(d,uMoon);vec3 mt=normalize(cross(uMoon,vec3(0.,1.,0.)));vec3 mb=cross(mt,uMoon);vec2 m2=vec2(dot(d,mt),dot(d,mb))/.0072;float r=length(m2);float disc=smoothstep(1.,.94,r)*step(0.,mm);float ph=smoothstep(-.35,.25,m2.x*.8+m2.y*.5+.35);
      c+=uNight*(disc*ph*(.55+.5*fbm(m2*2.2+4.))*vec3(1.,.95,.86)*1.15+vec3(.6,.7,1.)*.010*pow(max(mm,0.),700.));}
     gl_FragColor=vec4(c,1.);}`});

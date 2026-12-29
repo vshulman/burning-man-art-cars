@@ -1,2 +1,0 @@
-from shot import run
-run([('_t',"""(()=>{const A=__app,i=A.R.info;i.autoReset=false;A.set(21.8);A.tick(.02);const f=n=>{i.reset();A.tick(.001);return n+' '+i.render.calls+' '+(i.render.triangles/1e6).toFixed(2)};const o=[f('all'),f('still')];A.car.visible=false;o.push(f('nocar'));A.scene.traverse(x=>{if(x.isInstancedMesh){x.castShadow=false}});o.push(f('noworldshadow'));A.car.visible=true;const m={};A.scene.traverse(x=>{if(x.isInstancedMesh){const k=x.material.name;m[k]=(m[k]||0)+x.count*(x.geometry.index.count/3)/1e6}});return [o,m]})()""")],1100,620,q='?still')

@@ -80,7 +80,7 @@ def disc(x,z,r,sy,y=None,th=.14,glow=True):
     y=HW+.02 if y is None else y; c=V((x,sy*y,z)); n=(0,sy,0); b.tint=BD; b.lathe('wood',c,n,[(-.1,r),(th*.8,r),(th,r*.97),(th,r*.93),(th-.03,r*.92)],36)
     b.tint=(1,1,1); vs=[c+V((math.cos(t)*r*.94,sy*(th-.02),math.sin(t)*r*.94)) for t in np.linspace(0,2*pi,36,endpoint=False)]; f=tuple(range(36)); k=min(1,r/.75)*.47; b.add('disc',vs,[f[::-1] if sy>0 else f],[(.5+math.cos(t)*k,.5+math.sin(t)*k) for t in np.linspace(0,2*pi,36,endpoint=False)],smooth=False)
 for sy in(-1,1):
-    for px,py,r in((185,848,.235),(243,846,.25),(305,842,.255),(367,835,.27),(432,820,.29),(490,778,.29),(538,726,.27)): xx=min(X(px),6.25); disc(xx,Z(py)+.06,r,sy,abs(S(U(xx),1.0,.12).y))
+    for px,py,r in((185,848,.235),(243,846,.25),(305,842,.255),(367,835,.27),(432,820,.29),(490,778,.29),(538,726,.27)): xx=min(X(px),6.25); disc(xx,Z(py)+.20,r,sy,abs(S(U(xx),1.0,.12).y))
     for i,(px,py,r) in enumerate(((632,648,.83),(630,485,.50),(727,528,.50),(765,643,.47),(686,424,.28),(787,485,.28),(826,594,.27),(732,404,.16),(832,482,.15),(868,590,.14),(884,597,.09))): disc(X(px),Z(py),r,sy,HW+.05+.03*(i%3))
 # feather fan at the temple
 FT=[(.75,.12,.05),(.95,.55,.08),(.55,.08,.05),(.95,.62,.12),(.7,.15,.06),(.5,.28,.12)]

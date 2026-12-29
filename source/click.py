@@ -13,6 +13,6 @@ with sync_playwright() as p:
         else: return route.abort()
         route.fulfill(status=200,body=open(f,'rb').read(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
     pg.route('**/*',r); pg.goto('http://app.test/#'+car); pg.wait_for_function("document.body.classList.contains('ready')",timeout=60000); t0=time.time()
-    st=lambda n:print(n,'%.0fs'%(time.time()-t0),pg.evaluate("[__app.state.mode,__app.state.sel,__app.state.view,!!__app.state.las,__app.S.v.toFixed(1),Object.keys(__app.rigs).length]"))
+    st=lambda n:print(n,'%.0fs'%(time.time()-t0),pg.evaluate('[__app.state.mode,__app.state.sel,__app.state.view,!!__app.state.las,__app.S.v.toFixed(1),Object.keys(__app.rigs).length,document.querySelector("#fpsx").textContent,__app.rigs[__app.state.sel]?.dig]'))
     C=lambda s:pg.click(s,timeout=20000,force=True)
     st('start'); C('#row article.on .alt'); st('look'); C('#info .las') if pg.is_visible('#info .las') else print('no laser button'); st('laser'); C('#go'); st('drive'); pg.keyboard.down('ArrowUp'); time.sleep(4); pg.keyboard.up('ArrowUp'); pg.keyboard.press('c'); pg.keyboard.press('m'); st('drove'); pg.keyboard.press('Escape'); st('esc'); C('#back') if pg.is_visible('#back') else None; st('back'); pg.keyboard.press('ArrowRight'); time.sleep(5); st('right'); b.close()

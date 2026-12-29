@@ -36,7 +36,7 @@ export const CARS=[
   fire:['fire_0','fire_1','fire_2','fire_3','fire_4','fire_5','fire_6','fire_7','fire_8'],fk:1.35,flame:[0,7.6,0],flameI:3.2,
   rig:{head:[0xffd9a0,30,[3.1,1.05,0],[14,-.3,0]],neck:[0xffa040,95,[0,4.6,0],[.05,0,0]],a:[0xffa64a,8,[-1.6,2.5,-1.5]],b:[0xffa64a,8,[-1.6,2.5,1.5]],c:[0xff8a3a,10,[.2,1.9,0]],d:[0xff8a38,16,[2.6,4.6,0]]},
   glow:{glow:7,red:3,sign:2.6},beams:['head_L','head_R'],bl:13},
- {id:'mayan-warrior',w:17,song:'maya',b:'A glowing Maya mask with lasers and a sound system the whole playa could feel.',file:'models/mayan-warrior.json',size:9.4e6,y:2012,n:'Mayan Warrior',by:'Pablo González Vargas and a Mexico City crew',
+ {id:'mayan-warrior',w:17,song:'maya',b:'A glowing Maya mask with lasers and a sound system the whole playa could feel.',file:'models/mayan-warrior.json',size:9.3e6,y:2012,n:'Mayan Warrior',by:'Pablo González Vargas and a Mexico City crew',
   d:'A truck turned into a glowing Maya mask, with lasers and a sound system that could be seen and heard across the playa. This is the original car. It burned in 2023, and a new one took its place in 2024.',
   f:[['Length','About 49 ft'],['First car lost','April 2023']],src:['LA Times on the rebuild','https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man'],
   k:2.75,view:[17.5,1.9,16.5],ty:4.1,tall:10,wb:7.1,R:.53,hit:3.7,top:12,acc:2.1,grip:1.2,chase:23,seat:[4.6,5.6,0],box:[-.1,6.3,1.15],under:[.16,.05,1.0],act:'Fire',

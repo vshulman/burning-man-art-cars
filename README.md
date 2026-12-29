@@ -10,7 +10,7 @@ Fifteen famous Burning Man art cars, rebuilt in 3D and parked on the playa. Walk
 
 ## Run it
 
-You need Python and a recent browser. The download is about 200 MB.
+You need Python and a recent browser. The download is about 130 MB and takes about 330 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git

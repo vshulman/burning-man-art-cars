@@ -25,7 +25,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. There is no build step. three.js and the fonts load from the web, so you need to be online.
 
-A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and **Settings** lets you change them.
+A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and **Settings** lets you change them. **Max** turns everything up to its highest.
 
 Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 
@@ -43,7 +43,7 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 | R | Put the car back |
 | Esc | Back to the lineup |
 
-On a phone, use the buttons on screen.
+On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you.
 
 ## The cars and the people who made them
 
@@ -124,7 +124,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 ## License
 
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
-- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/icons.webp`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
 - **People:** `site/models/people.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 

@@ -46,6 +46,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`06420bb`](https://github.com/vshulman/burning-man-art-cars/tree/06420bb6b3c6902e4f4f6578fb9c9a0ee3ee980d) | 2026-12-30 07:39 | Realistic people in larger, faster crowds; one song per car |
 | [`07d03e7`](https://github.com/vshulman/burning-man-art-cars/tree/07d03e795a5215a8c3eaed5b1a045044cb5c9e1f) | 2026-12-30 15:42 | Calmer people and four tracks per car; dust still hard-edged at the ground, art and far cars seem to hover |
 | [`f69d3a9`](https://github.com/vshulman/burning-man-art-cars/tree/f69d3a9ddc7bd5890acf00a658135d9c2def41c0) | 2026-12-30 16:54 | Softer dust and grounded art; some art glints far too brightly, and bass dust ignores how loud a car is |
+| [`42d66fa`](https://github.com/vshulman/burning-man-art-cars/tree/42d66fab6449da748dddf5e8afffdb39d6348678) | 2026-12-30 17:24 | The first version at driveplaya.com/art; car icons along the bottom, no garage page or art tour |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

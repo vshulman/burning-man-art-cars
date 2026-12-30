@@ -16,7 +16,7 @@ export class AutoRes{
  // raw: milliseconds since the last frame. loading: a car is being prepared, so a few long frames say nothing about the size. Returns a new pixel ratio, or 0 to stay
  step(raw,now,dpr,max,loading){if(raw>250){this.a.length=0;this.hold=now+800;return 0}if(now<this.hold)return 0;this.a.push(raw);if(this.a.length<40)return 0;
   const s=this.a.sort((x,y)=>x-y).slice(4,36),m=loading?s[16]:s.reduce((x,y)=>x+y)/s.length;this.a=[];
-  if(m>35.5){this.good=this.ok=0;const f=this.from;if(!f)this.from={m,dpr,n:1};else if(++f.n==4){this.from=null;if(m>f.m*.88&&f.dpr>dpr){this.hold=now+20000;this.slow=1;return Math.min(max,f.dpr)}}
+  if(m>35.5){this.good=this.ok=0;const f=this.from;if(!f)this.from={m,dpr,n:1};else if(++f.n==4){this.from=null;if(m>f.m*.88&&f.dpr>dpr){this.hold=now+(this.wait=Math.min(80000,(this.wait||10000)*2));this.slow=1;return Math.min(max,f.dpr)}}
    if(dpr<=.7){if(++this.low>2){this.low=0;this.slow=1}return 0}const to=Math.max(.7,dpr*(m>50?.82:.9));if(now-this.up<9000){this.cap=to;this.capT=now+120000}this.hold=now+300;return to}
   this.from=null;if(now>this.capT)this.cap=9;const top=Math.min(max,this.cap);
   if(m<23&&dpr<top-.01){if(++this.good>=4){this.good=0;this.up=now;this.hold=now+300;return Math.min(top,dpr*1.1)}}else this.good=0;if(m<23&&dpr>=top-.01){if(++this.ok>=5){this.ok=0;this.rich=1}}else this.ok=0;return 0}

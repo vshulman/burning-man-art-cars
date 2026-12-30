@@ -10,7 +10,7 @@ Copy this folder somewhere outside the repository, run `npm i`, then `node build
 3. `node upload.mjs send <out> ses.json` sends the files and writes `done.jwt`.
 4. Update the Worker with `done.jwt`, then delete both files. Never commit them.
 
-For some seconds after a deploy a new file can answer 404, and browsers could keep that answer for a year. So deploy updates twice: first the old `index.html` with the old and new files, then, once every new file answers 200, the new `index.html`.
+For some seconds after a deploy a new file can answer 404, and browsers could keep that answer for a year. So deploy updates twice: first the old `index.html` with the old and new files, then the new `index.html` once `node gate.mjs <out>` says that every file is there.
 
 ## Check
-`node live.mjs` opens the live page at desktop and phone size.
+`node live.mjs` opens the live page at desktop and phone size. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.

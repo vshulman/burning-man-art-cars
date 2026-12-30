@@ -33,6 +33,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`6e9de1e`](https://github.com/vshulman/burning-man-art-cars/tree/6e9de1ecc575211118eb5294726f9b5e21fc872d) | 2026-12-30 00:20 | iPhone starts with HDR at Max; the last version with the large menus |
 | [`6b5bce2`](https://github.com/vshulman/burning-man-art-cars/tree/6b5bce24bae3f8f4dbb5cba4c2b0cd9b03a26887) | 2026-12-30 00:40 | Smaller menus and music from the first click; new cars roll in from straight behind |
 | [`23c9dc6`](https://github.com/vshulman/burning-man-art-cars/tree/23c9dc660fb70ac624d375e527b0337f09559e93) | 2026-12-30 00:46 | Cars drive in from outside the camera's view; only [ and ] switch cars |
+| [`bdf35ad`](https://github.com/vshulman/burning-man-art-cars/tree/bdf35adb150a5ccfb107c0f89143bd682d019d05) | 2026-12-30 00:58 | Tab switches cars while driving; the speed limit sign stays at the bottom left |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

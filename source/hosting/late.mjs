@@ -1,0 +1,7 @@
+// A main script that answers 404 (cached for a year, like the host) for the first <s> seconds.  node late.mjs <out> <s>
+import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [,,out,sec]=process.argv,ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2'};let T,log=[];
+const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname,f=path.join(out,u=='/'?'index.html':u);T??=Date.now();const t=(Date.now()-T)/1000,js=/\/app\./.test(u),h={'content-type':ty[path.extname(f)]||'application/octet-stream','cache-control':u=='/'?'no-cache':'public, max-age=31536000, immutable'};
+ const ok=fs.existsSync(f)&&!(js&&t<sec);if(js||u=='/')log.push(t.toFixed(1)+' '+q.url.replace(/\d{9,}/,'…')+' '+(ok?200:404));r.writeHead(ok?200:404,h);r.end(ok?fs.readFileSync(f):'')}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>log.push('ERR '+e.message));
+await p.goto(`http://localhost:${srv.address().port}/`);const r=await p.waitForFunction("['ready','failed'].find(c=>document.body.classList.contains(c))",null,{timeout:50000}).then(h=>h.jsonValue(),()=>'never opened');console.log(path.basename(out),'->',r,((Date.now()-T)/1000).toFixed(0)+'s',log);await b.close();srv.close();process.exit(0)

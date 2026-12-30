@@ -28,6 +28,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`70e1f0b`](https://github.com/vshulman/burning-man-art-cars/tree/70e1f0ba000ac2133a599301583ad646476cac10) | 2026-12-29 23:47 | Phones kept off the heaviest fire; the last version that starts in the lineup, with the scrolling list of names |
 | [`4fc72b7`](https://github.com/vshulman/burning-man-art-cars/tree/4fc72b7f9252a3633af6af8700315828a0450c81) | 2026-12-29 23:52 | Car icons along the bottom; models still in their larger, unpacked form, and a slower start |
 | [`335d249`](https://github.com/vshulman/burning-man-art-cars/tree/335d249bf942464c1ad8d362f5174f55c3853223) | 2026-12-29 23:59 | Fast start; the Man still part of the ground model, with no other figure to choose |
+| [`32121d6`](https://github.com/vshulman/burning-man-art-cars/tree/32121d6538b570c2b44e11b7aa92d9eade8945b8) | 2026-12-30 00:01 | Switch for the figure on the playa; fire starts at grade 6 and brightness 3, with the fire speed test |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

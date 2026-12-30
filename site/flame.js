@@ -103,7 +103,7 @@ export class Flames{
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.BoxGeometry(2,1,2,1,3,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;
   const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');g.instanceCount=0;this.g=g;
   this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01',SHADE:0,FRINGE:0},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
-   uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(low?32:48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uS:{value:null},uHot:{value:4.2},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
+   uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uS:{value:null},uHot:{value:4.2},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
   this.sheet=new THREE.DataTexture(new Uint8Array(4),1,1);this.pass=new FirePass(this)}
  async load(url){const rest=async()=>{const w=bite();if(w)await w},[j,u]=await unpack(new Uint8Array(await(await fetch(url)).arrayBuffer()),'z');
@@ -151,8 +151,8 @@ class FirePass extends Pass{
    // hot air above the flames bends what is behind it; dust in the air glows around them
    if(uW>0.){float m=max(textureLod(f,v-vec2(0.,.035),4.).a,textureLod(f,v-vec2(0.,.08),5.).a*.8);w+=vec2(sin(v.y*150.+uT*11.+2.*sin(v.x*95.+uT*6.)),sin(v.x*130.-uT*8.+2.*sin(v.y*75.-uT*5.)))*m*uW*.0022;}
    vec4 c=texture2D(f,v),b=texture2D(a,w);vec3 o=b.rgb*(1.-c.a)+c.rgb;if(uH>0.)o+=(textureLod(f,v,4.5).rgb*.35+textureLod(f,v,6.).rgb*.65)*uH;gl_FragColor=vec4(o,b.a);}`)}
- // the fire keeps a floor under its own resolution, so it stays sharp when the page lowers everything else to keep up
- setSize(w,h){this.w=w;this.h=h;const F=this.F,s=Math.min(1,Math.max(F.scale,F.floor/Math.max(1,h))),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
+ // the fire keeps a floor under its own resolution, counted across the shorter side so an upright phone gets it too, and may be drawn a little finer than the page. It stays sharp when the page lowers everything else to keep up
+ setSize(w,h){this.w=w;this.h=h;const F=this.F,s=Math.min(F.cap??1.25,Math.max(F.scale,F.floor/Math.max(1,Math.min(w,h)))),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
  dispose(){for(const t of[this.rt,...this.hist])t.dispose();this.q.dispose();this.t.dispose()}
  bind(scene,cam){this.scene=scene;this.cam=cam;return this}
  // the part of the picture the flames cover, so the rest costs nothing

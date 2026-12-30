@@ -57,6 +57,7 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
  const tags=[['name','description',meta.description],['property','og:type','website'],['property','og:site_name',meta.site],['property','og:title',meta.title],['property','og:description',meta.description],['property','og:url',here_],['property','og:image',`${url}/${pic}`],['property','og:image:width','1200'],['property','og:image:height','630'],['property','og:image:alt',meta.alt],['name','twitter:card','summary_large_image'],['name','twitter:title',meta.title],['name','twitter:description',meta.description],['name','twitter:image',`${url}/${pic}`],['name','twitter:image:alt',meta.alt],['name','theme-color','#1a100b']].map(([k,n,v])=>`<meta ${k}="${n}" content="${esc(v)}">`).join('\n');
  cut(/<title>[\s\S]*?<\/title>/,`<title>${esc(meta.tab)}</title>\n${tags}\n<link rel="canonical" href="${here_}">\n<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(fs.readFileSync(path.join(here,'icon.svg'),'utf8'))}">\n<script>${RETRY}</script>\n<link rel="modulepreload" href="${js}">`,'title');
  fs.writeFileSync(path.join(out,page?page+'.html':'index.html'),h);
+ if(!page)await (await import('./carpages.mjs')).carPages(out,src,url);
  fs.writeFileSync(path.join(out,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
  fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\n');
 

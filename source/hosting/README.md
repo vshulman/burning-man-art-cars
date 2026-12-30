@@ -14,3 +14,15 @@ For some seconds after a deploy a new file can answer 404, and browsers could ke
 
 ## Check
 `node live.mjs` opens the live page at desktop and phone size. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.
+
+## Two pages
+`/` is the full playa, built from `site/`. `/cars` is the earlier version with only the cars, built with `--page cars`. Both share the `a/` folder, and `/art` redirects to `/` with its query, so older links keep working.
+
+## Link preview per car
+Apps that show link previews run no scripts, so each car has its own static page, `c/<id>.html`: the main page with that car's picture and title. A Cloudflare rewrite rule (`rule.json`) answers `/?car=<id>` with that page, and visitors keep the address they opened.
+
+- `build.mjs` makes the `c/` pages and `rule.json` for the main page. After any change to `index.html`, upload the `c/` pages from the same build, or car links open an old version.
+- Upload order: with the old `index.html`, also keep the old `c/` pages, and bring both new ones together.
+- Add a car to the live rule only once its `c/` page answers, and take it out before you remove the page.
+- Test with `node cartest.mjs <out>` before, and `node cartest.mjs https://driveplaya.com` after.
+- The pictures are in `previews/`, and its README explains how to make one for a new car.

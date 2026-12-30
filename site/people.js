@@ -1,7 +1,7 @@
 // Real people for the playa: ten characters with recorded movement, drawn as instances.
 // Bodies are MakeHuman (CC0), movement is from mocap.cs.cmu.edu. Three levels of detail; every joint position is worked out once, at the start.
 import * as THREE from 'three';
-import{model,next,again}from'./load.js';
+import{model,next,again,bite}from'./load.js';
 const TAU=Math.PI*2,NB=20,W=1020,FPS=20,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x;
 const PAR=[-1,0,1,2,3,4, 3,6,7,8,0,10,11, 3,13,14,15,0,17,18];const L_={cla:6,up:7,lo:8,ha:9,th:10,ca:11,fo:12},R_={cla:13,up:14,lo:15,ha:16,th:17,ca:18,fo:19};
 const LIVE=6;                                    // poses worked out every frame: fire spinners and the balloon walker
@@ -10,17 +10,17 @@ export class Folk{
  // o: R, low, u (uniforms: uPx uNight uTime uPulse), haze, wire (shader text for light patterns), max
  constructor(o){this.o=o;this.group=new THREE.Group();this.near=o.low?5:9;this.mid=o.low?15:30;this.cut=this.near;this.cap=o.low?8:14;this._d=[]}
  async init(){const b=await model('models/people.json'),dv=new DataView(b),n=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),D=4+n;this.H=H;this.D=D;this.b=b;await next();
-  this.moves();await next();this.mesh=[];const J=H.people.map(async(p,i)=>{const T=await Promise.all(['c','n'].map(k=>this.pic(p.id+'_'+k)));T[0].colorSpace=THREE.SRGBColorSpace;for(let l=0;l<3;l++){(this.mesh[i]||(this.mesh[i]=[]))[l]=this.make(p,i,l,T);await next()}});await Promise.all(J);
+  await this.moves();await next();this.mesh=[];const J=H.people.map(async(p,i)=>{const T=await Promise.all(['c','n'].map(k=>this.pic(p.id+'_'+k)));T[0].colorSpace=THREE.SRGBColorSpace;for(let l=0;l<3;l++){(this.mesh[i]||(this.mesh[i]=[]))[l]=this.make(p,i,l,T);await next()}});await Promise.all(J);
   for(const m of this.mesh.flat())this.group.add(m)}
- async pic(n){const c={premultiplyAlpha:'none',colorSpaceConversion:'none'};const b=await again(async()=>{const r=await fetch('tex/people/'+n+'.webp');if(!r.ok)throw Error(n+' '+r.status);return r.blob()});let m=await createImageBitmap(b,c);if(this.o.low){const s=await createImageBitmap(m,{...c,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}).catch(()=>null);if(s){m.close();m=s}}
+ async pic(n){const c={premultiplyAlpha:'none',colorSpaceConversion:'none'};const b=await again(async()=>{const r=await fetch('tex/people/'+n+'.webp');if(!r.ok)throw Error(n+' '+r.status);return r.blob()});let m=this.o.low?await createImageBitmap(b,{...c,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}).catch(()=>null):null;const small=!!m;m=m||await createImageBitmap(b,c);if(this.o.low&&!small){const s=await createImageBitmap(m,{...c,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}).catch(()=>null);if(s){m.close();m=s}}
   const t=new THREE.Texture(m);t.flipY=true;t.flipY=false;t.anisotropy=this.o.low?1:4;t.needsUpdate=true;return t}
  // ---- movement: every clip played on every body once, kept as one picture of numbers
- moves(){const{H,b,D}=this,np=H.people.length;let r=0;this.clips=H.clips.map(c=>{const k={...c,at:r,Q:new Int16Array(b.slice(D+c.q,D+c.q+c.n*NB*8)),P:new Int16Array(b.slice(D+c.p,D+c.p+c.n*6))};r+=c.n;return k});this.ride={kind:'ride',n:33,at:r};r+=33;this.fr=r;
+ async moves(){const{H,b,D}=this,np=H.people.length;let r=0;this.clips=H.clips.map(c=>{const k={...c,at:r,Q:new Int16Array(b.slice(D+c.q,D+c.q+c.n*NB*8)),P:new Int16Array(b.slice(D+c.p,D+c.p+c.n*6))};r+=c.n;return k});this.ride={kind:'ride',n:33,at:r};r+=33;this.fr=r;
   this.base=np*r;const rows=np*r,tw=W/(NB*3),h=Math.ceil(rows/tw);this.tw=tw;this.mat=new Float32Array(W*h*4);this.of=k=>this.clips.filter(c=>c.kind==k);
   this.leg=H.people.map(p=>p.rest[L_.th][1]-p.rest[L_.fo][1]);const q=new Q(),qs=Array.from({length:NB},()=>new Q()),jp=Array.from({length:NB},()=>new V()),at=new V();
-  H.people.forEach((p,pi)=>{const RE=p.rest.map(a=>new V(...a)),lg=this.leg[pi],an=RE[L_.fo].y,hip=RE[0].y;
-   for(const c of this.clips){const low=[];for(let pass=0,up=0;pass<2;pass++){for(let f=0;f<c.n;f++){for(let j=0;j<NB;j++){const o=(f*NB+j)*4;qs[j].set(c.Q[o],c.Q[o+1],c.Q[o+2],c.Q[o+3]).normalize()}at.set(c.P[f*3]/8000*lg,hip+c.P[f*3+1]/8000*lg+up,c.P[f*3+2]/8000*lg);this.fk(RE,qs,at,jp);if(!pass)low.push(Math.min(jp[L_.fo].y,jp[R_.fo].y)-an);else{const d=Math.min(jp[L_.fo].y,jp[R_.fo].y)-an;if(d<-.012)for(const v of jp)v.y-=d+.012;this.write(pi*this.fr+c.at+f,RE,qs,jp)}}if(!pass){low.sort((a,b)=>a-b);up=-low[Math.floor(low.length*.12)]}}}
-   for(let f=0;f<33;f++){this.riding(p,RE,f/32*TAU,qs,at,f==32);this.fk(RE,qs,at,jp);this.write(pi*this.fr+this.ride.at+f,RE,qs,jp)}});
+  for(let pi=0;pi<np;pi++){const p=H.people[pi],RE=p.rest.map(a=>new V(...a)),lg=this.leg[pi],an=RE[L_.fo].y,hip=RE[0].y;
+   for(const c of this.clips){const w=bite();if(w)await w;const low=[];for(let pass=0,up=0;pass<2;pass++){for(let f=0;f<c.n;f++){for(let j=0;j<NB;j++){const o=(f*NB+j)*4;qs[j].set(c.Q[o],c.Q[o+1],c.Q[o+2],c.Q[o+3]).normalize()}at.set(c.P[f*3]/8000*lg,hip+c.P[f*3+1]/8000*lg+up,c.P[f*3+2]/8000*lg);this.fk(RE,qs,at,jp);if(!pass)low.push(Math.min(jp[L_.fo].y,jp[R_.fo].y)-an);else{const d=Math.min(jp[L_.fo].y,jp[R_.fo].y)-an;if(d<-.012)for(const v of jp)v.y-=d+.012;this.write(pi*this.fr+c.at+f,RE,qs,jp)}}if(!pass){low.sort((a,b)=>a-b);up=-low[Math.floor(low.length*.12)]}}}
+   for(let f=0;f<33;f++){this.riding(p,RE,f/32*TAU,qs,at,f==32);this.fk(RE,qs,at,jp);this.write(pi*this.fr+this.ride.at+f,RE,qs,jp)}}
   this.tex=new THREE.DataTexture(this.mat,W,h,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;this.lm=new Float32Array(W*4);this.lt=new THREE.DataTexture(this.lm,W,1,THREE.RGBAFormat,THREE.FloatType);this.lt.needsUpdate=true}
  fk(RE,qs,at,jp){const t=this._t||(this._t=new V());for(let j=0;j<NB;j++){if(!j)jp[0].copy(at);else{const p=PAR[j];t.subVectors(RE[j],RE[p]).applyQuaternion(qs[p]);jp[j].copy(jp[p]).add(t)}}}
  write(row,RE,qs,jp){const lv=row>=this.base;if(lv)row-=this.base;const x0=(row%this.tw)*NB*3,y=lv?0:Math.floor(row/this.tw),M=lv?this.lm:this.mat,m=this._m||(this._m=new THREE.Matrix4()),t=this._u||(this._u=new V());for(let j=0;j<NB;j++){m.makeRotationFromQuaternion(qs[j]);const e=m.elements;t.copy(RE[j]).applyQuaternion(qs[j]);const o=(y*W+x0+j*3)*4;for(let r=0;r<3;r++){M[o+r*4]=e[r];M[o+r*4+1]=e[4+r];M[o+r*4+2]=e[8+r]}M[o+3]=jp[j].x-t.x;M[o+7]=jp[j].y-t.y;M[o+11]=jp[j].z-t.z}}

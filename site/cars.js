@@ -18,7 +18,7 @@ export const CARS=[
  {id:'abraxas',w:18.6,song:'dragon',b:'A 60-foot golden dragon over an old school bus. It breathes fire and throws sunrise dance parties.',file:'models/abraxas.json',size:3e6,y:2006,n:'Abraxas',by:'The Abraxas Dragon Team, San Diego',
   d:'Copper and gold cloth stretched over a steel frame, on top of an old school bus. It has come to the playa since 2006, often with a new face. This is its golden-orange look, from photos taken since 2017.',
   f:[['Length','60 ft'],['On board','About 100 people'],['Sound system','10,000 watts']],src:['2026 mutant vehicle list','https://burningman.org/black-rock-city/black-rock-city-2026/2026-mutant-vehicles'],
-  k:2.75,view:[16.5,1.5,14],ty:3.2,tall:7.7,wb:6.8,R:.5,hit:3.6,top:10,acc:1.9,grip:1.2,chase:24,seat:[-1.2,4.65,0],box:[-1,3.3,1.9],under:[.12,.06,.02],act:'Breathe fire',
+  k:2.75,view:[16.5,1.5,14],pz:1.5,ty:3.2,tall:7.7,wb:6.8,R:.5,hit:3.6,top:10,acc:1.9,grip:1.2,chase:24,seat:[-1.2,4.65,0],box:[-1,3.3,1.9],under:[.12,.06,.02],act:'Breathe fire',
   fire:['fire_mouth'],jet:5,fk:2.7,flame:[9.6,4.9,0],flameI:3,
   rig:{head:[0xffe0b0,30,[5.5,1.2,0],[20,-.3,0]],neck:[0xffb060,34,[-1,6.4,0],[-1,0,0]],a:[0xffc070,13,[3.6,3.6,3.9]],b:[0xffc070,13,[3.6,3.6,-3.9]],c:[0xffa04a,8,[-2.6,4.7,0]],d:[0xffb060,6,[-4.6,5.0,0]]},
   glow:{abskin:1,abcop:1.05,abwing:1.2,abtab:1,abin:.8,abeye:2.1,abflood:9,glow:5},beams:['head_L','head_R'],bl:12},

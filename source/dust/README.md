@@ -23,3 +23,8 @@ Each corner of the car makes its own puff on contact and a plume while it drags.
 ## Dust behind the other cars (others_hook.py, 2026-12-30)
 `python3 others_hook.py <site folder>`: run once. Changes app.js, kickup.js and fx.js; checks every edit before it writes any. The nearest 6 moving cars (3 on touch devices) within 150 m trail dust: under 26 m in the same ground dust as your car (two cars at most), farther out as a few soft puffs. Walking Pod is left out.
 Graphics time on an RTX A4000, eight cars circling a parked car (worst case, includes switching the ground dust on): about 0.8 ms on a 12 ms frame at desktop settings, 0.6 ms on 8 ms at phone settings.
+
+## Better dust behind the other cars (ground_hook.py, 2026-12-30, d was picked)
+`python3 ground_hook.py <site folder> a|b|c|d`: replaces what others_hook.py added (works with or without others_off.py; the site must have others_hook.py). Changes app.js, kickup.js and fx.js; checks every edit before it writes any. A 40 m patch of the same simulated dust as your own car follows each of the nearest moving cars (within 115 m), drawn far to near into the same picture, sharing the same shaders. a: no extra patch, only within 26 m of you. b: one car. c: three (one on phones). d: like c, low wisps. Clip: clips/other-cars-choices.mp4.
+Extra graphics time on an RTX 4090 (three cars, desktop frame about 7 ms / phone settings about 1.9 ms): a 0.8 / 0.3 (while your own dust isn't out), b 0.2 / 0.1, c 0.35 / 0.27, d 0.3 / 0.25 ms.
+others_hook.py's far puffs were rejected (flat sprites with hard edges).

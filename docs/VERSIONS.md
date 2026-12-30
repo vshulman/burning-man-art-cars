@@ -50,6 +50,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`19e6c7a`](https://github.com/vshulman/burning-man-art-cars/tree/19e6c7a653370cf3c45be2313647b91a4d557ce0) | 2026-12-30 17:46 | Garage page, Max button and the first art tour; no Share button, and picking another car starts it from outside the view |
 | [`4349ebb`](https://github.com/vshulman/burning-man-art-cars/tree/4349ebbfcca88522258a5945d05a9765cba1332a) | 2026-12-30 18:49 | Nineteen cars, before Abraxas; Max hides some shadows, and only your own car raises much dust |
 | [`3bef013`](https://github.com/vshulman/burning-man-art-cars/tree/3bef013ba7442a98f74b88c027adca0756cb3fc0) | 2026-12-30 19:40 | Abraxas added; every moving car raises dust |
+| [`5396ac0`](https://github.com/vshulman/burning-man-art-cars/tree/5396ac07b22ff935257df13b6985c49fff7e7ca6) | 2026-12-30 19:50 | Dust behind other cars off again; slower, less even loading |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

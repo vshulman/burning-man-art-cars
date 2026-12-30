@@ -1,0 +1,13 @@
+// node eye.js <ver> <phone|desk> <plan>: pictures on the card after everything has arrived
+const {chromium}=require('/w/node_modules/playwright'),fs=require('fs'),http=require('http');const[,,ver,kind,plan]=process.argv,port=9000+Math.floor(Math.random()*900);
+const mt={js:'text/javascript',html:'text/html',webp:'image/webp',jpg:'image/jpeg',woff2:'font/woff2'};
+http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),f='/w/o/'+ver+(u=='/'?'/index.html':u);if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':mt[f.split('.').pop()]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(port);
+(async()=>{const br=await chromium.launch({headless:false,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=vulkan','--enable-features=Vulkan','--ignore-gpu-blocklist']});
+const pg=await br.newPage(kind=='phone'?{viewport:{width:402,height:720},deviceScaleFactor:3,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1'}:{viewport:{width:1440,height:810},deviceScaleFactor:1});
+const E=[];pg.on('pageerror',e=>E.push(String(e.stack).slice(0,300)));pg.on('console',m=>m.type()=='error'&&E.push(m.text().slice(0,300)));const sh=n=>pg.screenshot({path:`/w/eye_${ver}_${kind}_${plan}_${n}.jpg`,type:'jpeg',quality:80});const w=t=>pg.waitForTimeout(t);
+const st=()=>pg.evaluate(()=>JSON.stringify({mode:__app.state?.mode,hear:document.querySelector('#hear')?.className,ctx:__app.snd?.c?.state||__app.snd?.ctx?.state,on:__app.snd?.on,dpr:__app.R.getPixelRatio()}));
+await pg.goto(`http://localhost:${port}/`+(plan=='night'?'?time=night':''),{waitUntil:'commit'});await pg.waitForFunction('document.body.classList.contains("ready")',null,{timeout:60000,polling:50});
+if(plan=='tour'){await w(1500);console.log(await st());await pg.click('#tour');await w(1200);await sh(1);console.log(await st());await w(12000);await sh(2)}
+else if(plan=='hint'){for(let i=0;i<3;i++){await w(i?250:5550);await sh(i)}await w(1500);await sh(3);console.log(await st());await pg.click('#go');await w(2500);console.log(await st());await sh(4)}
+else{await w(1000);await pg.click('#go');await w(26000);await sh(1);await pg.evaluate("__app.keys.up=1;__app.inp.fire=true;0");await w(3500);await sh(2);await pg.evaluate("__app.keys.up=0;__app.inp.fire=false;__app.setMode('row');0");await w(5000);await sh(3);console.log(await st())}
+console.log(ver,kind,plan,'errors',[...new Set(E)].slice(0,5));process.exit(0)})().catch(e=>{console.log(e.stack);process.exit(1)});

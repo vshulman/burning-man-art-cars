@@ -17,8 +17,13 @@ export async function unpack(u,key){const k=[...'"'+key+'"'].map(c=>c.charCodeAt
 // or "json" for the same bytes as base64 text, which is the only form that loads for people on a shared claude.ai link
 const FORM=document.querySelector('meta[name=models]')?.content||'json';export const modelUrl=u=>u.replace(/json$/,FORM);
 const gunzip=async u=>u[0]==31&&u[1]==139?new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):u;
-export async function model(u,seen=()=>{}){u=modelUrl(u);const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;seen(n)}
- let o=new Uint8Array(n),i=0;for(const c of ch){o.set(c,i);i+=c.length}if(u.endsWith('json'))o=(await unpack(o,'glb'))[1];return(await gunzip(o)).buffer}
+// a download that gets cut off is tried three more times, each after a longer wait. n: 0 for the first try
+const WAIT=[500,1500,4000];export async function again(job){for(let n=0;;n++)try{return await job(n)}catch(e){if(e.final||n>=WAIT.length)throw e;console.warn('trying again: '+(e.message||e));await new Promise(r=>setTimeout(r,WAIT[n]))}}
+// the bytes behind an address. Nothing arriving for 20 seconds counts as cut off. A second try goes past the browser's cache, which may have kept a bad answer
+export const grab=(u,seen=()=>{})=>again(async t=>{const ac=new AbortController();let h;const live=()=>{clearTimeout(h);h=setTimeout(()=>ac.abort(Error(u+' stalled')),20000)};live();
+ try{const r=await fetch(u,t?{signal:ac.signal,cache:'reload'}:{signal:ac.signal});if(!r.ok){const e=Error(u+' '+r.status);e.final=r.status<500&&![404,408,425,429].includes(r.status);throw e}
+  const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;live();ch.push(value);n+=value.length;seen(n)}const o=new Uint8Array(n);let i=0;for(const c of ch){o.set(c,i);i+=c.length}return o}finally{clearTimeout(h)}});
+export async function model(u,seen){u=modelUrl(u);let o=await grab(u,seen);if(u.endsWith('json'))o=(await unpack(o,'glb'))[1];return(await gunzip(o)).buffer}
 // phones: pictures at half the size take a quarter of the memory
 export async function shrink(g,max){const T=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const v of Object.values(o.material))if(v&&v.isTexture&&v.image&&v.image.width>max)T.add(v)});const M=new Map();
  for(const t of T){const m=t.image;if(!M.has(m)){const w=max,h=Math.max(1,Math.round(max*m.height/m.width));M.set(m,await createImageBitmap(m,{resizeWidth:w,resizeHeight:h,resizeQuality:'high',premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(()=>m))}t.source=new THREE.Source(M.get(m))}

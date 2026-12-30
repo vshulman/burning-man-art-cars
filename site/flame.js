@@ -1,7 +1,7 @@
 // Propane flames as real volumes. One gas jet was simulated in 3D (source/fire3d/jet.py) and stored as 80 little blocks of heat, 64 x 64 x 160
 // cells each: 40 frames of lighting up, then 40 that loop. Every flame on screen marches through those blocks, so it has a front, a back and
 // an inside. They are drawn small, after the scene, with the scene's depth: arms and heads cut into the fire instead of hiding or showing it whole.
-import {unpack,bite,next,sendVolume} from './load.js';
+import {unpack,grab,bite,next,sendVolume} from './load.js';
 import * as THREE from 'three';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';import {shared} from './sky.js';
 export const FIRE_LAYER=2,NS=80,H=5.183,W=2.17;const COLS=10,ROWS=8,LOOP=40,FPS=30,Y0=.11;
 const VERT=`attribute vec4 ia,ib,ic;varying vec3 vP;varying vec4 vA,vB,vC;
@@ -106,7 +106,7 @@ export class Flames{
    uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uS:{value:null},uHot:{value:4.2},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
   this.sheet=new THREE.DataTexture(new Uint8Array(4),1,1);this.pass=new FirePass(this)}
- async load(url){const rest=async()=>{const w=bite();if(w)await w},[j,u]=await unpack(new Uint8Array(await(await fetch(url)).arrayBuffer()),'z');
+ async load(url){const rest=async()=>{const w=bite();if(w)await w},[j,u]=await unpack(await grab(url),'z');
   const X=j.x,Y=j.y;const d=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   // blocks go side by side in one volume; the same loop adds up a flat view of each frame, for the reflections in the cars
   const w=X*COLS,h=X*ROWS,v=new Uint8Array(w*h*Y),s=new Float32Array(w*Y*ROWS);let i=0;

@@ -65,21 +65,41 @@ const SONGS={
   bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,12],[11,0],[14,7]],bt:'chip',stab:[],st:'chip',cut:2400,arp:[0,1,2,3,R,2,R,1,0,R,2,R,4,R,3,R,2,3,4,5,R,4,R,3,2,R,1,R,0,R,R,R],lt:'square',lo:1,seq:[0,1,2,3,2,1],punch:.45}};
 // Mornings are gentler: a slower beat, a soft drum, no claps, no build-ups, long warm chords and a lead that takes its time.
 const SLOW=.92;
-export const tempo=(name,dawn)=>SONGS[name]?SONGS[name].bpm*(dawn?SLOW:1):120;
-export const punch=(name,dawn)=>(SONGS[name]?.punch??0)*(dawn?.6:1);
+// ---- Tracks. Every car can play each of them in its own key, at its own speed and with its own sounds, so no two cars match.
+//  own: the car's song   chill: the morning version   deep: dark, driving night music   bass: half-time with a wobbling bass
+export const TRACKS=[['own','Car’s song'],['chill','Slow sunrise'],['deep','Deep night'],['bass','Heavy bass']];
+// what plays if the visitor has not chosen, by the hour on the time slider
+export const byHour=h=>h<11?'chill':h>=20.6?'deep':'own';
+// how loud each car is. The big sound systems are at 1, a small cart is about half
+const SIZE={heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
+export const size=name=>SIZE[name]??.68;
+const soft=p=>p&&p.replace(/o/g,'.').replace(/x/g,'o'),made={};
+function song(name,track){const s=SONGS[name];if(!s||track=='own'||track=='chill')return s;const id=name+track;if(made[id])return made[id];
+ const i=Object.keys(SONGS).indexOf(name);let r=s.root[0]%12;while(r<30)r+=12;const c=r+(r>35?12:24),up=i%2?1:-2,last=i%2?[c+1,c+5,c+8,c+13]:[c-2,c+2,c+5,c+10],m=[c,c+7,c+10,c+15];
+ // the drums a car is known for stay, further back
+ const own={clk:soft(s.clk),cga:soft(s.cga),scr:soft(s.scr),tom:soft(s.tom),seq:null,arp:null,lead:null,lt:s.lt||'square',lo:s.lo??1,ch:[m,m,m,last],root:[r,r,r,r+up]};
+ const thin=[[4,R,R,R,R,R,3,R,R,R,R,R,2,R,R,R,R,R,R,R,R,R,R,R,1,R,R,2,R,R,R,R],[0,R,R,2,R,R,3,R,R,R,2,R,R,R,R,R],[3,R,R,3,R,R,R,R,4,R,R,R,R,R,2,R]][i%3];
+ if(track=='bass')return made[id]={...own,bpm:138+i%5,sw:.06,kt:'hard',kick:['x.....x.........','x.........x.....','x..x......x.....'][i%3],snr:'........x.......',clap:'........x.......',hat:['x.x.x.x.x.x.x.xx','x.xxx.x.x.xxx.x.'][i%2],open:'..............x.',shk:'',
+  bass:[[[0,0],[6,0],[10,3],[12,0]],[[0,0],[3,0],[8,0],[14,1]],[[0,0],[4,0],[7,12],[8,0],[12,-2]]][i%3],bt:'wobble',stab:[[4],[6,14],[11]][i%3],st:'saw',cut:700,arp:thin,v:.92,punch:Math.max(.5,s.punch*1.1)};
+ return made[id]={...own,bpm:122+i*5%8,sw:.08,kt:'hard',kick:F4,snr:'',clap:BC,hat:['xoxoxoxoxoxoxoxo','x.xox.xox.xox.xo','oxoxoxoxoxoxoxox'][i%3],open:OFF,shk:i%2?'xoxoxoxoxoxoxoxo':'',rumble:i%2,
+  bass:[[[2,0],[3,0],[6,0],[7,0],[10,0],[11,0],[14,0],[15,1]],[[2,0],[6,0],[10,0],[13,3],[14,0]],[[2,0],[3,0],[6,0],[8,0],[10,0],[11,10],[14,-2]],[[3,0],[6,0],[9,0],[11,0],[14,12]]][i%4],bt:['growl','reese','acid','reese','saw'][i%5],
+  stab:[[3],[3,6],[10],[0,3,6,11]][i%4],st:'saw',cut:480,arp:thin,v:.98,punch:Math.max(.5,s.punch*1.15)}}
+export const tempo=(name,track='own')=>SONGS[name]?song(name,track).bpm*(track=='chill'?SLOW:1):120;
+export const punch=(name,track='own')=>(song(name,track)?.punch??0)*(track=='chill'?.6:1);
 export const songs=Object.keys(SONGS);
 const hit=(p,q)=>p?p[q]=='x'?1:p[q]=='o'?.45:0:0;
 class Deck{
  constructor(M){const c=this.c=M.c;this.M=M;const G=this.G=M.G,F=this.F=M.F;
   this.vol=G(0,M.out);this.pan=c.createStereoPanner?c.createStereoPanner():G(1,this.vol);if(c.createStereoPanner)this.pan.connect(this.vol);this.far=F('lowpass',18000,.3,this.pan);
   const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.12;this.trim=G(1,this.far);comp.connect(this.trim);this.bus=G(.62,comp);
-  this.low=F('lowshelf',90,0,this.bus);this.low.gain.value=3.5;this.duck=G(1,this.bus);
+  this.low=F('lowshelf',90,0,this.bus);this.low.gain.value=3.5;this.duck=G(1,this.bus);this.pads=G(1,this.duck);
   // tempo echo and a short room
   this.dl=c.createDelay(2);const fb=G(.42,this.dl);const dh=F('highpass',500,.5,F('lowpass',3600,.5,fb));this.dl.connect(dh);this.dl.connect(G(.5,this.duck));this.send=G(1,this.dl);
   this.rv=c.createConvolver();this.rv.buffer=M.ir;this.rv.connect(G(.32,this.duck));
   this.kicks=[];this.key=null;this.s=null;this.off=0;this.cut=18000}
  // The song is always running, so you join it wherever it has got to
- play(key,name,dawn){this.key=key;this.name=name;this.s=SONGS[name];this.dawn=dawn;const C=this.M.clock(name,dawn),now=this.c.currentTime+.06,r=C.bpm*4/60;this.C=C;this.step=Math.max(0,Math.ceil(C.p+(now-C.t)*r));this.next=C.t+(this.step-C.p)/r;this.kicks.length=0;this.tune()}
+ play(key,name,track){this.key=key;this.name=name;this.amp=size(name);this.set(track);const C=this.M.clock(name,track),now=this.c.currentTime+.06,r=C.bpm*4/60;this.C=C;this.step=Math.max(0,Math.ceil(C.p+(now-C.t)*r));this.next=C.t+(this.step-C.p)/r;this.kicks.length=0;this.tune()}
+ set(track){this.track=track;this.dawn=track=='chill';this.s=song(this.name,track)}
  tune(){const t=this.c.currentTime,s=this.s;this.dl.delayTime.setTargetAtTime(60/this.C.bpm*.75,t,.02);this.trim.gain.setTargetAtTime((s.v??1)*(this.dawn?.80:1),t,.3)}
  noise(t,len,type,f,q,v,to){const s=this.c.createBufferSource();s.buffer=this.M.nb;const g=this.G(0,to);s.connect(this.F(type,f,q,g));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.start(t,Math.random()*.8);s.stop(t+len+.02)}
  osc(t,len,type,f,v,to,a=.004){const o=this.c.createOscillator(),g=this.G(0,to);o.type=type;o.frequency.value=f;o.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len*.6));g.gain.linearRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.02);return o}
@@ -91,8 +111,11 @@ class Deck{
   if(type=='sub'){this.osc(t,six*2.4,'sine',f,.55,this.low,.01);this.osc(t,six*2.0,'triangle',f*2,.12,d,.01);return}
   if(type=='upright'){this.ring(t,six*5,'triangle',f,.56,this.low,2,.5,.12);this.osc(t,six*2.6,'sine',f,.26,this.low,.01);this.noise(t,.02,'bandpass',900,1,.12,d);return}
   if(type=='chip'){const b=this.F('lowpass',900,.7,d);this.osc(t,six*1.2,'square',f,.20,b);this.osc(t,six*1.4,'sine',f,.36,this.low);return}
+  if(type=='reese'){const b=this.F('lowpass',e*.8,2,d);for(const x of[-14,13]){const o=this.osc(t,six*1.7,'sawtooth',f,.20,b,.008);o.detune.value=x}this.osc(t,six*1.7,'sine',f,.42,this.low,.006);return}
   const L={saw:[5,e,130,.36,.44,1.7],pluck:[3,e*1.5,190,.34,.46,1.5],growl:[7,e*1.25,170,.32,.42,1.15],acid:[13,e*2.6,220,.26,.36,1.0]}[type],b=this.F('lowpass',240,L[0],d);
   b.frequency.setValueAtTime(L[1],t);b.frequency.exponentialRampToValueAtTime(L[2],t+.2);this.osc(t,six*L[5],type=='acid'||type=='growl'?'square':'sawtooth',f,L[3],b);this.osc(t,six*L[5]*1.06,'sine',f,L[4],this.low)}
+ // a held note whose brightness swings n times
+ wobble(t,len,m,n,e){const f=N(m),b=this.F('lowpass',e*.55,7,this.duck),l=this.c.createOscillator(),g=this.c.createGain();l.type='triangle';l.frequency.value=n/len;g.gain.value=e*.48;l.connect(g);g.connect(b.frequency);l.start(t);l.stop(t+len+.02);for(const[w,x]of[['sawtooth',-9],['square',8]]){const o=this.osc(t,len*.96,w,f*2,.15,b,.01);o.detune.value=x}this.osc(t,len*.96,'sine',f,.52,this.low,.012)}
  stab(t,six,ch,type,e){const wet=f=>{f.connect(this.send);f.connect(this.rv);return f},s=this.s;
   if(type=='saw'){const f=wet(this.F('lowpass',s.cut,1.6,this.duck));f.frequency.setValueAtTime(e*1.8,t);f.frequency.exponentialRampToValueAtTime(e*.5,t+.26);for(const m of ch)for(const d of[-.07,.07])this.osc(t,.21,'sawtooth',N(m+d),.055,f,.006);return}
   const f=wet(this.F('lowpass',Math.min(9000,e*1.6),.6,this.duck)),n=3.4/ch.length;
@@ -121,6 +144,7 @@ class Deck{
   if(k){const hard=s.kt=='hard'&&!dawn;
    if(dawn)this.drum(t,.34,105,46,.80*k,this.low);else{this.drum(t,.42,hard?230:165,hard?46:43,1.05*k,this.low);if(!far)this.noise(t,hard?.03:.018,'highpass',hard?1500:2500,.6,(hard?.42:.28)*k,B)}
    if(k==1){this.kicks.push(t);const g=this.duck.gain;g.cancelScheduledValues(t);g.setValueAtTime(dawn?.6:.34,t);g.linearRampToValueAtTime(1,t+six*3.1)}}
+  if(s.rumble&&drums&&q%4)this.osc(t,six*.95,'sine',N(rt),[0,.16,.22,.12][q%4],this.low,.02);
   if(s.tom&&drums){const v=hit(s.tom,q);if(v)this.drum(u,.26,[150,128,190,112][q%4]*(q>8?1.25:1),[92,80,118,70][q%4],.40*v*soft,this.low)}
   // from far off only the bass is heard, so nothing else is made
   if(!far){
@@ -134,25 +158,26 @@ class Deck{
     v=hit(s.shk,q);if(v)this.noise(u,.05,'bandpass',6200,1.2,.13*v*(dawn?.8:1),B);
     v=hit(s.scr,q);if(v){const n=v==1?7:3;for(let i=0;i<n;i++)this.noise(u+i*.0125,.011,'bandpass',3300+i*150,2.2,.36*Math.sqrt(v)*soft,B)}}
    if(!dawn&&s.shk==null&&(full||sec==1)&&[3,6,10,13].includes(q))this.noise(u,.06,'bandpass',q==6?620:880,9,.55,B)}
-  if(!brk&&!first||dawn&&brk)for(const[p,o]of s.bass)if(p==q&&(!dawn||p%4==0||p==6||p==14))this.bassNote(u,six,rt+o,dawn?'sub':s.bt||'saw',full?760:460);
+  if(!brk&&!first||dawn&&brk)if(s.bt=='wobble'){const j=s.bass.findIndex(x=>x[0]==q);if(j>=0){const n=(s.bass[j+1]?.[0]??16)-q,w=[1,2,3,4,1.5][(j*3+b*2+(b>>2))%5]*n/4;this.wobble(t,six*n,rt+s.bass[j][1],Math.max(1,Math.round(w*2)/2),full?1500:900)}}else for(const[p,o]of s.bass)if(p==q&&(!dawn||p%4==0||p==6||p==14))this.bassNote(u,six,rt+o,dawn?'sub':s.bt||'saw',full?760:460);
   if(far)return;
   const chords=dawn||sec>=2||b>=64,rise=sec==6&&!dawn?1+.25*(b&7):1;
   if(chords&&!(dawn&&sec%2)&&s.stab.includes(q))this.stab(u,six,ch,s.st||'saw',s.cut*(dawn?.75:1.4+1.4*Math.min(1,(b%16)/14))*rise);
   // bubbling arcade notes
   if(s.seq&&chords&&(!dawn||q%2==0)){const i=s.seq[st%s.seq.length],f=this.F('lowpass',s.cut*(dawn?.6:1)*rise,1.2,this.duck);f.connect(this.send);this.osc(t,six*.8,'square',N(ch[i%ch.length]+12*Math.floor(i/ch.length)+12),.030,f)}
-  if(q==0&&(b&1)==0&&(dawn||sec!=0)){const f=this.F('lowpass',brk||dawn?1500:520,.5,this.duck);f.connect(this.rv);const v=(brk?.085:dawn?.066:.05)*4/ch.length;for(const m of ch){this.osc(t,six*31.5,'triangle',N(m),v,f,dawn?1.1:.5);if(dawn){const o=this.osc(t,six*31.5,'sawtooth',N(m),v*.16,f,1.6);o.detune.value=7}}}
+  if(q==0&&(b&1)==0&&(dawn||sec!=0)){const f=this.F('lowpass',brk||dawn?1500:520,.5,this.pads);f.connect(this.rv);const v=(brk?.085:dawn?.066:.05)*4/ch.length;for(const m of ch){this.osc(t,six*31.5,'triangle',N(m),v,f,dawn?1.1:.5);if(dawn){const o=this.osc(t,six*31.5,'sawtooth',N(m),v*.16,f,1.6);o.detune.value=7}}}
   // the tune
   const L=s.arp||s.lead,x=L[st%L.length],on=dawn?(sec==2||full||brk)&&(b&3)<2:(sec==4||brk||sec==7)&&(b&3)<(brk?4:2);
   if(on&&(s.arp?x!=null:x)&&!(dawn&&q%2)){const m=s.arp?ch[x%ch.length]+12*Math.floor(x/ch.length)+12*(s.lo||0):x;this.leadNote(u,six*(dawn?1.5:1),m,dawn&&(s.lt||'square')=='square'?'bell':s.lt||'square',dawn?.7:1)}
   if(!dawn&&sec==6&&q%2==0)this.noise(t,.05,'bandpass',900+((b&7)*16+q)*22,1.2,.05+.16*((b&7)*16+q)/128,B);if(!dawn&&sec==7&&(b&7)==0&&q==0)this.noise(t,1.6,'highpass',4200,.4,.2,this.rv)}
- tick(now,dawn){if(!this.s||this.off)return;const lag=this.c.outputLatency||0;
+ tick(now,track){if(!this.s||this.off)return;const lag=this.c.outputLatency||0;
   // the tab was asleep: pick the song up again where it would be by now
-  if(this.next<now-.2)this.play(this.key,this.name,this.dawn);
-  while(this.next<now+.26){if(this.dawn!=dawn&&this.step%16==0){this.dawn=dawn;this.C=this.M.clock(this.name,dawn,this.step,this.next);this.tune()}this.one(this.next,this.step++);this.next+=60/this.C.bpm/4}
+  if(this.next<now-.2)this.play(this.key,this.name,this.track);
+  while(this.next<now+.26){if(this.track!=track&&this.step%4==0){// a new track comes in on the next beat, at a full part; the old long chords fade
+   this.set(track);const t=this.next,g=this.pads.gain;g.setTargetAtTime(0,t,.06);this.pads=this.G(1,this.duck);this.step=384;this.C=this.M.clock(this.name,track,this.step,t);this.tune()}this.one(this.next,this.step++);this.next+=60/this.C.bpm/4}
   while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift()}
  since(){const k=this.kicks[0],t=this.c.currentTime-(this.c.outputLatency||0);return k!=null&&k<=t?t-k:9}
  place(d,pan,lead){const t=this.c.currentTime,near=Math.pow(16/Math.max(16,d),1.15),cut=Math.max(130,17000*Math.pow(Math.min(1,22/Math.max(d,1)),1.75));this.cut=lead?cut:Math.min(cut,420);
-  this.vol.gain.setTargetAtTime(near*(lead?.82:.42),t,lead?.22:.35);this.far.frequency.setTargetAtTime(this.cut,t,lead?.18:.3);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
+  this.vol.gain.setTargetAtTime(near*(lead?.82:.42)*this.amp,t,lead?.22:.35);this.far.frequency.setTargetAtTime(this.cut,t,lead?.18:.3);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
  // fade out, then the deck is free again
  stop(){if(!this.key||this.off)return;this.off=this.c.currentTime+.7;this.vol.gain.setTargetAtTime(0,this.c.currentTime,.13)}
  free(now){if(this.off&&now>this.off){this.off=0;this.key=this.s=null;this.kicks.length=0}return!this.key}
@@ -162,16 +187,16 @@ export class Music{
  constructor(c,out,max=2){this.c=c;this.out=out;this.max=max;this.G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g};this.F=(t,f,q,to)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
   const n=c.sampleRate*1.7|0,ir=this.ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
   const nb=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  this.clocks={};this.dawn=false;this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this))}
+  this.clocks={};this.track='own';this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this))}
  // where a song is: at audio time t it was at step p. Songs start as the chords come in
- clock(name,dawn,p,t){let C=this.clocks[name];if(C&&p==null&&C.dawn==dawn)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:256}return this.clocks[name]={p,t,bpm:tempo(name,dawn),dawn}}
- // who plays now. list: [{key,song,d,pan}], d is the distance. dawn: play the morning version
- mix(list,dawn=false){const now=this.c.currentTime;this.dawn=dawn;for(const x of this.decks)x.free(now);list=list.filter(x=>SONGS[x.song]).sort((a,b)=>a.d-b.d);
+ clock(name,track,p,t){let C=this.clocks[name];if(C&&p==null&&C.track==track)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:256}return this.clocks[name]={p,t,bpm:tempo(name,track),track}}
+ // who plays now. list: [{key,song,d,pan}], d is the distance. track: one of TRACKS
+ mix(list,track='own'){const now=this.c.currentTime;this.track=track;for(const x of this.decks)x.free(now);list=list.filter(x=>SONGS[x.song]).sort((a,b)=>a.d-b.d);
   // the main car only changes when another is clearly closer
   const was=list.find(x=>x.key===this.lead),L=was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0];this.lead=L?L.key:null;
   const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
-  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,dawn)}x.place(p.d,p.pan,p===L)}}
- tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.dawn)}
+  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,track)}x.place(p.d,p.pan,p===L)}}
+ tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.track)}
  deck(key){return this.decks.find(x=>x.key===key&&!x.off)}
  // when the last kick of this car sounded, and how many seconds ago
  kick(key){return this.deck(key)?.kicks[0]}

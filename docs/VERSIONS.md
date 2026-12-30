@@ -51,6 +51,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`4349ebb`](https://github.com/vshulman/burning-man-art-cars/tree/4349ebbfcca88522258a5945d05a9765cba1332a) | 2026-12-30 18:49 | Nineteen cars, before Abraxas; Max hides some shadows, and only your own car raises much dust |
 | [`3bef013`](https://github.com/vshulman/burning-man-art-cars/tree/3bef013ba7442a98f74b88c027adca0756cb3fc0) | 2026-12-30 19:40 | Abraxas added; every moving car raises dust |
 | [`5396ac0`](https://github.com/vshulman/burning-man-art-cars/tree/5396ac07b22ff935257df13b6985c49fff7e7ca6) | 2026-12-30 19:50 | Dust behind other cars off again; slower, less even loading |
+| [`2f390d1`](https://github.com/vshulman/burning-man-art-cars/tree/2f390d1f6c50c9500e37e6dc318344d22e7ae487) | 2026-12-30 20:13 | Smoother loading; no dust behind other cars, and a hiss in the engine sound |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

@@ -64,5 +64,5 @@ export class Mud{
  update(dt,h){this.t+=dt;const c=this.wet!=this.to;if(c){this.wet+=THREE.MathUtils.clamp(this.to-this.wet,-dt*.4,dt*.4)}wetU.uWet.value=this.wet;wetU.uKick.value.z+=dt;this.m.uniforms.uT.value=this.t;this.m.uniforms.uH.value=h;this.mesh.visible=this.wet>.02;if(this.hot){this.P.needsUpdate=this.V.needsUpdate=true;this.hot=0}return c}
  // tyres hissing and sucking at the clay
  sound(snd,v,pool){const c=snd.c;if(!c||!snd.nb)return;if(!this.sg){if(!this.wet)return;const s=c.createBufferSource(),f=this.sf=c.createBiquadFilter(),g=this.sg=c.createGain();s.buffer=snd.nb;s.loop=true;f.type='bandpass';f.frequency.value=800;f.Q.value=.8;g.gain.value=0;s.connect(f);f.connect(g);g.connect(snd.m);s.start()}
-  this.sg.gain.setTargetAtTime(this.wet*Math.min(.22,v*.018)*(.55+.45*Math.random()+.8*pool),c.currentTime,.05);this.sf.frequency.setTargetAtTime(420+v*70+pool*900,c.currentTime,.08)}
+  this.sg.gain.setTargetAtTime(this.wet*Math.min(.15,v*.012)*(.75+.8*pool),c.currentTime,.12);this.sf.frequency.setTargetAtTime(300+v*24+pool*420,c.currentTime,.08)}
 }

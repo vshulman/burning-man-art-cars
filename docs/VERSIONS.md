@@ -31,6 +31,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`32121d6`](https://github.com/vshulman/burning-man-art-cars/tree/32121d6538b570c2b44e11b7aa92d9eade8945b8) | 2026-12-30 00:01 | Switch for the figure on the playa; fire starts at grade 6 and brightness 3, with the fire speed test |
 | [`d775f97`](https://github.com/vshulman/burning-man-art-cars/tree/d775f9792fce2363cf24c88f278e6e9fbace308d) | 2026-12-30 00:05 | Advanced settings and final fire defaults; the first version on driveplaya.com |
 | [`6e9de1e`](https://github.com/vshulman/burning-man-art-cars/tree/6e9de1ecc575211118eb5294726f9b5e21fc872d) | 2026-12-30 00:20 | iPhone starts with HDR at Max; the last version with the large menus |
+| [`6b5bce2`](https://github.com/vshulman/burning-man-art-cars/tree/6b5bce24bae3f8f4dbb5cba4c2b0cd9b03a26887) | 2026-12-30 00:40 | Smaller menus and music from the first click; new cars roll in from straight behind |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

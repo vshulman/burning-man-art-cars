@@ -42,6 +42,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`5223bed`](https://github.com/vshulman/burning-man-art-cars/tree/5223bed75a990733bee6372284acd27f3a8a216a) | 2026-12-30 05:28 | Traffic, bikes, dancers, drones and the first eight art pieces; only some cars on screen at once |
 | [`8832be6`](https://github.com/vshulman/burning-man-art-cars/tree/8832be61c5d6faa981780ad9e7b6608441ba06d3) | 2026-12-30 06:40 | Seventeen cars, all on screen at once; without the Walking Pod and the lighthouse |
 | [`6795f2f`](https://github.com/vshulman/burning-man-art-cars/tree/6795f2f675403f0f5b93145813490907569c58d4) | 2026-12-30 07:09 | Nineteen cars, eight art pieces |
+| [`f387f2a`](https://github.com/vshulman/burning-man-art-cars/tree/f387f2a35b402d9f67cabd2b0856287006dc2e67) | 2026-12-30 07:26 | Nineteen art pieces; people still simple figures |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

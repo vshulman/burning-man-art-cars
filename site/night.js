@@ -102,12 +102,13 @@ vec3 wire(vec3 c,float m,float s,float sd,vec3 o){int q=int(m+.5);float t=uTime*
  if(q==10)return c*(.22+1.3*uPulse);                                                       // on the beat
  return mix(c,o,.5+.5*sin(s*5.-t*1.6))*1.05;}                                               // two colours flowing
 `;
+export const FOLK_U={uPx,uNight:uN,uTime:uT,uPulse},LEDTXT=HEADV.slice(HEADV.indexOf('vec3 hue('));const STAFF=16384;
 const PERSON=HEADV+`void pose(){int b=int(aB.x+.5),c=int(aB.y+.5);vec4 A=L(b*2),B=L(b*2+1),K=L(${NBONE*2}),k1=L(${NBONE*2+1}),k2=L(${NBONE*2+2}),k3=L(${NBONE*2+3}),k4=L(${NBONE*2+4}),g1=L(${NBONE*2+5}),g2=L(${NBONE*2+6});
  float yaw=K.x+B.w;vec3 f=vec3(cos(yaw),0.,-sin(yaw)),d=B.xyz-A.xyz;float len=max(length(d),1e-4);vec3 a=d/len;if(b>=${FT}&&b<${ST})f=vec3(0.,1.,0.);if(abs(dot(a,f))>.93)f=vec3(0.,1.,0.)*sign(dot(a,f)+.001);f=normalize(f-a*dot(a,f));vec3 s=cross(a,f);float r=A.w;
  float x=position.x,z=position.z;float sway=0.;if(b==0&&aB.y>3.5&&position.y<0.){sway=sin(uTime*3.+K.z*40.)*.02*-position.y;}
  gP=A.xyz+a*(position.y*len)+s*(x*r+sway)+f*z*r;gN=normalize(s*normal.x+a*normal.y+f*normal.z);
  float tube=aB.w,dim=1.;if(tube>0.){float w=fat(gP,tube);dim=mix(1.,tube/w,.55);gP+=gN*w;}
- if(!has(K.y,aB.z)||(b==${ST}&&len<.01))gP=vec3(0.,-50.,0.);
+ if(!has(K.y,aB.z)||(b==${ST}&&len<.01)||has(K.y,${STAFF}.)&&b!=${ST})gP=vec3(0.,-50.,0.);
  bool coat=has(K.y,${COAT}.);vC=c==0||c==1&&b>=${UA}&&has(K.y,${VEST}.)||c==2&&b>=${SH}&&has(K.y,${SHORTS}.)?k1.rgb:c==1?k2.rgb:c==2?k3.rgb:c==5?mix(g1.rgb,vec3(.7),.6):c==6?mix(g2.rgb,vec3(.7),.6):c==3?vec3(.055,.045,.038):c==4?(aB.z==${COAT}.||aB.z==${FURHAT}.?k4.rgb:vec3(k1.w,k2.w,k3.w)):c==9?mix(k2.rgb,vec3(.9),.3):c==7&&aB.z==${COWBOY}.&&K.z<.55?vec3(.60,.45,.25):vec3(.03,.028,.027);
  float sc=c==5?position.y*.5+float(b)*.3:position.y*.5+float(b)*.3+.4;vE=vec3(0.);if(c==5)vE=wire(g1.rgb,g1.w,sc,K.z,g2.rgb)*dim;if(c==6)vE=wire(g2.rgb,g2.w,sc,K.z,g1.rgb)*dim;if(c==8)vE=vec3(1.,.95,.85)*2.2;
  // lights sewn under fur and tulle make the whole coat glow
@@ -158,7 +159,7 @@ export class Life{
  dress(a){const P=this.P,r=a.i,N=NBONE*2;let g1=pick(NEON),g2=chance(.45)?g1:pick(NEON),bits=0;const f=x=>{bits|=x};if(chance(.36))f(COAT);const h=rnd();if(h<.20)f(COWBOY);else if(h<.42)f(FURHAT);else if(h<.56)f(CROWN);else if(h<.66)f(LAMP);if(chance(.35))f(GOGGLES);if(chance(.34))f(MASK);if(chance(.42))f(LONG);if(!(bits&COAT)&&chance(.55))f(PACK);if(!(bits&COAT)&&chance(.22))f(TUTU);if(chance(.62))f(WIRE);if(chance(.55))f(SHORTS);if(chance(.58))f(VEST);if(a.k=='walk'&&!a.lead&&chance(.45)||a.k=='dance'&&chance(.08)){f(TOTEM);a.totem=1}
   if(a.k=='ride')bits&=~TUTU;if(a.k=='spin'){bits=chance(.5)?GOGGLES:LONG;g1=[1,.30,.05];g2=[1,.22,.03]}if(a.k=='kite')bits=COWBOY|MASK;
   const sk=pick(SKIN),top=pick(CLOTH),bot=pick(CLOTH),hair=pick(HAIR),fur=pick(FUR),md=()=>pick([0,0,0,0,1,2,3,4,5,10,11]);a.bits=bits;a.g=g1;a.g2=g2;const dark=!(bits&(WIRE|CROWN|TOTEM|TUTU))&&!(bits&COAT);a.glow=a.k=='spin'?.55:dark?.02:.05;
-  a.set=()=>P.set(r,N,a.h,bits,a.seed,a.glow*a.fade);P.set(r,N+1,...sk,hair[0]);P.set(r,N+2,...top,hair[1]);P.set(r,N+3,...bot,hair[2]);P.set(r,N+4,...fur,chance(.5)?1:chance(.5)?2:0);P.set(r,N+5,...g1,md());P.set(r,N+6,...g2,md());if(a.k=='ride')this.bike(a.b,true,g1,g2)}
+  a.set=(b=bits)=>P.set(r,N,a.h,b,a.seed,a.glow*a.fade);P.set(r,N+1,...sk,hair[0]);P.set(r,N+2,...top,hair[1]);P.set(r,N+3,...bot,hair[2]);P.set(r,N+4,...fur,chance(.5)?1:chance(.5)?2:0);a.m1=md();a.m2=md();P.set(r,N+5,...g1,a.m1);P.set(r,N+6,...g2,a.m2);if(a.k=='ride')this.bike(a.b,true,g1,g2)}
  bike(r,lit,g1=pick(NEON),g2=pick(NEON)){const B=this.B,h=rnd();let b=0;if(lit){b=h<.36?RIMS|SPOKES:h<.52?RIMS|FRAME:h<.66?FRAME:h<.76?RIMS:h<.90?SPOKES|FRAME:RIMS|SPOKES|FRAME;if(chance(.20))b|=WHIP;if(chance(.7))b|=HEAD;if(chance(.6))b|=TAIL}if(chance(.4))b|=BASKET;const md=()=>pick([0,1,2,3,3,4,4,5,6,7,8,9,10,11,11]);(this.bk||(this.bk=[]))[r]={b,g1,g2,seed:rnd(),lit,art:Math.floor(rnd()*12)};B.set(r,2,...pick(PAINT),0);B.set(r,3,...g1,md());B.set(r,4,...g2,md())}
  bikeAt(r,x,z,h,lean,spin,crank,fade,fd=1){const B=this.B,k=this.bk[r];k.x=x;k.z=z;k.h=h;k.fade=fade;k.spin=spin;B.set(r,0,x,0,z,h);B.set(r,1,-spin,-crank,k.b,k.seed);B.set(r,5,lean,k.lit?fade:.0,k.lit?.10*fade:0,fd)}
  // ---- light on the ground: soft pools drawn straight into the page's ground light map
@@ -230,13 +231,15 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
    this.steer(a,e,want,wx,wz,dt,cars,dn);
    a.R=Math.hypot(a.x-e.cam.x,a.z-e.cam.z)}
   // ---- draw lists: what is close gets the fine shape and a shadow, what is behind the camera is left out
+  const F=this.folk;if(F){F.group.visible=true;F.begin()}
   const L={pn:0,pf:0,bn:0,bf:0};const put=(m,r)=>{this[m].geometry.attributes.iI.array[L[m]++]=r};let nd=0;const seen=(x,z,r)=>{t3.set(x,1,z);const d=t3.distanceTo(e.cam);if(d<9)return true;t3.applyMatrix4(e.cp);return t3.z<1.02&&Math.abs(t3.x)<1.06+4/d&&Math.abs(t3.y)<1.2+6/d||(r&&d<26)};
   const nr=this.o.low?16:26,wheel=(r,x,z,h,ln)=>{const k=this.bk[r];if(!k.lit||!(k.b&(RIMS|SPOKES)))return;const c=Math.cos(h),s=-Math.sin(h),v=clamp(Math.abs(k.v||0)/2.6,0,1)*k.fade*(k.b&SPOKES?1:.45);if(v<.02)return;for(const w of[RW,FW_]){const j=nd++*4,A=this.dA.array,B=this.dB.array,D=this.dC.array;A[j]=x+c*w;A[j+1]=z+s*w;A[j+2]=h;A[j+3]=ln;B[j]=k.g1[0];B[j+1]=k.g1[1];B[j+2]=k.g1[2];B[j+3]=v;D[j]=k.g2[0];D[j+1]=k.g2[1];D[j+2]=k.g2[2];D[j+3]=k.art+Math.min(.99,k.seed)}};
   const night=N>.01,bl=r=>{const k=this.bk[r];if(!night||!k.lit)return;const b=k.b,s=((b&RIMS?.8:0)+(b&SPOKES?.7:0)+(b&FRAME?.6:0)+(b&WHIP?.5:0))*k.fade;const c=[0,1,2].map(i=>k.g1[i]*.6+k.g2[i]*.4);this.puddle(k.x,k.z,c,s*N*.62,2.1);this.puddle(k.x,k.z,c,s*N*.10,5.2);if(b&HEAD&&(k.v||0)>.4){const x=Math.cos(k.h),z=-Math.sin(k.h);this.puddle(k.x+x*3.4,k.z+z*3.4,[1,.93,.80],N*.55*k.fade,1.0,x*2.6,z*2.6)}};
-  for(const a of this.a){if(a.fade<=0)continue;if(!seen(a.x,a.z,1)&&a.k!='spin'&&a.k!='kite')continue;this.pose(a,dt,e);a.set();put(a.R<nr?'pn':'pf',a.i);if(a.k=='ride'){put(a.R<nr?'bn':'bf',a.b);wheel(a.b,a.x,a.z,a.h,a.lean);bl(a.b)}
+  for(const a of this.a){if(a.fade<=0)continue;if(!seen(a.x,a.z,1)&&a.k!='spin'&&a.k!='kite')continue;this.pose(a,dt,e);if(F)this.real(a,dt,put);else{a.set();put(a.R<nr?'pn':'pf',a.i)}if(a.k=='ride'){put(a.R<nr?'bn':'bf',a.b);wheel(a.b,a.x,a.z,a.h,a.lean);bl(a.b)}
    if(night&&a.glow>.03){if(a.k=='spin'){const f=.85+.15*Math.sin(uT.value*23+a.i*5);this.puddle(a.x,a.z,[1,.42,.10],N*2.6*f*a.fade,6.5)}else if(a.k!='ride')this.puddle(a.x,a.z,a.g,N*(a.totem?.34:.15)*a.fade,a.totem?2.6:1.5)}}
   for(const p of this.all){if(p.off)continue;if(p.ex&&!this.free(p.x,p.z,e.cars,.5)){p.off=1;continue}const d=Math.hypot(p.x-e.cam.x,p.z-e.cam.z);if(d>230||!seen(p.x,p.z,1))continue;put(d<nr?'bn':'bf',p.r);bl(p.r)}
   for(const k in L){const g=this[k].geometry;g.instanceCount=L[k];g.attributes.iI.needsUpdate=true;this[k].visible=L[k]>0}
+  if(F)F.end();
   this.P.t.needsUpdate=this.B.t.needsUpdate=true;this.disc.geometry.instanceCount=nd;this.disc.visible=nd>0&&night;for(const a of[this.dA,this.dB,this.dC])a.needsUpdate=true;this.pool.geometry.instanceCount=this.np;this.pA.needsUpdate=this.pB.needsUpdate=true;this.pool.visible=this.np>0;this.trail.visible=this.cords.visible=night;this.tp.needsUpdate=this.cp.needsUpdate=true}
  sees(x,z,e){t3.set(x,1,z).applyMatrix4(e.cp);return t3.z<1&&t3.z>-1&&Math.abs(t3.x)<1.05&&Math.abs(t3.y)<1.3}
  // how fast each car moves, worked out from where it was a moment ago. still: seconds since it last rolled
@@ -274,6 +277,17 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   a.x+=Math.cos(a.h)*a.v*dt;a.z-=Math.sin(a.h)*a.v*dt;
   for(const c of cars){if((a.x-c.x)**2+(a.z-c.z)**2>900)continue;const[d,nx,nz]=this.gap(a.x,a.z,c);if(d<gy*.8){a.x+=nx*(gy*.8-d);a.z+=nz*(gy*.8-d)}}
   const r=Math.hypot(a.x,a.z),lm=this.o.limit(a.x,a.z);if(r>lm){a.x*=lm/r;a.z*=lm/r;if(!a.lead)this.goal(a,e)}}
+ // ---- the realistic bodies (people.js): which recorded movement each one is in, and how far along
+ real(a,dt,put){const F=this.folk;if(a.pi==null){const n=F.H.people,ok=n.map((p,i)=>i).filter(i=>a.k=='ride'?!['skirt','robe'].includes(n[i].id):a.k=='spin'?['bare','vest','kilt','suit','afro'].includes(n[i].id):true);this.deal=this.deal||{};const d=this.deal[a.k]=this.deal[a.k]?.length?this.deal[a.k]:ok.slice().sort(()=>rnd()-.5);a.pi=d.pop();a.tint=[0,0,0].map(()=>.7+rnd()*.65);a.lit=!(a.bits&STAFF)&&(a.bits&(WIRE|CROWN|COAT|TOTEM)||chance(.55))?1:0;if(a.k=='spin')a.lit=0;a.cf=rnd()*60;a.rate=.92+rnd()*.16}
+  const FP=20,lg=F.leg[a.pi]*a.s;let c,r0,r1,w=0;
+  if(a.k=='ride'){const go=a.v>=.35;if(!go)a.crank-=((a.crank%TAU+TAU)%TAU)*Math.min(1,dt*3);const f=((a.crank/TAU%1)+1)%1*32;c=F.ride;r0=c.at+(go?Math.floor(f)%32:32);r1=go?c.at+(Math.floor(f)+1)%32:r0;w=f%1;if(a.go!==go){a.go=go;a.pr=a.lr;a.ct=.4}}
+  else if(a.k=='spin'||a.k=='kite'){const sl=a.k=='kite'?5:a.fi;r0=r1=F.own(sl,a.pi,a.hl.map(h=>new V3(h[0]/a.s,h[1]/a.s,h[2]/a.s)),[new V3(-.3,-1,.6),new V3(-.3,-1,-.6)],Math.sin(uT.value*3.3)*.25,uT.value)-a.pi*F.fr;c=null}
+  else{const kind=a.v>.18?'walk':a.dance?'dance':'idle';if(a.kind!=kind){a.kind=kind;const o=F.of(kind);a.clip=o[Math.floor(a.seed*997)%o.length];a.pr=a.lr;a.ct=.35;if(kind!='walk')a.cf=rnd()*a.clip.n}
+   c=a.clip;let sp=1;if(kind=='walk')sp=clamp(a.v/(c.speed*lg),.35,2.1);else if(kind=='dance'){const b=1/(this.iv||.5);sp=a.rate;for(const k of[.5,1,2]){const q=b*k/c.bounce;if(q>.72&&q<1.42)sp=q}}
+   a.cf=(a.cf+dt*FP*sp)%c.n;const f=Math.floor(a.cf);r0=c.at+f;r1=c.at+(f+1)%c.n;w=a.cf-f}
+  a.lr=w>.5?r1:r0;if(a.ct>0&&a.pr!=null){a.ct-=dt;const k=clamp(a.ct/.35,0,1);r0=a.lr;r1=a.pr;w=k*k*(3-2*k)}else a.pr=null;
+  const at=a.pi*F.fr;a.r0=at+r0;a.r1=at+r1;a.w=w;F.add({pi:a.pi,x:a.x,z:a.z,h:a.h,lean:a.k=='ride'?a.lean:0,s:a.k=='ride'?1:a.s,seed:a.seed,r0:a.r0,r1:a.r1,w,fade:a.fade,lit:a.lit,g:a.g,m1:a.m1,g2:a.g2,m2:a.m2,tint:a.tint,glow:(a.k=='spin'?.8:.12+a.seed*.07)*a.fade},a.R);
+  if(a.totem){const h=F.hand(a.pi,a.lr,0),co=Math.cos(a.h),q=Math.sin(a.h),b=(A,B)=>{const P=this.P;P.set(a.i,ST*2,A.x,A.y,A.z,1);P.set(a.i,ST*2+1,B.x,B.y,B.z,a.fade)};J[13].set(a.x+(h[0]*co+h[2]*q)*a.s,h[1]*a.s,a.z+(-h[0]*q+h[2]*co)*a.s);J[16].copy(J[13]);J[16].y=Math.max(.05,J[13].y-1);J[17].copy(J[13]);J[17].y+=1.4;b(J[16],J[17]);a.set(a.bits|STAFF);put('pf',a.i)}}
  // ---- bodies
  pose(a,dt,e){const P=this.P,r=a.i,s=a.s,c=Math.cos(a.h),q=Math.sin(a.h),t=uT.value,rd=a.k=='ride';let ln=0;
   if(rd){a.spin+=a.v*dt/WR;const cad=a.v>.4?a.v/2.15:0;if(!(a.coast>0)){a.crank+=cad*dt/ .36*.9;if(chance(dt*.12))a.coast=.8+rnd()*1.6}else a.coast-=dt;ln=a.lean=lerp(a.lean,clamp(-(a.tr||0)*a.v*.075,-.38,.38),Math.min(1,dt*5));this.bk[a.b].v=a.v;this.bikeAt(a.b,a.x,a.z,a.h,ln,a.spin,a.crank,a.fade,a.fade)}
@@ -292,7 +306,7 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
     const sy=1.40*s+hy-.972*s;if(dnc&&a.k!='spin'){const u=t*2.1+a.seed*20,g=[()=>[.16+.05*Math.cos(bt),sy+.42+.10*Math.sin(bt*2+m),.26*m],()=>[.30,sy-.12+.12*Math.sin(bt+d*Math.PI),.18*m],()=>[.20+.12*Math.sin(u+m),sy+.12+.24*Math.sin(u*.7+d*2),(.40+.10*Math.cos(u))*m],()=>[.24,sy-.22+.10*Math.sin(bt*2),.24*m],()=>d?[.05,sy+.50+.05*Math.sin(bt*2),-.16]:[.16,sy-.35,.26]][k]();W(hands[d],g[0]*s,g[1],g[2]*s+hz);armP[d]=[-.2,-.5,m*1.2]}
     else{const as=-sw*wk*.24*s;W(hands[d],.05+as+(still_(a)?.02:0),(.80+Math.abs(as)*.35)*s,(.235+.02*Math.sin(t+a.i))*m);armP[d]=[-1,-.1,.25*m]}}}
   W(hip,hx,hy,hz);W(wst,hx+lx*.32,hy+.17*s,hz+lz*.4);W(nck,hx+lx*1.35,hy+(rd?.55:.58)*s,hz*.6+lz);W(top,hx+lx*1.35+.02+(rd?.03:0),hy+(rd?.835:.865)*s,hz*.5+lz*1.2);
-  if(a.k=='spin')this.spinner(a,W,hands,armP,s,hy);if(a.totem&&!a.dance){W(hands[0],.24,1.18*s,.24);armP[0]=[-.4,-1,.6]}if(a.k=='kite'){W(hands[0],.22,1.72*s,.10);W(hands[1],.18,1.52*s,-.08);armP=[[.2,-.5,1],[.2,-.5,-1]]}
+  if(a.k=='spin')this.spinner(a,W,hands,armP,s,hy);if(a.totem&&!a.dance){W(hands[0],.24,1.18*s,.24);armP[0]=[-.4,-1,.6]}if(a.k=='kite'){W(hands[0],.22,1.72*s,.10);W(hands[1],.18,1.52*s,-.08);a.hl=[[.22,1.72*s,.10],[.18,1.52*s,-.08]];armP=[[.2,-.5,1],[.2,-.5,-1]]}
   bone(PEL,hip,wst,tw*.4,s);bone(TOR,wst,nck,tw,s);bone(HD,nck,top,a.hy+tw*.5,s*1.13);
   for(let d=0;d<2;d++){const m=d?-1:1,ct=Math.cos(tw),sn=Math.sin(tw);W(sho[d],hx+lx*1.2+sn*.165*m*s,hy+(rd?.485:.50)*s,hz*.6+lz+ct*.165*m*s);lim(el,sho[d],hands[d],.285*s,.275*s,armP[d]);bone(UA+d,sho[d],el,0,s);bone(FA+d,el,hands[d],0,s);
    W(hj,hx,hy-.02,hz+.088*m*s);lim(kn,hj,feet[d],.445*s,.435*s,rd?[1,.35,.12*m]:[1,.1,.10*m]);bone(TH+d,hj,kn,0,s);bone(SH+d,kn,feet[d],0,s);bone(FT+d,feet[d],J[14+d],0,s)}
@@ -302,7 +316,7 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   // where a wick is at time q. Three moves: side circles, a weave in front, and wide open arms
   const hand=(d,q,m)=>m==0?[.16,1.18*s,.34*(d?-1:1)]:m==1?[.34,1.22*s+.06*Math.sin(q*w*.5),(d?-1:1)*.13*Math.cos(q*w*.5)+.05]:[.08,1.45*s,.66*(d?-1:1)];
   const wick=(d,q,m,o)=>{const h=hand(d,q,m),p=q*w+(d?(m==0?Math.PI:m==1?.5:Math.PI*.5):0);const k=m==1?[Math.cos(p)*.25*Math.sin(q*w*.5),Math.sin(p),Math.cos(p)]:m==0?[Math.cos(p),Math.sin(p),.18*(d?-1:1)]:[.25*Math.cos(p),Math.sin(p),Math.cos(p)*(d?-1:1)];return[h[0]+k[0]*L,h[1]+k[1]*L,h[2]+k[2]*L]};
-  const A=new V3(),B=new V3(),D=new V3();for(let d=0;d<2;d++){const m0=(mv+2)%3,hh=hand(d,t,mv),h0=hand(d,t,m0);W(hands[d],lerp(h0[0],hh[0],mx),lerp(h0[1],hh[1],mx),lerp(h0[2],hh[2],mx));armP[d]=[-.3,-1,d?-.6:.6];const pt=(q,o)=>{const x=wick(d,q,mv),y=wick(d,q,m0);return W(o,lerp(y[0],x[0],mx),lerp(y[1],x[1],mx),lerp(y[2],x[2],mx))};const base=(a.fi*2+d);pt(t,A);C.set([hands[d].x,hands[d].y,hands[d].z,A.x,A.y,A.z],base*6);
+  const A=new V3(),B=new V3(),D=new V3();for(let d=0;d<2;d++){const m0=(mv+2)%3,hh=hand(d,t,mv),h0=hand(d,t,m0);(a.hl||(a.hl=[]))[d]=[lerp(h0[0],hh[0],mx),lerp(h0[1],hh[1],mx),lerp(h0[2],hh[2],mx)];W(hands[d],...a.hl[d]);armP[d]=[-.3,-1,d?-.6:.6];const pt=(q,o)=>{const x=wick(d,q,mv),y=wick(d,q,m0);return W(o,lerp(y[0],x[0],mx),lerp(y[1],x[1],mx),lerp(y[2],x[2],mx))};const base=(a.fi*2+d);pt(t,A);C.set([hands[d].x,hands[d].y,hands[d].z,A.x,A.y,A.z],base*6);
    for(let i=0;i<S;i++){const q=t-i/(S-1)*.36;pt(q,A);pt(q-.012,B);D.subVectors(A,B).normalize();B.copy(A).sub(this.camP);D.cross(B).normalize();const f=i/(S-1),wd=(.058+.016*Math.sin(uT.value*31+d*4+i*.9))*(1-.35*f)*Math.min(1,.25+i*.4),up=f*f*.10;for(let e=0;e<2;e++){const j=((base*S+i)*2+e)*3,g=e?wd:-wd;T[j]=A.x+D.x*g;T[j+1]=A.y+D.y*g+up;T[j+2]=A.z+D.z*g}}}}
 }
 const still_=a=>a.v<.05;

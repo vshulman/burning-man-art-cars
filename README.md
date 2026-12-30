@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-one real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-one real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -71,6 +71,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2024 | [Mayan Warrior Galaxyer](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas, Álvaro Manzo, Paolo Montiel and Daniel Coello |
 | 2025 | [RetroMan](https://www.retroman.build/gallery/) | Zachary Priddy and Arta Razavi, Walnut Creek |
 | 2026 | [Don’t Panic](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Sergey Nahodi and Dreamery Crew, San Diego |
+| 2026 | [The Bull](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | The Bull Crew, Kerrville, Texas |
 
 The year is the car's first year on the playa where we could find it, and otherwise the year of the earliest dated photos. If you made one of the cars or art pieces here and something is wrong, or you would rather not be included, see [Is this your art?](CONTRIBUTING.md#is-this-your-art).
 

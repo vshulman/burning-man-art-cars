@@ -33,6 +33,7 @@ import {uVC,VAL,VAL_DEFS,VAL_GLOW,VAL_DUST,VAL_EMIT,valMat,valTick} from './valy
 import {WPD,WPD_GLOW,WPD_DUST,WPD_EMIT,wpdMat,wpdTick,wpdTrail} from './walkingpod.js';
 import {uBP,BPL,BPL_DEFS,BPL_GLOW,BPL_DUST,BPL_EMIT,bplMat,bplTick} from './lighthouse.js';
 import {ABX,ABX_GLOW,ABX_DUST,ABX_EMIT,abxMat} from './abraxas.js';
+import {BUL,BUL_DEFS,BUL_GLOW,BUL_DUST,BUL_EMIT,bulMat} from './bull.js';
 import {uLC,LUCY_DEFS,LUCY_GLOW,LUCY_DUST,LUCY_EMIT,lucySkin,lucyMat,lucyTick} from './lucy.js';
 import {makeMap} from './map.js';
 import {traffic,SOUND} from './traffic.js';
@@ -109,7 +110,7 @@ const load=$('#load'),sizes={g:6.5e6,w:7.3e6,m:0},got={g:0,w:0,m:0};// the loadi
 const SHARE={models:62,shaders:30},DONE={};const part=(k,f)=>{DONE[k]=Math.max(DONE[k]||0,clamp(f,0,1));let n=4;for(const q in SHARE)n+=SHARE[q]*(DONE[q]||0);window.__load?.(n)};
 const prog=()=>{if(!document.body.classList.contains('ready'))part('models',(got.g+got.w+got.m)/(sizes.g+sizes.w+sizes.m))};
 // packed sizes in bytes, for the loading bars
-const PACK={'models/abraxas.json':963866,'models/burnstream-lighthouse.json':518507,'models/walking-pod.json':288491,'models/dont-panic.json':693249,'models/valyrian-steel.json':1431624,'models/axolotl.json':554565,'models/baaahs.json':432863,'models/el-pulpo-magnifico.json':1944121,'models/el-pulpo-mecanico.json':1368318,'models/ghost.json':178671,'models/golden-mean.json':766321,'models/la-contessa.json':634051,'models/lucy-escargo.json':543147,'models/mayan-warrior-galaxyer.json':936094,'models/mayan-warrior.json':706296,'models/mister-fusion.json':677590,'models/neverwas-haul.json':823440,'models/playa.json':1153960,'models/man-classic.json':135762,'models/man-keeper.json':320312,'models/retroman.json':405243,'models/robot-heart.json':627528,'models/sepia-lux.json':514731};
+const PACK={'models/the-bull.json':425461,'models/abraxas.json':963866,'models/burnstream-lighthouse.json':518507,'models/walking-pod.json':288491,'models/dont-panic.json':693249,'models/valyrian-steel.json':1431624,'models/axolotl.json':554565,'models/baaahs.json':432863,'models/el-pulpo-magnifico.json':1944121,'models/el-pulpo-mecanico.json':1368318,'models/ghost.json':178671,'models/golden-mean.json':766321,'models/la-contessa.json':634051,'models/lucy-escargo.json':543147,'models/mayan-warrior-galaxyer.json':936094,'models/mayan-warrior.json':706296,'models/mister-fusion.json':677590,'models/neverwas-haul.json':823440,'models/playa.json':1153960,'models/man-classic.json':135762,'models/man-keeper.json':320312,'models/retroman.json':405243,'models/robot-heart.json':627528,'models/sepia-lux.json':514731};
 const glb=(u,k)=>model(u,n=>{got[k]=n;prog()});
 // the two cameras that look at cars: the main one, and the one for reflections on the ground, which leaves the lights out
 const views=()=>{mir.cam.layers.mask=2;return[[cam,comp.readBuffer],[mir.cam,mir.rt]]};const TL=new THREE.TextureLoader(),GL=new GLTFLoader().register(picPlugin),dec=MeshoptDecoder.ready.then(()=>MeshoptDecoder,()=>import('https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_decoder_reference.js').then(m=>m.MeshoptDecoder)),parse=async b=>{GL.setMeshoptDecoder(await dec);const g=await GL.parseAsync(b,'');return low?shrink(g,512):g};
@@ -185,11 +186,11 @@ const GLOW={mled:`float P_=26.;vec2 g=vEU*P_,c=floor(g),f=fract(g)-.5;float fw=f
   vec2 hq=vec2(fract(c.x/1.5+t*.06)*1.5-.75,c.y-.46)*2.7;float hy=hq.y*1.15-.55*sqrt(abs(hq.x)),hd=hq.x*hq.x+hy*hy;vec3 B=mix(vec3(1.,.20,.01)*.55,vec3(1.,.03,.10)*1.8,smoothstep(1.0,.86,hd));e=mix(A,B,ph)*emissiveK*px*(1.+uBeat);`,
  disc:`float g=dot(diffuseColor.rgb,vec3(.4,.4,.2));e=mix(vec3(.9,.035,.008),vec3(1.,.28,.05),smoothstep(.05,.35,g))*emissiveK*(.05+2.6*g)*(.8+.2*sin(uTime*1.5+vEP.x*2.));`,
  mandala:`e=diffuseColor.rgb*emissiveK;`,face:`e=diffuseColor.rgb*emissiveK;`};
-Object.assign(EMIT,ABX_EMIT,WPD_EMIT,BPL_EMIT,DP_EMIT,LUCY_EMIT,BAA_EMIT,VAL_EMIT);Object.assign(GLOW,ABX_GLOW,WPD_GLOW,BPL_GLOW,DP_GLOW,LUCY_GLOW,BAA_GLOW,VAL_GLOW);
+Object.assign(EMIT,BUL_EMIT,ABX_EMIT,WPD_EMIT,BPL_EMIT,DP_EMIT,LUCY_EMIT,BAA_EMIT,VAL_EMIT);Object.assign(GLOW,BUL_GLOW,ABX_GLOW,WPD_GLOW,BPL_GLOW,DP_GLOW,LUCY_GLOW,BAA_GLOW,VAL_GLOW);
 // ¡AXOLOTL!: every plank and gill has its own lamp, the head is washed by a few big ones. uv.x says which lamp, uv.y how far from it (1 is a light strip). Four looks take turns
 const AXO=`float id=floor(vEU.x*32.),v=vEU.y,k=uTime/13.,m=smoothstep(.80,1.,fract(k)),a=mod(floor(k),4.),hd=step(19.5,id)*step(id,26.5)*step(1.8,vEP.x)*step(vEP.y,5.2),z=hd>.5?mix(1.,2.,smoothstep(-.5,.5,sin(vEP.x*1.9+vEP.y*1.3+uTime*.25))):id;vec3 c=vec3(0.);for(int i=0;i<2;i++){float q=mod(a+float(i),4.),h=.84-z*.29,s=.95;if(q>2.5){h=mix(.50,.90,hd>.5?z-1.:step(.5,fract(z*.31+.1)));}else if(q>1.5){h=.78+.07*sin(z*1.3);s=hd>.5?.75:fract(z*.37)>.45?.95:.45;}else if(q>.5){h=.94+(hd>.5?.09*(z-1.):.22*fract(z*.41));}if(abs(id-26.)<.5){h=.78;s=.85;}if(id>28.5){s=.35;}c+=mix(vec3(1.),hu(h),s)*(i==0?1.-m:m);}
   float st=step(.97,v),ao=clamp(vEC.r*1.15,0.,1.);diffuseColor.rgb*=mix(1.,.22,smoothstep(0.,.25,emissiveK));e=c*c*c*emissiveK*(mix(1.35,.22,min(1.,v))*mix(.30,1.,ao*ao)+st*2.4)*(1.+uBeat*.40);`;GLOW.axo=GLOW.axn=GLOW.axw=AXO;GLOW.mled=MLED;GLOW.neo=NEO;
-const DUST={axb:.12,axg:.22,mosaic:.1,axo:.30,axn:.2,axw:.2,...LUCY_DUST,...ABX_DUST,...BPL_DUST,...WPD_DUST,...DP_DUST,...BAA_DUST,...VAL_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
+const DUST={axb:.12,axg:.22,mosaic:.1,axo:.30,axn:.2,axw:.2,...LUCY_DUST,...BUL_DUST,...ABX_DUST,...BPL_DUST,...WPD_DUST,...DP_DUST,...BAA_DUST,...VAL_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
 function dress(o,r,seen){const c=r.c;o.layers.set(1);o.castShadow=o.receiveShadow=true;let m=o.material;const nm=m.name.replace(/\.\d+$/,'');if(seen[nm]){o.material=seen[nm];if(nm=='bplperf')bplMat(seen[nm],nm,o);if(m.userData.noCast||seen[nm].userData.noCast)o.castShadow=false;return}
   if(nm=='copper'){const ph=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(ph,m);ph.defines={STANDARD:'',PHYSICAL:''};m=ph;m.clearcoat=.32;m.clearcoatRoughness=.28;m.color.multiplyScalar(.82)}
   m.name=nm;for(const t of[m.map,m.normalMap,m.roughnessMap])if(t)t.anisotropy=8;m.vertexColors=!!o.geometry.attributes.color;
@@ -205,6 +206,7 @@ function dress(o,r,seen){const c=r.c;o.layers.set(1);o.castShadow=o.receiveShado
   if(WPD.test(nm))wpdMat(m,nm);
   if(BPL.test(nm)){bplMat(m,nm,o);if(m.userData.noCast)o.castShadow=false}
   if(ABX.test(nm)){abxMat(m,nm);if(m.userData.noCast)o.castShadow=false}
+  if(BUL.test(nm)){bulMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(VAL.test(nm))valMat(m);
   if(/^lucy/.test(nm)){lucyMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(nm=='far'){m.side=THREE.DoubleSide;m.roughness=m.metalness=1}finish(m,nm,r);o.material=seen[nm]=m;r.mats.push(m)}
@@ -233,6 +235,7 @@ ${/^lucy/.test(nm)?LUCY_DEFS:''}
 ${/^baa/.test(nm)?BAA_DEFS:''}
 ${/^dp/.test(nm)?DP_DEFS:''}
 ${VAL.test(nm)?VAL_DEFS:''}
+${BUL.test(nm)?BUL_DEFS:''}
 ${BPL.test(nm)?BPL_DEFS:''}`);
   if(ct||cd)f=f.replace('#include <common>','#include <common>\nuniform float uCut;');if(cd)f=f.replace('#include <lights_fragment_begin>',`if(uCut>.5)totalEmissiveRadiance*=${cd.toFixed(3)};\n#include <lights_fragment_begin>`);
   if(ct){const b=ct.b,v=i=>b.slice(0,6).filter((_,k)=>k%2==i).map(x=>x.toFixed(3)).join();f=f.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nif(uCut>.5){vec3 q=vec3(vO.x,vO.y-abs(vO.z)*${(ct.a||0).toFixed(3)},abs(vO.z));if(all(greaterThan(q,vec3(${v(0)})))&&all(lessThan(q,vec3(${v(1)}))))discard;}`)}

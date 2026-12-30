@@ -53,6 +53,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`5396ac0`](https://github.com/vshulman/burning-man-art-cars/tree/5396ac07b22ff935257df13b6985c49fff7e7ca6) | 2026-12-30 19:50 | Dust behind other cars off again; slower, less even loading |
 | [`2f390d1`](https://github.com/vshulman/burning-man-art-cars/tree/2f390d1f6c50c9500e37e6dc318344d22e7ae487) | 2026-12-30 20:13 | Smoother loading; no dust behind other cars, and a hiss in the engine sound |
 | [`f730e02`](https://github.com/vshulman/burning-man-art-cars/tree/f730e025a082f21afb179400f2e9a33fd54760a7) | 2026-12-30 20:37 | Nineteen art pieces; harder dust shadows, and driver's seats not yet matched to each car |
+| [`2f14934`](https://github.com/vshulman/burning-man-art-cars/tree/2f149341929c863c56bb76849c0d362c549f066f) | 2026-12-30 23:10 | Twenty cars, before The Bull |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

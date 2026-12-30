@@ -143,4 +143,11 @@ export const CARS=[
   k:2.0,sf:1,view:[10.2,1.3,10.6],ty:2.45,tall:5.3,wb:4.55,R:.405,hit:2.7,top:14,acc:2.4,grip:1.2,chase:15,seat:[.95,1.74,-.45],cut:{m:'dpglass dpbody',b:[1.87,2.33,1.45,2.03,0,.94]},box:[-.3,2.6,1.2],under:[.02,.06,.55],act:'Change face',whistle:[],
   fire:[],fk:1,flame:[0,6,0],flameI:0,
   rig:{head:[0xf2f4ff,24,[3.3,.95,0],[16,-.3,0]],neck:[0xfff2dc,95,[-2.0,4.3,3.9],[-1.9,1.2,1.2]],a:[0x1030ff,16,[2.5,.75,2.0]],b:[0x1030ff,14,[2.6,.75,-1.9]],c:[0x35c8ff,7,[1.15,2.75,1.35]],d:[0xff1420,5,[3.6,2.3,.75]]},
-  glow:{dpscr:1.5,dpblue:7,dprope:3.2,dpring:1.5,dpwhite:8,red:2.4},beams:['head_L','head_R'],bl:11}];
+  glow:{dpscr:1.5,dpblue:7,dprope:3.2,dpring:1.5,dpwhite:8,red:2.4},beams:['head_L','head_R'],bl:11},
+ {id:'the-bull',w:8.4,song:'stampede',b:'A black and white bull that shoots fire from the tips of its horns.',file:'models/the-bull.json',size:3e6,y:2026,n:'The Bull',by:'The Bull Crew, Kerrville, Texas',
+  d:'A bull on four car wheels, painted in black brush strokes, with a booth in its flanks and speakers on both sides. The crew’s line: cattle once hauled settlers across this desert, and The Bull still hauls burners. Year shown is from the 2026 list.',
+  f:[['From','Kerrville, Texas'],['Fire','One burner on each horn'],['Rides on','Four car wheels']],src:['Burning Man 2026 mutant vehicles','https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/'],
+  k:1.45,view:[8.2,.9,6.9],ty:2.0,tall:4.4,wb:3.14,R:.33,hit:2.0,top:14,acc:2.6,grip:1.1,chase:11,seat:[2.45,3.75,0],box:[-.1,1.9,1.0],under:[.05,.16,.55],act:'Fire the horns',
+  fire:['fire_L','fire_R'],jet:.55,fk:2.3,flame:[2.9,4.4,0],flameI:3,
+  rig:{head:[0xf2f4ff,20,[2.1,.84,0],[15,-.3,0]],neck:[0xffb070,26,[4.6,4.6,.6],[2.6,2.2,0]],a:[0x1050ff,9,[2.15,.62,1.0]],b:[0x7018ff,8,[2.15,.62,-1.0]],c:[0x20ff60,2.2,[.55,2.62,0]],d:[0x10a0ff,6,[-1.2,.62,0]]},
+  glow:{bulhide:2,bulcol:2,buleye:4.5,bulled:2.6,bulflood:6,red:2.4},beams:['head_L','head_R'],bl:9}];

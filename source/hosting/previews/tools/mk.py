@@ -5,7 +5,7 @@ P={ # car: background car, who drives (m: main car breathes fire / plays, bg: th
 'robot-heart':('sepia-lux','m',{}),'el-pulpo-mecanico':('baaahs','m',{}),'mayan-warrior':('axolotl','m',{'las':1}),'mister-fusion':('el-pulpo-magnifico','bg',{}),
 'walking-pod':('el-pulpo-mecanico','bg',{}),'ghost':('retroman','m',{'fire':0}),'valyrian-steel':('abraxas','bg',{}),'axolotl':('sepia-lux','m',{}),
 'burnstream-lighthouse':('la-contessa','m',{'fire':0}),'sepia-lux':('el-pulpo-magnifico','bg',{}),'el-pulpo-magnifico':('lucy-escargo','m',{}),'lucy-escargo':('golden-mean','bg',{}),
-'mayan-warrior-galaxyer':('abraxas','m',{'las':1}),'retroman':('ghost','m',{'fire':0}),'dont-panic':('el-pulpo-mecanico','bg',{'fire':1}),'baaahs':('el-pulpo-mecanico','bg',{})}
+'mayan-warrior-galaxyer':('abraxas','m',{'las':1}),'retroman':('ghost','m',{'fire':0}),'dont-panic':('el-pulpo-mecanico','bg',{'fire':1}),'baaahs':('el-pulpo-mecanico','bg',{}),'the-bull':('neverwas-haul','m',{})}
 try: X=json.load(open('extra.json'))
 except FileNotFoundError: X={}
 o=[]

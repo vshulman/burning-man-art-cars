@@ -31,7 +31,7 @@ A computer with a real graphics card gives the best picture. The page tests your
 | Arrow keys or WASD | Drive |
 | Left Shift | Handbrake |
 | Space | Fire, or whatever the car does best |
-| `[` and `]` | Previous and next car |
+| Tab, Shift+Tab | Next and previous car (`]` and `[` work too) |
 | C | Change the camera |
 | H, L, M, X | Horn, lights, music, lasers |
 | R | Put the car back |

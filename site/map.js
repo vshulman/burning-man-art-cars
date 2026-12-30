@@ -1,0 +1,35 @@
+// The map while driving: 12:00 is at the top, as on the city's own maps. Small shows the city and where you are; a click makes it large, with names.
+// To put something new on it, push {k:'camp' or 'art', x, z, n:'Name'} onto world.places. Anything without a name gets a dot only.
+import {CITY_R,at} from './world.js';
+const TAU=Math.PI*2,INK='#fbf1e2',HOT='#ff6a2b',EDGE=600,F="'Barlow Condensed',sans-serif";
+const COL={man:'#ffd9a0',temple:'#ffd9a0',camp:'#ff8fc0',art:'#7fd6ff'};
+export function makeMap(root,places){
+ const cv=document.createElement('canvas'),g=cv.getContext('2d'),base=document.createElement('canvas');root.append(cv);
+ let big=false,W=0,dp=1,due=0,key='',view=0;
+ const size=()=>{const w=root.clientWidth,d=Math.min(devicePixelRatio||1,2);if(w==W&&d==dp)return;W=w;dp=d;cv.width=cv.height=base.width=base.height=Math.round(w*d);key=''};
+ const ang=c=>c/12*TAU-Math.PI/2;
+ // the parts that never move
+ function city(k){const b=base.getContext('2d'),m=W/2,R=r=>r*k;b.setTransform(dp,0,0,dp,0,0);b.clearRect(0,0,W,W);b.translate(m,m);
+  b.lineCap='butt';b.strokeStyle='#c9a07a5c';b.lineWidth=R(EDGE-CITY_R);b.beginPath();b.arc(0,0,R((EDGE+CITY_R)/2),ang(2),ang(10));b.stroke();
+  // streets are cut out of the city: the clock streets at the half hours, and rings
+  b.globalCompositeOperation='destination-out';b.strokeStyle='#000';b.lineWidth=big?2:1;for(let c=2.5;c<10;c+=big?.5:1){const p=at(c>9.9?10:c,1);b.beginPath();b.moveTo(p.x*R(CITY_R-2),p.z*R(CITY_R-2));b.lineTo(p.x*R(EDGE+4),p.z*R(EDGE+4));b.stroke()}
+  if(big)for(let r=CITY_R+42;r<EDGE-10;r+=43){b.beginPath();b.arc(0,0,R(r),ang(2),ang(10));b.stroke()}b.globalCompositeOperation='source-over';
+  b.strokeStyle='#ffc98f';b.lineWidth=big?2:1.5;b.beginPath();b.arc(0,0,R(CITY_R),ang(2),ang(10));b.stroke();
+  // the lamplit promenades
+  b.strokeStyle='#fbf1e233';b.lineWidth=1;b.setLineDash([2,3]);for(const[c,a]of[[12,CITY_R],[3,CITY_R],[6,CITY_R],[9,CITY_R]]){const p=at(c,1);b.beginPath();b.moveTo(0,0);b.lineTo(p.x*R(a),p.z*R(a));b.stroke()}b.setLineDash([]);
+  if(big){b.fillStyle='#fbf1e2c0';b.font='600 14px '+F;b.textAlign='center';b.textBaseline='middle';for(let c=2;c<=10;c++){const p=at(c,R(EDGE)+13);b.fillText(c+':00',p.x,p.z)}}}
+ const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+ function draw(me,cars){size();if(!W)return;const m=W/2,far=Math.hypot(me.x,me.z)+70,want=Math.max(big?EDGE*(m-2)/Math.max(40,m-34):EDGE+20,far);view+=(want-view)*(view&&Math.abs(want-view)>1?.2:1);
+  const k=(m-2)/view,id=W+'|'+big+'|'+k.toFixed(4);if(id!=key){key=id;city(k)}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);g.setTransform(dp,0,0,dp,m*dp,m*dp);
+  const s=big?1.7:1;for(const c of cars)dot(c.x*k,c.z*k,1.3*s,'#fbf1e2a0');
+  for(const p of places){const x=p.x*k,y=p.z*k,c=COL[p.k]||INK;if(p.k=='man'||p.k=='temple'){const q=3.6*s;g.fillStyle=c;g.beginPath();if(p.k=='man'){g.moveTo(x,y-q);g.lineTo(x+q,y);g.lineTo(x,y+q);g.lineTo(x-q,y)}else{g.moveTo(x,y-q);g.lineTo(x+q,y+q*.8);g.lineTo(x-q,y+q*.8)}g.fill()}else dot(x,y,1.9*s,c)}
+  const X=me.x*k,Y=me.z*k;
+  // names: the nearest places first, and only where there is room
+  if(big){g.font='600 15px '+F;g.textBaseline='middle';g.lineJoin='round';const used=[[X-9,Y-9,X+9,Y+9]];for(let c=2;c<=10;c++){const p=at(c,EDGE*k+13);used.push([p.x-14,p.z-7,p.x+14,p.z+7])}for(const p of places.filter(p=>p.n).sort((a,b)=>(b.k=='man'||b.k=='temple')-(a.k=='man'||a.k=='temple')||Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))){const w=g.measureText(p.n).width,x=p.x*k,y=p.z*k;
+    for(const[a,b]of[[x+10,y],[x-10-w,y],[x-w/2,y-15],[x-w/2,y+16]]){const q=[a-2,b-8,a+w+2,b+8];if(q[0]<-m+2||q[2]>m-2||q[1]<-m||q[3]>m||used.some(u=>q[0]<u[2]&&q[2]>u[0]&&q[1]<u[3]&&q[3]>u[1]))continue;used.push(q);g.textAlign='left';g.strokeStyle='#1a100be0';g.lineWidth=4;g.strokeText(p.n,a,b);g.fillStyle=INK;g.fillText(p.n,a,b);break}}}
+  g.save();g.translate(X,Y);g.rotate(-me.h);const q=big?9:6.5;g.beginPath();g.moveTo(q,0);g.lineTo(-q*.75,q*.68);g.lineTo(-q*.35,0);g.lineTo(-q*.75,-q*.68);g.closePath();g.strokeStyle='#1a100b';g.lineWidth=3;g.lineJoin='round';g.stroke();g.fillStyle=HOT;g.fill();g.restore()}
+ const set=v=>{big=v;view=0;due=0;root.classList.toggle('big',v);root.setAttribute('aria-expanded',v);root.setAttribute('aria-label',v?'Make the map smaller':'Map. Make it larger')};
+ root.onclick=()=>set(!big);set(false);
+ // ten times a second is plenty
+ return{set,tick(dt,me,cars){if((due-=dt)>0)return;due=.1;draw(me,cars())}}}

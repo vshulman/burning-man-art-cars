@@ -85,13 +85,13 @@ export function build(gltf,low,manG){
  const cast=(x,z,d,h)=>{const l=Math.hypot(d.x,d.z)||1,sx=d.x/l,sz=d.z/l,tn=Math.max(.002,d.y/l),R=h*1.45;for(const c of casters)c.im.castShadow=c.p.some(q=>{const a=q[0]-x,b=q[1]-z,u=a*sx+b*sz,v=Math.abs(b*sx-a*sz);return a*a+b*b<(30+c.r)**2||v<R+c.r&&u>-R-c.r&&u<270+c.r&&(u-R-c.r)*tn<c.h})};
  const pick=()=>hues[Math.floor(rnd()*hues.length)],cloth=()=>new THREE.Color().setHSL(rnd(),.15+rnd()*.5,.25+rnd()*.35);
  inst('man',[{p:new THREE.Vector3(),r:0,c:man.neon}]);solid.push([0,0,man.hit]);lights.push(...man.lights);
- const T=at(12,430);inst('temple',[{p:T}]);solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
+ const T=at(12,430);inst('temple',[{p:T}]);const places=[{k:'man',x:0,z:0,n:'The Man'},{k:'temple',x:T.x,z:T.z,n:'The Temple'}];solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
  // lamplighter spires along the promenades
  const lamps=[];for(const[ck,a,b]of[[6,26,112],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}
  inst('lamp',lamps,4);for(const l of lamps){solid.push([l.p.x,l.p.z,.45]);lights.push([l.p.x,2.9,l.p.z,17,new THREE.Color(1.5,.82,.34),17])}
  const art=[['art_bloom',10.4,150,0],['art_bloom',1.3,235,1],['art_bloom',7.6,250,4],['art_ring',4.35,250,3],['art_ring',10.9,300,6],['art_ring',2.4,330,5]];
  for(const n of['art_bloom','art_ring'])inst(n,art.filter(a=>a[0]==n).map(a=>({p:at(a[1],a[2]),r:a[1],c:hues[a[3]]})));
- for(const a of art){const p=at(a[1],a[2]);solid.push([p.x,p.z,n5(a)]);const c=hues[a[3]].clone().multiplyScalar(1.4);lights.push([p.x,3.2,p.z,34,c,70])}function n5(a){return a[0]=='art_bloom'?3.2:3}
+ for(const a of art){const p=at(a[1],a[2]);places.push({k:'art',x:p.x,z:p.z});solid.push([p.x,p.z,n5(a)]);const c=hues[a[3]].clone().multiplyScalar(1.4);lights.push([p.x,3.2,p.z,34,c,70])}function n5(a){return a[0]=='art_bloom'?3.2:3}
  // bikes leaning around the art, and near the parking spot
  const bikes=[];for(const a of art){const p=at(a[1],a[2]);for(let i=0;i<7;i++){const t=rnd()*TAU,r=7.5+rnd()*5;bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}}
  for(let i=0;i<34;i++){const t=rnd()*TAU,r=10+rnd()*7;bikes.push({p:new THREE.Vector3(Math.cos(t)*r,0,Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}inst('bike',bikes,4);
@@ -120,5 +120,5 @@ export function build(gltf,low,manG){
  const Y=new THREE.Vector3(0,1,0),d=new THREE.Vector3(),x=new THREE.Vector3(),z=new THREE.Vector3(),M=new THREE.Matrix4();
  const update=(t,cam,night)=>{for(const m of beams){m.visible=night>.02;if(!m.visible)continue;const{s,k,i,w,l}=m.userData;const a=s?t*.07*(i%2?1:-1)+i*2:Math.atan2(-m.position.z,-m.position.x)+Math.sin(t*.4+i*2.1)*.9+(k-1.5)*.13*Math.sin(t*.9+i);const e=s?1.15+.15*Math.sin(t*.11+i):.10+.09*Math.sin(t*.7+i+k*.5);d.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));z.subVectors(cam,m.position);x.crossVectors(d,z).normalize();z.crossVectors(x,d);M.makeBasis(x,d,z);m.quaternion.setFromRotationMatrix(M);m.scale.set(s?w:w*(1+cam.distanceTo(m.position)*.0012),l,1)}
   for(const m of em)m.emissiveIntensity=(m.name=='neon'?3.4:m.name=='lightsoft'?1.5:4.2)*night;};
- return{group:G,lights,solid,update,cast,points:pt.material.uniforms.uPx};
+ return{group:G,lights,solid,places,update,cast,points:pt.material.uniforms.uPx};
 }

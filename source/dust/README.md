@@ -16,3 +16,6 @@ Each corner of the car makes its own puff on contact and a plume while it drags.
 
 ## Bass dust per car (subs_hook.py, 2026-12-30)
 `python3 subs_hook.py <site folder>`: run once. Changes music.js and app.js; checks every edit before it writes either. New `SUBS` table under `SIZE` in music.js, 0 to 1, sets the dust (and After rain puddle rings) each kick lifts. A car that isn't listed lifts none, so a new car with real subwoofers needs a line there. Loudness (`SIZE`) and all other dust are unchanged.
+
+## Bass dust with the sound off (beat_hook.py, 2026-12-30)
+`python3 beat_hook.py <site folder>`: run once, after subs_hook.py. Changes app.js and music.js; checks every edit before it writes either. With no music playing (sound off, not started, or audio paused by the phone) dust follows the same clock as the lights. Morning track no longer weakens it. Robot Heart and both Mayan Warriors go from 1 to 1.3. A car with speakers on one side lifts 40% on the other.

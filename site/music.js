@@ -74,7 +74,7 @@ export const byHour=h=>h<11?'chill':h>=20.6?'deep':'own';
 const SIZE={heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
 export const size=name=>SIZE[name]??.68;
 // how hard each car's subwoofers hit the ground: this sets the dust each kick lifts. A car that is not listed lifts none
-const SUBS={galaxy:1,heart:1,maya:1,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
+const SUBS={galaxy:1.3,heart:1.3,maya:1.3,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
 export const subs=name=>SUBS[name]??0;
 const soft=p=>p&&p.replace(/o/g,'.').replace(/x/g,'o'),made={};
 function song(name,track){const s=SONGS[name];if(!s||track=='own'||track=='chill')return s;const id=name+track;if(made[id])return made[id];

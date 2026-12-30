@@ -14,6 +14,7 @@ Part of a name works too: `lucy`, `pulpo` (the first one), `galaxyer`, `pacman`,
 - man, temple, esplanade, deep-playa
 - a clock position, such as `3:00` or `7:30`: where that street meets the Esplanade
 - lineup: all the cars side by side
+- an exact spot, such as `418,-21,143`: metres from the Man toward 3:00 and toward 6:00, then the car's heading in degrees (the Share button makes these; works once that version is live)
 - art: tree-of-tenere, space-whale, big-rig-jig, believe, raygun-gothic-rocketship, church-trap, serpent-mother, the-orb, hybycozo, pulse-and-bloom, shrumen-lumen, red-hood, ursa-mater, im-fine, trojan-horse, steampunk-tree-house, black-rock-lighthouse, rose-wonders, looners-balloon
 
 Part of a name works here too: `whale`, `orb`, `rose`.

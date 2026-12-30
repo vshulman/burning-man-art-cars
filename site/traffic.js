@@ -37,7 +37,7 @@ export const traffic={on:false,cars:[],A:{},
    a.v+=cl(go-a.v,-3.5*dt,1.1*dt);if(a.v<.02&&go==0)a.v=0;
    const tr=cl(wrap(want-r.h)*1.6,-1,1)*a.v/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
    const push=(x,z,m)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x=x-ox/l*m;r.z=z-oz/l*m}};
-   if(a.v>0){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit)}
+   if(a.v>0){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}
    // the same limits as yours: the Esplanade, and the open end past the Temple
    {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
    if(r.root.visible){c.settle(r);if(a.v>0){if(!c.calm){const h=a.v*.0030,t=this.t0+a.ph;r.body.rotation.x=h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4);r.body.rotation.z=h*Math.sin(t*6.7+1);r.root.updateMatrixWorld(true)}

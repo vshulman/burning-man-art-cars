@@ -73,7 +73,7 @@ export const beamGeo=new THREE.PlaneGeometry(1,1).translate(0,.5,0),beamMat=(c,w
 const Y_=new THREE.Vector3(),bx=new THREE.Vector3(),bz=new THREE.Vector3(),bM=new THREE.Matrix4();
 // turn a flat beam to face the camera
 export function aim(m,d,pos,cam,w,l){bz.subVectors(cam,pos);bx.crossVectors(d,bz).normalize();bz.crossVectors(bx,d);bM.makeBasis(bx,d,bz);m.quaternion.setFromRotationMatrix(bM);m.position.copy(pos);m.scale.set(w,l,1)}
-export function build(gltf,low,manG){
+export function build(gltf,low,manG,camps={taken:()=>false,bikes:[]}){
  const own={};gltf.scene.traverse(o=>{if(o.isMesh)own[o.material.name]=o.material});manG.scene.updateMatrixWorld(true);if(man.glow)own.manwood=manWood(own.wood);
  const casters=[],G=new THREE.Group(),lights=[],solid=[],mats={},em=[];gltf.scene.updateMatrixWorld(true);
  const fix=m=>{if(mats[m.name])return mats[m.name];m.vertexColors=!/neon|light/.test(m.name);if(m.map)m.map.anisotropy=4;if(/neon|light/.test(m.name)){m.emissive.set(m.name=='neon'?0xffffff:0xffb066);m.color.set(.5,.5,.5);em.push(m);m.vertexColors=false;
@@ -91,15 +91,15 @@ export function build(gltf,low,manG){
  const lamps=[];for(const[ck,a,b]of[[6,26,112],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}
  inst('lamp',lamps,4);for(const l of lamps){solid.push([l.p.x,l.p.z,.45]);lights.push([l.p.x,2.9,l.p.z,17,new THREE.Color(1.5,.82,.34),17])}
  // bikes leaning around the art, and near the parking spot
- const bikes=[];for(const p of PIECES){for(let i=0;i<9;i++){const t=rnd()*TAU,r=p.rad+1.5+rnd()*5;bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}}
+ const bikes=[...camps.bikes];for(const p of PIECES){for(let i=0;i<9;i++){const t=rnd()*TAU,r=p.rad+1.5+rnd()*5;bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}}
  for(let i=0;i<34;i++){const t=rnd()*TAU,r=10+rnd()*7;bikes.push({p:new THREE.Vector3(Math.cos(t)*r,0,Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}inst('bike',bikes,4);
  // the city: an arc from 2:00 to 10:00, with streets at the half hours
  const mods={camp_shade:[],camp_dome:[],camp_rv:[],camp_front:[],camp_tents:[]},streets=c=>Math.abs(c*2-Math.round(c*2))*r2;let r2=0;
  const rows=low?[0,34,80,150]:[0,30,58,88,124,168,220,290];
  rows.forEach((dr,ri)=>{const r=CITY_R+dr,step=(ri?15:15.5)/(r/12*TAU)*(low&&ri?1.8:1)*(ri>4?1.5:1);for(let c=2.03;c<9.98;c+=step*(.85+.35*rnd())){const g=Math.abs(c*2-Math.round(c*2))/2/12*TAU*r;if(g<7)continue;
    const p=at(c+(rnd()-.5)*step*.2,r+(rnd()-.5)*(ri?12:4)),f=Math.atan2(-p.x,-p.z);let k;const q=rnd();if(!ri)k=q<.34?'camp_front':q<.60?'camp_shade':q<.80?'camp_dome':'camp_shade';else k=q<.40?'camp_rv':q<.62?'camp_shade':q<.84?'camp_tents':'camp_dome';
-   const e={p,r:k=='camp_front'?f+Math.PI:k=='camp_shade'?f+(rnd()<.5?0:Math.PI):rnd()<.5?f+Math.PI/2:f+rnd()*.5,s:.85+rnd()*.35,c:pick(),k:cloth()};mods[k].push(e);
-   if(!ri){const o=at(c,r-6),cc=(k=='camp_shade'?hues[2]:e.c).clone().multiplyScalar(k=='camp_front'?1.5:1);lights.push([o.x,3.4,o.z,26,cc,k=='camp_front'?46:22])}}});
+   const own_=camps.taken(p);const e={p,r:k=='camp_front'?f+Math.PI:k=='camp_shade'?f+(rnd()<.5?0:Math.PI):rnd()<.5?f+Math.PI/2:f+rnd()*.5,s:.85+rnd()*.35,c:pick(),k:cloth()};if(!own_)mods[k].push(e);
+   if(!ri&&!own_){const o=at(c,r-6),cc=(k=='camp_shade'?hues[2]:e.c).clone().multiplyScalar(k=='camp_front'?1.5:1);lights.push([o.x,3.4,o.z,26,cc,k=='camp_front'?46:22])}}});
  for(const k in mods)inst(k,mods[k],low?6:10);
  // trash fence at the edge of deep playa
  const pts=[];for(let i=0;i<=5;i++){const a=(i+.5)/5*TAU;pts.push([Math.cos(a)*1150,Math.sin(a)*1150])}const fp=[],fi=[];pts.slice(0,5).forEach((a,i)=>{const b=pts[i+1],o=fp.length/3;fp.push(a[0],0,a[1],b[0],0,b[1],b[0],1.2,b[1],a[0],1.2,a[1]);fi.push(o,o+1,o+2,o,o+2,o+3)});

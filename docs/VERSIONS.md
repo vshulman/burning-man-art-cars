@@ -25,6 +25,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`1ed1251`](https://github.com/vshulman/burning-man-art-cars/tree/1ed1251d64e5b14d5922e6df0c49f06071dac23a) | 2026-12-29 22:32 | Axolotl matched to a daytime photo; the new Mayan Warrior before it was rebuilt at its measured size |
 | [`4e3715a`](https://github.com/vshulman/burning-man-art-cars/tree/4e3715a54dabd223703985f681f2f23afe8c9c76) | 2026-12-29 22:44 | New Mayan Warrior at its measured size, before the fire brightness setting |
 | [`37e9fb6`](https://github.com/vshulman/burning-man-art-cars/tree/37e9fb6bfe20af4e493c731a5069ca22eb37a939) | 2026-12-29 23:19 | Fire brightness setting; phones could still pick the two heaviest fire grades |
+| [`70e1f0b`](https://github.com/vshulman/burning-man-art-cars/tree/70e1f0ba000ac2133a599301583ad646476cac10) | 2026-12-29 23:47 | Phones kept off the heaviest fire; the last version that starts in the lineup, with the scrolling list of names |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

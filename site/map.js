@@ -22,13 +22,16 @@ export function makeMap(root,places){
  function draw(me,cars){size();if(!W)return;const m=W/2,far=Math.hypot(me.x,me.z)+70,want=Math.max(big?EDGE*(m-2)/Math.max(40,m-34):EDGE+20,far);view+=(want-view)*(view&&Math.abs(want-view)>1?.2:1);
   const k=(m-2)/view,id=W+'|'+big+'|'+k.toFixed(4);if(id!=key){key=id;city(k)}
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);g.setTransform(dp,0,0,dp,m*dp,m*dp);
-  const s=big?1.7:1;for(const c of cars)dot(c.x*k,c.z*k,1.3*s,'#fbf1e2a0');
+  const s=big?1.7:1;
   for(const p of places){const x=p.x*k,y=p.z*k,c=COL[p.k]||INK;if(p.k=='man'||p.k=='temple'){const q=3.6*s;g.fillStyle=c;g.beginPath();if(p.k=='man'){g.moveTo(x,y-q);g.lineTo(x+q,y);g.lineTo(x,y+q);g.lineTo(x-q,y)}else{g.moveTo(x,y-q);g.lineTo(x+q,y+q*.8);g.lineTo(x-q,y+q*.8)}g.fill()}else dot(x,y,1.9*s,c)}
+  // the other cars, on top of the places. The big sound cars stand out
+  for(const c of cars)dot(c.x*k,c.z*k,(c.music?2.4:1.7)*s*(W<90?.8:1),c.music?'#ffd24a':'#fbf1e2');
   const X=me.x*k,Y=me.z*k;
   // names: the nearest places first, and only where there is room
   if(big){g.font='600 15px '+F;g.textBaseline='middle';g.lineJoin='round';const used=[[X-9,Y-9,X+9,Y+9]];for(let c=2;c<=10;c++){const p=at(c,EDGE*k+13);used.push([p.x-14,p.z-7,p.x+14,p.z+7])}for(const p of places.filter(p=>p.n).sort((a,b)=>(b.k=='man'||b.k=='temple')-(a.k=='man'||a.k=='temple')||Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))){const w=g.measureText(p.n).width,x=p.x*k,y=p.z*k;
     for(const[a,b]of[[x+10,y],[x-10-w,y],[x-w/2,y-15],[x-w/2,y+16]]){const q=[a-2,b-8,a+w+2,b+8];if(q[0]<-m+2||q[2]>m-2||q[1]<-m||q[3]>m||used.some(u=>q[0]<u[2]&&q[2]>u[0]&&q[1]<u[3]&&q[3]>u[1]))continue;used.push(q);g.textAlign='left';g.strokeStyle='#1a100be0';g.lineWidth=4;g.strokeText(p.n,a,b);g.fillStyle=INK;g.fillText(p.n,a,b);break}}}
   g.save();g.translate(X,Y);g.rotate(-me.h);const q=big?9:6.5;g.beginPath();g.moveTo(q,0);g.lineTo(-q*.75,q*.68);g.lineTo(-q*.35,0);g.lineTo(-q*.75,-q*.68);g.closePath();g.strokeStyle='#1a100b';g.lineWidth=3;g.lineJoin='round';g.stroke();g.fillStyle=HOT;g.fill();g.restore()}
+ document.fonts?.load('600 15px '+F).then(()=>key='').catch(()=>{});
  const set=v=>{big=v;view=0;due=0;root.classList.toggle('big',v);root.setAttribute('aria-expanded',v);root.setAttribute('aria-label',v?'Make the map smaller':'Map. Make it larger')};
  root.onclick=()=>set(!big);set(false);
  // ten times a second is plenty

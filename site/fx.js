@@ -52,7 +52,7 @@ export class Sound{
   const ch=G(.0,this.eg);noise().connect(F('bandpass',900,.8,ch));this.am=c.createOscillator();this.am.type='square';const ag=G(.10,ch.gain);this.am.connect(ag);this.am.start();
   this.wg=G(.02,this.m);noise().connect(this.wf=F('lowpass',300,.4,this.wg));this.fg=G(0,this.m);noise().connect(this.ff=F('lowpass',700,.5,this.fg));noise().connect(F('bandpass',110,.8,G(2.2,this.fg)));
   this.rg=G(0,this.m);noise().connect(F('bandpass',2300,1.4,this.rg));noise().connect(F('bandpass',240,2,G(1.6,this.rg)));this.wd=G(0,this.m);noise().connect(this.wdf=F('bandpass',420,.7,this.wd));
-  this.music=new Music(c,G(1.35,this.m));
+  this.music=new Music(c,G(1.35,this.m),matchMedia('(pointer:coarse)').matches?1:2);
   // a sound camp far away, heard through the dust
   this.bg=G(0,F('lowpass',150,.6,this.m));const beat=()=>{if(this.c.state=='running'&&this.on){const t=c.currentTime+.05;for(let i=0;i<2;i++){const o=c.createOscillator(),g=G(0,this.bg),s=t+i*.5;o.frequency.setValueAtTime(120,s);o.frequency.exponentialRampToValueAtTime(42,s+.09);g.gain.setValueAtTime(.9,s);g.gain.exponentialRampToValueAtTime(.001,s+.32);o.connect(g);o.start(s);o.stop(s+.34);const b=c.createOscillator(),h=G(0,this.bg);b.type='triangle';b.frequency.value=[55,55,65.4,49][(Math.floor(t)+i)%4];h.gain.setValueAtTime(0,s+.24);h.gain.linearRampToValueAtTime(.4,s+.27);h.gain.linearRampToValueAtTime(0,s+.47);b.connect(h);b.start(s+.2);b.stop(s+.5)}}};setInterval(beat,1000);this.set(true)}
  set(v){this.on=v;if(this.c)this.m.gain.setTargetAtTime(v?.55:0,this.c.currentTime,.15)}

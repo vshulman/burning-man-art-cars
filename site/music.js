@@ -1,44 +1,173 @@
-// Two house grooves, written here and played live by the browser. Everything passes through one "speaker stack" that is
-// placed in the world: near it is loud and full, far away only the bass carries.
+// Every art car plays its own tune. All of it is written here and played live by the browser; there are no recordings.
+// Each car is a "speaker stack" standing in the world: near it is loud and full, far away only the bass carries.
+// A Deck plays one car. Music looks after the decks: the nearest car is the main one, and the next one bleeds in underneath.
 const N=m=>440*Math.pow(2,(m-69)/12);
+// How to read a song. A bar has 16 steps.
+//  bpm, sw (swing), ch (four chords, two bars each), root (their bass notes), v (volume), punch (how hard it shakes the car)
+//  kick, snr, clap, hat, open, shk, rim, cga, tom, scr, clk: drum steps, x loud, o soft
+//  bass [step, semitones above the root], bt (its sound)
+//  stab: steps where the chord is struck, st (its sound), cut (how bright)
+//  lead: notes (0 is a rest), or arp: chord tones counted upwards, both any length; lt (its sound), lo (octaves up)
+const F4='x...x...x...x...',BC='....x.......x...',OFF='..x...x...x...x.',R=null;
 const SONGS={
- // warm, rolling deep house in A minor: Am9 / Fmaj9 / Dm9 / Em7
- heart:{bpm:122,ch:[[57,60,64,67,71],[53,57,60,64,67],[50,57,60,65,64],[52,59,62,67,71]],root:[33,29,26,28],bass:[[0,0],[3,0],[6,12],[8,0],[11,0],[14,7]],stab:[2,7,10],lead:[76,0,79,0,0,74,0,72,0,0,71,0,72,0,0,0],cut:900},
- // darker, slower desert groove in D phrygian colours
- maya:{bpm:118,ch:[[50,57,62,65],[51,58,63,67],[50,57,62,65],[48,55,60,63]],root:[26,27,26,24],bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,0],[11,1],[14,0]],stab:[4,12],lead:[62,0,0,63,0,0,65,0,63,0,62,0,58,0,57,0],cut:700},
- // deep and hypnotic, in D minor
- galaxy:{bpm:118,ch:[[62,65,69,72],[62,65,69,74],[58,62,65,69],[60,64,67,70]],root:[38,38,34,36],bass:[[2,0],[3,0],[6,12],[8,0],[10,0],[11,7],[14,12]],stab:[2,7,10],lead:[74,0,0,77,0,72,0,0,69,0,0,72,0,70,0,0],cut:820},
- // bright, bubbly and slower, in C major
- sepia:{bpm:112,ch:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],root:[36,33,29,31],bass:[[0,0],[3,0],[4,12],[7,0],[10,0],[11,12],[14,7]],stab:[3,6,11],lead:[79,0,76,0,72,0,76,0,71,0,74,0,79,0,0,0],cut:1250}};
-export class Music{
- constructor(c,out){this.c=c;const G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g},F=(t,f,q,to)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};this.G=G;this.F=F;
-  this.vol=G(0,out);this.pan=c.createStereoPanner?c.createStereoPanner():G(1,this.vol);if(c.createStereoPanner)this.pan.connect(this.vol);this.far=F('lowpass',18000,.3,this.pan);
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.12;comp.connect(this.far);this.bus=G(.62,comp);
+ // Don't Panic: spacey progressive house in E minor, the style the car's own DJ plays
+ guide:{bpm:123,ch:[[59,64,67,71],[60,64,67,71],[55,59,62,67],[57,62,66,69]],root:[28,36,31,26],clap:'....x.......x...',hat:'..x...x...x...x.',open:'',shk:'xoxoxoxoxoxoxoxo',
+  bass:[[2,0],[3,0],[6,0],[7,12],[10,0],[11,0],[14,7]],bt:'pluck',stab:[3,6,11],st:'saw',cut:950,arp:[0,null,2,null,3,null,4,null,3,null,2,null,4,null,3,null,0,null,2,null,3,null,5,null,4,null,3,null,2,null,1,null],lt:'bell',lo:1,punch:.9},
+ // Robot Heart: warm, rolling deep house in A minor
+ heart:{bpm:122,ch:[[57,60,64,67,71],[53,57,60,64,67],[50,57,60,65,64],[52,59,62,67,71]],root:[33,29,26,28],bass:[[0,0],[3,0],[6,12],[8,0],[11,0],[14,7]],stab:[2,7,10],lead:[76,0,79,0,0,74,0,72,0,0,71,0,72,0,0,0],cut:900,punch:1},
+ // Mayan Warrior: darker, slower desert groove
+ maya:{bpm:118,ch:[[50,57,62,65],[51,58,63,67],[50,57,62,65],[48,55,60,63]],root:[26,27,26,24],bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,0],[11,1],[14,0]],stab:[4,12],lead:[62,0,0,63,0,0,65,0,63,0,62,0,58,0,57,0],cut:700,punch:1},
+ // Mayan Warrior Galaxyer: deep and hypnotic, in D minor
+ galaxy:{bpm:119,ch:[[62,65,69,72],[62,65,69,74],[58,62,65,69],[60,64,67,70]],root:[38,38,34,36],bass:[[2,0],[3,0],[6,12],[8,0],[10,0],[11,7],[14,12]],stab:[2,7,10],lead:[74,0,0,77,0,72,0,0,69,0,0,72,0,70,0,0],cut:820,punch:1.1},
+ // Sepia Lux: bright and bubbly, in C major
+ sepia:{bpm:112,ch:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],root:[36,33,29,31],bass:[[0,0],[3,0],[4,12],[7,0],[10,0],[11,12],[14,7]],stab:[3,6,11],lead:[79,0,76,0,72,0,76,0,71,0,74,0,79,0,0,0],cut:1250,v:.85,punch:.6},
+ // La Contessa: a slow dub shanty in D minor, with a squeezebox
+ contessa:{bpm:92,sw:.3,ch:[[62,65,69],[60,64,67],[58,62,65],[57,61,64]],root:[38,36,34,33],kick:'x.....x...x.....',snr:'....x.......x...',clap:'',hat:'x.o.x.o.x.o.x.o.',open:'',rim:'...o......o....o',shk:'',
+  bass:[[0,0],[3,0],[6,7],[8,12],[11,7],[14,0]],bt:'sub',stab:[2,6,10,14],st:'reed',cut:1500,arp:[2,R,R,1,2,R,3,R,2,R,1,R,0,R,R,R,1,R,R,0,1,R,2,R,1,R,0,R,R,R,R,R],lt:'reed',lo:1,punch:.55},
+ // Neverwas Haul: parlor swing in C minor, upright bass and muted brass
+ haul:{bpm:108,sw:.55,ch:[[60,63,67,69],[60,63,67,70],[60,62,65,68],[59,62,65,67]],root:[36,36,29,31],kick:'x...x...x...x...',snr:'....x.......x..o',clap:'',hat:'..xo..xo..xo..xo',open:'',shk:'',
+  bass:[[0,0],[4,7],[8,12],[12,7],[15,0]],bt:'upright',stab:[3,6,11],st:'brass',cut:1900,arp:[R,R,2,3,4,R,3,R,2,R,R,1,R,2,R,R,R,R,3,2,R,1,R,0,R,R,1,R,0,R,R,R],lt:'piano',lo:1,v:.95,punch:.35},
+ // The Golden Mean: slow, sunny and wooden, in G major, with a thumb piano
+ snail:{bpm:104,sw:.24,ch:[[59,62,67,69],[59,62,64,67],[60,64,67,71],[57,62,64,66]],root:[31,28,36,26],clap:'',rim:'....x..o....x...',cga:'..o..xo...o..x.x',shk:'xoxoxoxoxoxoxoxo',hat:'',open:'......o.......o.',
+  bass:[[0,0],[6,0],[8,7],[14,12]],bt:'sub',stab:[3,10],st:'ep',cut:1400,lead:[79,0,0,74,0,76,0,0,74,0,71,0,67,0,0,0,69,0,0,71,0,74,0,0,76,0,74,0,71,0,0,0],lt:'kalimba',punch:.4},
+ // El Pulpo Mecanico: scrapyard techno in E, all clang and piston
+ pulpo:{bpm:128,ch:[[52,59,64],[52,59,64],[53,60,65],[52,59,62]],root:[28,28,29,28],kt:'hard',snr:'',clap:'....x.......x...',clk:'..x..o.x..x..o..',hat:'x.xxx.xxx.xxx.xx',open:OFF,tom:'...............o',
+  bass:[[2,0],[3,0],[6,0],[7,0],[10,0],[11,0],[14,0],[15,1]],bt:'growl',stab:[0,3,6,10],st:'saw',cut:560,lead:[64,0,0,64,0,0,65,0,0,64,0,0,62,0,59,0],lt:'clang',punch:.9},
+ // Mister Fusion: electro breaks in C minor with a squelchy bass line
+ fusion:{bpm:126,ch:[[60,63,67,70],[60,63,67,72],[56,60,63,67],[58,62,65,68]],root:[36,36,32,34],kick:'x.....x..ox.....',snr:'....x..o.o..x...',clap:'',hat:'xoxoxoxoxoxoxoxo',open:'..............x.',
+  bass:[[0,0],[2,12],[3,0],[5,0],[6,10],[8,0],[10,12],[11,3],[13,0],[14,10]],bt:'acid',stab:[0,7],st:'saw',cut:1000,arp:[0,R,2,R,4,R,3,R,R,2,R,1,R,R,R,R],lt:'square',lo:1,punch:.6},
+ // Spare, meant for Valyrian Steel: heavy half-time forge beat in F sharp minor, hammer on anvil
+ forge:{bpm:102,ch:[[54,61,66,69],[54,61,66,69],[50,57,62,66],[52,59,64,68]],root:[30,30,26,28],kt:'hard',kick:'x.....x...x.....',snr:'........x.......',clap:'........x.......',clk:'x...o..x....x.o.',hat:'x.x.xxx.x.x.x.xx',open:'..............x.',shk:'',
+  bass:[[0,0],[3,0],[6,0],[10,0],[11,0],[14,7]],bt:'growl',stab:[0,6],st:'saw',cut:620,arp:[2,null,null,3,null,null,4,null,null,null,3,null,2,null,null,null],lt:'clang',lo:0,punch:.8},
+ // BAAAHS: big glittery disco house in F minor
+ disco:{bpm:121,sw:.1,ch:[[56,60,63,67],[56,61,65,68],[55,58,61,65],[55,60,63,68]],root:[29,34,27,32],clap:BC,snr:BC,hat:'x.x.x.x.x.x.x.x.',open:OFF,shk:'xoxoxoxoxoxoxoxo',cga:'...o..x....o..xo',
+  bass:[[0,0],[2,12],[4,0],[6,12],[8,0],[10,12],[11,0],[12,7],[14,12]],bt:'pluck',stab:[0,3,6,11],st:'piano',cut:2600,arp:[4,R,R,3,R,R,2,R,3,R,R,R,R,R,2,3,4,R,R,5,R,R,4,R,3,R,R,R,R,R,R,R],lt:'strings',lo:0,v:.9,punch:1},
+ // The Ghost: spooky arcade electro in B flat minor
+ ghost:{bpm:114,ch:[[58,61,65],[58,61,66],[56,61,65],[57,60,65]],root:[34,30,37,29],kick:'x..x....x.x.....',snr:'....x.......x...',clap:'',hat:'x.x.x.x.x.x.x.xo',open:'',shk:'',
+  bass:[[0,0],[3,0],[6,12],[8,0],[10,0],[13,12]],bt:'chip',stab:[4,12],st:'chip',cut:1800,arp:[4,R,R,R,3,R,R,R,2,R,R,R,3,R,R,R,1,R,R,R,R,R,R,R,2,R,R,R,R,R,R,R],lt:'ghost',lo:1,seq:[0,1,2,1],punch:.45},
+ // Axolotl: digital cumbia in A minor, scraper and flute
+ cumbia:{bpm:98,ch:[[60,64,69],[62,65,69],[59,62,64,68],[60,64,69]],root:[33,38,28,33],clap:'',snr:'',rim:'....x..o....x.oo',scr:'x.oox.oox.oox.oo',cga:'..x..o..x..o..xx',hat:'',open:'',tom:'..............o.',
+  bass:[[0,0],[6,0],[8,12],[12,7]],bt:'sub',stab:[2,6,10,14],st:'organ',cut:1800,arp:[3,R,R,2,3,R,4,R,3,R,2,R,1,R,R,R,2,R,R,1,2,R,3,R,2,R,0,R,R,R,R,R],lt:'flute',lo:1,punch:.9},
+ // El Pulpo Magnifico: a carnival of pots and pans in A dorian
+ pans:{bpm:124,sw:.12,ch:[[60,64,67,69],[60,64,66,69],[60,64,67,69],[59,62,67,71]],root:[33,38,33,31],clap:'............x...',tom:'x..x..x...x..x..',cga:'..xo..x.o.xo..xx',clk:'....o..o....o.o.',hat:'..x...x...x...x.',open:'',shk:'xoxoxoxoxoxoxoxo',
+  bass:[[0,0],[3,0],[6,0],[8,0],[11,7],[14,10]],bt:'pluck',stab:[3,7,10],st:'pan',cut:3000,arp:[0,R,1,2,R,3,R,2,4,R,3,R,2,R,1,R,2,R,3,4,R,5,R,4,3,R,2,R,0,R,R,R],lt:'pan',lo:1,punch:.8},
+ // Lucy EsCarGo: dreamy nu-disco in E major, bells for the rainbow
+ rainbow:{bpm:116,sw:.12,ch:[[56,59,63,66],[56,59,61,64],[57,61,64,68],[57,59,63,66]],root:[28,37,33,35],clap:BC,hat:'x.oxx.oxx.oxx.ox',open:OFF,shk:'',
+  bass:[[0,0],[3,0],[6,12],[7,12],[10,0],[13,7],[14,12]],bt:'pluck',stab:[2,5,10],st:'ep',cut:2200,arp:[0,2,4,R,5,R,4,R,3,R,2,R,R,R,R,R,1,3,5,R,6,R,5,R,4,R,3,R,R,R,R,R],lt:'bell',lo:1,punch:.8},
+ // RetroMan: happy arcade house in C major
+ arcade:{bpm:130,ch:[[60,64,67],[60,64,69],[60,65,69],[59,62,67]],root:[36,33,29,31],clap:BC,hat:'..x...x...x...x.',open:'',shk:'',
+  bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,12],[11,0],[14,7]],bt:'chip',stab:[],st:'chip',cut:2400,arp:[0,1,2,3,R,2,R,1,0,R,2,R,4,R,3,R,2,3,4,5,R,4,R,3,2,R,1,R,0,R,R,R],lt:'square',lo:1,seq:[0,1,2,3,2,1],punch:.45}};
+// Mornings are gentler: a slower beat, a soft drum, no claps, no build-ups, long warm chords and a lead that takes its time.
+const SLOW=.92;
+export const tempo=(name,dawn)=>SONGS[name]?SONGS[name].bpm*(dawn?SLOW:1):120;
+export const punch=(name,dawn)=>(SONGS[name]?.punch??0)*(dawn?.6:1);
+export const songs=Object.keys(SONGS);
+const hit=(p,q)=>p?p[q]=='x'?1:p[q]=='o'?.45:0:0;
+class Deck{
+ constructor(M){const c=this.c=M.c;this.M=M;const G=this.G=M.G,F=this.F=M.F;
+  this.vol=G(0,M.out);this.pan=c.createStereoPanner?c.createStereoPanner():G(1,this.vol);if(c.createStereoPanner)this.pan.connect(this.vol);this.far=F('lowpass',18000,.3,this.pan);
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.12;this.trim=G(1,this.far);comp.connect(this.trim);this.bus=G(.62,comp);
   this.low=F('lowshelf',90,0,this.bus);this.low.gain.value=3.5;this.duck=G(1,this.bus);
   // tempo echo and a short room
   this.dl=c.createDelay(2);const fb=G(.42,this.dl);const dh=F('highpass',500,.5,F('lowpass',3600,.5,fb));this.dl.connect(dh);this.dl.connect(G(.5,this.duck));this.send=G(1,this.dl);
-  const n=c.sampleRate*1.7|0,ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}this.rv=c.createConvolver();this.rv.buffer=ir;this.rv.connect(G(.32,this.duck));
-  const nb=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  this.kicks=[];this.step=0;this.next=0;this.name=null}
- play(name){if(this.name==name)return;this.name=name;this.s=SONGS[name];if(name){this.step=0;this.next=this.c.currentTime+.08;this.dl.delayTime.value=60/this.s.bpm*.75}}
- noise(t,len,type,f,q,v,to){const s=this.c.createBufferSource();s.buffer=this.nb;const g=this.G(0,to);s.connect(this.F(type,f,q,g));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.start(t,Math.random()*.8);s.stop(t+len+.02)}
+  this.rv=c.createConvolver();this.rv.buffer=M.ir;this.rv.connect(G(.32,this.duck));
+  this.kicks=[];this.key=null;this.s=null;this.off=0;this.cut=18000}
+ // The song is always running, so you join it wherever it has got to
+ play(key,name,dawn){this.key=key;this.name=name;this.s=SONGS[name];this.dawn=dawn;const C=this.M.clock(name,dawn),now=this.c.currentTime+.06,r=C.bpm*4/60;this.C=C;this.step=Math.max(0,Math.ceil(C.p+(now-C.t)*r));this.next=C.t+(this.step-C.p)/r;this.kicks.length=0;this.tune()}
+ tune(){const t=this.c.currentTime,s=this.s;this.dl.delayTime.setTargetAtTime(60/this.C.bpm*.75,t,.02);this.trim.gain.setTargetAtTime((s.v??1)*(this.dawn?.80:1),t,.3)}
+ noise(t,len,type,f,q,v,to){const s=this.c.createBufferSource();s.buffer=this.M.nb;const g=this.G(0,to);s.connect(this.F(type,f,q,g));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.start(t,Math.random()*.8);s.stop(t+len+.02)}
  osc(t,len,type,f,v,to,a=.004){const o=this.c.createOscillator(),g=this.G(0,to);o.type=type;o.frequency.value=f;o.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len*.6));g.gain.linearRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.02);return o}
- one(t,st){const s=this.s,b=st>>4,q=st&15,sec=(b>>3)%8,ch=s.ch[(b>>1)%4],rt=s.root[(b>>1)%4],six=60/s.bpm/4;
-  // eight-bar sections: groove, bass in, chords, full, full, break, build, drop
-  const kick=sec!=5&&!(sec==6&&(b&7)==7&&q>=8),bass=sec!=5&&(sec>0||b>3||b<64),chords=sec>=2||b>=64,full=sec==3||sec==4||sec==7,hats=sec!=5||(b&7)>3;
-  if(kick&&q%4==0){const o=this.c.createOscillator(),g=this.G(0,this.low);o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(52,t+.075);o.frequency.exponentialRampToValueAtTime(43,t+.32);g.gain.setValueAtTime(1.05,t);g.gain.setValueAtTime(1.0,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+.40);o.connect(g);o.start(t);o.stop(t+.42);this.noise(t,.018,'highpass',2500,.6,.28,this.bus);
-   this.kicks.push(t);const k=this.duck.gain;k.cancelScheduledValues(t);k.setValueAtTime(.34,t);k.linearRampToValueAtTime(1,t+six*3.1)}
-  if(kick&&q%8==4&&(sec>0||b>3)){for(const d of[0,.011,.021])this.noise(t+d,d>.02?.17:.03,'bandpass',1500,.9,.42,this.bus);this.noise(t,.2,'highpass',3500,.6,.10,this.rv)}
-  const sw=q%2?six*.17:0;
-  if(hats&&q%4==2)this.noise(t,.15+.05*(b&1),'highpass',7600,.8,.21,this.bus);if(hats)this.noise(t+sw,.032,'highpass',9200,.7,(q%4==0?.05:.095)*(.8+.4*Math.random()),this.bus);
-  if((full||sec==1)&&[3,6,10,13].includes(q))this.noise(t+sw,.06,'bandpass',q==6?620:880,9,.55,this.bus);
-  if(bass)for(const[p,o]of s.bass)if(p==q){const f=this.F('lowpass',240,5,this.duck),e=full?760:460;f.frequency.setValueAtTime(e,t+sw);f.frequency.exponentialRampToValueAtTime(130,t+sw+.2);this.osc(t+sw,six*1.7,'sawtooth',N(rt+o+(rt<30?12:0)),.36,f);this.osc(t+sw,six*1.8,'sine',N(rt+o+(rt<30?12:0)),.44,this.low)}
-  if(chords&&s.stab.includes(q)){const f=this.F('lowpass',s.cut,1.6,this.duck),e=s.cut*(1.4+1.4*Math.min(1,(b%16)/14))*(sec==6?1+.25*(b&7):1);f.frequency.setValueAtTime(e*1.8,t+sw);f.frequency.exponentialRampToValueAtTime(e*.5,t+sw+.26);f.connect(this.send);f.connect(this.rv);for(const m of ch)for(const d of[-.07,.07])this.osc(t+sw,.21,'sawtooth',N(m+d),.055,f,.006)}
-  if(q==0&&(b&1)==0&&sec!=0){const f=this.F('lowpass',sec==5?1500:520,.5,this.duck);f.connect(this.rv);for(const m of ch)this.osc(t,six*31.5,'triangle',N(m+(sec==5?0:0)),sec==5?.085:.05,f,.5)}
-  const l=s.lead[q];if(l&&(sec==4||sec==5||sec==7)&&(b&3)<(sec==5?4:2)){const f=this.F('lowpass',2300,2,this.duck);f.connect(this.send);f.connect(this.rv);this.osc(t+sw,six*1.5,'square',N(l),.055,f,.008)}
-  if(sec==6&&q%2==0)this.noise(t,.05,'bandpass',900+((b&7)*16+q)*22,1.2,.05+.16*((b&7)*16+q)/128,this.bus);if(sec==7&&(b&7)==0&&q==0)this.noise(t,1.6,'highpass',4200,.4,.2,this.rv)}
- tick(){if(!this.s||this.c.state!='running')return;const now=this.c.currentTime;if(this.next<now-.2)this.next=now+.05;while(this.next<now+.26){this.one(this.next,this.step++);this.next+=60/this.s.bpm/4}while(this.kicks.length>1&&this.kicks[1]<=now-(this.c.outputLatency||0))this.kicks.shift()}
- // seconds since the last kick that has actually sounded
+ // struck sounds: loud at once, then ringing out. k and d add the metallic part: a second wave k times as fast bends the first by d
+ ring(t,len,type,f,v,to,k=0,d=0,dl=.5){const c=this.c,o=c.createOscillator(),g=this.G(0,to);o.type=type;o.frequency.value=f;o.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0006,t+len);if(k){const m=c.createOscillator(),h=c.createGain();m.frequency.value=f*k;h.gain.setValueAtTime(f*d,t);h.gain.exponentialRampToValueAtTime(f*.01,t+len*dl);m.connect(h);h.connect(o.frequency);m.start(t);m.stop(t+len+.02)}o.start(t);o.stop(t+len+.02);return o}
+ drum(t,len,f0,f1,v,to){const o=this.c.createOscillator(),g=this.G(0,to);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.35);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);o.start(t);o.stop(t+len+.02)}
+ vib(o,t,len,rate,cents){const l=this.c.createOscillator(),g=this.G(0,o.detune);l.frequency.value=rate;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(cents,t+len*.5);l.connect(g);l.start(t);l.stop(t+len+.02)}
+ bassNote(t,six,m,type,e){const f=N(m+(m<30?12:0)),d=this.duck;
+  if(type=='sub'){this.osc(t,six*2.4,'sine',f,.55,this.low,.01);this.osc(t,six*2.0,'triangle',f*2,.12,d,.01);return}
+  if(type=='upright'){this.ring(t,six*5,'triangle',f,.56,this.low,2,.5,.12);this.osc(t,six*2.6,'sine',f,.26,this.low,.01);this.noise(t,.02,'bandpass',900,1,.12,d);return}
+  if(type=='chip'){const b=this.F('lowpass',900,.7,d);this.osc(t,six*1.2,'square',f,.20,b);this.osc(t,six*1.4,'sine',f,.36,this.low);return}
+  const L={saw:[5,e,130,.36,.44,1.7],pluck:[3,e*1.5,190,.34,.46,1.5],growl:[7,e*1.25,170,.32,.42,1.15],acid:[13,e*2.6,220,.26,.36,1.0]}[type],b=this.F('lowpass',240,L[0],d);
+  b.frequency.setValueAtTime(L[1],t);b.frequency.exponentialRampToValueAtTime(L[2],t+.2);this.osc(t,six*L[5],type=='acid'||type=='growl'?'square':'sawtooth',f,L[3],b);this.osc(t,six*L[5]*1.06,'sine',f,L[4],this.low)}
+ stab(t,six,ch,type,e){const wet=f=>{f.connect(this.send);f.connect(this.rv);return f},s=this.s;
+  if(type=='saw'){const f=wet(this.F('lowpass',s.cut,1.6,this.duck));f.frequency.setValueAtTime(e*1.8,t);f.frequency.exponentialRampToValueAtTime(e*.5,t+.26);for(const m of ch)for(const d of[-.07,.07])this.osc(t,.21,'sawtooth',N(m+d),.055,f,.006);return}
+  const f=wet(this.F('lowpass',Math.min(9000,e*1.6),.6,this.duck)),n=3.4/ch.length;
+  if(type=='reed'){for(const m of ch){this.osc(t,six*1.5,'sawtooth',N(m-.05),.050*n,f,.02);this.osc(t,six*1.5,'square',N(m+.06),.034*n,f,.02)}}
+  else if(type=='brass'){f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(e*1.5,t+.05);f.frequency.exponentialRampToValueAtTime(600,t+.24);for(const m of ch)this.osc(t,.20,'sawtooth',N(m),.085*n,f,.012)}
+  else if(type=='organ'){for(const m of ch){this.osc(t,six*1.2,'sine',N(m),.058*n,f);this.osc(t,six*1.2,'sine',N(m+12),.038*n,f);this.osc(t,six*1.0,'sine',N(m+19),.024*n,f)}}
+  else if(type=='ep'){for(const m of ch)this.ring(t,.9,'sine',N(m),.095*n,f,1,1.4,.5)}
+  else if(type=='piano'){for(const m of ch){this.ring(t,.55,'triangle',N(m),.14*n,f,2,.5,.2);this.ring(t,.35,'sawtooth',N(m+12),.022*n,f)}}
+  else if(type=='pan'){for(const m of ch)this.ring(t,.35,'sine',N(m+12),.075*n,f,2.01,1.1,.4)}
+  else if(type=='chip')for(const m of ch)this.osc(t,six*1.4,'square',N(m),.038*n,f)}
+ leadNote(t,six,m,type,v=1){const wet=f=>{f.connect(this.send);f.connect(this.rv);return f},f=N(m),d=this.duck;
+  if(type=='square')this.osc(t,six*1.5,'square',f,.055*v,wet(this.F('lowpass',2300,2,d)),.008);
+  else if(type=='reed'){const b=wet(this.F('lowpass',2600,.8,d));for(const x of[-5,6]){const o=this.osc(t,six*2.6,'sawtooth',f,.045*v,b,.03);o.detune.value=x}}
+  else if(type=='piano'){const b=wet(this.F('lowpass',4200,.5,d));this.ring(t,.6,'triangle',f,.15*v,b,2,.6,.2);this.ring(t,.3,'sawtooth',f,.022*v,b)}
+  else if(type=='kalimba'){const b=wet(this.F('lowpass',5200,.4,d));this.ring(t,.85,'sine',f,.15*v,b,3.98,.5,.10);this.ring(t,.12,'sine',f*5.4,.035*v,b)}
+  else if(type=='bell'){const b=wet(this.F('lowpass',6500,.4,d));this.ring(t,1.3,'sine',f,.10*v,b,3.5,.8,.4)}
+  else if(type=='pan'){const b=wet(this.F('lowpass',5200,.4,d));this.ring(t,.55,'sine',f,.17*v,b,2.01,1.0,.35);this.ring(t,.3,'sine',f*3,.03*v,b)}
+  else if(type=='clang'){const b=wet(this.F('bandpass',1700,.7,d));this.ring(t,.5,'sine',f*2,.22*v,b,1.414,2.6,.8)}
+  else if(type=='flute'){const b=wet(this.F('lowpass',3400,.5,d)),o=this.osc(t,six*2.5,'triangle',f,.115*v,b,.035);this.vib(o,t,six*2.5,5.6,22);this.noise(t,six*1.4,'bandpass',f*2,3,.05*v,b)}
+  else if(type=='ghost'){const b=wet(this.F('lowpass',2600,.5,d)),o=this.osc(t,six*4.4,'sine',f,.075*v,b,.09);o.frequency.setValueAtTime(f*.89,t);o.frequency.exponentialRampToValueAtTime(f,t+.11);this.vib(o,t,six*4,6.2,38)}
+  else if(type=='strings'){const b=wet(this.F('lowpass',3600,.5,d));for(const x of[-9,0,8]){const o=this.osc(t,six*3.1,'sawtooth',f,.034*v,b,.06);o.detune.value=x}}}
+ one(t,st){const s=this.s,dawn=this.dawn,b=st>>4,q=st&15,sec=(b>>3)%8,ch=s.ch[(b>>1)%4],rt=s.root[(b>>1)%4],six=60/this.C.bpm/4,B=this.bus,far=this.cut<650;
+  // eight-bar sections: groove, bass in, chords, full, full, break, build, drop. In the morning it only breathes in and out
+  const brk=sec==5,fill=!dawn&&sec==6&&(b&7)==7&&q>=8,drums=!brk&&!fill,full=dawn?sec==3||sec==4||sec==6||sec==7:sec==3||sec==4||sec==7,hats=!brk||(b&7)>3,first=sec==0&&b<4,soft=dawn?.5:1;
+  const sw=q%2?six*(s.sw??.17):0,u=t+sw,k=drums?hit(s.kick??F4,q):0;
+  if(k){const hard=s.kt=='hard'&&!dawn;
+   if(dawn)this.drum(t,.34,105,46,.80*k,this.low);else{this.drum(t,.42,hard?230:165,hard?46:43,1.05*k,this.low);if(!far)this.noise(t,hard?.03:.018,'highpass',hard?1500:2500,.6,(hard?.42:.28)*k,B)}
+   if(k==1){this.kicks.push(t);const g=this.duck.gain;g.cancelScheduledValues(t);g.setValueAtTime(dawn?.6:.34,t);g.linearRampToValueAtTime(1,t+six*3.1)}}
+  if(s.tom&&drums){const v=hit(s.tom,q);if(v)this.drum(u,.26,[150,128,190,112][q%4]*(q>8?1.25:1),[92,80,118,70][q%4],.40*v*soft,this.low)}
+  // from far off only the bass is heard, so nothing else is made
+  if(!far){
+   if(drums&&!first){let v=hit(s.clap??BC,q);if(v){if(dawn)this.noise(t,.05,'bandpass',1900,3,.20*v,B);else{for(const d of[0,.011,.021])this.noise(t+d,d>.02?.17:.03,'bandpass',1500,.9,.42*v,B);this.noise(t,.2,'highpass',3500,.6,.10*v,this.rv)}}
+    v=hit(s.snr,q);if(v){v*=dawn?.35:1;this.noise(u,.15,'highpass',1700,.6,.27*v,B);this.drum(u,.11,240,170,.30*v,B);this.noise(u,.18,'highpass',3000,.6,.05*v,this.rv)}}
+   if(drums){let v=hit(s.rim,q);if(v)this.ring(u,.05,'triangle',1720,.16*v,B,1.5,.6);
+    v=hit(s.clk,q);if(v&&!dawn){this.ring(u,.22+.1*(q%3),'sine',[830,1130,640][q%3],.12*v,B,1.73,3.2,.9);this.noise(u,.04,'highpass',5000,.7,.16*v,B)}}
+   {const v=hit(s.cga,q);if(v&&(!first||dawn)){const p=[1,1.33,.84][(q*7)%3];this.ring(u,.17,'sine',230*p,.30*v*(dawn?.7:1),B,1.5,.25,.2);this.noise(u,.012,'bandpass',1700,1,.14*v,B)}}
+   if(hats){let v=hit(s.open??OFF,q);if(v)this.noise(t,.15+.05*(b&1),'highpass',7600,.8,.21*v*(dawn?.4:1),B);
+    v=s.hat==null?(q%4==0?.05:.095):hit(s.hat,q)*.095;if(v)this.noise(u,.032,'highpass',9200,.7,v*(.8+.4*Math.random())*(dawn?.6:1),B);
+    v=hit(s.shk,q);if(v)this.noise(u,.05,'bandpass',6200,1.2,.13*v*(dawn?.8:1),B);
+    v=hit(s.scr,q);if(v){const n=v==1?7:3;for(let i=0;i<n;i++)this.noise(u+i*.0125,.011,'bandpass',3300+i*150,2.2,.36*Math.sqrt(v)*soft,B)}}
+   if(!dawn&&s.shk==null&&(full||sec==1)&&[3,6,10,13].includes(q))this.noise(u,.06,'bandpass',q==6?620:880,9,.55,B)}
+  if(!brk&&!first||dawn&&brk)for(const[p,o]of s.bass)if(p==q&&(!dawn||p%4==0||p==6||p==14))this.bassNote(u,six,rt+o,dawn?'sub':s.bt||'saw',full?760:460);
+  if(far)return;
+  const chords=dawn||sec>=2||b>=64,rise=sec==6&&!dawn?1+.25*(b&7):1;
+  if(chords&&!(dawn&&sec%2)&&s.stab.includes(q))this.stab(u,six,ch,s.st||'saw',s.cut*(dawn?.75:1.4+1.4*Math.min(1,(b%16)/14))*rise);
+  // bubbling arcade notes
+  if(s.seq&&chords&&(!dawn||q%2==0)){const i=s.seq[st%s.seq.length],f=this.F('lowpass',s.cut*(dawn?.6:1)*rise,1.2,this.duck);f.connect(this.send);this.osc(t,six*.8,'square',N(ch[i%ch.length]+12*Math.floor(i/ch.length)+12),.030,f)}
+  if(q==0&&(b&1)==0&&(dawn||sec!=0)){const f=this.F('lowpass',brk||dawn?1500:520,.5,this.duck);f.connect(this.rv);const v=(brk?.085:dawn?.066:.05)*4/ch.length;for(const m of ch){this.osc(t,six*31.5,'triangle',N(m),v,f,dawn?1.1:.5);if(dawn){const o=this.osc(t,six*31.5,'sawtooth',N(m),v*.16,f,1.6);o.detune.value=7}}}
+  // the tune
+  const L=s.arp||s.lead,x=L[st%L.length],on=dawn?(sec==2||full||brk)&&(b&3)<2:(sec==4||brk||sec==7)&&(b&3)<(brk?4:2);
+  if(on&&(s.arp?x!=null:x)&&!(dawn&&q%2)){const m=s.arp?ch[x%ch.length]+12*Math.floor(x/ch.length)+12*(s.lo||0):x;this.leadNote(u,six*(dawn?1.5:1),m,dawn&&(s.lt||'square')=='square'?'bell':s.lt||'square',dawn?.7:1)}
+  if(!dawn&&sec==6&&q%2==0)this.noise(t,.05,'bandpass',900+((b&7)*16+q)*22,1.2,.05+.16*((b&7)*16+q)/128,B);if(!dawn&&sec==7&&(b&7)==0&&q==0)this.noise(t,1.6,'highpass',4200,.4,.2,this.rv)}
+ tick(now,dawn){if(!this.s||this.off)return;const lag=this.c.outputLatency||0;
+  // the tab was asleep: pick the song up again where it would be by now
+  if(this.next<now-.2)this.play(this.key,this.name,this.dawn);
+  while(this.next<now+.26){if(this.dawn!=dawn&&this.step%16==0){this.dawn=dawn;this.C=this.M.clock(this.name,dawn,this.step,this.next);this.tune()}this.one(this.next,this.step++);this.next+=60/this.C.bpm/4}
+  while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift()}
  since(){const k=this.kicks[0],t=this.c.currentTime-(this.c.outputLatency||0);return k!=null&&k<=t?t-k:9}
- place(d,pan,on){const t=this.c.currentTime,g=on?Math.min(1,Math.pow(16/Math.max(16,d),1.15)):0;this.vol.gain.setTargetAtTime(g*(this.name=='sepia'?.70:.82),t,.12);this.far.frequency.setTargetAtTime(Math.max(130,17000*Math.pow(Math.min(1,22/Math.max(d,1)),1.75)),t,.12);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
+ place(d,pan,lead){const t=this.c.currentTime,near=Math.pow(16/Math.max(16,d),1.15),cut=Math.max(130,17000*Math.pow(Math.min(1,22/Math.max(d,1)),1.75));this.cut=lead?cut:Math.min(cut,420);
+  this.vol.gain.setTargetAtTime(near*(lead?.82:.42),t,lead?.22:.35);this.far.frequency.setTargetAtTime(this.cut,t,lead?.18:.3);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
+ // fade out, then the deck is free again
+ stop(){if(!this.key||this.off)return;this.off=this.c.currentTime+.7;this.vol.gain.setTargetAtTime(0,this.c.currentTime,.13)}
+ free(now){if(this.off&&now>this.off){this.off=0;this.key=this.s=null;this.kicks.length=0}return!this.key}
+}
+export class Music{
+ // max: how many cars can be heard at once. One fewer than the decks, so a car can fade out while another fades in
+ constructor(c,out,max=2){this.c=c;this.out=out;this.max=max;this.G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g};this.F=(t,f,q,to)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
+  const n=c.sampleRate*1.7|0,ir=this.ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
+  const nb=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  this.clocks={};this.dawn=false;this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this))}
+ // where a song is: at audio time t it was at step p. Songs start as the chords come in
+ clock(name,dawn,p,t){let C=this.clocks[name];if(C&&p==null&&C.dawn==dawn)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:256}return this.clocks[name]={p,t,bpm:tempo(name,dawn),dawn}}
+ // who plays now. list: [{key,song,d,pan}], d is the distance. dawn: play the morning version
+ mix(list,dawn=false){const now=this.c.currentTime;this.dawn=dawn;for(const x of this.decks)x.free(now);list=list.filter(x=>SONGS[x.song]).sort((a,b)=>a.d-b.d);
+  // the main car only changes when another is clearly closer
+  const was=list.find(x=>x.key===this.lead),L=was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0];this.lead=L?L.key:null;
+  const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
+  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,dawn)}x.place(p.d,p.pan,p===L)}}
+ tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.dawn)}
+ deck(key){return this.decks.find(x=>x.key===key&&!x.off)}
+ // when the last kick of this car sounded, and how many seconds ago
+ kick(key){return this.deck(key)?.kicks[0]}
+ since(key=this.lead){return this.deck(key)?.since()??9}
 }

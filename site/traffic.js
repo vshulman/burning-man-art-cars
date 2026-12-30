@@ -1,0 +1,47 @@
+// The other cars drive around by themselves while you drive: to the Man, the art, the Temple, along the Esplanade and out to deep playa.
+// They stop for a while where they arrive, the sound cars longest, so people and bikes can gather.
+import {at,CITY_R} from './world.js';
+export const SOUND={'mayan-warrior':1,'mayan-warrior-galaxyer':1,'robot-heart':1,baaahs:1};const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// cars: every loaded car, yours too, renewed each frame: {i,id,x,z,h,v,moving,music,me}. Empty while the lineup is up
+export const traffic={on:false,cars:[],A:{},
+ start(){if(!this.on){this.on=true;this.A={};this.t0=0}},stop(){this.on=false;this.A={};this.cars=[]},
+ // forget where a car was going, after it was put somewhere else
+ drop(i){delete this.A[i]},
+ free(x,z,m,solid){return!solid.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]+m)},
+ // where to next. Deep playa is reached through the gap beside the Temple, never across the city
+ plan(a,r,w){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:-385,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
+  for(let n=0;n<12;n++){const k=Math.random();let g;if(k<.22){const c=R(0,12),p=at(c,R(34,60));g=p}else if(k<.50){const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)<CITY_R),p=l[Math.floor(Math.random()*l.length)];if(!p)continue;const t=R(0,6.28),d=(p.r||6)+R(8,14);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}
+   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.90)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(deep)continue;a.q.push(gate());g=at((R(11.1,12.9)+12)%12,R(520,760))}
+   if(this.free(g.x,g.z,r.c.hit+5,w.solid)){a.q.push({x:g.x,z:g.z});break}a.q=a.q.filter(q=>q.via&&deep).slice(0,1)}
+  a.best=1e9;a.stuck=0},
+ // c: {rigs, me (your car), skip (a car driven by the chase), S, world, settle, calm, trail}
+ tick(dt,c){const{rigs,me,S,world:w}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
+  for(const k in rigs){const r=rigs[k],X=r.c,mus=!!SOUND[X.id];if(r==me){cars.push({i:+k,id:X.id,x:S.pos.x,z:S.pos.z,h:S.h,v:S.v,moving:Math.abs(S.v)>.5,music:mus,me:true});delete this.A[k];continue}
+   if(k==c.skip||c.busy(r)){delete this.A[k];cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:0,moving:k==c.skip,music:mus,me:false});continue}
+   let a=this.A[k];if(!a){a=this.A[k]={v:0,tr:0,q:[],wait:this.t0<5?2+n*R(2.5,5):R(0,2),cruise:R(3.2,5),ph:R(0,6)};
+     // out of the row first, straight ahead
+     a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];a.best=1e9;a.stuck=0}n++;
+   let go=0,want=r.h;const cs=Math.cos(r.h),sn=Math.sin(r.h);
+   if(a.wait>0){a.wait-=dt;if(a.wait<=0&&!a.q.length)this.plan(a,r,w)}
+   else{const g=a.q[0];if(!g){this.plan(a,r,w)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
+     if(d<near){a.q.shift();a.best=1e9;a.stuck=0;if(!a.q.length&&!g.via)a.wait=mus?R(40,90):R(12,30)}
+     // no closer for a while: go somewhere else
+     if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){a.q=[];this.plan(a,r,w)}}
+    // turn away from what is ahead, whichever way is shorter
+    let near=1e9;const dodge=(x,z,m,far)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l>m+far)return 0;const u=ox*cs-oz*sn,s=ox*sn+oz*cs;if(u>0&&Math.abs(s)<m+.8&&l<near){near=l;want=r.h+(s>0?1:-1)*1.1;return l-m}return u>0&&Math.abs(s)<m+.8?l-m:0};
+    for(const[x,z,q]of w.solid)dodge(x,z,q+X.hit,9);
+    for(const j in rigs){const o=rigs[j];if(o==r)continue;const m=o.c.hit+X.hit,x=o==me?S.pos.x:o.x,z=o==me?S.pos.z:o.z,l=dodge(x,z,m,9);
+     // give way to you, and to the car with the lower number
+     if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5){go=0;a.hold=1}}
+    a.held=a.hold?(a.held||0)+dt:Math.max(0,(a.held||0)-dt*.5);a.hold=0}
+   a.v+=cl(go-a.v,-3.5*dt,1.1*dt);if(a.v<.02&&go==0)a.v=0;
+   const tr=cl(wrap(want-r.h)*1.6,-1,1)*a.v/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
+   const push=(x,z,m)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x=x-ox/l*m;r.z=z-oz/l*m}};
+   if(a.v>0){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit)}
+   // the same limits as yours: the Esplanade, and the open end past the Temple
+   {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
+   if(r.root.visible){c.settle(r);if(a.v>0){if(!c.calm){const h=a.v*.0030,t=this.t0+a.ph;r.body.rotation.x=h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4);r.body.rotation.z=h*Math.sin(t*6.7+1);r.root.updateMatrixWorld(true)}
+     for(const n in r.wheels){const q=r.wheels[n];q.rotation.z-=a.v*dt/q.userData.y;if(n[0]=='F')q.rotation.y=cl(a.tr*X.wb/Math.max(a.v,1),-.5,.5)}c.trail(r,a,k)}}
+   else{r.root.position.set(r.x,0,r.z);r.root.rotation.y=r.h}
+   cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:a.v,moving:a.v>.5,music:mus,me:false})}
+  this.cars=cars}};

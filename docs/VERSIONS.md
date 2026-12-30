@@ -38,6 +38,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`da3e7f6`](https://github.com/vshulman/burning-man-art-cars/tree/da3e7f6d4f00ef31b2d69d0a81bb04d79ba923cd) | 2026-12-30 01:44 | Steadier camera zoom; with HDR on, sun and fire look flat and orange on the iPhone |
 | [`64ad2c2`](https://github.com/vshulman/burning-man-art-cars/tree/64ad2c21f35cf56df0f33f1155c41f9d009d6022) | 2026-12-30 02:00 | HDR highlights keep their colors on phones; before the weather icons |
 | [`833c40f`](https://github.com/vshulman/burning-man-art-cars/tree/833c40fa6903256d4eb0a417a272044d6f92ba2e) | 2026-12-30 04:25 | Weather icons under the time of day; no map yet |
+| [`5bd67c3`](https://github.com/vshulman/burning-man-art-cars/tree/5bd67c36c41b61f7966f7ff001b5dae84fe10613) | 2026-12-30 04:41 | Minimap while driving; cars wait in the lineup, and no art, bikes or people yet |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

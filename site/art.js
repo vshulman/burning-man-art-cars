@@ -163,7 +163,7 @@ export class Art{
   for(const P of this.list){P.dist=Math.hypot(cam.position.x-P.x,cam.position.z-P.z);if(!P.has&&P.dist<this.LOAD+P.rad)this.want(P);else if(P.has==2&&P.dist>this.DROP+P.rad)this.drop(P)}
   const top=this.list.filter(P=>P.has==2&&P.dist<this.NEAR+P.rad+(P.isNear?6:0)).sort((a,b)=>a.dist-(a.isNear?4:0)-b.dist+(b.isNear?4:0)).slice(0,this.MAX);
   for(const P of this.list){const d=P.dist,n=top.includes(P);if(n!=P.isNear){P.isNear=n;P.near.visible=n;P.far.visible=!n}
-   const fd=Math.hypot(foc.x-P.x,foc.z-P.z),cast=fd<60+P.rad+P.h;if(cast!=P.cast||n!=P.cn){P.cast=cast;P.cn=n;P.G.traverse(o=>{if(o.isMesh&&o.name!='flames'&&o.name!='fx')o.castShadow=cast})}
+   const fd=Math.hypot(foc.x-P.x,foc.z-P.z),cast=fd<box.w+14+P.rad+P.h||(()=>{const d=box.d,l=Math.hypot(d.x,d.z)||1,a=P.x-foc.x,b=P.z-foc.z,u=(a*d.x+b*d.z)/l,v=Math.abs(b*d.x-a*d.z)/l,R=box.w*1.45+P.rad;return v<R&&u>0&&u<250&&(u-R)*Math.max(.002,d.y/l)<P.h})();if(cast!=P.cast||n!=P.cn){P.cast=cast;P.cn=n;P.G.traverse(o=>{if(o.isMesh&&o.name!='flames'&&o.name!='fx')o.castShadow=cast})}
    if(fd-P.rad<bd){bd=fd-P.rad;best=P}
    if(P.id=='tree-of-tenere'&&nt>.01){// the lamps under the tree follow what its leaves are showing
     const k=t/16,a=Math.floor(k)%4,m=Math.max(0,(k%1-.82)/.18),pal=[[.75,.6,.8],[1.7,.75,.15],[.2,1.05,.8],[.75,.5,.75]],A=pal[a],B=pal[(a+1)%4],w=.55+.1*Math.sin(t*1.1);P.lc.forEach((c,i)=>{c.setRGB(...A.map((q,j)=>(q+(B[j]-q)*m)*w));P.U.uAC.value[i].copy(c)});for(const e of P.pl)e[0][4].copy(P.lc[0])}

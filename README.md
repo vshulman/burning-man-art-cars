@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Nineteen famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with nineteen real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with nineteen real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com/art](https://driveplaya.com/art)**
 
@@ -53,6 +53,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | --- | --- | --- |
 | 2002 | [La Contessa](https://www.core77.com/reactor/burning_man.html) | Simon Cheffins, Greg Jones and about 55 volunteers |
 | 2006 | [Neverwas Haul](https://www.obtainiumworks.net/neverwas-haul) | Shannon O’Hare and the Neverwas crew |
+| 2006 | [Abraxas](https://burningman.org/black-rock-city/black-rock-city-2026/2026-mutant-vehicles) | The Abraxas Dragon Team, San Diego |
 | 2008 | [The Golden Mean](https://formandreform.com/golden-mean/) | Kyrsten Mate, Jon Sarriugarte and friends |
 | 2008 | [Robot Heart](https://www.billboard.com/music/music-news/burning-man-robot-heart-george-mueller-geo-founder-died-9630680) | George Mueller and the Robot Heart crew |
 | 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |

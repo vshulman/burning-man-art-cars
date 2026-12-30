@@ -48,6 +48,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`f69d3a9`](https://github.com/vshulman/burning-man-art-cars/tree/f69d3a9ddc7bd5890acf00a658135d9c2def41c0) | 2026-12-30 16:54 | Softer dust and grounded art; some art glints far too brightly, and bass dust ignores how loud a car is |
 | [`42d66fa`](https://github.com/vshulman/burning-man-art-cars/tree/42d66fab6449da748dddf5e8afffdb39d6348678) | 2026-12-30 17:24 | The first version at driveplaya.com/art; car icons along the bottom, no garage page or art tour |
 | [`19e6c7a`](https://github.com/vshulman/burning-man-art-cars/tree/19e6c7a653370cf3c45be2313647b91a4d557ce0) | 2026-12-30 17:46 | Garage page, Max button and the first art tour; no Share button, and picking another car starts it from outside the view |
+| [`4349ebb`](https://github.com/vshulman/burning-man-art-cars/tree/4349ebbfcca88522258a5945d05a9765cba1332a) | 2026-12-30 18:49 | Nineteen cars, before Abraxas; Max hides some shadows, and only your own car raises much dust |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

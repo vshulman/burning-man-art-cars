@@ -19,3 +19,7 @@ Each corner of the car makes its own puff on contact and a plume while it drags.
 
 ## Bass dust with the sound off (beat_hook.py, 2026-12-30)
 `python3 beat_hook.py <site folder>`: run once, after subs_hook.py. Changes app.js and music.js; checks every edit before it writes either. With no music playing (sound off, not started, or audio paused by the phone) dust follows the same clock as the lights. Morning track no longer weakens it. Robot Heart and both Mayan Warriors go from 1 to 1.3. A car with speakers on one side lifts 40% on the other.
+
+## Dust behind the other cars (others_hook.py, 2026-12-30)
+`python3 others_hook.py <site folder>`: run once. Changes app.js, kickup.js and fx.js; checks every edit before it writes any. The nearest 6 moving cars (3 on touch devices) within 150 m trail dust: under 26 m in the same ground dust as your car (two cars at most), farther out as a few soft puffs. Walking Pod is left out.
+Graphics time on an RTX A4000, eight cars circling a parked car (worst case, includes switching the ground dust on): about 0.8 ms on a 12 ms frame at desktop settings, 0.6 ms on 8 ms at phone settings.

@@ -24,6 +24,7 @@ export class Puffs{
      float o=(1.-tr)*smoothstep(0.,.045,a)*pow(1.-a,1.35);if(o<.003)discard;lt/=max(sm,.001);float s=max(0.,dot(rd,uSunDir));
      vec3 col=vec3(.62,.52,.41)*(uAmb*(.7+.5*lt)+uKey*(.55*lt+.9*pow(s,6.)*(1.-.5*sm)));vec3 gd=vC.xyz-uGl.xyz;col+=vec3(.62,.52,.41)*uGlC*(.5+lt*.7)*uGl.w/(dot(gd,gd)+5.);
      {vec2 q=(vC.xz-uGC.xy)*uGC.z;if(max(abs(q.x),abs(q.y))<.5)col+=vec3(.62,.52,.41)*textureLod(uGL,q+.5,0.).rgb*uGC.w*(.35+.5*lt)*.5;}
+     if(vB.z>8.)col*=2.1;
      // in a storm the puffs are the same air as everything around them
      vec3 fv=vW-cameraPosition;col=mix(col,fogCol(fv)*(.8+.35*lt),max(fogAmt(fv),uStorm*.85));gl_FragColor=vec4(col,o*(1.-.45*uStorm));}`)});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=fire?6:5;}

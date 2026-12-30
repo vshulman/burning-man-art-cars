@@ -144,7 +144,7 @@ export class Life{
   this.P=new Rows(PW,NP);this.B=new Rows(BW,NB);this.group=new THREE.Group();this.a=[];this.k=1;this.pulse=0;this.ph=0;this.beatN=0;
   const pm=()=>look(new THREE.MeshStandardMaterial({roughness:.88,metalness:0}),PERSON,this.P.t,'lifeP'),bm=()=>look(new THREE.MeshStandardMaterial({roughness:.5,metalness:.15}),BIKE,this.B.t,'lifeB');
   const mk=(shape,max,mat,src,tex,near)=>{const m=new THREE.Mesh(shape.done(max),mat);m.userData.tris=shape.tris;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=near;if(near)m.customDepthMaterial=depthOf(src,tex);this.group.add(m);return m};
-  const M=pm(),N=bm();this.pn=mk(person(1),NP,M,PERSON,this.P.t,true);this.pf=mk(person(0),NP,M,PERSON,this.P.t,false);this.bn=mk(bicycle(1),NB,N,BIKE,this.B.t,true);this.bf=mk(bicycle(0),NB,N,BIKE,this.B.t,false);
+  const M=pm(),N=bm();this.pn=mk(person(1),NP,M,PERSON,this.P.t,true);this.pf=mk(person(0),NP,M,PERSON,this.P.t,true);this.bn=mk(bicycle(1),NB,N,BIKE,this.B.t,true);this.bf=mk(bicycle(0),NB,N,BIKE,this.B.t,true);
   this.pools(NP+NB);this.discs(NB);this.poi();this.chain();
   // ---- who is here
   let id=0,bk=0;const add=(k,x={})=>{const a={k,i:id++,x:0,z:0,h:0,v:0,ph:rnd()*9,s:.93+rnd()*.14,seed:rnd(),fade:0,tx:0,tz:0,wait:0,st:0,crank:rnd()*6,spin:0,lean:0,hy:0,dry:k=='ride'||k=='spin'?1:x.lead?x.lead.dry:0,...x};this.a.push(a);this.dress(a);return a};

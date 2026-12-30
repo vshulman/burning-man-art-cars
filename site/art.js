@@ -2,6 +2,7 @@
 // loaded after the first car, and a detailed one that loads as you come closer and goes again when you leave. No real lamps: their own light is worked out in the shader, and world.lights carries it to the ground.
 import * as THREE from 'three';
 import {haze,shared} from './sky.js';
+import {dusty} from './root.js';
 import {next,prebuild,bite} from './load.js';
 const C=(...a)=>new THREE.Color(...a),V=(...a)=>new THREE.Vector3(...a);
 // n: name, y: year, by: who made it, d: the line shown when driving past
@@ -104,7 +105,7 @@ export class Art{
        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.8,.9,.4)*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.10*(1.-uNight);
        #endif
        }`)}
-   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LAMP)};ex.key='art'+kind;return haze(m,ex)}
+   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LAMP);if(!/leaf|glow/.test(kind))dusty(s)};ex.key='art'+kind;return haze(m,ex)}
  // the mirror ball: a live picture of the playa seen from its middle, bent so that the ground below lies where it should
  orb(P){this.cube=new THREE.WebGLCubeRenderTarget(this.low?256:512,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cc=new THREE.CubeCamera(1,16000,this.cube);this.cc.position.set(P.x,ORB_Y,P.z);this.cc.updateMatrixWorld(true);this.face=6;this.wait=0;this.redo=3;this.hr0=0;
   const m=new THREE.MeshBasicMaterial(),u={uQ:{value:this.cube.texture},uO:{value:V(P.x,ORB_Y,P.z)},uG:{value:this.tG},uD:{value:this.tD},uNight:shared.uNight};
@@ -144,7 +145,7 @@ export class Art{
   P.far.visible=true;P.near.visible=false;this.group.add(G);G.updateMatrixWorld(true);
   for(const h of P.hit){const[x,z]=wx(h[0],h[1]);this.world.solid.push([x,z,h[2]*sz])}
   const PC={v:[.55,.18,1.5],b:[.15,.22,1.6],f:[1.7,.62,.16],l:[.10,.34,1.5],r:[1.5,.05,.03],b2:[1.7,.75,.28]};P.pl=[];for(const l of P.pool){const[x,z]=wx(l[0],l[2]);const c=PC[l[5]]?C(...PC[l[5]]):P.lc[0].clone();const e=[x,l[1]*sz,z,l[3],c,l[4]];P.pl.push([e,c.clone(),l[5]]);this.world.lights.push(e)}
-  this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P)}
+  this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P);this.onPiece&&this.onPiece(P)}
  // the detailed version comes and goes. One at a time, so that a drive never waits for two
  want(P){if(P.has)return;P.has=1;this.jobs=this.jobs.then(async()=>{if(P.dist>this.DROP+P.rad){P.has=0;return}try{await this.part(P,P.near,P.id);P.has=2}catch(e){console.error(P.id,e);P.near.clear();setTimeout(()=>P.has=0,20000)}})}
  drop(P){P.has=0;P.isNear=false;P.near.visible=false;P.far.visible=true;for(const o of P.near.children.slice()){o.geometry.dispose();o.removeFromParent()}}
@@ -171,7 +172,7 @@ export class Art{
    if(P.id=='shrumen-lumen'){// each cap swells and folds in its own time, and changes colour as it does
     const W=[[1,.03,.16],[.06,.85,.10],[1,.52,.05],[1,.10,.04],[.10,.45,1],[.75,.12,.95]];SHR.forEach((q,i)=>{const u=t*.055+i*.37,k=.5-.5*Math.cos(u*6.2832);this.uSh.value[i].z=k*k*(3-2*k);const v=u+.5*(i%2)+i*2,a=W[Math.floor(v)%6],b=W[(Math.floor(v)+1)%6],m=Math.min(1,Math.max(0,(v%1-.75)*4)),c=this.uShC.value[i];c.setRGB(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m);if(i<3){P.U.uAC.value[i].copy(c).multiplyScalar(1.3);P.pl[i][0][4].copy(c).multiplyScalar(1.1)}})}
    if(P.id=='looners-balloon'){const x=(t*.115)%1,k=x<.27?1:.06;P.U.uAC.value[0].copy(P.lc[0]).multiplyScalar(k);for(const e of P.pl)e[0][4].copy(e[1]).multiplyScalar(k)}
-   if(P.id=='the-orb'){const s=shared.uSunDir.value,sh=this.sh;sh.visible=s.y>.05&&box.sun>.02;if(sh.visible){const l=Math.hypot(s.x,s.z)||1e-3,q=ORB_Y/s.y;sh.position.set(P.x-s.x*q,.03,P.z-s.z*q);sh.rotation.y=Math.atan2(s.x/l,s.z/l);sh.scale.set(2*ORB_R,1,2*ORB_R/s.y);const u=sh.material.uniforms;u.uK.value=Math.min(1,box.sun)*Math.min(1,(s.y-.05)*12);u.uF.value.set(foc.x,0,foc.z);u.uBx.value.set(box.w,box.h)}
+   if(P.id=='the-orb'){const s=shared.uSunDir.value,sh=this.sh;sh.visible=s.y>.05&&box.sun>.02;if(sh.visible){const l=Math.hypot(s.x,s.z)||1e-3,q=ORB_Y/s.y;sh.position.set(P.x-s.x*q,.03,P.z-s.z*q);sh.rotation.y=Math.atan2(s.x/l,s.z/l);sh.scale.set(2*ORB_R,1,2*ORB_R/s.y);const u=sh.material.uniforms;u.uK.value=Math.min(1,box.sun)*Math.min(1,(s.y-.05)*12);const f=box.far;u.uF.value.set(f?f.cen.x:foc.x,0,f?f.cen.z:foc.z);u.uBx.value.set(f?f.H*.94:box.w,f?f.top*.94:box.h)}
     this.mirror(dt,cam,P,d)}}
   this.close=best&&bd<16?best:null}
  // one side of the reflection per frame. Close by it keeps going, further away it is redrawn now and then

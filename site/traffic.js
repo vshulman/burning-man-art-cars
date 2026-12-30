@@ -18,9 +18,9 @@ export const traffic={on:false,cars:[],A:{},
  tick(dt,c){const{rigs,me,S,world:w}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
   for(const k in rigs){const r=rigs[k],X=r.c,mus=!!SOUND[X.id];if(r==me){cars.push({i:+k,id:X.id,x:S.pos.x,z:S.pos.z,h:S.h,v:S.v,moving:Math.abs(S.v)>.5,music:mus,me:true});delete this.A[k];continue}
    if(k==c.skip||c.busy(r)){delete this.A[k];cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:0,moving:k==c.skip,music:mus,me:false});continue}
-   let a=this.A[k];if(!a){a=this.A[k]={v:0,tr:0,q:[],wait:this.t0<5?2+n*R(2.5,5):R(0,2),cruise:Math.min(X.top*.8,R(3.2,5)),ph:R(0,6)};
+   let a=this.A[k];if(!a){a=this.A[k]={v:0,tr:0,q:[],wait:c.inRow(r,k)?this.t0<5?1+n*R(2.5,5):R(0,2):R(0,6),cruise:Math.min(X.top*.8,R(3.2,5)),ph:R(0,6)};
      // out of the row first, straight ahead
-     a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];a.best=1e9;a.stuck=0}n++;
+     if(c.inRow(r,k)){a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];n++}a.best=1e9;a.stuck=0}
    let go=0,want=r.h;const cs=Math.cos(r.h),sn=Math.sin(r.h);
    if(a.wait>0){a.wait-=dt;if(a.wait<=0&&!a.q.length)this.plan(a,r,w)}
    else{const g=a.q[0];if(!g){this.plan(a,r,w)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);

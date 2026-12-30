@@ -1,0 +1,34 @@
+// Links to a scene: ?car=robot-heart&place=temple&time=night&weather=dust&drive
+// Every part is optional. A word that fits nothing is ignored, and the page starts as it always does.
+import {CARS} from './cars.js';
+import {PIECES} from './art.js';
+import {at,CITY_R} from './world.js';
+import {man} from './man.js';
+const Q=new URLSearchParams(location.search),get=(...k)=>{for(const n of k)if(Q.get(n))return Q.get(n).slice(0,60);return''};
+const touch=matchMedia('(pointer:coarse)').matches;
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// the whole word first, then a name that starts with it, then one that has it somewhere
+const find=(q,L)=>{q=flat(q);if(!q)return-1;for(const f of[n=>n==q,n=>n.startsWith(q),n=>q.length>2&&n.includes(q)]){const i=L.findIndex(a=>a.some(n=>n&&f(flat(n))));if(i>=0)return i}return-1};
+const NICK={'golden-mean':'snail',retroman:'pacman','sepia-lux':'cuttlefish','baaahs':'sheep','mister-fusion':'steel lattice'};
+const car=find(get('car'),CARS.map(c=>[c.id,c.n,NICK[c.id]]));
+function clock(s){const m=/^(\d\d?)(?:[:.](\d\d))?\s*([ap]m?)?$/i.exec(s.trim());if(!m||m[2]>59)return null;return{h:+m[1],m:+(m[2]||0)/60,p:(m[3]||'')[0]?.toLowerCase(),only:!m[3]}}
+// time of day in hours. The page's day runs from 5:36 in the morning to 10 at night; deeper night looks like ten
+const HOURS={sunrise:6.42,dawn:6.1,morning:8,noon:13,midday:13,day:13,afternoon:16,sunset:19.84,dusk:20.3,night:21.8,midnight:22};
+function hour(s){const n=HOURS[flat(s)];if(n)return n;const c=clock(s);if(!c||c.h>24||c.p&&(c.h>12||!c.h))return null;let h=c.p?c.h%12+(c.p=='p'?12:0):c.h;h+=c.m;return h<4?22:Math.min(22,Math.max(5.6,h))}
+const AIRS=[['calm','clear','still'],['wind','windy','light wind'],['dust','dust storm','storm','whiteout'],['rain','after rain','mud','wet']],air=find(get('weather','air'),AIRS);
+// a place: a piece of art, the Man, the Temple, the Esplanade, deep playa, or a clock position such as 3:00 (where that street meets the Esplanade). r: its size
+const T=at(12,430),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:12},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
+export function where(s){const c=clock(s);if(c){if(c.h<1||c.h>12||!c.only)return null;const p=at(c.h+c.m,CITY_R-34);return{x:p.x,z:p.z,r:0}}return PLACES[find(s,PLACES.map(p=>p.a))]||null}
+const pl=get('place','location','at'),row=flat(pl)=='lineup';
+export const link={car,time:hour(get('time')),air:air<0?null:air,place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
+// where to park car c so that the camera, which looks at its best side, has the place behind it. When driving starts at once the car stands so that the driving camera sees the place: from beside the car on a computer, from behind it on a touch screen.
+// solid: things to keep clear of [x,z,radius], cars: the other cars {x,z,c}
+export function parkAt(c,solid,cars,drive){const p=link.place,R=Math.hypot(p.x,p.z),city=!p.r&&R<CITY_R,far=drive?c.chase*1.06:Math.hypot(c.view[0],c.view[2]);
+ // out: from the place towards the camera
+ let o=R<1?Math.PI/2:Math.atan2(-p.z,-p.x);if(!p.r&&!city)o+=Math.PI;
+ const block=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])],free=(x,z,m)=>block.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+m)&&Math.hypot(x,z)<(R<CITY_R+5?CITY_R-10-c.hit:890);
+ let first=null;for(const pass of[1,0])for(const e of[0,4,8,13])for(const t of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,Math.PI]){const a=o+t,d=p.r?p.r+c.hit+4+e:e,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
+  // the camera stands a little to the side, so that the place shows beside the car and not only behind it
+  const b=(p.r?a:o)+.22,h=drive?-b-Math.PI+(touch?.8:-(c.sf||(c.view[2]<0?-1:1))*1.98):-b-Math.atan2(-c.view[2],c.view[0]),q={x,z,h:Math.atan2(Math.sin(h),Math.cos(h))};first=first||q;
+  if(free(x,z,c.hit+1.5)&&cars.every(k=>Math.hypot(k.x-x,k.z-z)>k.c.hit+c.hit+3)&&(!pass||free(x+Math.cos(b)*far,z+Math.sin(b)*far,1.5)))return q}
+ return first}

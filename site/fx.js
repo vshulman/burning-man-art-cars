@@ -30,18 +30,38 @@ export class Puffs{
  emit(o){const p=this.p[this.i=(this.i+1)%this.n];Object.assign(p,{a:0,r:Math.random()*6.3,w:(Math.random()-.5)*1.6,f:Math.floor(Math.random()*4),o:1,d:1.5,u:0},o)}
  update(dt){const A=this.A.array,B=this.B.array;let on=false;this.p.forEach((p,i)=>{if(p.a<1){on=true;p.a+=dt/p.l;const k=Math.exp(-p.d*dt);p.vx*=k;p.vy=p.vy*k+p.u*dt;p.vz*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.r+=p.w*dt;A.set([p.x,p.y,p.z,p.s+p.g*Math.pow(Math.min(1,p.a),this.fire?.85:.5)],i*4);B.set([Math.min(p.a,1),p.r,p.f,p.o],i*4)}else{A[i*4+3]=0}});this.mesh.visible=on;this.A.needsUpdate=this.B.needsUpdate=true}
 }
-// Low sheets of dust that the wind lifts off the playa in the distance, and one lazy dust devil
+// Low dust that the wind lifts off the playa in the distance, and one lazy dust devil.
+// st 1: upright sheets that thin out with the air left between them and the ground. 3: one continuous layer (drawn by DriftLayer), a choice in Settings
+const DCOL='vec3 dcol(vec3 v,float a){float p=max(0.,dot(normalize(v),uSunDir));vec3 c=vec3(.74,.63,.51)*(uAmb+uKey*(.40+.9*pow(p,5.)+2.2*pow(p,40.)));return mix(c,fogCol(v)*(.92+.25*a),max(uStorm*.9,fogAmt(v)*.7));}\n';
 export class Drift{
  constructor(n,noise,dust){const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1,6,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;g.attributes.uv=q.attributes.uv;const a=new Float32Array((n+26)*4);for(let i=0;i<a.length;i++)a[i]=Math.random();for(let i=n;i<n+26;i++){a[i*4]=(i-n)/26;a[i*4+3]=2}
-  g.setAttribute('ia',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n+26;const u=dust.m.uniforms;
-  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{uNz:{value:noise},uAmb:u.uAmb,uKey:u.uKey,uSunDir:shared.uSunDir,uWind:shared.uWind,uTime:shared.uTime,tSky:shared.tSky,uFog:shared.uFog,uGlow:shared.uGlow,uStorm:shared.uStorm},
-   vertexShader:`attribute vec4 ia;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;uniform vec3 uWind;uniform float uTime;void main(){vU=uv;vI=ia;vec3 b;vec2 S;float L=760.;
+  const ia=new THREE.InstancedBufferAttribute(a,4);g.setAttribute('ia',ia);g.instanceCount=n+26;const u=dust.m.uniforms;
+  const U=this.u={uSt:{value:0},uNz:{value:noise},uAmb:u.uAmb,uKey:u.uKey,uSunDir:shared.uSunDir,uWind:shared.uWind,uTime:shared.uTime,tSky:shared.tSky,uFog:shared.uFog,uGlow:shared.uGlow,uStorm:shared.uStorm};
+  this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:U,
+   vertexShader:`attribute vec4 ia;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;uniform vec3 uWind;uniform float uTime,uSt;void main(){vU=uv;vI=ia;vec3 b;vec2 S;float L=760.;
     if(ia.w>1.5){float h=ia.x;vec2 c=vec2(-170.+90.*sin(uTime*.021),-150.+110.*cos(uTime*.017));float r=1.+h*h*9.;float w=uTime*(2.6-h*1.2)+h*21.;b=vec3(c.x+cos(w)*r*.55+h*h*14.,h*46.,c.y+sin(w)*r*.55);S=vec2(5.+h*17.,9.);vA=.55*(1.-h*.75);}
-    else{vec2 p=ia.xy*L+vec2(.94,.34)*uWind.x*(4.5+4.*ia.z);p=mod(p-cameraPosition.xz+L*.5,L)-L*.5;float d=length(p);b=vec3(cameraPosition.x+p.x,-.15,cameraPosition.z+p.y);S=vec2(34.+46.*ia.z,(6.+17.*ia.w*ia.w)*(.75+.25*sin(uTime*.3+ia.x*30.)));vA=smoothstep(22.,70.,d)*smoothstep(L*.5,L*.36,d)*(.5+.5*ia.y);}
+    else{if(uSt>1.5){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 p=ia.xy*L+vec2(.94,.34)*uWind.x*(4.5+4.*ia.z);p=mod(p-cameraPosition.xz+L*.5,L)-L*.5;float d=length(p);b=vec3(cameraPosition.x+p.x,-.15,cameraPosition.z+p.y);S=vec2(34.+46.*ia.z,(6.+17.*ia.w*ia.w)*(.75+.25*sin(uTime*.3+ia.x*30.)));vA=smoothstep(22.,70.,d)*smoothstep(L*.5,L*.36,d)*(.5+.5*ia.y);}
     vec3 to=cameraPosition-b;vec3 rt=normalize(vec3(to.z,0.,-to.x));vec3 w=b+rt*position.x*S.x+vec3(0.,position.y*S.y,0.);vV=w-cameraPosition;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-   fragmentShader:FOG+`uniform float uStorm;uniform sampler2D uNz;uniform vec3 uAmb,uKey,uSunDir,uWind;uniform float uTime;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;void main(){float t=uTime;vec2 s=vI.xy*7.;float a=texture2D(uNz,vec2(vU.x*.55-t*.03,vU.y*.22+t*.012)+s).r,b=texture2D(uNz,vec2(vU.x*1.5-t*.07,vU.y*.5-t*.01)+s*1.7).r;
-    float e=smoothstep(0.,.28,vU.x)*smoothstep(1.,.72,vU.x);float m=vI.w>1.5?smoothstep(0.,.5,vU.x)*smoothstep(1.,.5,vU.x)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.5,vU.y)*(.4+b):smoothstep(.34,.92,a*.72+b*.42)*e*pow(max(0.,1.-vU.y),1.4)*smoothstep(0.,.07,vU.y);float o=m*vA*uWind.z*1.9;if(o<.003)discard;float p=max(0.,dot(normalize(vV),uSunDir));o=min(o,.62)*(1.-.6*uStorm);vec3 col=vec3(.74,.63,.51)*(uAmb+uKey*(.40+.9*pow(p,5.)+2.2*pow(p,40.)));gl_FragColor=vec4(mix(col,fogCol(vV)*(.92+.25*a),max(uStorm*.9,fogAmt(vV)*.7)),o);}`});
-  this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=3}
+   fragmentShader:FOG+`uniform float uStorm;uniform sampler2D uNz;uniform vec3 uAmb,uKey,uSunDir,uWind;uniform float uTime;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;${DCOL}void main(){float t=uTime;vec2 s=vI.xy*7.;float a=texture2D(uNz,vec2(vU.x*.55-t*.03,vU.y*.22+t*.012)+s).r,b=texture2D(uNz,vec2(vU.x*1.5-t*.07,vU.y*.5-t*.01)+s*1.7).r;
+    float e=smoothstep(0.,.28,vU.x)*smoothstep(1.,.72,vU.x);float m=vI.w>1.5?smoothstep(0.,.5,vU.x)*smoothstep(1.,.5,vU.x)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.5,vU.y)*(.4+b):smoothstep(.34,.92,a*.72+b*.42)*e*pow(max(0.,1.-vU.y),1.4);float o=m*vA*uWind.z*1.9;if(o<.003)discard;
+    if(vI.w<1.5){// how far the eye still sees past the sheet before it meets the ground: nothing at the foot, so nothing to cut off
+     float h=max(0.,cameraPosition.y+vV.y),gap=h*length(vV)/max(-vV.y,.02*length(vV));float k=1.-exp(-gap/(9.+14.*b));o=.70*(1.-exp(-o*2.1))*k*k;}
+    else o=min(o,.62);o*=1.-.6*uStorm;gl_FragColor=vec4(dcol(vV,a),o);}`});
+  this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=3;
+  this.set(1)}
+ set(i){this.st=i;this.u.uSt.value=i}
+}
+// the third way: one layer of dust over the whole playa, walked through at low resolution with the scene's depth, so towers and cars stand in it. Shares the wheel dust's picture and its smooth upscaling
+export class DriftLayer{
+ constructor(D,low){this.D=D;this.m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{...D.u,tDepth:{value:null},uInv:{value:new THREE.Matrix4()},uCamW:{value:new THREE.Matrix4()}},vertexShader:'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:FOG+`varying vec2 vU;uniform sampler2D uNz,tDepth;uniform mat4 uInv,uCamW;uniform float uStorm,uTime;uniform vec3 uAmb,uKey,uSunDir,uWind;${DCOL}const int N=${low?10:16};
+  void main(){gl_FragColor=vec4(0.);vec4 v=uInv*vec4(vU*2.-1.,textureLod(tDepth,vU,0.).r*2.-1.,1.);v.xyz/=v.w;float L=length(v.xyz);vec3 rd=mat3(uCamW)*(v.xyz/L),ro=cameraPosition;const float T=26.;float a=25.,b=min(L,620.);
+   if(abs(rd.y)>1e-4){float g=-ro.y/rd.y,h=(T-ro.y)/rd.y;a=max(a,min(g,h));b=min(b,max(g,h));}else if(ro.y>T)return;if(b<=a)return;
+   float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),tr=1.,zd=0.,zw=0.,wa=0.;vec2 dr=vec2(.94,.34)*uWind.x*6.;float la=log(a),r=(log(b)-la)/float(N);
+   for(int i=0;i<N;i++){float t=exp(la+(float(i)+j)*r),ds=t*r;vec3 p=ro+rd*t;vec2 q=p.xz-dr;float lod=max(0.,log2(ds*.008*256.)-1.5);
+    float n=textureLod(uNz,q*.0037,lod*.5).r*.62+textureLod(uNz,q*.0105+vec2(p.y*.02,p.y*.03-uTime*.006),lod).r*.44,f=textureLod(uNz,q*.041+vec2(p.y*.07,p.y*.1-uTime*.02),lod+1.).r;
+    float w=smoothstep(.49,.78,n);if(w<.002)continue;float H=1.2+5.5*w*(.6+.8*f),s=w*exp(-max(p.y,0.)/H)*(.45+1.1*f)*.017*smoothstep(25.,85.,t)*smoothstep(620.,420.,t);float k=1.-exp(-s*uWind.z*ds);zd+=tr*k*t;wa+=tr*k*f;zw+=tr*k;tr*=1.-k;}
+   if(zw<.003)return;float o=min(1.-tr,.8)*(1.-.6*uStorm);gl_FragColor=vec4(dcol(rd*(zd/zw),wa/zw)*o,o);}`})}
 }
 export class Sound{
  constructor(){this.on=false}

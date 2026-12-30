@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with nineteen real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-one real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -78,6 +78,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 
 | Year | Piece | Made by |
 | --- | --- | --- |
+| 2005 | Dance Dance Immolation | Interpretive Arson |
 | 2006 | Serpent Mother | Flaming Lotus Girls |
 | 2007 | Big Rig Jig | Mike Ross |
 | 2007 | Steampunk Tree House | Sean Orlando and the Five Ton Crane Arts Group |
@@ -85,6 +86,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2011 | Trojan Horse | Douglas Bevans and team |
 | 2013 | BELIEVE | Laura Kimpton and Jeff Schomberg |
 | 2013 | Church Trap | Rebekah Waites |
+| 2014 | Embrace | Matthew Schultz and The Pier Group |
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |

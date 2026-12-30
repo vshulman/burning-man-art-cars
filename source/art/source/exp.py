@@ -1,7 +1,7 @@
 # python exp.py name [far] : bakes soft shading into the vertices and writes one compact .glb: a single solid mesh plus the special ones (glass, leaves, birds, mirror)
 import bpy,sys,os,json,struct,numpy as np
 name=sys.argv[1];far=sys.argv[2] if len(sys.argv)>2 else '';bpy.ops.wm.open_mainfile(filepath=f'out/{name}{far}_raw.blend');sc=bpy.context.scene
-P={'alu':(.27,1,2,0),'stl':(.42,.85,3,0),'chr':(.12,1,0,0),'rub':(.9,0,0,0),'blk':(.55,.3,0,0),'pnt':(.30,0,0,0),'gls':(.05,0,0,0),'plk':(.86,0,1,0),'plain':(.8,0,0,0),'bark':(.88,0,0,0),'rust':(.8,.3,3,0),'cop':(.34,1,3,0),'tth':(.32,.7,0,0),'port':(.3,0,0,1),'amb':(.3,0,0,.7),'red':(.3,0,0,.85),'eye':(.3,0,0,.5),'sgl':(.2,0,0,.35),'pen':(.52,.60,1.5,0),'sid':(.86,0,.6,0),'neo':(.4,0,0,.92),'pan':(.62,0,0,0)}
+P={'alu':(.27,1,2,0),'stl':(.42,.85,3,0),'chr':(.12,1,0,0),'rub':(.9,0,0,0),'blk':(.55,.3,0,0),'pnt':(.30,0,0,0),'gls':(.05,0,0,0),'plk':(.86,0,1,0),'plain':(.8,0,0,0),'bark':(.88,0,0,0),'rust':(.8,.3,3,0),'cop':(.34,1,3,0),'tth':(.32,.7,0,0),'port':(.3,0,0,1),'amb':(.3,0,0,.7),'red':(.3,0,0,.85),'eye':(.3,0,0,.5),'sgl':(.2,0,0,.35),'pen':(.52,.60,1.5,0),'sid':(.86,0,.6,0),'neo':(.4,0,0,.92),'pan':(.62,0,0,0),'gap':(.95,0,0,.12),'sut':(.40,.88,0,0),'scr':(.85,0,0,.25),'skn':(.8,0,.24,0)}
 SP=('stain','leaf','birds','mir','glow','cut','sign')
 obs=[o for o in sc.objects if o.type=='MESH'];mn=lambda o:o.data.materials[0].name.split('.')[0]
 sc.render.engine='CYCLES';sc.cycles.samples=40;w=bpy.data.worlds.new('w');sc.world=w;w.light_settings.distance=2.2 if name!='the-orb' else 8;sc.render.bake.target='VERTEX_COLORS'
@@ -14,7 +14,7 @@ if name=='tree-of-tenere':ex['leaf']=np.load(f'out/tree_id{far}.npy')
 acc={}
 for o in obs:
     m=mn(o);me=o.data;nl=len(me.loops);vi=np.empty(nl,int);me.loops.foreach_get('vertex_index',vi);ao=np.ones(nl)
-    if m not in('leaf','mir') and not(m in P and P[m][3]):
+    if m not in('leaf','mir') and not(m in P and P[m][3] and m!='gap'):
         a=me.color_attributes.new('ao','BYTE_COLOR','CORNER');me.color_attributes.active_color=a
         for x in bpy.context.selected_objects:x.select_set(False)
         o.select_set(True);bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type='AO');c=np.empty(nl*4,np.float32);a.data.foreach_get('color',c);v=c.reshape(-1,4)[:,0]
@@ -25,6 +25,10 @@ for o in obs:
     n=np.empty(nl*3,np.float32);me.corner_normals.foreach_get('vector',n);n=n.reshape(-1,3);uv=np.empty(nl*2,np.float32);me.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)
     if m=='leaf':
         c0=np.array([0,0,4.6]);d=np.linalg.norm((co-c0)*[1,1,1.05],axis=1);ao=np.clip(.30+.75*((d-2.2)/3.6),.3,1);nn=(co-c0)/np.maximum(d,.1)[:,None];n=n*.55+nn*.6;n/=np.linalg.norm(n,axis=1)[:,None]
+    if name=='embrace' and not far and m in('plain','gap'):  # one shade per strip keeps the file small
+        ff=np.arange(nl)//1;ps=np.empty(len(me.polygons),int);me.polygons.foreach_get('loop_start',ps);pt=np.empty(len(me.polygons),int);me.polygons.foreach_get('loop_total',pt)
+        for a_,k_ in zip(ps,pt):
+            if k_==4:ao[a_:a_+4]=round(ao[a_:a_+4].mean()*24)/24;uv[a_:a_+4]=np.round(uv[a_:a_+4]*8)/8
     col=np.sqrt(np.clip(t*ao[:,None],0,1));pk=np.zeros((nl,4))
     if m in P:pk[:]=(P[m][0],P[m][1],P[m][2]/3,P[m][3])
     if m=='stain':pk[:,:3]=np.sqrt(np.clip(ex['stain'][vi],0,1));pk[:,3]=ao

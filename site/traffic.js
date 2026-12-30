@@ -3,38 +3,48 @@
 import {at,CITY_R} from './world.js';
 export const SOUND={'mayan-warrior':1,'mayan-warrior-galaxyer':1,'robot-heart':1,baaahs:1};const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // cars: every loaded car, yours too, renewed each frame: {i,id,x,z,h,v,moving,music,me}. Empty while the lineup is up
-export const traffic={on:false,cars:[],A:{},
+// RetroMan (duo[0]) chases the Ghost (duo[1]) whenever you drive neither. The Ghost picks the way, never to deep playa, and hurries when RetroMan gets close; RetroMan never quite gets there
+export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  start(){if(!this.on){this.on=true;this.A={};this.t0=0}},stop(){this.on=false;this.A={};this.cars=[]},
  // forget where a car was going, after it was put somewhere else
  drop(i){delete this.A[i]},
  free(x,z,m,solid){return!solid.some(s=>Math.hypot(s[0]-x,s[1]-z)<s[2]+m)},
+ // nothing solid between two places
+ clear(x,z,X,Z,m,solid){const dx=X-x,dz=Z-z,L=dx*dx+dz*dz||1;return!solid.some(s=>{const t=cl(((s[0]-x)*dx+(s[1]-z)*dz)/L,0,1);return t>0&&Math.hypot(x+dx*t-s[0],z+dz*t-s[1])<s[2]+m})},
  // where to next. Deep playa is reached through the gap beside the Temple, never across the city
- plan(a,r,w){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:-385,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
+ plan(a,r,w,home){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:-385,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
   for(let n=0;n<12;n++){const k=Math.random();let g;if(k<.22){const c=R(0,12),p=at(c,R(34,60));g=p}else if(k<.50){const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)<CITY_R),p=l[Math.floor(Math.random()*l.length)];if(!p)continue;const t=R(0,6.28),d=(p.r||6)+R(8,14);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}
-   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.90)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(deep)continue;a.q.push(gate());g=at((R(11.1,12.9)+12)%12,R(520,760))}
+   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.90)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(deep||home)continue;a.q.push(gate());g=at((R(11.1,12.9)+12)%12,R(520,760))}
    if(this.free(g.x,g.z,r.c.hit+5,w.solid)){a.q.push({x:g.x,z:g.z});break}a.q=a.q.filter(q=>q.via&&deep).slice(0,1)}
   a.best=1e9;a.stuck=0},
  // c: {rigs, me (your car), skip (a car driven by the chase), S, world, settle, calm, trail}
  tick(dt,c){const{rigs,me,S,world:w}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
+  const du=c.duo,P=du&&rigs[du[0]],H=du&&rigs[du[1]],duo=P&&H&&P!=me&&H!=me&&!c.busy(P)&&!c.busy(H)&&!c.inRow(P,du[0])&&!c.inRow(H,du[1]),gap=duo?Math.hypot(P.x-H.x,P.z-H.z):0;this.hunt=duo&&gap<70?1:0;
   for(const k in rigs){const r=rigs[k],X=r.c,mus=!!SOUND[X.id];if(r==me){cars.push({i:+k,id:X.id,x:S.pos.x,z:S.pos.z,h:S.h,v:S.v,moving:Math.abs(S.v)>.5,music:mus,me:true});delete this.A[k];continue}
    if(k==c.skip||c.busy(r)){delete this.A[k];cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:0,moving:k==c.skip,music:mus,me:false});continue}
    let a=this.A[k];if(!a){a=this.A[k]={v:0,tr:0,q:[],wait:c.inRow(r,k)?this.t0<5?1+n*R(2.5,5):R(0,2):R(0,6),cruise:Math.min(X.top*.8,R(3.2,5)),ph:R(0,6)};
      // out of the row first, straight ahead
      if(c.inRow(r,k)){a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];n++}a.best=1e9;a.stuck=0}
-   let go=0,want=r.h;const cs=Math.cos(r.h),sn=Math.sin(r.h);
-   if(a.wait>0){a.wait-=dt;if(a.wait<=0&&!a.q.length)this.plan(a,r,w)}
-   else{const g=a.q[0];if(!g){this.plan(a,r,w)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
-     if(d<near){a.q.shift();a.best=1e9;a.stuck=0;if(!a.q.length&&!g.via)a.wait=mus?R(40,90):R(12,30)}
+   let go=0,want=r.h,acc=1.1;const pac=duo&&r==P,gho=duo&&r==H,cs=Math.cos(r.h),sn=Math.sin(r.h);
+   if(pac){// straight at the Ghost, or along the way round it took when something kept RetroMan from getting closer
+    acc=2.4;a.wait=0;const deep=Math.hypot(r.x,r.z)>CITY_R&&r.z<-CITY_R*.8,g=a.q[0]||(deep&&Math.hypot(H.x,H.z)<CITY_R?{x:60*(r.x<0?-1:1),z:-385}:H),dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),keep=14+4*Math.sin(this.t0*.31)+3*Math.sin(this.t0*.83);
+    want=Math.atan2(-dz,dx);go=g==H?cl((this.A[du[1]]?.v||0)+(gap-keep)*.32,0,gap>60?7.5:6.5):5;if(a.q.length&&d<8)a.q.shift();
+    a.ck=(a.ck||0)+dt;if(a.ck>7){if(gap>26&&a.lg!=null&&gap>a.lg-8){let b=1e9;a.q=[];for(let i=0;i<24;i++){const t=R(0,6.28),e=R(16,46),x=r.x+Math.cos(t)*e,z=r.z+Math.sin(t)*e,l=Math.hypot(H.x-x,H.z-z);if(l<b&&this.clear(r.x,r.z,x,z,X.hit+.6,w.solid)&&this.free(x,z,X.hit+3,w.solid)&&(l<gap||i>11)){b=l;a.q=[{x,z}]}}a.lg=null}else a.lg=gap;a.ck=0}}
+   else if(gho&&a.wait>0&&gap<45){a.wait=0;if(!a.q.length)this.plan(a,r,w,1)}
+   else if(a.wait>0){a.wait-=dt;if(a.wait<=0&&!a.q.length)this.plan(a,r,w,gho)}
+   else{const g=a.q[0];if(!g){this.plan(a,r,w,gho)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(gho){acc=2.4;go=gap<45?4.6+cl((17-gap)*.3,0,1.9):3}else if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
+     if(d<near){a.q.shift();a.best=1e9;a.stuck=0;if(!a.q.length&&!g.via)a.wait=mus?R(40,90):R(12,30);if(gho)a.wait=gap<45?0:6}
      // no closer for a while: go somewhere else
-     if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){a.q=[];this.plan(a,r,w)}}
+     if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){a.q=[];this.plan(a,r,w,gho)}}}
+   if(!(a.wait>0)){
     // turn away from what is ahead, whichever way is shorter
     let near=1e9;const dodge=(x,z,m,far)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l>m+far)return 0;const u=ox*cs-oz*sn,s=ox*sn+oz*cs;if(u>0&&Math.abs(s)<m+.8&&l<near){near=l;want=r.h+(s>0?1:-1)*1.1;return l-m}return u>0&&Math.abs(s)<m+.8?l-m:0};
     for(const[x,z,q]of w.solid)dodge(x,z,q+X.hit,9);
-    for(const j in rigs){const o=rigs[j];if(o==r)continue;const m=o.c.hit+X.hit,x=o==me?S.pos.x:o.x,z=o==me?S.pos.z:o.z,l=dodge(x,z,m,9);
+    for(const j in rigs){const o=rigs[j];if(o==r||duo&&(pac&&o==H||gho&&o==P)&&gap>9)continue;const m=o.c.hit+X.hit,x=o==me?S.pos.x:o.x,z=o==me?S.pos.z:o.z,l=dodge(x,z,m,9);
      // give way to you, and to the car with the lower number
      if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5){go=0;a.hold=1}}
     a.held=a.hold?(a.held||0)+dt:Math.max(0,(a.held||0)-dt*.5);a.hold=0}
-   a.v+=cl(go-a.v,-3.5*dt,1.1*dt);if(a.v<.02&&go==0)a.v=0;
+   a.v+=cl(go-a.v,-3.5*dt,acc*dt);if(a.v<.02&&go==0)a.v=0;
    const tr=cl(wrap(want-r.h)*1.6,-1,1)*a.v/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
    const push=(x,z,m)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x=x-ox/l*m;r.z=z-oz/l*m}};
    if(a.v>0){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}

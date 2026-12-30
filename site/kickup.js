@@ -46,6 +46,8 @@ const int N=${low?11:16};
     float top=4.6*max(.35,uP.x);vec3 lo=vec3(uC.x-G*.5,-.02,uC.y-G*.5),hi=vec3(uC.x+G*.5,top,uC.y+G*.5),iv=1./(rd+vec3(1e-6)),a=(lo-ro)*iv,b=(hi-ro)*iv,mn=min(a,b),mx=max(a,b);float t0_=max(max(mn.x,mn.y),max(mn.z,.12)),t1_=min(min(mx.x,L),min(mx.y,mx.z));if(t1_<=t0_)return;
     // first a quick look along the ground for where the dust starts and ends
     float A=1e9,B=0.,ds=(t1_-t0_)/20.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float lod=clamp(log2(ds*length(rd.xz)/(uG*uE)),0.,4.);for(int i=0;i<20;i++){float t=t0_+(float(i)+.5)*ds;vec3 p=ro+rd*t;vec4 s=textureLod(t0,(p.xz-uC)/G+.5,lod);if(s.x>.0015&&p.y-abs(rd.y)*ds<s.y/s.x*2.9+.25){A=min(A,t-ds);B=max(B,t+ds);}}if(B<=0.)return;A=max(A,t0_);B=min(B,t1_);ds=(B-A)/float(N);
+    // thin things (Lucy's wire frame, railings) would print sharp stripes into the dust, so each step looks at three spots within a metre or so
+    vec2 sx=vec2(0.),sy=vec2(0.);if(uShOn>.5){vec3 e1=normalize(vec3(uKd.y,-uKd.x,1e-5)),e2=cross(uKd,e1);sx=(uShM*vec4(e1,0.)).xy*.8;sy=(uShM*vec4(e2,0.)).xy*.8;}
     float tr=1.,ph=.75+1.5*pow(max(0.,dot(rd,uKd)),5.);vec3 c=vec3(0.);float zd=0.,zw=0.;
     for(int i=0;i<N;i++){float t=A+(float(i)+j)*ds;vec3 p=ro+rd*t;vec4 s=sm(p.xz);if(s.x<.004)continue;float H=max(s.y/s.x,.05),y=p.y/H;if(y>2.8)continue;float pr=exp(-y*y*.75);
      vec4 f=textureLod(t1,(p.xz-uC)/G+.5,0.);vec3 st=mix(vec3(1.),vec3(.62,2.6,.62),uP.z),q=vec3(p.x,p.y-uT*.16,p.z)*st;vec3 qa=(q+vec3(f.x,0.,f.y)*st)*.17,qb=(q+vec3(f.z,0.,f.w)*st)*.17+.37;
@@ -53,7 +55,7 @@ const int N=${low?11:16};
      // the noise eats the thin edges first, so the outline breaks up and the middle stays full
      float bd=(1.-exp(-s.x*3.4))*pr,de=smoothstep(.0,.55,bd*1.3-(1.-w)*1.45+.20)*pr;float sg=s.x/H*de*4.2*(.35+w);if(sg<.002)continue;
      float k=1.-exp(-sg*ds);vec3 pl=p+uKd*max(.3,H*.55);vec4 s2=sm(pl.xz);float H2=max(s2.y/max(s2.x,1e-3),.05),y2=pl.y/H2,T=exp(-s2.x/H2*exp(-y2*y2*.75)*1.9)*(.40+.95*w);
-     if(uShOn>.5){vec4 q4=uShM*vec4(p,1.);vec3 u3=q4.xyz/q4.w;if(all(greaterThan(u3,vec3(0.)))&&all(lessThan(u3,vec3(1.))))T*=texture(tSh,vec3(u3.xy,u3.z-.0015));}
+     if(uShOn>.5){vec4 q4=uShM*vec4(p,1.);vec3 u3=q4.xyz/q4.w;if(all(greaterThan(u3,vec3(0.)))&&all(lessThan(u3,vec3(1.)))){float a3=(float(i)*.618+j)*6.2832,sh=0.;for(int m=0;m<3;m++){float r3=sqrt((float(m)+fract(j+float(i)*.618))/3.);sh+=texture(tSh,vec3(u3.xy+(sx*cos(a3)+sy*sin(a3))*r3,u3.z-.0015));a3+=2.4;}T*=sh/3.;}}
      vec2 g=(p.xz-uGC.xy)*uGC.z;vec3 li=max(abs(g.x),abs(g.y))<.5?textureLod(uGL,g+.5,0.).rgb*uGC.w*1.1*exp(-p.y*.33):vec3(0.);vec3 ud=p-uUg.xyz,nd=p-uNk.xyz;li+=uUgC*uUg.w*.8/(dot(ud,ud)+3.)+uNkC*uNk.w/(pow(dot(nd,nd)+.5,.85));
      vec3 e=uAmb*1.55*(.62+.38*min(1.,p.y/(H*1.4)))*(.75+.35*w)+uKey*T*ph*1.45+li*(.15+1.25*w*w)*mix(1.,T,.35);c+=tr*k*e;zd+=tr*k*t;zw+=tr*k;tr*=1.-k;if(tr<.03)break;}
     if(zw<.003)return;float dy=smoothstep(.08,.45,uKd.y);vec3 al=mix(vec3(.62,.52,.41),vec3(1.45,1.32,1.14),dy);c*=al;float o=1.-tr;vec3 fv=rd*(zd/zw);float fa=max(fogAmt(fv),uStorm*.7);c=mix(c,fogCol(fv)*o,fa);gl_FragColor=vec4(c,o);}`});

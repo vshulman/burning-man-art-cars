@@ -10,6 +10,12 @@ const N=m=>440*Math.pow(2,(m-69)/12);
 //  lead: notes (0 is a rest), or arp: chord tones counted upwards, both any length; lt (its sound), lo (octaves up)
 const F4='x...x...x...x...',BC='....x.......x...',OFF='..x...x...x...x.',R=null;
 const SONGS={
+ // Burnstream Point Lighthouse: slow, wide harbor dub in F, a bell buoy far off
+ beacon:{bpm:100,sw:.18,ch:[[57,60,65,67],[58,62,65,69],[55,58,62,65],[57,60,64,67]],root:[29,34,31,33],kick:'x.......x..o....',snr:'',clap:'',rim:'....x.......x..o',hat:'..x...x...x...x.',open:'',shk:'xoxoxoxoxoxoxoxo',
+  bass:[[0,0],[3,0],[6,12],[10,7],[14,0]],bt:'sub',stab:[4,11],st:'reed',cut:1100,arp:[4,R,R,R,R,R,3,R,R,R,R,R,2,R,R,R,R,R,3,R,R,R,R,R,1,R,R,R,R,R,R,R],lt:'bell',lo:1,v:.95,punch:.45},
+ // Walking Pod: ticking clockwork in B minor, one tick for each foot
+ stride:{bpm:114,ch:[[59,62,66,69],[59,62,66,67],[55,59,62,66],[57,61,64,66]],root:[35,31,31,33],kick:'x.....x...x.....',snr:'',clap:'............x...',clk:'x..o..x..o..x.o.',rim:'...o..x....o..x.',hat:'x.x.x.x.x.x.x.x.',open:'',tom:'..............o.',
+  bass:[[0,0],[3,12],[6,0],[8,7],[11,0],[14,12]],bt:'pluck',stab:[],st:'ep',cut:1000,arp:[0,2,R,3,R,2,4,R,3,R,2,R,1,2,R,R,0,2,R,3,R,2,5,R,4,R,3,R,2,1,R,R],lt:'kalimba',lo:1,v:.95,punch:.5},
  // Don't Panic: spacey progressive house in E minor, the style the car's own DJ plays
  guide:{bpm:123,ch:[[59,64,67,71],[60,64,67,71],[55,59,62,67],[57,62,66,69]],root:[28,36,31,26],clap:'....x.......x...',hat:'..x...x...x...x.',open:'',shk:'xoxoxoxoxoxoxoxo',
   bass:[[2,0],[3,0],[6,0],[7,12],[10,0],[11,0],[14,7]],bt:'pluck',stab:[3,6,11],st:'saw',cut:950,arp:[0,null,2,null,3,null,4,null,3,null,2,null,4,null,3,null,0,null,2,null,3,null,5,null,4,null,3,null,2,null,1,null],lt:'bell',lo:1,punch:.9},

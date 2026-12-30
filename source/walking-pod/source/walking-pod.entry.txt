@@ -1,0 +1,7 @@
+ {id:'walking-pod',w:5,song:'stride',b:'A steel dome that walks across the desert on twelve legs.',file:'models/walking-pod.json',size:1e6,y:2012,n:'Walking Pod',by:'Scott Parenteau',
+  d:'There are no wheels. Two dishwasher motors turn twelve steel legs, modeled on the wind-driven beach creatures of Dutch artist Theo Jansen. Scott Parenteau, a sheet metal welder from Sacramento, built it in three months. The real one tops out at 0.2 mph. This one is in more of a hurry.',
+  f:[['Weight','1,800 lb'],['Real top speed','0.2 mph'],['Built in','3 months']],src:['Core77’s visit','https://www.core77.com/posts/23398/Unknown-Fields-Division-Does-Burning-Man-Walking-Pod-Mechanical-Beest-Vehicle'],
+  k:.95,view:[6.6,1.15,-4.6],ty:1.75,tall:3.45,wb:1.9,R:.3,hit:1.8,top:1.9,acc:1.1,grip:1.4,chase:8.5,seat:[.55,2.15,0],box:[0,1.2,1.25],under:[.03,.027,.02],act:'',trk:[.975,1.9],walk:1,
+  fire:[],fk:1,flame:[0,3,0],flameI:0,
+  rig:{head:[0xfff0d0,20,[1.32,2.12,0],[11,-.2,0]],neck:[0xffd8a0,3,[1.3,.7,0],[.4,1.7,0]],a:[0xffe0b0,0,[0,2.2,0]],b:[0xffe0b0,0,[0,1,0]],c:[0xffe0b0,0,[0,2,0]],d:[0xffe0b0,.6,[1.5,2.0,0]]},
+  glow:{wpdlens:5},beams:['head_L'],bl:9},

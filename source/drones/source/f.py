@@ -1,0 +1,2 @@
+from shot import run
+run([('f0',"A.setMode('drive');A.mud.to=1;A.mud.wet=1;look(-60,3,-150,-160,45,-520,44);A.drones.seek('butterfly',4,A.cam.position);go(4,.04)"),('f1',"A.state.dust=A.state.dustTo=1;go(3,.04)"),('f2',"A.state.dust=A.state.dustTo=0;look(-150,3,-250,-160,65,-520,44);go(1,.01);A.drones.seek('heart',4,A.cam.position);go(3,.04)"),('f3',"A.drones.seek('swarm',9,A.cam.position);go(3,.04)")],960,540)

@@ -1,0 +1,3 @@
+import shot,re
+src=open('shotart.py').read();go=re.search(r"\('_go',\"\"\"(.*?)\"\"\"\)",src,re.S).group(1);wait=re.search(r"\('_wait',\"(.*?)\"\)",src).group(1)
+shot.run([('_wait',wait),('_go',go),('ph0',"A('pulse-and-bloom',21,20,20,1.7,3,62)"),('ph1',"A('im-fine',18.8,0,40,1.7,4,62)"),('_m',"()=>({has:__app.art.list.filter(p=>p.has).map(p=>p.id+p.has+p.isNear),geo:(()=>{let b=0;const s=new Set();__app.art.group.traverse(o=>{if(o.isMesh)for(const k in o.geometry.attributes){const a=o.geometry.attributes[k].data||o.geometry.attributes[k];const B=a.array.buffer;if(!s.has(B)){s.add(B);b+=B.byteLength}}if(o.isMesh&&o.geometry.index)b+=o.geometry.index.array.byteLength});return b/1e6})(),tex:__app.R.info.memory})")],420,860,mobile=True,q='?still&phone')

@@ -1,0 +1,7 @@
+ {id:'dont-panic',w:10.6,song:'guide',b:'A robot with a head of screens, sitting on a box truck, asking the big question.',file:'models/dont-panic.json',size:4.9e6,y:2026,n:'Don’t Panic',by:'Sergey Nahodi and Dreamery Crew, San Diego',
+  d:'A robot supercomputer called Deep Thought, from The Hitchhiker’s Guide to the Galaxy. Its head is a box of glowing screens, its arms and legs are orange vent hoses, and it rides on the cab of a box truck with a deck on the roof.',
+  f:[['The robot','Deep Thought'],['Rides on','A box truck']],src:['Burning Man 2026 mutant vehicles','https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/'],
+  k:2.0,sf:1,view:[10.2,1.3,10.6],ty:2.45,tall:5.3,wb:4.55,R:.405,hit:2.7,top:14,acc:2.4,grip:1.2,chase:15,seat:[.2,5.3,0],box:[-.3,2.6,1.2],under:[.02,.06,.55],act:'Change face',whistle:[],
+  fire:[],fk:1,flame:[0,6,0],flameI:0,
+  rig:{head:[0xf2f4ff,24,[3.3,.95,0],[16,-.3,0]],neck:[0xfff2dc,95,[-2.0,4.3,3.9],[-1.9,1.2,1.2]],a:[0x1030ff,16,[2.5,.75,2.0]],b:[0x1030ff,14,[2.6,.75,-1.9]],c:[0x35c8ff,7,[1.15,2.75,1.35]],d:[0xff1420,5,[3.6,2.3,.75]]},
+  glow:{dpscr:1.5,dpblue:7,dprope:3.2,dpring:1.5,dpwhite:8,red:2.4},beams:['head_L','head_R'],bl:11},

@@ -24,7 +24,7 @@ import {CARS} from './cars.js';
 import {link,parkAt} from './link.js';
 import {Show,uSh,uNe,MLED,NEO,songAt} from './galaxyshow.js';
 import {Art,PIECES} from './art.js';
-import {tempo,punch,TRACKS,byHour} from './music.js';
+import {tempo,punch,TRACKS,byHour,subs} from './music.js';
 import {Puffs,Drift,DriftLayer,Sound} from './fx.js';
 import {KickUp,DUSTS,LAY,layU} from './kickup.js';
 import {uVC,VAL,VAL_DEFS,VAL_GLOW,VAL_DUST,VAL_EMIT,valMat,valTick} from './valyrian.js';
@@ -299,7 +299,7 @@ function music(dt){const M=snd.music,t=shared.uTime.value,track=trackNow(),live=
  for(const k in rigs){const r=rigs[k];if(!r.c.song)continue;const p=punch(r.c.song,track),x=live&&M.deck(k);let q=9;if(x){q=x.since();const h=x.kicks[0];if(h!==r.kickAt&&q<.12){r.kickAt=h;thump(r,r.cd,p)}r.uBeat.value=calm||q>1.2?0:Math.exp(-q*6)*1.15*(.55+.45*Math.min(1,p))}else{const T=60/tempo(r.c.song,track),e=t%T;r.uBeat.value=calm?0:Math.max(0,.5-e*2.6)}
   const on=!calm&&q<.6;r.shk=on?Math.exp(-q*9)*Math.sin(q*95)*p:0;r.uWoof.value=on?.062*Math.exp(-q*8.5)*Math.cos(q*42)*Math.min(1.1,p):0;if(r!=rig&&r.root.visible)r.body.position.y=r.shk*.010}
  const m=live&&rigs[M.lead]||lead;beat=m?m.uBeat.value:0;uBeat.value=beat;shk*=Math.exp(-dt*11);S.bass=live&&rigs[M.lead]?rigs[M.lead].cd:999}
-function thump(r,d,p){const c=r.c,near=Math.exp(-Math.max(0,d-18)/45);if(!calm)shk=Math.max(shk,.05*near*p);if(mud.wet>.3&&!calm)mud.kick(r.root.position.x,r.root.position.z,near*p);if(d<90&&mud.wet<.5)for(const sd of c.sf?[c.sf]:[1,-1]){const l=c.w*.31,z=sd*(c.box[2]+.35);tmp.set(-l,0,z).applyMatrix4(r.root.matrixWorld);tmp2.set(l,0,z).applyMatrix4(r.root.matrixWorld);dirF.set(0,0,sd).transformDirection(r.root.matrixWorld);kd.thump(tmp,tmp2,dirF,p)}
+function thump(r,d,p){const c=r.c,sb=subs(c.song),near=Math.exp(-Math.max(0,d-18)/45);if(!calm)shk=Math.max(shk,.05*near*p);if(sb&&mud.wet>.3&&!calm)mud.kick(r.root.position.x,r.root.position.z,near*p*sb);if(sb&&d<90&&mud.wet<.5)for(const sd of c.sf?[c.sf]:[1,-1]){const l=c.w*.31,z=sd*(c.box[2]+.35);tmp.set(-l,0,z).applyMatrix4(r.root.matrixWorld);tmp2.set(l,0,z).applyMatrix4(r.root.matrixWorld);dirF.set(0,0,sd).transformDirection(r.root.matrixWorld);kd.thump(tmp,tmp2,dirF,p*sb)}
  if(touch&&near*p>.35&&navigator.vibrate&&navigator.userActivation?.hasBeenActive)try{navigator.vibrate(26+30*near*p)}catch(e){}}
 const eu=new THREE.Euler(),xAx=new V3(1,0,0),hue=h=>[0,.667,.333].map(o=>clamp(Math.abs(((h+o)%1+1)%1*6-3)-1,0,1));
 // the cuttlefish's skin colour at one spot, matching its shader, for the light it throws on the dust

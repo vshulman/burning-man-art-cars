@@ -1,0 +1,27 @@
+import sys,json,os,mimetypes,time
+from playwright.sync_api import sync_playwright
+SITE='/root/w/site';T='/root/three/node_modules/three'
+def run(steps,w=1280,h=720,q='?still',mobile=False,hide=True):
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        c=b.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile);pg=c.new_page();n={}
+        def log(m):
+            k=m.text[:60]
+            if m.type in('error','warning') and 'GPU stall' not in m.text and k not in n: n[k]=1;print('LOG',m.text[:900])
+        pg.on('console',log);pg.on('pageerror',lambda e:print('ERR',str(e)[:800]))
+        def r(route):
+            u=route.request.url.split('?')[0]
+            f=os.path.join(SITE,u[16:] or 'index.html') if u.startswith('http://app.test/') else T+u.split('three@0.186.1')[1] if 'three@0.186.1' in u else None
+            if not f: return route.abort()
+            if not os.path.exists(f): return route.fulfill(status=404)
+            route.fulfill(status=200,body=open(f,'rb').read(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+        pg.route('**/*',r);t0=time.time();pg.set_default_timeout(400000);pg.goto('http://app.test/'+q)
+        pg.wait_for_function("document.body.classList.contains('ready')||document.body.classList.contains('failed')")
+        pg.evaluate("window.A=__app;A.set(21.8);A.tick(.04);A.tick(.04)");pg.wait_for_function("(A.tick(.03),A.drones)");print('ready',round(time.time()-t0))
+        pg.evaluate(open('/root/w/h.js').read())
+        if hide: pg.evaluate("document.querySelector('#load')?.remove();document.head.insertAdjacentHTML('beforeend','<style>body>*:not(canvas){visibility:hidden!important}body *{visibility:hidden!important}canvas{visibility:visible!important}</style>')")
+        for name,js in steps:
+            x=pg.evaluate(js)
+            if x is not None: print(name,json.dumps(x))
+            if name[0]!='_': pg.screenshot(path=f'/root/work/out/{name}.png')
+        print('done',round(time.time()-t0));b.close()

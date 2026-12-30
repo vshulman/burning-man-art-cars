@@ -13,3 +13,6 @@ Each corner of the car makes its own puff on contact and a plume while it drags.
 
 ## Less dust (less_hook.py, 2026-12-29)
 `python3 less_hook.py <site folder>`: run once, after scrape_hook.py. Changes app.js and kickup.js; checks every edit before it writes either. Wheel dust now grows with speed, body scrapes scale with how hard they land, bass no longer feeds a moving car's trail, dusty air takes on less, and dust settles sooner.
+
+## Bass dust per car (subs_hook.py, 2026-12-30)
+`python3 subs_hook.py <site folder>`: run once. Changes music.js and app.js; checks every edit before it writes either. New `SUBS` table under `SIZE` in music.js, 0 to 1, sets the dust (and After rain puddle rings) each kick lifts. A car that isn't listed lifts none, so a new car with real subwoofers needs a line there. Loudness (`SIZE`) and all other dust are unchanged.

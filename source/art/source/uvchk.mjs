@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';import fs from 'fs';import zlib from 'zlib';
+await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+for(const f of fs.readdirSync('out/pk').filter(f=>f.endsWith('.bin'))){const d=await io.readBinary(zlib.gunzipSync(fs.readFileSync('out/pk/'+f)));for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const a=p.getAttribute('TEXCOORD_0');console.log(f,m.getName(),a&&[a.getComponentType(),a.getNormalized(),a.getMinNormalized([]),a.getMaxNormalized([])].join(' '))}}

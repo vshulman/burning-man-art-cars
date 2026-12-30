@@ -105,7 +105,7 @@ export class Art{
        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.8,.9,.4)*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.10*(1.-uNight);
        #endif
        }`)}
-   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LAMP);if(!/leaf|glow/.test(kind))dusty(s)};ex.key='art'+kind;return haze(m,ex)}
+   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\n'+LAMP);if(!/leaf|glow/.test(kind))dusty(s)};ex.key='art'+kind;return haze(m,ex)}
  // the mirror ball: a live picture of the playa seen from its middle, bent so that the ground below lies where it should
  orb(P){this.cube=new THREE.WebGLCubeRenderTarget(this.low?256:512,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cc=new THREE.CubeCamera(1,16000,this.cube);this.cc.position.set(P.x,ORB_Y,P.z);this.cc.updateMatrixWorld(true);this.face=6;this.wait=0;this.redo=3;this.hr0=0;
   const m=new THREE.MeshBasicMaterial(),u={uQ:{value:this.cube.texture},uO:{value:V(P.x,ORB_Y,P.z)},uG:{value:this.tG},uD:{value:this.tD},uNight:shared.uNight};

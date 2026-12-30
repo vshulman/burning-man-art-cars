@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs');
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type',q.url.includes('.js')?'text/javascript':'text/html');r.end(q.url.includes('.js')?fs.readFileSync(process.env.HOME+'/w/site/music.js'):'x')}).listen(8124);
+const b=await chromium.launch(),p=await b.newPage();await p.goto('http://localhost:8124/');
+console.log(await p.evaluate(async()=>{const {Music}=await import('/music.js');const out=[];const run=async(nm,fn)=>{const sr=44100,c=new OfflineAudioContext(1,sr*4,sr);const m=new Music(c,c.destination,1),d=m.decks[0];d.s={cut:1200};d.C={bpm:120};d.vol.gain.value=.82;fn(d);const a=(await c.startRendering()).getChannelData(0);let l=0,q=0,pk=0;const K=1-Math.exp(-2*Math.PI*400/sr);for(const v of a){l+=(v-l)*K;q+=(v-l)**2;pk=Math.max(pk,Math.abs(v))}out.push(nm+' rms>400Hz '+Math.sqrt(q/a.length).toFixed(4)+' peak '+pk.toFixed(2))};
+for(const t of['square','reed','piano','kalimba','bell','pan','clang','flute','ghost','strings'])await run('lead '+t,d=>{for(let i=0;i<8;i++)d.leadNote(.1+i*.375,.125,[72,76,79,74][i%4],t)});
+for(const t of['saw','reed','brass','organ','ep','piano','pan','chip'])await run('stab '+t,d=>{for(let i=0;i<8;i++)d.stab(.1+i*.375,.125,[60,63,67,70],t,1800)});
+for(const t of['saw','sub','upright','chip','pluck','growl','acid'])await run('bass '+t,d=>{for(let i=0;i<8;i++)d.bassNote(.1+i*.375,.125,33,t,600)});return out.join('\n')}));await b.close();srv.close()})()

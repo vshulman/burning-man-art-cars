@@ -1,18 +1,21 @@
 # Art cars of the playa
 
-Fifteen famous Burning Man art cars, rebuilt in 3D and parked on the playa. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Nineteen famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with nineteen real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
-**[Play it at driveplaya.com](https://driveplaya.com)**
+**[Play it at driveplaya.com/art](https://driveplaya.com/art)**
+
+The front page, [driveplaya.com](https://driveplaya.com), has an earlier version with fifteen cars and no art.
 
 ![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.webp)
 
 | | |
 | --- | --- |
 | ![The axolotl breathing fire at night](renders/axolotl-fire.jpg) | ![Mister Fusion lit up at night](renders/mister-fusion-night.jpg) |
+| ![Burnstream Point Lighthouse and the Walking Pod](renders/lighthouse-and-walking-pod.jpg) | ![Nine of the art pieces](renders/art-pieces.jpg) |
 
 ## Run it
 
-You need Python and a recent browser. The download is about 115 MB and takes about 255 MB on disk.
+You need Python and a recent browser. The download is about 130 MB and takes about 275 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -24,6 +27,8 @@ Then open http://localhost:8000. There is no build step. three.js and the fonts 
 
 A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and **Settings** lets you change them.
 
+Want to add a car? Read [how to contribute](CONTRIBUTING.md).
+
 ## Drive
 
 | Key | What it does |
@@ -34,6 +39,7 @@ A computer with a real graphics card gives the best picture. The page tests your
 | Tab, Shift+Tab | Next and previous car (`]` and `[` work too) |
 | C | Change the camera |
 | H, L, M, X | Horn, lights, music, lasers |
+| N | Next track |
 | R | Put the car back |
 | Esc | Back to the lineup |
 
@@ -52,20 +58,49 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |
 | 2012 | [Mayan Warrior](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas and a Mexico City crew |
 | 2012 | [Mister Fusion](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang, Las Vegas |
+| 2012 | [Walking Pod](https://www.core77.com/posts/23398/Unknown-Fields-Division-Does-Burning-Man-Walking-Pod-Mechanical-Beest-Vehicle) | Scott Parenteau |
 | 2013 | [BAAAHS](https://www.baaahs.org/) | The BAAAHS crew, built at NIMBY in Oakland |
 | 2014 | [The Ghost](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Matt Theinert and Ghost Frequencies, Tacoma |
+| 2015 | [Valyrian Steel](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang and Playaworks, Las Vegas |
 | 2016 | [¡AXOLOTL! The Earth Guardian](https://axolotlartcar.com/) | La Calaca Village, designed by Elias Cattan and Ludovic Celle |
+| 2017 | [Burnstream Point Lighthouse](https://burnstreampointlighthouse.com/) | Bruce Reuser, Brad Zanzi and crew |
 | 2022 | [Sepia Lux](https://makezine.com/article/drones-vehicles/cars/sepia-lux-the-illuminated-cuttlefish/) | Bill Kennedy, Brian Willison, Loren Crotty, Skyler Brand and Marilyn Rodriguez |
 | 2022 | [El Pulpo Magnifico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo, Jerry Kunkel, Will Startare and crew, Eureka, California |
 | 2023 | [Lucy EsCarGo](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | The Preservation Society |
 | 2024 | [Mayan Warrior Galaxyer](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas, Álvaro Manzo, Paolo Montiel and Daniel Coello |
 | 2025 | [RetroMan](https://www.retroman.build/gallery/) | Zachary Priddy and Arta Razavi, Walnut Creek |
+| 2026 | [Don’t Panic](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Sergey Nahodi and Dreamery Crew, San Diego |
 
-The year is the car's first year on the playa where we could find it, and otherwise the year of the earliest dated photos. If you made one of these and something is wrong, or you would rather not be included, please open an issue.
+The year is the car's first year on the playa where we could find it, and otherwise the year of the earliest dated photos. If you made one of the cars or art pieces here and something is wrong, or you would rather not be included, see [Is this your art?](CONTRIBUTING.md#is-this-your-art).
+
+## The art and the people who made it
+
+| Year | Piece | Made by |
+| --- | --- | --- |
+| 2006 | Serpent Mother | Flaming Lotus Girls |
+| 2007 | Big Rig Jig | Mike Ross |
+| 2007 | Steampunk Tree House | Sean Orlando and the Five Ton Crane Arts Group |
+| 2009 | Raygun Gothic Rocketship | Sean Orlando, Nathaniel Taylor, David Shulman and crew |
+| 2011 | Trojan Horse | Douglas Bevans and team |
+| 2013 | BELIEVE | Laura Kimpton and Jeff Schomberg |
+| 2013 | Church Trap | Rebekah Waites |
+| 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
+| 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
+| 2016 | Shrumen Lumen | FoldHaus Art Collective |
+| 2016 | The Black Rock Lighthouse Service | Jonny and Max Poynton |
+| 2016 | The Space Whale | The Pier Group with Matthew Schultz, Android Jones and Andy Tibbetts |
+| 2017 | Tree of Ténéré | Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift |
+| 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
+| 2018 | The Orb | Bjarke Ingels and Jakob Lange |
+| 2023 | Hot air balloon | Looners Camp |
+| 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
+| 2025 | Rose Wonders | Thomas Dambo |
+
+There is also a red hooded figure whose maker we couldn't find. If you know who made it, please open an issue.
 
 ## How it works
 
-The cars are modeled by Python scripts that run in Blender, so nearly every shape, dent and light is code. The page draws them with [three.js](https://threejs.org). The textures are generated by scripts, the fire comes from a 3D gas simulation, and the music is written in code and played live by the browser.
+The cars and art are modeled by Python scripts that run in Blender, so nearly every shape, dent and light is code. The page draws them with [three.js](https://threejs.org). The textures are generated by scripts, the fire comes from a 3D gas simulation, and the music is written in code and played live by the browser.
 
 The whole thing was made with [Claude](https://claude.com/claude-code), from the Blender scripts to the page.
 
@@ -73,7 +108,7 @@ The whole thing was made with [Claude](https://claude.com/claude-code), from the
 | --- | --- |
 | `site/` | The page. `cars.js` holds each car's story, size, lights and driving feel. |
 | `site/models/` | The finished models. Each car's `.json` file holds one compressed `.glb` as text under the key `glb`. |
-| `source/` | Blender scripts, one per car, with their textures. The short-named scripts are quick tests kept as they were. |
+| `source/` | Blender scripts, one per car, with their textures. Subfolders hold the art, people, night life, music and tests, with their working notes. The short-named scripts are quick tests kept as they were. |
 | `blend/` | Blender files made by those scripts. |
 | `renders/` | Pictures of the page and the models. |
 | `docs/` | [Earlier versions](docs/VERSIONS.md) of the page, and how to run them. |
@@ -90,6 +125,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
 - **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/icons.webp`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **People:** `site/models/people.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 
 These licenses cover the work in this repository. The designs of the real cars belong to the people who made them.
@@ -97,9 +133,10 @@ These licenses cover the work in this repository. The designs of the real cars b
 ## Credits
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
+- The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.
 - The Barlow and Barlow Condensed fonts, by Jeremy Tribby, are under the SIL Open Font License and load from Google Fonts.
-- The other models were made by looking at photos. The photos belong to their photographers and aren't in this repository.
+- The other cars and the art were modeled by looking at photos. The photos belong to their photographers and aren't in this repository.
 
-This is a fan project. It isn't affiliated with or endorsed by Burning Man Project or the makers of the cars.
+This is a fan project. It isn't affiliated with or endorsed by Burning Man Project or the makers of the cars and art.

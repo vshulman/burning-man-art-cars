@@ -1,9 +1,8 @@
 # Links to a scene
 
-Add any of these to driveplaya.com/art, in any order, joined with `&`. All are optional, and a word the page doesn't know is ignored.
-(They work once the version with links is up at /art.)
+Add any of these to driveplaya.com, in any order, joined with `&`. All are optional, and a word the page doesn't know is ignored.
 
-Example: `driveplaya.com/art?car=robot-heart&place=temple&time=night&weather=dust&drive`
+Example: `driveplaya.com/?car=robot-heart&place=temple&time=night&weather=dust&drive`
 
 ## car
 la-contessa, neverwas-haul, golden-mean, robot-heart, el-pulpo-mecanico, mayan-warrior, mister-fusion, walking-pod, baaahs, ghost, valyrian-steel, axolotl, burnstream-lighthouse, sepia-lux, el-pulpo-magnifico, lucy-escargo, mayan-warrior-galaxyer, retroman, dont-panic

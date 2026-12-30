@@ -1,0 +1,5 @@
+// node btn.mjs: opens the live /cars and presses "See more art"
+import {createRequire} from 'module';const {chromium,devices}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await(await b.newContext(devices['iPhone 14'])).newPage();const bad=[];p.on('pageerror',e=>bad.push(e.message));p.on('response',r=>r.status()>399&&bad.push(r.url()));await p.goto('https://driveplaya.com/cars');await p.waitForFunction("document.body.classList.contains('ready')",null,{timeout:90000});
+await p.evaluate("document.querySelector('#more').click()");await p.waitForURL(u=>u.pathname=='/');await p.waitForFunction("document.body.classList.contains('ready')",null,{timeout:90000});console.log('button opens',p.url(),'garage page:',await p.evaluate("!!document.querySelector('#gar')"),bad);await b.close();

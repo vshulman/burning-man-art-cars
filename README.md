@@ -2,9 +2,9 @@
 
 Twenty famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with nineteen real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
-**[Play it at driveplaya.com/art](https://driveplaya.com/art)**
+**[Play it at driveplaya.com](https://driveplaya.com)**
 
-The front page, [driveplaya.com](https://driveplaya.com), has an earlier version with fifteen cars and no art.
+An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](https://driveplaya.com/cars).
 
 ![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.webp)
 

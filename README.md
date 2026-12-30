@@ -2,7 +2,7 @@
 
 Fifteen famous Burning Man art cars, rebuilt in 3D and parked on the playa. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
-![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.jpg)
+![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.webp)
 
 | | |
 | --- | --- |
@@ -70,16 +70,16 @@ The whole thing was made with [Claude](https://claude.com/claude-code), from the
 | Folder | Contents |
 | --- | --- |
 | `site/` | The page. `cars.js` holds each car's story, size, lights and driving feel. |
-| `site/models/` | The finished models. Each car's `.json` file holds one base64 `.glb` under the key `glb`. |
+| `site/models/` | The finished models. Each car's `.json` file holds one compressed `.glb` as text under the key `glb`. |
 | `source/` | Blender scripts, one per car, with their textures. The short-named scripts are quick tests kept as they were. |
 | `blend/` | Blender files made by those scripts. |
 | `renders/` | Pictures of the page and the models. |
 | `docs/` | [Earlier versions](docs/VERSIONS.md) of the page, and how to run them. |
 
-To get a normal `.glb` out of a model file:
+To get a `.glb` out of a model file (it uses meshopt compression and WebP textures, so open it in a viewer that supports both):
 
 ```sh
-python3 -c "import json,base64;open('robot-heart.glb','wb').write(base64.b64decode(json.load(open('site/models/robot-heart.json'))['glb']))"
+python3 -c "import json,base64,gzip;open('robot-heart.glb','wb').write(gzip.decompress(base64.b64decode(json.load(open('site/models/robot-heart.json'))['glb'])))"
 ```
 
 The scripts in `source/` have one working setup's folder paths in them (`~/work`, `~/site`, `~/three`, `~/v`), so adjust those before running them elsewhere.
@@ -87,7 +87,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 ## License
 
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
-- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.jpg`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/icons.webp`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 
 These licenses cover the work in this repository. The designs of the real cars belong to the people who made them.

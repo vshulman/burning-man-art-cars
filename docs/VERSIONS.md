@@ -26,6 +26,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`4e3715a`](https://github.com/vshulman/burning-man-art-cars/tree/4e3715a54dabd223703985f681f2f23afe8c9c76) | 2026-12-29 22:44 | New Mayan Warrior at its measured size, before the fire brightness setting |
 | [`37e9fb6`](https://github.com/vshulman/burning-man-art-cars/tree/37e9fb6bfe20af4e493c731a5069ca22eb37a939) | 2026-12-29 23:19 | Fire brightness setting; phones could still pick the two heaviest fire grades |
 | [`70e1f0b`](https://github.com/vshulman/burning-man-art-cars/tree/70e1f0ba000ac2133a599301583ad646476cac10) | 2026-12-29 23:47 | Phones kept off the heaviest fire; the last version that starts in the lineup, with the scrolling list of names |
+| [`4fc72b7`](https://github.com/vshulman/burning-man-art-cars/tree/4fc72b7f9252a3633af6af8700315828a0450c81) | 2026-12-29 23:52 | Car icons along the bottom; models still in their larger, unpacked form, and a slower start |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

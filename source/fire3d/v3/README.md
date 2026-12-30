@@ -13,3 +13,13 @@ GPU note: on the 5090 pod headless Chrome fell back to software; headed on Xvfb 
 ## Fire brightness switch (3:20 PM Pacific 2026-12-29)
 Base: the live site with patch3 in (setting called fgrade). Copy `site/flame.js` over the site's flame.js (adds `fl.setBright(b)`), then run `python3 patch4.py <site folder>` on a copy. Adds Performance row "Fire brightness" 1 to 5 (.35 .5 .65 .8 1 of the old strength), default 3. Old look = 5. Checked at grades 5 and 6 with HDR off; HDR on can't be shown on the test machines.
 Mac numbers (a Mac laptop, Chrome, El Pulpo Mecanico at night, about 2300 x 1400, two passes): whole frame with no fire 23 to 34 ms; fire adds about 4 to 8 ms at grades 3 and 6, 6 to 17 at grades 5, 7 and 8, 12 to 24 at grade 9, 12 to 22 at grade 10. Passes varied a lot.
+
+## Phones and the fine flame (3:50 PM Pacific 2026-12-29)
+A recent iPhone restarted the page at grade 9. Cause by arithmetic, not measured on a phone: the fine flame is 80 x 96 x 96 x 240 = 177 MB raw; while loading the page holds the 22 MB download, the 177 MB unpacked, a 177 MB tiled copy and the 177 MB texture on the graphics chip, about 550 MB on top of the cars. iOS ends pages well before that.
+Fix: copy `site/flame.js` (now frees the old flame textures when a new one loads), then `python3 patch5.py <site folder>`. On phones and tablets (user agent, or `?phone` for testing) the Fire grade row stops at 8, setFire never fetches flame-fine.json, and the speed test skips 9 and 10. Tested with ?phone and without.
+
+## Phone sharpness and final defaults (4:05 PM Pacific 2026-12-29)
+Feedback from real devices: on laptop and monitor every grade from 5 looks decent; on the iPhone they look bad until 8; brightness 5 is right on both.
+Why phones looked bad: the fire's resolution floor was counted against the picture's height, so an upright phone never reached it, and the page there is drawn at 1.25x. Grade 6 marched about 200 rays across the whole screen. Phones (touch = low) also got the coarser 32-cell noise.
+Fix in `site/flame.js`: the floor counts the shorter side, the fire may be drawn up to 1.25x finer than the page (`fl.cap`), noise is 48 cells everywhere. On an iPhone grade 6 goes from about 200 to 400 rays across, grade 8 from about 440 to 610. Landscape computers are unchanged unless the page has lowered its own resolution below the floor.
+`python3 patch6.py <site folder>`: defaults become grade 8 and brightness 5 on every device; when the page lightens itself the first step goes to grade 6, the second to grade 3. Checked at phone size with ?low&phone in software only, not on a real phone.

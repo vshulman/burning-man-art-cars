@@ -13,6 +13,19 @@ export async function unpack(u,key){const k=[...'"'+key+'"'].map(c=>c.charCodeAt
  for(let i=a;i<m;){const e=Math.min(m,i+131072);for(;i<e;i+=4){const v=B[u[i]]<<18|B[u[i+1]]<<12|B[u[i+2]]<<6|B[u[i+3]];o[p]=v>>16;o[p+1]=v>>8;o[p+2]=v;p+=3}const w=bite();if(w)await w}
  if(n&3){const v=B[u[m]]<<18|B[u[m+1]]<<12|((n&3)==3?B[u[m+2]]<<6:0);o[p++]=v>>16;if((n&3)==3)o[p]=v>>8}
  return[JSON.parse(TD.decode(u.subarray(0,a))+TD.decode(u.subarray(z))),o]}
+// The one place that fetches a model. index.html says which form this site has: <meta name="models" content="bin"> for gzipped .glb files,
+// or "json" for the same bytes as base64 text, which is the only form that loads for people on a shared claude.ai link
+const FORM=document.querySelector('meta[name=models]')?.content||'json';export const modelUrl=u=>u.replace(/json$/,FORM);
+const gunzip=async u=>u[0]==31&&u[1]==139?new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):u;
+export async function model(u,seen=()=>{}){u=modelUrl(u);const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;seen(n)}
+ let o=new Uint8Array(n),i=0;for(const c of ch){o.set(c,i);i+=c.length}if(u.endsWith('json'))o=(await unpack(o,'glb'))[1];return(await gunzip(o)).buffer}
+// phones: pictures at half the size take a quarter of the memory
+export async function shrink(g,max){const T=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const v of Object.values(o.material))if(v&&v.isTexture&&v.image&&v.image.width>max)T.add(v)});const M=new Map();
+ for(const t of T){const m=t.image;if(!M.has(m)){const w=max,h=Math.max(1,Math.round(max*m.height/m.width));M.set(m,await createImageBitmap(m,{resizeWidth:w,resizeHeight:h,resizeQuality:'high',premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(()=>m))}t.source=new THREE.Source(M.get(m))}
+ for(const[a,b]of M)if(a!==b&&a.close)a.close();return g}
+// gives back everything a car holds on the graphics card
+export function unload(r){r.root.removeFromParent();for(const l of[...r.lasers,...(r.shp||[])])l.removeFromParent();const G=new Set(),X=new Set(),M=new Set();for(const o of[r.root,...r.lasers,...(r.shp||[])])o.traverse(o=>{if(!o.isMesh)return;if(o!==r.root&&!r.lasers.includes(o)&&!(r.shp||[]).includes(o))G.add(o.geometry);for(const m of[].concat(o.material)){M.add(m);for(const k in m){const v=m[k];if(v&&v.isTexture&&k!='envMap')X.add(v)}}});
+ for(const g of G)g.dispose();for(const m of M)m.dispose();for(const t of X){t.dispose();t.image&&t.image.close&&t.image.close()}}
 // lowest points of the car body, one per small patch: that is where it scrapes the ground
 export async function lowest(body){const g={},v=new THREE.Vector3(),L=[];body.updateWorldMatrix(true,true);const inv=body.matrixWorld.clone().invert(),m4=new THREE.Matrix4();body.traverse(o=>o.isMesh&&o.geometry.attributes.position&&!o.material.isShaderMaterial&&L.push([o,m4.clone().multiplyMatrices(inv,o.matrixWorld)]));
  for(const[o,m]of L){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){if(!(i&2047)){const w=bite();if(w)await w}v.fromBufferAttribute(a,i).applyMatrix4(m);if(v.y>1.1)continue;const k=Math.round(v.x*4)+'|'+Math.round(v.z*1.5);if(!g[k]||v.y<g[k].y)g[k]=v.clone()}}

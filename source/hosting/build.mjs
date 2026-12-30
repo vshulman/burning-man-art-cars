@@ -1,0 +1,53 @@
+// Builds the hosted version of the art car page from the shared site folder.
+//   node build.mjs <site folder> <output folder> [--url https://driveplaya.com]
+// Changes nothing in the site folder. Needs: npm i (see package.json).
+// What it does: one minified script with three.js inside, own fonts, models as shrunk gzipped .bin, a content hash in
+// every file name (so they can be cached for a year), link preview tags, cache headers.
+import fs from 'fs';import path from 'path';import zlib from 'zlib';import crypto from 'crypto';import os from 'os';
+import {fileURLToPath} from 'url';
+const here=path.dirname(fileURLToPath(import.meta.url));
+
+// A model file of the site is {glb: base64 of a gzipped .glb}: the hosted page gets those bytes as they are.
+// The fire is {z: base64, ...numbers}: it becomes gzip( u32 length of the numbers | numbers | bytes ), read by unpack-hosted.js
+function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=Buffer.from(j.glb,'base64');if(b[0]!=0x1f||b[1]!=0x8b)throw Error(path.basename(file)+' is not packed, see showcase/perf/arrival/README.md');return b}
+ const b=Buffer.from(j.z,'base64');delete j.z;const m=Buffer.from(JSON.stringify(j)),n=Buffer.alloc(4);n.writeUInt32LE(m.length);return zlib.gzipSync(Buffer.concat([n,m,b]),{level:9})}
+
+ const [,,src,out,...rest]=process.argv;if(!src||!out)throw Error('usage: node build.mjs <site> <out> [--url https://…]');
+ const url=(rest[rest.indexOf('--url')+1]&&rest.includes('--url')?rest[rest.indexOf('--url')+1]:'https://driveplaya.com').replace(/\/$/,'');
+ const meta=JSON.parse(fs.readFileSync(path.join(here,'preview.json')));
+ if(fs.existsSync(out)&&fs.readdirSync(out).length&&!fs.existsSync(path.join(out,'.built-by-hosting')))throw Error(out+' has files this script did not make');
+ fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(path.join(out,'a'),{recursive:true});fs.writeFileSync(path.join(out,'.built-by-hosting'),'');
+ const hash=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,10);
+ const put=(name,b)=>{const e=path.extname(name),n=`a/${path.basename(name,e)}.${hash(b)}${e}`;fs.writeFileSync(path.join(out,n),b);return n};
+
+ const at={},big={},names=fs.readdirSync(path.join(src,'models')).filter(f=>f.endsWith('.json'));
+ for(const f of names){const b=pack(path.join(src,'models',f));at['models/'+f]=put(f.replace('.json','.bin'),b);big['models/'+f]=b.length;if(b.length>25*1048576)throw Error(f+' is over the host\'s 25 MiB limit')}
+ const pics=/\.(jpe?g|png|webp|avif|svg)$/;for(const[dir,k]of[['tex','tex/'],['.','']])for(const f of fs.readdirSync(path.join(src,dir)))if(pics.test(f))at[k+f]=put(f,fs.readFileSync(path.join(src,dir,f)));
+
+ // names inside the code. Every name must be found, and none may be left over
+ const used=new Set();const swap=t=>t.replace(/(['"`(])((?:(?:models|tex)\/)?[\w-]+\.(?:json|jpe?g|png|webp|avif|svg))(?=['"`)])/g,(m,q,p)=>{if(!at[p])throw Error('the page asks for '+p+', which is not in the site folder');used.add(p);return q+at[p]});
+ const three=path.join(here,'node_modules/three');const esbuild=await import('esbuild');
+ const want=fs.readFileSync(path.join(src,'index.html'),'utf8').match(/three@([\d.]+)\/build/)?.[1],have=JSON.parse(fs.readFileSync(path.join(three,'package.json'))).version;if(want&&want!=have)throw Error(`the page uses three.js ${want}, this build has ${have}`);
+ const r=await esbuild.build({entryPoints:[path.join(src,'app.js')],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'eof',logOverride:{'duplicate-object-key':'silent'},plugins:[{name:'hosted',setup(b){
+  b.onResolve({filter:/^three$/},()=>({path:path.join(three,'build/three.module.js')}));
+  b.onResolve({filter:/^https:/},a=>{if(a.path.includes('meshopt_decoder_reference'))return{path:path.join(here,'node_modules/meshoptimizer/meshopt_decoder_reference.js')};throw Error('the page loads code from '+a.path+', add it to build.mjs')});
+  b.onResolve({filter:/^three\/addons\//},a=>({path:path.join(three,'examples/jsm',a.path.slice(13))}));
+  b.onLoad({filter:/\.js$/},a=>{if(path.dirname(a.path)!=path.resolve(src))return;let t=fs.readFileSync(a.path,'utf8');
+   if(a.path.endsWith('/load.js')){const k='export async function unpack(';if(t.split(k).length!=2)throw Error('load.js: unpack has changed, update build.mjs');t=t.replace(k,'async function unpackText(')+"\nexport {unpack} from '"+path.join(here,'unpack-hosted.js')+"';"}
+   return{contents:swap(t),loader:'js',resolveDir:path.resolve(src)}})}}]});
+ const js=put('app.js',r.outputFiles[0].contents);
+
+ let h=fs.readFileSync(path.join(src,'index.html'),'utf8');const cut=(re,to,what)=>{if(!re.test(h))throw Error('index.html: '+what+' not found, update build.mjs');h=h.replace(re,()=>to)};
+ let css='';for(const[fam,dir,ws]of[['Barlow','barlow',[400,500,600]],['Barlow Condensed','barlow-condensed',[600,700]]])for(const w of ws)for(const set of['latin','latin-ext']){const n=put(`${dir}-${set}-${w}.woff2`,fs.readFileSync(path.join(here,`node_modules/@fontsource/${dir}/files/${dir}-${set}-${w}-normal.woff2`)));css+=`@font-face{font-family:'${fam}';font-weight:${w};font-display:swap;src:url(${n}) format('woff2');unicode-range:${set=='latin'?'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0'}}`}
+ cut(/<meta name="models" content="json">/,'<meta name="models" content="bin">','models line');h=h.replace(/<link rel="modulepreload"[^>]*>/g,'').replace(/<link rel="preconnect"[^>]*>/g,'').replace(/<meta name="claude:[^>]*>\n?/g,'');h=h.replace(/<noscript>\s*<link[^>]*fonts\.googleapis[^>]*>\s*<\/noscript>/g,'');cut(/<link[^>]*fonts\.googleapis[^>]*>/,`<style>${css}</style>`,'font link');
+ cut(/<script type="importmap">[\s\S]*?<\/script>\s*/,'','import map');cut(/<script type="module" src="app\.js"><\/script>/,`<script type="module" src="${js}"></script>`,'app.js');h=swap(h);
+ const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');const pic=put('preview.jpg',fs.readFileSync(path.join(here,'preview.jpg')));
+ const tags=[['name','description',meta.description],['property','og:type','website'],['property','og:site_name',meta.title],['property','og:title',meta.title],['property','og:description',meta.description],['property','og:url',url+'/'],['property','og:image',`${url}/${pic}`],['property','og:image:width','1200'],['property','og:image:height','630'],['property','og:image:alt',meta.alt],['name','twitter:card','summary_large_image'],['name','twitter:title',meta.title],['name','twitter:description',meta.description],['name','twitter:image',`${url}/${pic}`],['name','twitter:image:alt',meta.alt],['name','theme-color','#1a100b']].map(([k,n,v])=>`<meta ${k}="${n}" content="${esc(v)}">`).join('\n');
+ cut(/<title>[\s\S]*?<\/title>/,`<title>${esc(meta.title)}</title>\n${tags}\n<link rel="canonical" href="${url}/">\n<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(fs.readFileSync(path.join(here,'icon.svg'),'utf8'))}">\n<link rel="modulepreload" href="${js}">`,'title');
+ fs.writeFileSync(path.join(out,'index.html'),h);
+ fs.writeFileSync(path.join(out,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+ fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\n');
+
+ const left=[...h.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.startsWith(url));if(left.length)throw Error('still loads from elsewhere: '+left);
+ for(const p in at)if(!used.has(p)){fs.rmSync(path.join(out,at[p]));console.log('left out, the page never asks for it: '+p)};
+ let n=0,all=0;for(const f of fs.readdirSync(path.join(out,'a'))){n++;all+=fs.statSync(path.join(out,'a',f)).size}console.log(`${n} files, ${(all/1e6).toFixed(1)} MB in ${out}`);

@@ -2,6 +2,8 @@
 
 Fifteen famous Burning Man art cars, rebuilt in 3D and parked on the playa. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
+**[Play it at driveplaya.com](https://driveplaya.com)**
+
 ![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.webp)
 
 | | |

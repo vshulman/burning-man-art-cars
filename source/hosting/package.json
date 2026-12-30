@@ -1,0 +1,1 @@
+{"name":"artcars-hosting","private":true,"type":"module","dependencies":{"three":"0.186.1","esbuild":"*","meshoptimizer":"1.3.0","@fontsource/barlow":"*","@fontsource/barlow-condensed":"*"}}

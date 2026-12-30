@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 # Reference photos belong to their photographers and stay out of the repository.
 /references/
+ses.json
+done.jwt
+node_modules/

@@ -2,7 +2,7 @@
 import bpy,sys,os,json,struct,numpy as np
 name=sys.argv[1];far=sys.argv[2] if len(sys.argv)>2 else '';bpy.ops.wm.open_mainfile(filepath=f'out/{name}{far}_raw.blend');sc=bpy.context.scene
 P={'alu':(.27,1,2,0),'stl':(.42,.85,3,0),'chr':(.12,1,0,0),'rub':(.9,0,0,0),'blk':(.55,.3,0,0),'pnt':(.30,0,0,0),'gls':(.05,0,0,0),'plk':(.86,0,1,0),'plain':(.8,0,0,0),'bark':(.88,0,0,0),'rust':(.8,.3,3,0),'cop':(.34,1,3,0),'tth':(.32,.7,0,0),'port':(.3,0,0,1),'amb':(.3,0,0,.7),'red':(.3,0,0,.85),'eye':(.3,0,0,.5),'sgl':(.2,0,0,.35),'pen':(.52,.60,1.5,0),'sid':(.86,0,.6,0),'neo':(.4,0,0,.92),'pan':(.62,0,0,0),'gap':(.95,0,0,.12),'sut':(.40,.88,0,0),'scr':(.85,0,0,.25),'skn':(.8,0,.24,0)}
-SP=('stain','leaf','birds','mir','glow','cut','sign')
+SP=('stain','leaf','birds','mir','glow','cut','sign','led','dic')
 obs=[o for o in sc.objects if o.type=='MESH'];mn=lambda o:o.data.materials[0].name.split('.')[0]
 sc.render.engine='CYCLES';sc.cycles.samples=40;w=bpy.data.worlds.new('w');sc.world=w;w.light_settings.distance=2.2 if name!='the-orb' else 8;sc.render.bake.target='VERTEX_COLORS'
 bpy.ops.mesh.primitive_plane_add(size=400);g=bpy.context.object
@@ -14,7 +14,7 @@ if name=='tree-of-tenere':ex['leaf']=np.load(f'out/tree_id{far}.npy')
 acc={}
 for o in obs:
     m=mn(o);me=o.data;nl=len(me.loops);vi=np.empty(nl,int);me.loops.foreach_get('vertex_index',vi);ao=np.ones(nl)
-    if m not in('leaf','mir') and not(m in P and P[m][3] and m!='gap'):
+    if m not in('leaf','mir','led','dic') and not(m in P and P[m][3] and m!='gap'):
         a=me.color_attributes.new('ao','BYTE_COLOR','CORNER');me.color_attributes.active_color=a
         for x in bpy.context.selected_objects:x.select_set(False)
         o.select_set(True);bpy.context.view_layer.objects.active=o;bpy.ops.object.bake(type='AO');c=np.empty(nl*4,np.float32);a.data.foreach_get('color',c);v=c.reshape(-1,4)[:,0]
@@ -35,6 +35,8 @@ for o in obs:
     if m=='leaf':pk[:,0]=ex['leaf'][vi];pk[:,1]=ao
     if m=='birds':pk[:,0]=ao
     if m in('glow','cut','sign'):pk[:,:3]=EXA[vi];pk[:,3]=ao
+    if m=='led':pk[:]=EXA[vi]
+    if m=='dic':pk[:]=np.load(f'out/{name}{far}_dx.npy')[vi]
     me.calc_loop_triangles();tr=np.empty(len(me.loop_triangles)*3,int);me.loop_triangles.foreach_get('loops',tr)
     # uv in metres for the solid mesh; keep small by dropping whole turns per connected bit is not needed at 12 bits, floats are packed later
     k=m if m in SP else 'solid';A=acc.setdefault(k,[[],[],[],[],[],[],0]);A[0].append(co);A[1].append(n);A[2].append(uv);A[3].append(col);A[4].append(pk);A[5].append(tr+A[6]);A[6]+=nl

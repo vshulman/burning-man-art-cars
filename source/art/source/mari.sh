@@ -1,0 +1,1 @@
+for p in "" wing swing; do n=mariposa${p:+_$p}; for f in "" far; do (PART=$p FAR=$f python3 a_mariposa.py 2>&1 | grep -E "TRIS|Error|line"; python3 exp.py $n $f 2>&1 | grep -E "Error|line"); done; done; node pack-art.mjs mariposa 3000

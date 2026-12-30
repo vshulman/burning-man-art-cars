@@ -10,6 +10,8 @@ const C=(...a)=>new THREE.Color(...a),V=(...a)=>new THREE.Vector3(...a);
 // s: size, if not 1
 // hit: circles cars bump into, x, z, radius, before turning. lamps: its own lights at night, x, y, z, reach, colour (at most 3)
 export const PIECES=[
+ {id:'mariposa',n:'Mariposa',y:2023,by:'Christopher Schardt',d:"A porch swing beneath a butterfly of 39,000 lights. Swing, and its wings beat.",x:124,z:26,r:-.5,rad:6,h:6.4,hit:[[0,.8,4.2],[-4.3,4.2,.7],[4.3,4.2,.7],[-5,-.6,.7],[5,-.6,.7],[-1.46,-2.7,.4],[1.46,-2.7,.4],[-2.7,-4.6,.3],[2.7,-4.6,.3]],lamps:[[2.1,4.6,1.6,13,C(1,.5,.5)],[-2.1,4.6,1.6,13,C(1,.5,.5)],[0,2.2,1.5,9,C(.5,.5,.5)]],pool:[[2.4,4.2,1.8,26,60,'w'],[-2.4,4.2,1.8,26,60,'w']]},
+ {id:'dream-slide',n:'Dream Slide',y:2024,by:'William Nemitoff',d:"A unicorn you climb from the inside, then ride its glowing mane back down.",x:-130,z:22,r:.5,rad:5,h:6.2,hit:[[0,0,1.4],[-1.75,-.9,.9],[-2.05,.4,.7],[-1.6,1.6,.75],[-.4,-1.7,.7]],lamps:[[-2.6,1.1,.4,9,C(1,.5,.5)],[.3,1.6,-2.5,9,C(1,.5,.5)],[0,4,.1,6,C(1,.8,.7)]],pool:[[-2.4,1.2,.6,18,40,'w'],[.2,1.5,-2.2,18,34,'w'],[.6,2.4,1.2,14,14,'w']]},
  {id:'tree-of-tenere',n:'Tree of Ténéré',y:2017,by:'Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift',d:"Named for a lone Saharan tree that guided desert caravans. After dark, every leaf lights up.",x:-82,z:44,r:.35,rad:7,h:10.6,hit:[[-2.2,-2.2,2.4],[2.2,-2.2,2.4],[-2.2,2.2,2.4],[2.2,2.2,2.4]],lamps:[[0,6.4,0,13,C(.7,.5,.65)],[0,4,3,9,C(.7,.5,.65)]],pool:[[0,5,0,40,90]]},
  {id:'space-whale',n:'The Space Whale',y:2016,by:'The Pier Group with Matthew Schultz, Android Jones and Andy Tibbetts',d:"A life-size humpback and her calf, in steel and stained glass, diving through the desert sky.",x:84,z:46,r:.25,rad:8,h:14,hit:[[-.9,-2.5,.8],[-1,2.3,.9],[.4,.4,.9],[2.2,.8,1.2],[4,.8,.9]],lamps:[[-.5,3.4,.4,10,C(.35,.55,1.6)],[2,1.2,2,6,C(.8,.25,1.4)]],pool:[[0,4,1,32,90]]},
  {id:'big-rig-jig',n:'Big Rig Jig',y:2007,by:'Mike Ross',d:"Two scrapped tanker trucks, curled into the sky. Visitors climbed through the tanks to a lookout 42 feet up.",x:-104,z:-104,r:.7,rad:5.5,h:13,hit:[[0,0,2.1]],lamps:[[-3.4,.4,4,17,C(1.7,1.15,.62)],[4.6,.4,3.6,17,C(1.5,1.05,.6)],[0,.5,-4.4,16,C(.5,.75,1.5)]],pool:[[-2,1.4,3.6,18,34],[3.5,1.4,3,18,30],[0,1.4,-4,18,26]]},
@@ -39,6 +41,19 @@ const lampU=()=>({uAL:{value:Array.from({length:3},()=>new THREE.Vector4(0,-99,0
 const VS=s=>{s.vertexShader=s.vertexShader.replace(HOLE,HOLE+'\nattribute vec4 _pack;varying vec4 vPk;varying vec3 vAw,vAn;varying vec2 vAu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPk=_pack;vAu=uv;vAw=(modelMatrix*vec4(position,1.)).xyz;vAn=normalize(mat3(modelMatrix)*objectNormal);')};
 // what each flower or mushroom shows after dark: one colour per piece of the group, the same for the shader and for the light on the ground
 const HUE='vec3 hq(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}\n';
+// coated film: what it doesn't mirror it lets through, and both change with the angle. l: path in nanometres
+const FILM='vec3 film(float l){return .5+.5*cos(6.2832*l/vec3(625.,535.,455.));}\nvec3 mane(vec2 u,float t){return mix(vec3(1.),hq(u.x*.95+u.y*.32-t*.045),.86);}\n';
+const FLY=`vec3 fly(float k,vec2 p,float t){float r=length(p),an=atan(p.y,abs(p.x)),sd=sign(p.x);vec2 c=vec2(abs(p.x)-.50,p.y-.13);float q=length(c),b=atan(c.y,c.x*sd);
+  if(k<.5)return hq(r*1.35-t*.11)*(.55+.45*sin(r*9.-t*1.5));
+  if(k<1.5){float w=smoothstep(-.25,.75,sin(b*2.+q*13.-t*1.7));return mix(hq(.62+.06*sin(t*.3)),hq(.92+.08*sin(t*.21)),w)*(.22+.95*w);}
+  if(k<2.5){float ce=abs(fract(an*2.9+.25)-.5)*2.,ri=smoothstep(.80,.96,q*2.1+.25*sin(an*7.)),v=smoothstep(.10,.34,ce)*(1.-ri)*smoothstep(.10,.2,r);vec3 m=mix(vec3(1.,.20,.01),vec3(1.,.50,.04),.5+.5*sin(r*7.-t*.9))*v;float dt_=step(.55,fract(sin(dot(floor(vec2(an*13.,q*16.)),vec2(12.99,78.23)))*437.5));return m+vec3(.8,.85,1.)*ri*dt_*(.6+.4*sin(t*2.+an*20.))+vec3(.04,.01,.09);}
+  if(k<3.5){float w=pow(.5+.5*sin(r*8.-t*2.1+sin(an*3.)*.6),4.);return mix(vec3(.02,.10,1.)*(.35+.65*smoothstep(.2,1.,r)),vec3(1.,.95,.9),w);}
+  if(k<4.5){float n=sin(p.x*5.+t*.7)+sin(p.y*6.3-t*.53+p.x*3.)+sin((p.x-p.y)*4.1+t*.41);return hq(n*.16+t*.04)*(.30+.80*smoothstep(-.6,1.6,sin(n*3.+t)));}
+  float e=smoothstep(.02,.0,abs(fract(q*2.4-t*.22)-.5)-.17);return mix(vec3(.05,.55,.28),vec3(.95,.10,.60),step(0.,sd))*(.18+.95*e)+vec3(.9,.85,.6)*smoothstep(.12,.02,q);}
+ vec3 flies(vec2 p,float t){float k=t/19.,m=smoothstep(.80,1.,fract(k)),a=mod(floor(k),6.);vec3 c=max(mix(fly(a,p,t),fly(mod(a+1.,6.),p,t),m),0.);return c*.85/(.45+dot(c,vec3(.25,.65,.1)));}\n`;
+const HQ=h=>[0,.667,.333].map(o=>Math.min(1,Math.max(0,Math.abs((((h+o)%1)+1)%1*6-3)-1))),flyC=(t,i)=>{const f=k=>k==0?HQ(.75-t*.11).map(v=>v*.7+.12):k==1?HQ(.75+.15*Math.sin(t*1.7+i)).map(v=>v*.6+.05):k==2?[.75,.24,.04]:k==3?[.25,.32,.95].map(v=>v*(.75+.35*Math.sin(t*2.1))):k==4?HQ(t*.04+i*.2+.1*Math.sin(t*.5)).map(v=>v*.6+.12):i?[.08,.42,.24]:[.62,.10,.42],k=t/19,a=Math.floor(k)%6,m=Math.min(1,Math.max(0,(k%1-.8)*5)),A=f(a),B=f((a+1)%6);const c=A.map((v,j)=>v+(B[j]-v)*m),l=.8/(.45+c[0]*.25+c[1]*.65+c[2]*.1);return c.map(v=>v*l)};
+// how far the porch swing is from rest, -1 to 1
+const SWG=t=>Math.sin(t*1.85)*(.8+.2*Math.sin(t*.13));
 // the piece's own lamps: soft pools of light with a highlight
 const LAMP=`{vec3 wn=inverseTransformDirection(normal,viewMatrix),wv=normalize(cameraPosition-vAw);for(int i=0;i<3;i++){vec3 L=uAL[i].xyz-vAw;float d2=dot(L,L),r=uAL[i].w,w=clamp(1.-d2*d2/(r*r*r*r),0.,1.);if(w<=0.)continue;vec3 l=L*inversesqrt(d2+1e-4);float nl=max(0.,dot(wn,l)*.85+.15);vec3 c=uAC[i]*uNight*w*w*(14./(d2+3.));
   reflectedLight.directDiffuse+=c*nl*material.diffuseColor;vec3 h=normalize(l+wv);float a=mix(90.,5.,material.roughness);reflectedLight.directSpecular+=c*material.specularColor*pow(max(0.,dot(wn,h)),a)*(a*.05+.25)*step(0.,dot(wn,l));reflectedLight.directSpecular+=c*material.specularColor*.10*(1.-material.roughness);}}`;
@@ -54,7 +69,7 @@ export class Art{
    // one bird, cut out of the steel of BELIEVE, repeated by the texture
    const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);x.fillStyle='#000';x.beginPath();x.moveTo(118,64);x.quadraticCurveTo(104,52,86,56);x.quadraticCurveTo(74,40,50,16);x.quadraticCurveTo(56,40,56,57);x.lineTo(34,59);x.lineTo(12,46);x.lineTo(22,64);x.lineTo(12,82);x.lineTo(34,69);x.lineTo(56,71);x.quadraticCurveTo(56,88,50,112);x.quadraticCurveTo(74,88,86,72);x.quadraticCurveTo(104,76,118,64);x.fill();this.tB=mk(new THREE.CanvasTexture(c),8)})}
  mat(kind,U){const u={uNight:shared.uNight,uTime:shared.uTime,uBt:this.beat,uD:{value:this.tD},uG:{value:this.tG},uB:{value:this.tB},uSg:this.xS,uCt:this.xC,uSh:this.uSh,uShC:this.uShC,...U};
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0,side:/leaf|birds|glow|cut/.test(kind)?THREE.DoubleSide:THREE.FrontSide});
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0,side:/leaf|birds|glow|cut|led|dic/.test(kind)?THREE.DoubleSide:THREE.FrontSide});
   const ex=s=>{Object.assign(s.uniforms,u);VS(s);let f=s.fragmentShader.replace(HOLE,HOLE+'\nprecision highp sampler2DArray;uniform sampler2DArray uD;uniform sampler2D uG,uB;'+HEAD);
    if(kind=='solid'){f=f.replace('#include <color_fragment>',`float em=vPk.a,ly=abs(vPk.b-.5)<.05?4.:abs(vPk.b-.2)<.05?5.:floor(vPk.b*3.+.5);vec4 dt=texture(uD,vec3(vAu*.9,ly));float dn=length(vAw-cameraPosition);
      {vec3 q=vColor.rgb*vColor.rgb;float up=smoothstep(.35,.95,vAn.y),g=texture2D(uG,vAw.xz*.11).g;diffuseColor.rgb=q*(.45+1.1*dt.r);if(em<.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.32,.23)*(.4+.6*max(q.r,max(q.g,q.b))),up*(.22+.35*g)*(ly==4.?.4:1.));if(ly==5.)diffuseColor.rgb*=1.7;if(ly==4.)diffuseColor.rgb*=.35+1.3*dt.r;}`)
@@ -96,6 +111,38 @@ export class Art{
      .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=uNight*(gl_FrontFacing?vec3(1.,.62,.28)*(.05*st+1.0*(1.-st)):q*vec3(1.6,1.05,.55)*(.85*st+.3*(1.-st)));`);
    if(kind=='sign')f=f.replace(HOLE,HOLE+'\nuniform sampler2D uSg;').replace('#include <color_fragment>',`vec4 dt=texture(uD,vec3(vAu*6.,2.));vec3 tg=texture2D(uSg,vAu).rgb,q=vColor.rgb*vColor.rgb;diffuseColor.rgb=mix(vec3(dot(tg*tg,vec3(.33))),tg*tg,.88)*q*(.98+.60*dt.r);`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=.50+.3*dt.r;').replace('#include <metalnessmap_fragment>','float metalnessFactor=.12;');
+   // lamps you can count from close by, one line of light from further away. vPk: along the strip, what it is, its length, how bright
+   if(kind=='led'){s.vertexShader=s.vertexShader.replace('vAu=uv;','vAu=uv;if(determinant(modelMatrix)<0.)vAu.x=-vAu.x;');
+    f=f.replace(HOLE,HOLE+'\n'+HUE+FILM+FLY).replace('#include <color_fragment>',`vec4 pk=clamp(vPk,0.,1.);vec2 au=clamp(vAu,-1.2,1.2);float md=pk.g;vec3 q=vColor.rgb*vColor.rgb;diffuseColor.rgb=q*(md>.93?.8:1.);`)
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=md<.37?.5:md>.93?.28:.45;').replace('#include <metalnessmap_fragment>','float metalnessFactor=md<.3?.45:0.;')
+     .replace('#include <normal_fragment_begin>',`vec3 fn_=normalize(cross(dFdx(vAw),dFdy(vAw)));fn_*=dot(fn_,cameraPosition-vAw)>0.?1.:-1.;vec3 normal=md>.93?normalize((viewMatrix*vec4(fn_,0.)).xyz):normalize(vNormal);if(dot(normal,vViewPosition)<0.)normal=-normal;vec3 nonPerturbedNormal=normal;`)
+     .replace('#include <emissivemap_fragment>',`{vec3 e;float t=uTime;
+      if(md<.3){float u=pk.r*pk.b*4.*30.,fw=fwidth(u),d=mix(smoothstep(.36,.16,abs(fract(u)-.5))*2.1+.06,1.,smoothstep(.25,.8,fw));vec2 g=au;e=max(flies(g,t),0.)*d*pk.a*(abs(g.x)>.06?.10+1.25*smoothstep(.03,.62,length(g)):.75);}
+      else if(md<.37){float d=pk.r,k=exp(-d*2.6)*1.35+.13;e=mane(au,t)*k*(.8+.35*texture2D(uG,vAw.zy*.35).g)*.42;}
+      else if(md<.46){float u=pk.r*pk.b*8.*30.,dd=mix(smoothstep(.4,.15,abs(fract(u)-.5))*1.9+.15,1.,smoothstep(.25,.8,fwidth(u)));e=mix(mane(au,t),vec3(1.),.2)*dd*1.7;}
+      else if(md<.65){float w=pow(.5+.5*sin(pk.r*9.-t*3.1+vAu.x*17.),6.),u=pk.r*2.4*30.,d=mix(smoothstep(.4,.15,abs(fract(u)-.5))*1.6+.2,1.,smoothstep(.25,.8,fwidth(u)));e=(vec3(.02,.80,.16)*.55+hq(au.x*4.+t*.06)*w*1.8)*d;}
+      else if(md<.82)e=pk.b>.3?mix(vec3(1.,.95,.85),hq(t*.03+.05),.25)*1.3:vec3(.55,.25,1.)*(2.+3.*step(.5,fract(sin(floor(t*17.)+vAw.y*91.)*43.7)));
+      else if(md<.93){float ri=smoothstep(.30,.5,abs(vAu.y-.5)),ve=smoothstep(.16,.03,abs(fract(pk.r*5.+abs(vAu.y-.5)*1.4)-.5))+smoothstep(.06,.01,abs(vAu.y-.5));e=q*(.25+ri*1.5+ve*.6);}
+      else{float bl=.65+.35*sin(t*.9+vAw.x*2.);vec3 h=mix(q,hq(dot(q,vec3(.4,.9,.2))+t*.05),.35);e=h*(.22+1.5*exp(-pk.r*4.)+.45*pow(pk.r,4.))*bl*(.55+.6*abs(dot(normal,normalize(vViewPosition))));}
+      e=clamp(e,vec3(0.),vec3(6.));totalEmissiveRadiance+=e*uNight*(1.+uBt*.2)+(md<.3?e*.05*(1.-uNight):md<.46?e*.10*(1.-uNight):vec3(0.));diffuseColor.rgb*=mix(1.,.5,uNight);
+      #if NUM_DIR_LIGHTS>0
+      if(md>.3&&md<.37)totalEmissiveRadiance+=q*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.06*(1.-uNight);
+      if(md>.83)totalEmissiveRadiance+=q*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.16*(1.-uNight);
+      #endif
+      }`)}
+   // film, second pass: what it mirrors, and at night the light from inside. The first pass (film_) has already coloured everything seen through it
+   if(kind=='dic')f=f.replace(HOLE,HOLE+'\n'+HUE+FILM).replace('#include <color_fragment>',`vec4 pk=clamp(vPk,0.,1.);vec2 fu=vAu*10.;float g0=texture2D(uG,fu*.16).g;vec2 gd=vec2(texture2D(uG,fu*.16+vec2(.012,0.)).g,texture2D(uG,fu*.16+vec2(0.,.012)).g)-g0;`)
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=.13;').replace('#include <metalnessmap_fragment>','float metalnessFactor=.86;')
+     .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal);if(dot(normal,vViewPosition)<0.)normal=-normal;vec3 nonPerturbedNormal=normal;{vec3 tx=normalize(dFdx(-vViewPosition)),ty=normalize(cross(normal,tx));normal=normalize(normal+(tx*gd.x+ty*gd.y)*.55);}
+      float ca=clamp(dot(normal,normalize(vViewPosition)),0.,1.),ct=sqrt(1.-(1.-ca*ca)/2.2),pl=(1035.+120.*pk.r+70.*g0)*ct;vec3 fR=film(pl);diffuseColor.rgb=fR*.80+.02;float bk=0.;
+      #if NUM_DIR_LIGHTS>0
+      {vec3 sd=directionalLights[0].direction;bk=smoothstep(-.05,.45,-dot(normal,sd))*smoothstep(.55,.2,inverseTransformDirection(sd,viewMatrix).y)*(1.-uNight);diffuseColor.rgb*=1.-.75*bk;}
+      #endif`)
+     .replace('#include <emissivemap_fragment>',`{vec3 T=1.-fR*.92;float up=pk.g,gl=.10+.95*exp(-pow((up-.66)*3.4,2.))+.22*exp(-up*5.);vec3 l=mix(vec3(1.,.90,.80),hq(up*.5-uTime*.045+.2),.25);T=T*T*T;totalEmissiveRadiance+=T*l*gl*(.25+1.1*g0*g0)*uNight*.42;diffuseColor.rgb*=mix(1.,.12,uNight);
+      #if NUM_DIR_LIGHTS>0
+      totalEmissiveRadiance+=T*directionalLights[0].color*(max(0.,-dot(normal,directionalLights[0].direction))*.02+bk*.05*g0)*(1.-uNight);
+      #endif
+      }`).replace('#include <fog_fragment>','gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(0.))*(1.-fogAmt(vFogDir));');
    if(kind=='leaf'){s.vertexShader=s.vertexShader.replace(HOLE,HOLE+`\nuniform float uTime,uBt;varying vec3 vLe;vec3 hq(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
       vec3 look(float a,vec3 p,float id,float t){float r=length(p.xz),an=atan(p.z,p.x);
        if(a<.5){float n=sin(p.x*.9+t*.5)+sin(p.z*1.1-t*.4+p.y*.7)+sin(p.y*1.3+t*.6);return hq(n*.17+id*.12+t*.03)*(.35+.9*step(.25,fract(id*7.+floor(t*.5+id*9.)*.37)));}
@@ -111,7 +158,11 @@ export class Art{
        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.8,.9,.4)*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.10*(1.-uNight);
        #endif
        }`)}
-   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\n'+LAMP);if(!/leaf|glow/.test(kind))dusty(s)};ex.key='art'+kind;return haze(m,ex)}
+   s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\n'+LAMP);if(!/leaf|glow|led|dic/.test(kind))dusty(s)};ex.key='art'+kind;if(kind=='dic'){m.transparent=true;m.depthWrite=false;m.blending=THREE.CustomBlending;m.blendSrc=m.blendDst=THREE.OneFactor}return haze(m,ex)}
+ // film, first pass: everything behind it takes on the colour the film lets through
+ film_(){if(this.fm)return this.fm;const m=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor}),u={uG:{value:this.tG}};
+  const ex=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace(HOLE,HOLE+'\nattribute vec4 _pack;varying vec4 vPk;varying vec3 vAw,vAn;varying vec2 vAu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPk=_pack;vAu=uv;vAw=(modelMatrix*vec4(position,1.)).xyz;vAn=normalize(mat3(modelMatrix)*normal);');
+   s.fragmentShader=s.fragmentShader.replace(HOLE,HOLE+'\nvarying vec4 vPk;varying vec3 vAw,vAn;varying vec2 vAu;uniform sampler2D uG;'+HUE+FILM).replace('#include <opaque_fragment>','float ca=abs(dot(normalize(vAn),normalize(cameraPosition-vAw))),ct=sqrt(1.-(1.-ca*ca)/2.2);vec3 T=1.-film((1035.+120.*clamp(vPk.r,0.,1.)+70.*texture2D(uG,vAu*1.6).g)*ct)*.95;T=pow(T,vec3(1.5))*.92;gl_FragColor=vec4(T,1.);').replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','').replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),fogAmt(vFogDir));')};ex.key='artfilm';return this.fm=haze(m,ex)}
  // the mirror ball: a live picture of the playa seen from its middle, bent so that the ground below lies where it should
  orb(P){this.cube=new THREE.WebGLCubeRenderTarget(this.low?256:512,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cc=new THREE.CubeCamera(1,16000,this.cube);this.cc.position.set(P.x,ORB_Y,P.z);this.cc.updateMatrixWorld(true);this.face=6;this.wait=0;this.redo=3;this.hr0=0;
   const m=new THREE.MeshBasicMaterial(),u={uQ:{value:this.cube.texture},uO:{value:V(P.x,ORB_Y,P.z)},uG:{value:this.tG},uD:{value:this.tD},uNight:shared.uNight};
@@ -142,6 +193,9 @@ export class Art{
  async load(from){await this.pics();const L=PIECES.slice().sort((a,b)=>Math.hypot(a.x-from.x,a.z-from.z)-Math.hypot(b.x-from.x,b.z-from.z));for(const P of L){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await next()}}
  // reads one file and hangs its meshes in the piece, out of sight until their shaders and shapes are ready
  async part(P,to,file){const g=await this.parse(await this.model('models/art/'+file+'.json')),L=g.scene.children.slice();for(const o of L){const k=o.name.replace('far_','').replace(/_\d+$/,'');await this.extra(k);o.material=k=='mir'?(this.mm||(this.mm=this.orb(P))):P['m'+k]||(P['m'+k]=this.mat(k,P.U));o.receiveShadow=k!='mir';o.castShadow=!!P.cast;o.geometry.boundingSphere||o.geometry.computeBoundingSphere();if(k=='glow'&&P.id=='shrumen-lumen')o.geometry.boundingSphere.radius*=1.3;to.add(o)}
+  for(const o of L)if(/dic/.test(o.name)){const c=o.clone();c.material=this.film_();c.name='fx';c.castShadow=c.receiveShadow=false;c.renderOrder=2;o.renderOrder=3;to.add(c)}
+  if(P.id=='mariposa'){const B=new THREE.Group(),g=[1,-1].map(i=>{const w=new THREE.Group();w.position.x=.17*i;w.scale.x=i;B.add(w);return w}),S=new THREE.Group();B.position.set(0,4.95,1.25);B.rotation.x=-.227;S.position.set(0,3.48,-.05);
+   for(const o of L)if(/_1$/.test(o.name)){g[0].add(o);g[1].add(o.clone())}else if(/_3$/.test(o.name))S.add(o);to.add(B,S);to.mv=[...g,S];g.forEach((w,i)=>w.rotation.z=i?-.4:.4)}
   to.visible=false;P.G.updateMatrixWorld(true);await prebuild(this.R,this.scene,this.views()[0],to);await next()}
  async one(P){const G=new THREE.Group(),sz=P.s||1;G.position.set(P.x,0,P.z);G.rotation.y=P.r;G.scale.setScalar(sz);const cs=Math.cos(P.r)*sz,sn=Math.sin(P.r)*sz,wx=P.wx=(x,z)=>[P.x+x*cs+z*sn,P.z-x*sn+z*cs];const U=lampU();P.U=U;P.lc=P.lamps.map(l=>l[4].clone());
   P.lamps.forEach((l,i)=>{const[x,z]=wx(l[0],l[2]);U.uAL.value[i].set(x,l[1]*sz,z,l[3]);U.uAC.value[i].copy(l[4])});
@@ -150,11 +204,11 @@ export class Art{
   if(P.id=='serpent-mother')await this.fire(P,G);if(P.id=='dance-dance-immolation')await this.fire(P,G,'models/art/ddi_fire.json');if(P.id=='the-orb')this.ground_();if(P.id=='hybycozo')this.cast(P);if(P.id=='black-rock-lighthouse')this.beam(P);
   P.far.visible=true;P.near.visible=false;this.group.add(G);G.updateMatrixWorld(true);
   for(const h of P.hit){const[x,z]=wx(h[0],h[1]);this.world.solid.push([x,z,h[2]*sz])}
-  const PC={v:[.55,.18,1.5],b:[.15,.22,1.6],f:[1.7,.62,.16],l:[.10,.34,1.5],r:[1.5,.05,.03],b2:[1.7,.75,.28],e:[1.25,.62,.72],s:[1.3,.66,.22]};P.pl=[];for(const l of P.pool){const[x,z]=wx(l[0],l[2]);const c=PC[l[5]]?C(...PC[l[5]]):P.lc[0].clone();const e=[x,l[1]*sz,z,l[3],c,l[4]];P.pl.push([e,c.clone(),l[5]]);this.world.lights.push(e)}
+  const PC={v:[.55,.18,1.5],b:[.15,.22,1.6],f:[1.7,.62,.16],l:[.10,.34,1.5],r:[1.5,.05,.03],b2:[1.7,.75,.28],w:[1,.8,.7],e:[1.25,.62,.72],s:[1.3,.66,.22]};P.pl=[];for(const l of P.pool){const[x,z]=wx(l[0],l[2]);const c=PC[l[5]]?C(...PC[l[5]]):P.lc[0].clone();const e=[x,l[1]*sz,z,l[3],c,l[4]];P.pl.push([e,c.clone(),l[5]]);this.world.lights.push(e)}
   this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P);this.onPiece&&this.onPiece(P)}
  // the detailed version comes and goes. One at a time, so that a drive never waits for two
  want(P){if(P.has)return;P.has=1;this.jobs=this.jobs.then(async()=>{if(P.dist>this.DROP+P.rad){P.has=0;return}try{await this.part(P,P.near,P.id);P.has=2}catch(e){console.error(P.id,e);P.near.clear();setTimeout(()=>P.has=0,20000)}})}
- drop(P){P.has=0;P.isNear=false;P.near.visible=false;P.far.visible=true;for(const o of P.near.children.slice()){o.geometry.dispose();o.removeFromParent()}}
+ drop(P){P.has=0;P.isNear=false;P.near.visible=false;P.far.visible=true;P.near.mv=null;P.near.traverse(o=>o.isMesh&&o.geometry.dispose());P.near.clear()}
  // light through the cut steel, drawn on the ground around each lamp
  cast(P){const p=[],u=[],c=[],ix=[];P.lamps.forEach((l,i)=>{const o=p.length/3;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(l[0]+a*9,.035+i*.004,l[2]+b*9);u.push((a+1)/2,(b+1)/2);c.push(i==0?1:0,i==1?1:0,i==2?1:0)}ix.push(o,o+2,o+1,o,o+3,o+2)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('ch',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false,uniforms:{uCt:this.xC,uNight:shared.uNight},vertexShader:'attribute vec3 ch;varying vec2 vU;varying vec3 vC,vW;void main(){vU=uv;vC=ch;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -177,6 +231,11 @@ export class Art{
    if(P.fx)P.fx.visible=nt>.02&&(P.id!='hybycozo'||d<170);
    if(P.id=='shrumen-lumen'){// each cap swells and folds in its own time, and changes colour as it does
     const W=[[1,.03,.16],[.06,.85,.10],[1,.52,.05],[1,.10,.04],[.10,.45,1],[.75,.12,.95]];SHR.forEach((q,i)=>{const u=t*.055+i*.37,k=.5-.5*Math.cos(u*6.2832);this.uSh.value[i].z=k*k*(3-2*k);const v=u+.5*(i%2)+i*2,a=W[Math.floor(v)%6],b=W[(Math.floor(v)+1)%6],m=Math.min(1,Math.max(0,(v%1-.75)*4)),c=this.uShC.value[i];c.setRGB(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,a[2]+(b[2]-a[2])*m);if(i<3){P.U.uAC.value[i].copy(c).multiplyScalar(1.3);P.pl[i][0][4].copy(c).multiplyScalar(1.1)}})}
+   if(P.id=='mariposa'){// calm from afar; come close and the swing gets going
+    const k=.35+.65*Math.min(1,Math.max(0,(34-Math.hypot(foc.x-P.x,foc.z-P.z))/16));P.sw=(P.sw===undefined?k:P.sw)+(k-(P.sw===undefined?k:P.sw))*Math.min(1,dt*.5);const M=(n?P.near:P.far).mv,s=SWG(t)*P.sw;
+    if(M&&d<260){M[0].rotation.z=.36+.40*s+.05*P.sw*Math.sin(t*3.7);M[1].rotation.z=-(.36+.40*s+.05*P.sw*Math.sin(t*3.7+.5));M[2].rotation.x=.40*Math.sin(t*1.85-.35)*(.8+.2*Math.sin(t*.13))*P.sw}
+    if(nt>.01)for(let i=0;i<3;i++){const c=flyC(t,i%2);P.U.uAC.value[i].setRGB(...c).multiplyScalar(i<2?1.7:.6);if(i<2)P.pl[i][0][4].setRGB(...c).multiplyScalar(.9)}}
+   if(P.id=='dream-slide'&&nt>.01){const q=(x,y)=>HQ(x*.95+y*.32-t*.045).map(v=>.14+.86*v);[[.86,.7],[.75,.2],[.35,.5]].forEach(([x,y],i)=>{const c=q(x,y);P.U.uAC.value[i].setRGB(...c).multiplyScalar(i<2?.8:.3);P.pl[i][0][4].setRGB(...c).multiplyScalar(.75)})}
    if(P.id=='looners-balloon'){const x=(t*.115)%1,k=x<.27?1:.06;P.U.uAC.value[0].copy(P.lc[0]).multiplyScalar(k);for(const e of P.pl)e[0][4].copy(e[1]).multiplyScalar(k)}
    if(P.id=='the-orb'){const s=shared.uSunDir.value,sh=this.sh;sh.visible=s.y>.05&&box.sun>.02;if(sh.visible){const l=Math.hypot(s.x,s.z)||1e-3,q=ORB_Y/s.y;sh.position.set(P.x-s.x*q,.03,P.z-s.z*q);sh.rotation.y=Math.atan2(s.x/l,s.z/l);sh.scale.set(2*ORB_R,1,2*ORB_R/s.y);const u=sh.material.uniforms;u.uK.value=Math.min(1,box.sun)*Math.min(1,(s.y-.05)*12);const f=box.far;u.uF.value.set(f?f.cen.x:foc.x,0,f?f.cen.z:foc.z);u.uBx.value.set(f?f.H*.94:box.w,f?f.top*.94:box.h)}
     this.mirror(dt,cam,P,d)}}

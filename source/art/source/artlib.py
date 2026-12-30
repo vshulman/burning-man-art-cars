@@ -5,7 +5,7 @@ FAR=os.environ.get('FAR','')  # 'far' builds the light version that stands in th
 def mm(n,col,rough=.5,metal=0,**k): M[n]=mat(n,col,rough,metal,**k)
 mm('eye',(1,.6,.05),.4,emit=(1,.6,.05));mm('tth',(.6,.57,.5),.35,.8);mm('cop',(1,1,1),.35,1);mm('rub',(.05,.048,.045),.9);mm('chr',(.8,.8,.8),.12,1);mm('gls',(.02,.025,.03),.08);mm('port',(1,.8,.5),.3,emit=(1,.6,.2))
 mm('sgl',(1,.8,.5),.3,emit=(1,.8,.5));mm('pnt',(1,1,1),.32);mm('stl',(.42,.42,.42),.4,1);mm('blk',(.03,.03,.03),.6,.3);mm('plain',(1,1,1),.8);mm('stain',(1,1,1),.25);mm('leaf',(1,1,1),.6);mm('bark',(1,1,1),.85);mm('birds',(1,1,1),.6);mm('mir',(.9,.9,.9),.02,1);mm('pen',(1,1,1),.42,.75);mm('sid',(1,1,1),.86);mm('neo',(1,.03,.01),.4,emit=(1,.03,.01));mm('pan',(1,1,1),.6);mm('glow',(1,1,1),.5);mm('cut',(1,1,1),.4,.6);mm('sign',(1,1,1),.5,tex='sgflip.png');mm('amb',(1,.55,.15),.4,emit=(1,.4,.08));mm('plk',(1,1,1),.85,tex='wood_c.jpg',nor='wood_n.jpg')
-mm('skn',(1,1,1),.8);mm('sut',(1,1,1),.34,.9);mm('scr',(1,1,1),.8);mm('gap',(.02,.015,.01),.9)
+mm('dic',(.6,.9,.5),.2);mm('led',(1,1,1),.4,emit=None);mm('skn',(1,1,1),.8);mm('sut',(1,1,1),.34,.9);mm('scr',(1,1,1),.8);mm('gap',(.02,.015,.01),.9)
 def mul(c,k):return tuple(x*k for x in c)
 def wid(p,k):return V((p.x*k,p.y*k,p.z))
 class A(B2):

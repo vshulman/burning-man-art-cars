@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-one real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -97,6 +97,8 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
 | 2018 | The Orb | Bjarke Ingels and Jakob Lange |
 | 2023 | Hot air balloon | Looners Camp |
+| 2023 | Mariposa | Christopher Schardt |
+| 2024 | Dream Slide | William Nemitoff |
 | 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
 | 2025 | Rose Wonders | Thomas Dambo |
 

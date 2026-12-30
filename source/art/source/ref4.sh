@@ -1,0 +1,1 @@
+python3 art4.py art-shared4.js ~/site2/art.js && cp ~/site2/art.js /tmp/a.mjs && node --check /tmp/a.mjs && cp out/pk/mariposa*.json ~/site2/models/art/; ls out/pk/dream*.json >/dev/null 2>&1 && cp out/pk/dream*.json ~/site2/models/art/

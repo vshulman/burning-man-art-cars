@@ -96,6 +96,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
+- The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.
 - The Barlow and Barlow Condensed fonts, by Jeremy Tribby, are under the SIL Open Font License and load from Google Fonts.
 - The other models were made by looking at photos. The photos belong to their photographers and aren't in this repository.
 

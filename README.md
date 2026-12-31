@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 130 MB and takes about 275 MB on disk.
+You need Python and a recent browser. The download is about 160 MB and takes about 345 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git

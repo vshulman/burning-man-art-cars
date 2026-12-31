@@ -4,6 +4,7 @@
 // 3  wind-blown dust: low mounds against the base and a dusty lower edge
 import * as THREE from 'three';
 import {shared} from './sky.js';
+import {PS} from './size.js';
 import {wetU} from './mud.js';
 import {n2Shape} from './nextcars.js';
 const CELL=[8,12],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
@@ -64,7 +65,7 @@ export class Root{
  still(id,root,list,big){const k=this.shape(id,this.rel(root));if(k)for(const e of list)this.stat.push({k,x:e.p.x,z:e.p.z,r:e.r||0,s:e.s||1,big});this.dirty=true}
  // shape for the wide shadow. m: mesh or instanced mesh that is already in place
  caster(m,car){const o=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,this.fm,car!=null?16:1):new THREE.Mesh(m.geometry,this.fm);if(car!=null)o.count=0;else if(m.isInstancedMesh){o.instanceMatrix=m.instanceMatrix;o.count=m.count;o.boundingSphere=m.boundingSphere}o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false;m.updateWorldMatrix(true,false);o.matrixWorld.copy(m.matrixWorld);if(car!=null){o.frustumCulled=false;this.mv.push([o,car])}this.fs.add(o);this.stale=true}
- world(w){for(const[n,root,list]of w.kinds){const l=/^camp/.test(n)?list.filter(e=>Math.hypot(e.p.x,e.p.z)<475):list;if(l.length)this.still(n,root,l,/man|temple/.test(n))}for(const c of w.casters)if(!c.bike)this.caster(c.im)}
+ world(w){for(const[n,root,list]of w.kinds){const l=/^camp/.test(n)?list.filter(e=>Math.hypot(e.p.x,e.p.z)<430*PS+45):list;if(l.length)this.still(n,root,l,/man|temple/.test(n))}for(const c of w.casters)if(!c.bike)this.caster(c.im)}
  piece(P){this.still(P.id,P.far,[{p:{x:P.x,z:P.z},r:P.r,s:P.s||1}],true);P.far.traverse(o=>{if(o.isMesh)this.caster(o)})}
  crowd(f){this.f=f;f.rigs.forEach((r,i)=>{if(!r)return;const ms=r.mesh.filter(m=>m.material.name=='far');r.k_=this.shape('car-'+r.c.id,ms.map(m=>[n2Shape(r.c,m.geometry),new THREE.Matrix4()]));for(const m of ms)this.caster(m,i)})}
  // people and bikes: they bend in their own shader, so they bring it along. The numbers are the ones already on screen

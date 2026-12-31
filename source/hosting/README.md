@@ -34,5 +34,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node near.mjs <out | https url> <picture> <big-rig-jig|looners-balloon|rain> [phone]` drives up to a piece and checks its close-up files.
 - `node lost.mjs <out | https url> <picture> [phone]` takes the 3D picture away during the art tour; the page must come back by itself.
 - `node night.mjs <out | https url> <picture> [phone]` switches through many cars at night; every frame must finish.
+- `node place.mjs <out | https url>` opens an old and a new shared spot, and checks the link that Share gives.
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

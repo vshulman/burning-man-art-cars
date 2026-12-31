@@ -3,6 +3,7 @@
 import {CARS} from './cars.js';
 import {PIECES} from './art.js';
 import {at,CITY_R} from './world.js';
+import {PS,grow} from './size.js';
 import {man} from './man.js';
 export const back=(()=>{try{const v=JSON.parse(sessionStorage.getItem('artcars-back'));sessionStorage.removeItem('artcars-back');return v&&Date.now()-v.at<90000?v:null}catch(e){return null}})();
 const Q=new URLSearchParams(back?back.q:location.search),get=(...k)=>{for(const n of k)if(Q.get(n))return Q.get(n).slice(0,60);return''};
@@ -18,21 +19,25 @@ const HOURS={sunrise:6.42,dawn:6.1,morning:8,noon:13,midday:13,day:13,afternoon:
 function hour(s){const n=HOURS[flat(s)];if(n)return n;const c=clock(s);if(!c||c.h>24||c.p&&(c.h>12||!c.h))return null;let h=c.p?c.h%12+(c.p=='p'?12:0):c.h;h+=c.m;return h<4?22:Math.min(22,Math.max(5.6,h))}
 const AIRS=[['calm','clear','still'],['wind','windy','light wind'],['dust','dust storm','storm','whiteout'],['rain','after rain','mud','wet']],air=find(get('weather','air'),AIRS);
 // a place: a piece of art, the Man, the Temple, the Esplanade, deep playa, or a clock position such as 3:00 (where that street meets the Esplanade). r: its size
-const T=at(12,430),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:12},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
-export function where(s){const m=/^(-?\d{1,3}),(-?\d{1,3})(?:,(-?\d{1,3}))?$/.exec(s.trim());if(m){const x=+m[1],z=+m[2],k=Math.min(1,880/(Math.hypot(x,z)||1));return{x:x*k,z:z*k,h:(+m[3]||0)*Math.PI/180}}const c=clock(s);if(c){if(c.h<1||c.h>12||!c.only)return null;const p=at(c.h+c.m,CITY_R-34);return{x:p.x,z:p.z,r:0}}return PLACES[find(s,PLACES.map(p=>p.a))]||null}
+const T=at(12,CITY_R),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:12},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660*PS),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
+// the last number of a spot in a link is the size of the playa it was made on, in hundredths. Links without it are from size 1: the spot moves along with the piece it was near, or else with the ground
+const SZ=Math.round(PS*100);
+function moved(x,z,h){let b=null,d=1e9;for(const p of PIECES){const q=Math.hypot(p.x0-x,p.z0-z)-p.rad;if(q<d){d=q;b=p}}const T0=Math.hypot(x,z+430)-12;let X,Z,a=0;
+ if(T0<35&&T0<d){X=x;Z=z+430-CITY_R}else if(b&&d<35){a=b.da;const u=x-b.x0,v=z-b.z0,c=Math.cos(a),s=Math.sin(a);X=b.x+u*c-v*s;Z=b.z+u*s+v*c}else if(Math.hypot(x,z)<45){X=x;Z=z}else{const R=Math.hypot(x,z);if(R>365&&R<432&&!(z<0&&Math.abs(x)<-z*1.7)){const k=(R+CITY_R-430)/R;X=x*k;Z=z*k}else{const g=grow(x,z);X=g.x;Z=g.z;a=g.da}}return{x:X,z:Z,h:h-a}}
+export function where(s){const m=/^(-?\d{1,4}),(-?\d{1,4})(?:,(-?\d{1,3})(?:,(\d{3}))?)?$/.exec(s.trim());if(m){let x=+m[1],z=+m[2],h=(+m[3]||0)*Math.PI/180;if(+m[4]!=SZ)({x,z,h}=moved(x,z,h));const k=Math.min(1,880*PS/(Math.hypot(x,z)||1));return{x:x*k,z:z*k,h}}const c=clock(s);if(c){if(c.h<1||c.h>12||!c.only)return null;const p=at(c.h+c.m,CITY_R-34);return{x:p.x,z:p.z,r:0}}return PLACES[find(s,PLACES.map(p=>p.a))]||null}
 const pl=get('place','location','at'),row=flat(pl)=='lineup';
 export const link={car,time:hour(get('time')),air:air<0?null:air,place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
 // where to park car c so that the camera, which looks at its best side, has the place behind it. When driving starts at once the car stands so that the driving camera sees the place: from beside the car on a computer, from behind it on a touch screen.
 // solid: things to keep clear of [x,z,radius], cars: the other cars {x,z,c}
 // the words for the scene on screen, the other way round
-export const toLink=s=>{let m=Math.round(s.t*60);const n=v=>Math.round(v)||0;return'?car='+s.car+'&place='+(s.row?'lineup':[n(s.x),n(s.z),((n(s.h*180/Math.PI)%360)+360)%360].join())+'&time='+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+'&weather='+AIRS[s.air][0]+(s.drive?'&drive':'')};
+export const toLink=s=>{let m=Math.round(s.t*60);const n=v=>Math.round(v)||0;return'?car='+s.car+'&place='+(s.row?'lineup':[n(s.x),n(s.z),((n(s.h*180/Math.PI)%360)+360)%360,SZ].join())+'&time='+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+'&weather='+AIRS[s.air][0]+(s.drive?'&drive':'')};
 // an exact spot is kept, unless something stands there now: then the nearest free one
-function parkExact(p,c,solid,cars){const B=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])];for(const e of[0,2,4,7,11,16,22,30])for(let i=0;i<(e?12:1);i++){const x=p.x+Math.cos(i*Math.PI/6)*e,z=p.z+Math.sin(i*Math.PI/6)*e;if(Math.hypot(x,z)<890&&B.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+c.hit)&&cars.every(k=>Math.hypot(k.x-x,k.z-z)>k.c.hit+c.hit+1))return{x,z,h:p.h}}return p}
+function parkExact(p,c,solid,cars){const B=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])];for(const e of[0,2,4,7,11,16,22,30])for(let i=0;i<(e?12:1);i++){const x=p.x+Math.cos(i*Math.PI/6)*e,z=p.z+Math.sin(i*Math.PI/6)*e;if(Math.hypot(x,z)<890*PS&&B.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+c.hit)&&cars.every(k=>Math.hypot(k.x-x,k.z-z)>k.c.hit+c.hit+1))return{x,z,h:p.h}}return p}
 // to: a place other than the one in the address: {x,z,r}, gap: metres further out, side: how far the camera stands to the side, turn: how the car is turned from the line to the place
 export function parkAt(c,solid,cars,drive,to){if(!to&&link.place.h!=null)return parkExact(link.place,c,solid,cars);const p=to||link.place,R=Math.hypot(p.x,p.z),city=!p.r&&R<CITY_R,far=drive?c.chase*1.06:Math.hypot(c.view[0],c.view[2]);
  // out: from the place towards the camera
  let o=R<1?Math.PI/2:Math.atan2(-p.z,-p.x);if(!p.r&&!city)o+=Math.PI;
- const block=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])],free=(x,z,m)=>block.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+m)&&Math.hypot(x,z)<(R<CITY_R+5?CITY_R-10-c.hit:890);
+ const block=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])],free=(x,z,m)=>block.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+m)&&Math.hypot(x,z)<(R<CITY_R+5?CITY_R-10-c.hit:890*PS);
  let first=null;for(const pass of[1,0])for(const e of[0,4,8,13])for(const t of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,Math.PI]){const a=o+t,d=p.r?p.r+c.hit+4+(p.gap||0)+e:e,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
   // the camera stands a little to the side, so that the place shows beside the car and not only behind it
   const b=(p.r?a:o)+(p.side??.22),h=drive?-b-Math.PI+(p.turn??(touch?.8:-(c.sf||(c.view[2]<0?-1:1))*1.98)):-b-Math.atan2(-c.view[2],c.view[0]),q={x,z,h:Math.atan2(Math.sin(h),Math.cos(h))};first=first||q;

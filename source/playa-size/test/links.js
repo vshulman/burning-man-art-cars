@@ -1,0 +1,3 @@
+module.exports=async({pg,log})=>{log(await pg.evaluate(()=>__evA(`const o=[];let worst=0,hw=0,lim=0;for(const p of PIECES){const x0=Math.round(p.x0+p.rad+4),z0=Math.round(p.z0),w=where_(x0+','+z0+',90'),d0=Math.hypot(x0-p.x0,z0-p.z0),d=Math.hypot(w.x-p.x,w.z-p.z);if(Math.abs(d-d0)>.6)o.push([p.id,+d0.toFixed(1),+d.toFixed(1)])
+const r0=(p.r+p.da),rel0=Math.atan2(z0-p.z0,x0-p.x0)+r0,rel1=Math.atan2(w.z-p.z,w.x-p.x)+p.r;worst=Math.max(worst,Math.abs(Math.atan2(Math.sin(rel1-rel0),Math.cos(rel1-rel0))));hw=Math.max(hw,Math.abs((w.h-Math.PI/2)-(p.r-r0)))}
+const same=where_('300,-200,10,135');return{PS:CITY_R/430,off:o,worst,hw,same,man:where_('12,8,0'),temple:where_('0,-405,0'),espl:where_('0,396,0'),full:where_('-1100,-300,350,135')}`)))}

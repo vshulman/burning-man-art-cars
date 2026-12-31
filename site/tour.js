@@ -2,6 +2,7 @@
 // It uses the ordinary driving (dust, tracks, bumps, music), only the hands on the wheel and the camera are its own.
 import {PIECES} from './art.js';
 import {CITY_R} from './world.js';
+import {PS} from './size.js';
 const {hypot,cos,sin,atan2,min,max,abs,PI}=Math,TAU=PI*2,cl=(v,a,b)=>min(b,max(a,v)),wrap=a=>atan2(sin(a),cos(a)),R=(a,b)=>a+Math.random()*(b-a),mix=(a,b,k)=>a+(b-a)*k;
 // how far out a piece reaches on the ground, everything you can bump into included
 const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(p.k=='man'?9:p.k=='temple'?12:4),h:12};const s=q.s||1;return{e:max(q.rad,...q.hit.map(h=>(hypot(h[0],h[1])+h[2])*s)),h:q.h}};
@@ -9,7 +10,7 @@ const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(
 const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={medusa:'night',uchronia:'night',homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
 const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=20,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
 
-const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880)};
+const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880*PS)};
 // E: {S, car() -> the car's entry in cars.js, world(), cars() -> the others, calm, hop(fn) covers a jump, arrive(), touch}
 export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:null,left:[],sh:null,shots:[]};let car=null,blk=0,slow=0,best=0,since=0,fired=0,hopping=0;
  const stops=()=>E.world().places.filter(p=>p.k=='art'&&p.d);

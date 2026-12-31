@@ -5,7 +5,8 @@ import {wetGround} from './mud.js';
 import {man,manWood} from './man.js';
 import {farShadow,dusty} from './root.js';
 import {PIECES} from './art.js';
-export const CITY_R=430,NL=22,NC=4,TRK=240;
+import {PS} from './size.js';
+export const CITY_R=430*PS,NL=22,NC=4,TRK=240;
 const TAU=Math.PI*2;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 export const at=(clock,r)=>{const a=clock/12*TAU;return new THREE.Vector3(Math.sin(a)*r,0,-Math.cos(a)*r)}; // 12:00 is -z
 const hues=['#ff2d6f','#ff7a1a','#ffc23a','#27e0a0','#19b8ff','#7a4dff','#ff3df0','#fff0d0'].map(c=>new THREE.Color(c));
@@ -91,7 +92,7 @@ export function build(gltf,low,manG,camps={taken:()=>false,bikes:[]}){
  const cast=(x,z,d,h)=>{const l=Math.hypot(d.x,d.z)||1,sx=d.x/l,sz=d.z/l,tn=Math.max(.002,d.y/l),R=h*1.45;for(const c of casters)c.im.castShadow=c.p.some(q=>{const a=q[0]-x,b=q[1]-z,u=a*sx+b*sz,v=Math.abs(b*sx-a*sz);return a*a+b*b<(30+c.r)**2||v<R+c.r&&u>-R-c.r&&u<270+c.r&&(u-R-c.r)*tn<c.h})};
  const pick=()=>hues[Math.floor(rnd()*hues.length)],cloth=()=>new THREE.Color().setHSL(rnd(),.15+rnd()*.5,.25+rnd()*.35);
  inst('man',[{p:new THREE.Vector3(),r:0,c:man.neon}]);solid.push([0,0,man.hit]);lights.push(...man.lights);
- const T=at(12,430);inst('temple',[{p:T}]);const places=[{k:'man',x:0,z:0,n:'The Man'},{k:'temple',x:T.x,z:T.z,n:'The Temple'}];solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
+ const T=at(12,CITY_R);inst('temple',[{p:T}]);const places=[{k:'man',x:0,z:0,n:'The Man'},{k:'temple',x:T.x,z:T.z,n:'The Temple'}];solid.push([T.x,T.z,9.6]);lights.push([T.x,8,T.z,60,new THREE.Color(1.6,.85,.35),230]);
  // lamplighter spires along the promenades
  const lamps=[];for(const[ck,a,b]of[[6,26,112],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}
  inst('lamp',lamps,4);for(const l of lamps){solid.push([l.p.x,l.p.z,.45]);lights.push([l.p.x,2.9,l.p.z,17,new THREE.Color(1.5,.82,.34),17])}
@@ -101,16 +102,16 @@ export function build(gltf,low,manG,camps={taken:()=>false,bikes:[]}){
  // the city: an arc from 2:00 to 10:00, with streets at the half hours
  const mods={camp_shade:[],camp_dome:[],camp_rv:[],camp_front:[],camp_tents:[]},streets=c=>Math.abs(c*2-Math.round(c*2))*r2;let r2=0;
  const rows=low?[0,34,80,150]:[0,30,58,88,124,168,220,290];
- rows.forEach((dr,ri)=>{const r=CITY_R+dr,step=(ri?15:15.5)/(r/12*TAU)*(low&&ri?1.8:1)*(ri>4?1.5:1);for(let c=2.03;c<9.98;c+=step*(.85+.35*rnd())){const g=Math.abs(c*2-Math.round(c*2))/2/12*TAU*r;if(g<7)continue;
+ rows.forEach((dr,ri)=>{const r=CITY_R+dr,step=(ri?15:15.5)/(r/12*TAU)*(low&&ri?1.8:1)*(ri>4?1.5:1)*(ri>1?PS:1);for(let c=2.03;c<9.98;c+=step*(.85+.35*rnd())){const g=Math.abs(c*2-Math.round(c*2))/2/12*TAU*r;if(g<7)continue;
    const p=at(c+(rnd()-.5)*step*.2,r+(rnd()-.5)*(ri?12:4)),f=Math.atan2(-p.x,-p.z);let k;const q=rnd();if(!ri)k=q<.34?'camp_front':q<.60?'camp_shade':q<.80?'camp_dome':'camp_shade';else k=q<.40?'camp_rv':q<.62?'camp_shade':q<.84?'camp_tents':'camp_dome';
    const own_=camps.taken(p);const e={p,r:k=='camp_front'?f+Math.PI:k=='camp_shade'?f+(rnd()<.5?0:Math.PI):rnd()<.5?f+Math.PI/2:f+rnd()*.5,s:.85+rnd()*.35,c:pick(),k:cloth()};if(!own_)mods[k].push(e);
    if(!ri&&!own_){const o=at(c,r-6),cc=(k=='camp_shade'?hues[2]:e.c).clone().multiplyScalar(k=='camp_front'?1.5:1);lights.push([o.x,3.4,o.z,26,cc,k=='camp_front'?46:22])}}});
  for(const k in mods)inst(k,mods[k],low?6:10);
  // trash fence at the edge of deep playa
- const pts=[];for(let i=0;i<=5;i++){const a=(i+.5)/5*TAU;pts.push([Math.cos(a)*1150,Math.sin(a)*1150])}const fp=[],fi=[];pts.slice(0,5).forEach((a,i)=>{const b=pts[i+1],o=fp.length/3;fp.push(a[0],0,a[1],b[0],0,b[1],b[0],1.2,b[1],a[0],1.2,a[1]);fi.push(o,o+1,o+2,o,o+2,o+3)});
+ const pts=[];for(let i=0;i<=5;i++){const a=(i+.5)/5*TAU;pts.push([Math.cos(a)*1150*PS,Math.sin(a)*1150*PS])}const fp=[],fi=[];pts.slice(0,5).forEach((a,i)=>{const b=pts[i+1],o=fp.length/3;fp.push(a[0],0,a[1],b[0],0,b[1],b[0],1.2,b[1],a[0],1.2,a[1]);fi.push(o,o+1,o+2,o,o+2,o+3)});
  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setIndex(fi);fg.computeVertexNormals();G.add(new THREE.Mesh(fg,haze(new THREE.MeshStandardMaterial({color:0xc4551c,side:THREE.DoubleSide,transparent:true,opacity:.5,roughness:.9}))));
  // thousands of distant lights: camps, bikes and people out on the playa
- const N=low?2600:5200,pp=new Float32Array(N*3),pc=new Float32Array(N*3),pm=new Float32Array(N*4);
+ const N=Math.round((low?2600:5200)*PS),pp=new Float32Array(N*3),pc=new Float32Array(N*3),pm=new Float32Array(N*4);
  for(let i=0;i<N;i++){const mv=i<N*.16;let p,h;if(mv){const a=rnd()*TAU,r=25+Math.sqrt(rnd())*(CITY_R+160);p=new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r);h=.5+rnd()*1.1}else{p=at(2+rnd()*8,CITY_R+4+Math.pow(rnd(),.8)*(low?170:330));h=1+Math.pow(rnd(),4)*13}
   pp.set([p.x,h,p.z],i*3);const c=(rnd()<.45&&!mv?hues[rnd()<.6?2:7]:pick()).clone();const b=mv?.55+rnd()*.7:.5+Math.pow(rnd(),6)*5;pc.set([c.r*b,c.g*b,c.b*b],i*3);const a=rnd()*TAU,v=mv?1.5+rnd()*2.6:0;pm.set([Math.cos(a)*v,Math.sin(a)*v,rnd()*90,rnd()<.3?1:0],i*4)}
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));pg.setAttribute('mv',new THREE.BufferAttribute(pm,4));

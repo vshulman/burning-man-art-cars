@@ -2,8 +2,9 @@
 // It runs the way real ones do: a grid on the ground, takeoff in four coloured sheets, shapes and words with dimmed flights between them, then landing.
 // Every drone keeps its own place in each shape. The processor moves 1,000 points a frame; the card draws them in one call (two when you stand near the launch grid).
 import * as THREE from 'three';
+import {PS} from './size.js';
 import {FOG,shared} from './sky.js';
-export const N=1000,PAD={x:-160,z:-520,w:78,d:32};
+export const N=1000,PAD={x:-160*PS,z:-520*PS,w:78,d:32};
 const TAU=Math.PI*2,{sin,cos,abs,min,max,floor,hypot,sqrt,PI}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},fr=x=>x-floor(x);
 const hash=i=>fr(sin(i*127.1+11.7)*43758.5453),H1=Float32Array.from({length:N},(_,i)=>hash(i)),H2=Float32Array.from({length:N},(_,i)=>hash(i+5000)),H3=Float32Array.from({length:N},(_,i)=>hash(i+9000));
 // ---- colour. LEDs are red, green and blue lamps, so colours stay pure

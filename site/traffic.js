@@ -1,6 +1,9 @@
 // The other cars drive around by themselves while you drive: to the Man, the art, the Temple, along the Esplanade and out to deep playa.
 // They stop for a while where they arrive, the sound cars longest, so people and bikes can gather.
 import {at,CITY_R} from './world.js';
+import {PS} from './size.js';
+// on a larger playa more cars head for deep playa, and stay there longer
+const WILD=Math.min(1,(PS-1)*3);
 export const SOUND={'mayan-warrior':1,'mayan-warrior-galaxyer':1,'robot-heart':1,baaahs:1};const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // cars: every loaded car, yours too, renewed each frame: {i,id,x,z,h,v,moving,music,me}. Empty while the lineup is up
 // RetroMan (duo[0]) chases the Ghost (duo[1]) whenever you drive neither. The Ghost picks the way, never to deep playa, and hurries when RetroMan gets close; RetroMan never quite gets there
@@ -12,9 +15,9 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  // nothing solid between two places
  clear(x,z,X,Z,m,solid){const dx=X-x,dz=Z-z,L=dx*dx+dz*dz||1;return!solid.some(s=>{const t=cl(((s[0]-x)*dx+(s[1]-z)*dz)/L,0,1);return t>0&&Math.hypot(x+dx*t-s[0],z+dz*t-s[1])<s[2]+m})},
  // where to next. Deep playa is reached through the gap beside the Temple, never across the city
- plan(a,r,w,home){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:-385,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
-  for(let n=0;n<12;n++){const k=Math.random();let g;if(k<.22){const c=R(0,12),p=at(c,R(34,60));g=p}else if(k<.50){const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)<CITY_R),p=l[Math.floor(Math.random()*l.length)];if(!p)continue;const t=R(0,6.28),d=(p.r||6)+R(8,14);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}
-   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.84)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(home)continue;const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)>CITY_R+30&&(!deep||Math.hypot(p.x-r.x,p.z-r.z)>30)),p=l[Math.floor(Math.random()*l.length)];if(deep){if(!p)continue;a.q=[]}else a.q.push(gate());if(p&&Math.random()<.8){const t=R(0,6.28),d=(p.r||6)+R(9,16);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}else g=at((R(11.1,12.9)+12)%12,R(520,760))}
+ plan(a,r,w,home){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:45-CITY_R,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
+  for(let n=0;n<12;n++){const k=!home&&Math.random()<(deep?.5:.25)*WILD?.9:Math.random();let g;if(k<.22){const c=R(0,12),p=at(c,R(34,60));g=p}else if(k<.50){const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)<CITY_R),p=l[Math.floor(Math.random()*l.length)];if(!p)continue;const t=R(0,6.28),d=(p.r||6)+R(8,14);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}
+   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.84)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(home)continue;const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)>CITY_R+30&&(!deep||Math.hypot(p.x-r.x,p.z-r.z)>30)),p=l[Math.floor(Math.random()*l.length)];if(deep){if(!p)continue;a.q=[]}else a.q.push(gate());if(p&&Math.random()<.8){const t=R(0,6.28),d=(p.r||6)+R(9,16);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}else g=at((R(11.1,12.9)+12)%12,R(520,760)*PS)}
    if(this.free(g.x,g.z,r.c.hit+5,w.solid)){a.q.push({x:g.x,z:g.z});break}a.q=a.q.filter(q=>q.via&&deep).slice(0,1)}
   a.best=1e9;a.stuck=0},
  // the nearest open place in a straight line, to get out of a tight spot
@@ -29,7 +32,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
      if(c.inRow(r,k)){a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];n++}a.best=1e9;a.stuck=0}
    let go=0,want=r.h,acc=1.1;const pac=duo&&r==P,gho=duo&&r==H,cs=Math.cos(r.h),sn=Math.sin(r.h);
    if(pac){// straight at the Ghost, or along the way round it took when something kept RetroMan from getting closer
-    acc=2.4;a.wait=0;const deep=Math.hypot(r.x,r.z)>CITY_R&&r.z<-CITY_R*.8,g=a.q[0]||(deep&&Math.hypot(H.x,H.z)<CITY_R?{x:60*(r.x<0?-1:1),z:-385}:H),dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),keep=14+4*Math.sin(this.t0*.31)+3*Math.sin(this.t0*.83);
+    acc=2.4;a.wait=0;const deep=Math.hypot(r.x,r.z)>CITY_R&&r.z<-CITY_R*.8,g=a.q[0]||(deep&&Math.hypot(H.x,H.z)<CITY_R?{x:60*(r.x<0?-1:1),z:45-CITY_R}:H),dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),keep=14+4*Math.sin(this.t0*.31)+3*Math.sin(this.t0*.83);
     want=Math.atan2(-dz,dx);go=g==H?cl((this.A[du[1]]?.v||0)+(gap-keep)*.32,0,gap>60?7.5:6.5):5;if(a.q.length&&d<8)a.q.shift();
     a.ck=(a.ck||0)+dt;if(a.ck>7){if(gap>26&&a.lg!=null&&gap>a.lg-8){let b=1e9;a.q=[];for(let i=0;i<24;i++){const t=R(0,6.28),e=R(16,46),x=r.x+Math.cos(t)*e,z=r.z+Math.sin(t)*e,l=Math.hypot(H.x-x,H.z-z);if(l<b&&this.clear(r.x,r.z,x,z,X.hit+.6,w.solid)&&this.free(x,z,X.hit+3,w.solid)&&(l<gap||i>11)){b=l;a.q=[{x,z}]}}a.lg=null}else a.lg=gap;a.ck=0}}
    else if(gho&&a.wait>0&&gap<45){a.wait=0;if(!a.q.length)this.plan(a,r,w,1)}
@@ -52,7 +55,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    const push=(x,z,m)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x=x-ox/l*m;r.z=z-oz/l*m}};
    if(a.v){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}
    // the same limits as yours: the Esplanade, and the open end past the Temple
-   {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
+   {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900*PS;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
    if(r.root.visible){c.settle(r);if(a.v>0){if(!c.calm){const h=a.v*.0030,t=this.t0+a.ph;r.body.rotation.x=h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4);r.body.rotation.z=h*Math.sin(t*6.7+1);r.root.updateMatrixWorld(true)}
      for(const n in r.wheels){const q=r.wheels[n];q.rotation.z-=a.v*dt/q.userData.y;if(n[0]=='F')q.rotation.y=cl(a.tr*X.wb/Math.max(a.v,1),-.5,.5)}c.trail(r,a,k)}}
    else{r.root.position.set(r.x,0,r.z);r.root.rotation.y=r.h}

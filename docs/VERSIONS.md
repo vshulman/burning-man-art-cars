@@ -71,6 +71,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`5afecd4`](https://github.com/vshulman/burning-man-art-cars/tree/5afecd4e6ae285ce70a524427e26fbace4a62981) | 2026-12-31 05:51 | Maria's hood portrait added; the ground could turn black at night with Serpent Twins or Cupcake Cars |
 | [`a4ccf91`](https://github.com/vshulman/burning-man-art-cars/tree/a4ccf910a12b20a5724f0b917be61dc30735b268) | 2026-12-31 14:44 | Black ground at night fixed; before the close-up unicorn and Space Whale |
 | [`99cd328`](https://github.com/vshulman/burning-man-art-cars/tree/99cd328f7fc169d0dae541d21c02ede3761de287) | 2026-12-31 15:20 | Rebuilt unicorn and Space Whale; before the realism changes, looser camera and sharpened phone picture |
+| [`d4119b3`](https://github.com/vshulman/burning-man-art-cars/tree/d4119b3ce0ad6e121a9a362bd74222c97d4e9cab) | 2026-12-31 15:34 | Grounded people, looser camera and sharpened phone picture, on the smaller playa |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

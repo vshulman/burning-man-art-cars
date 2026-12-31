@@ -1,7 +1,7 @@
 // The map while driving: 12:00 is at the top, as on the city's own maps. Small shows the city and where you are; a click makes it large, with names.
 // To put something new on it, push {k:'camp' or 'art', x, z, n:'Name'} onto world.places. Anything without a name gets a dot only.
 import {CITY_R,at} from './world.js';
-const TAU=Math.PI*2,INK='#fbf1e2',HOT='#ff6a2b',EDGE=600,F="'Barlow Condensed',sans-serif";
+const TAU=Math.PI*2,INK='#fbf1e2',HOT='#ff6a2b',EDGE=CITY_R+170,F="'Barlow Condensed',sans-serif";
 const COL={man:'#ffd9a0',temple:'#ffd9a0',camp:'#ff8fc0',art:'#7fd6ff',dino:'#35f5d8'};
 export function makeMap(root,places){
  const cv=document.createElement('canvas'),g=cv.getContext('2d'),base=document.createElement('canvas');root.append(cv);

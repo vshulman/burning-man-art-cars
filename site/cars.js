@@ -157,4 +157,11 @@ export const CARS=[
   k:1.9,pz:1.32,view:[9.8,1.5,9.4],ty:2.25,tall:4.5,wb:4.70,R:.70,hit:2.6,top:13,acc:1.9,grip:1.15,chase:14.5,seat:[2.74,3.28,-.42],box:[-.1,2.1,1.25],under:[.10,.45,.42],act:'',
   fire:[],fk:1,flame:[0,6,0],flameI:0,
   rig:{head:[0xfff0d8,30,[4.9,1.40,0],[17,-.3,0]],neck:[0xffc890,10,[1.0,3.85,0],[-2.4,2.2,0]],a:[0x40ffb0,7,[.3,1.0,2.5]],b:[0x40ffb0,7,[.3,1.0,-2.5]],c:[0xff40a0,9,[2.9,3.35,0]],d:[0xffc040,7,[-1.6,3.4,0]]},
-  glow:{walbody:1.7,walblue:1.5,walalu:.8,walled:2.1,wallamp:4,walamb:2.2,red:.6},beams:['head_L','head_R'],bl:11}];
+  glow:{walbody:1.7,walblue:1.5,walalu:.8,walled:2.1,wallamp:4,walamb:2.2,red:.6},beams:['head_L','head_R'],bl:11},
+ {id:'rhino-redemption',w:8.6,pz:1.5,song:'charge',b:'A steel rhino on a 1974 Chevy pickup that shoots fire from its horn.',file:'models/rhino-redemption.json',size:3e6,y:2014,n:'Rhino Redemption',by:'Kevin Clark, T.M. Potter and crew, Reared in Steel, Petaluma, California',
+  d:'A steel rhino on a 1974 Chevy pickup that shoots fire from its horn.',
+  f:[['Under the hide','1974 Chevy pickup'],['Fire','From the horn']],src:['Maker Faire','https://makerfaire.com/maker/entry/50860'],
+  k:1.6,view:[9.6,1.3,7.6],ty:1.75,tall:4.0,wb:3.34,R:.49,hit:2.4,top:14,acc:2.3,grip:1.15,chase:12.5,seat:[3.22,2.16,-.27],box:[-.1,1.9,1.15],under:[.16,.10,.05],act:'Fire horn',
+  fire:['fire_H'],jet:.25,fk:2.6,flame:[5.2,3.6,0],flameI:3.4,
+  rig:{head:[0xfff2dc,26,[5.0,.8,0],[17,-.3,0]],neck:[0xffb070,16,[.1,3.0,0],[0,1.3,0]],a:[0xffa860,5,[-.3,2.7,1.9]],b:[0xffa860,5,[-.3,2.7,-1.9]],c:[0xffc890,2.5,[3.4,2.1,0]],d:[0xff5a20,2,[-2.9,2.0,0]]},
+  glow:{rhiled:2.6,rhilamp:4,red:2.2},beams:['head_L','head_R'],bl:9}];

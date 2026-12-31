@@ -12,7 +12,7 @@ export const N2_DEFS=nm=>/^wal/.test(nm)?WAL_DEFS:'';
 export const N2_GLOW={walbody:lit,walblue:lit,walalu:lit,
  walled:`{float w=step(4.55,vEP.x)*step(abs(vEP.z),.36)*step(1.88,vEP.y)*step(vEP.y,2.56);vec3 k=walK(vEP);e=mix(k,vec3(1.,.80,.58)*1.5,w)*emissiveK*(1.+uBeat*.35);}`};
 export const N2_EMIT={walbody:1,walblue:1,walalu:1,walled:1,wallamp:1,walamb:1,rhiled:1,rhilamp:1};
-export const N2_DUST={walbody:.42,walblue:.42,walalu:.42,walgrey:.5,wallens:.3,walled:0,wallamp:.12,walamb:.1,bam:.45,flag:.3,flagy:.3,flagd:.3,rhiskin:.4,rhihead:.4,rhimesh:.4,rhisteel:.4,rhilamp:.12,rhiled:.05};
+export const N2_DUST={walbody:.42,walblue:.42,walalu:.42,walgrey:.5,wallens:.3,walled:0,wallamp:.12,walamb:.1,bam:.45,flag:.3,flagy:.3,flagd:.3,rhihide:.22,rhihead:.22,rhimesh:.4,rhisteel:.4,rhilamp:.12,rhiled:.05};
 export function n2Mat(m,nm){if(N2_GLOW[nm])m.emissive.set(1,1,1);if(nm=='walled'||nm=='rhiled'){m.vertexColors=false;m.userData.noCast=true}if(nm=='walbody'||nm=='walblue')m.color.multiplyScalar(1.25)}
 // ---------------------------------------------------------------- colours for the lamps and the glow on the dust, once a frame
 const hu=h=>[0,.667,.333].map(o=>{const c=Math.min(1,Math.max(0,Math.abs((((h+o)%1+1)%1)*6-3)-1));return c*c*.94+.03}),walC=(x,y,t)=>hu(.20+.21*y+.068*x-t*.035),mx=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);

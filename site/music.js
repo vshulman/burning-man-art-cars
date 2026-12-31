@@ -10,6 +10,9 @@ const N=m=>440*Math.pow(2,(m-69)/12);
 //  lead: notes (0 is a rest), or arp: chord tones counted upwards, both any length; lt (its sound), lo (octaves up)
 const F4='x...x...x...x...',BC='....x.......x...',OFF='..x...x...x...x.',R=null;
 const SONGS={
+ // Rhino Redemption: heavy, stomping breaks in E minor, tom rolls and a growling bass
+ charge:{bpm:108,ch:[[52,55,59,64],[52,55,59,62],[50,54,57,62],[48,52,55,60]],root:[28,28,26,24],kick:'x.....x.x.......',clap:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',open:'..............o.',tom:'..........o.o.oo',shk:'xoxxxoxxxoxxxoxx',
+  bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,3],[11,0],[14,-2]],bt:'pluck',stab:[4,12],st:'saw',cut:700,arp:[0,R,R,R,3,R,R,2,R,R,R,R,0,R,1,R,0,R,R,R,4,R,R,3,R,R,R,R,2,R,1,R],lt:'reed',lo:0,v:.95,punch:1},
  // Walter: sunny road trip soul in D mixolydian, tambourine and a rolling electric piano
  cruise:{bpm:112,sw:.14,ch:[[57,62,66,69],[55,60,64,67],[59,62,67,71],[57,62,66,69]],root:[26,24,31,26],clap:'....x.......x..o',cga:'..x..x.o..x.o.x.',hat:'..x...x...x...x.',open:'..............o.',shk:'xoxxxoxxxoxxxoxx',
   bass:[[0,0],[3,0],[4,12],[7,10],[8,0],[11,7],[14,10]],bt:'pluck',stab:[2,6,11],st:'ep',cut:1500,arp:[2,R,R,3,R,R,4,R,R,R,3,R,2,R,R,R,1,R,R,2,R,R,3,R,5,R,4,R,3,R,R,R],lt:'kalimba',lo:1,v:.95,punch:.75},
@@ -80,10 +83,10 @@ export const TRACKS=[['own','Car’s song'],['chill','Slow sunrise'],['deep','De
 // what plays if the visitor has not chosen, by the hour on the time slider
 export const byHour=h=>h<11?'chill':h>=20.6?'deep':'own';
 // how loud each car is. The big sound systems are at 1, a small cart is about half
-const SIZE={cruise:0.82,stampede:.70,dragon:.90,heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
+const SIZE={charge:0.74,cruise:0.82,stampede:.70,dragon:.90,heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
 export const size=name=>SIZE[name]??.68;
 // how hard each car's subwoofers hit the ground: this sets the dust each kick lifts. A car that is not listed lifts none
-const SUBS={cruise:0.45,stampede:.45,dragon:.55,galaxy:1.3,heart:1.3,maya:1.3,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
+const SUBS={charge:0.7,cruise:0.45,stampede:.45,dragon:.55,galaxy:1.3,heart:1.3,maya:1.3,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
 export const subs=name=>SUBS[name]??0;
 const soft=p=>p&&p.replace(/o/g,'.').replace(/x/g,'o'),made={};
 function song(name,track){const s=SONGS[name];if(!s||track=='own'||track=='chill')return s;const id=name+track;if(made[id])return made[id];

@@ -1,0 +1,3 @@
+ // Rhino Redemption: heavy, stomping breaks in E minor, tom rolls and a growling bass
+ charge:{bpm:108,ch:[[52,55,59,64],[52,55,59,62],[50,54,57,62],[48,52,55,60]],root:[28,28,26,24],kick:'x.....x.x.......',clap:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',open:'..............o.',tom:'..........o.o.oo',shk:'xoxxxoxxxoxxxoxx',
+  bass:[[0,0],[2,0],[3,12],[6,0],[8,0],[10,3],[11,0],[14,-2]],bt:'pluck',stab:[4,12],st:'saw',cut:700,arp:[0,R,R,R,3,R,R,2,R,R,R,R,0,R,1,R,0,R,R,R,4,R,R,3,R,R,R,R,2,R,1,R],lt:'reed',lo:0,v:.95,punch:1},

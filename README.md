@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-two famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-three famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -63,6 +63,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2012 | [Walking Pod](https://www.core77.com/posts/23398/Unknown-Fields-Division-Does-Burning-Man-Walking-Pod-Mechanical-Beest-Vehicle) | Scott Parenteau |
 | 2013 | [BAAAHS](https://www.baaahs.org/) | The BAAAHS crew, built at NIMBY in Oakland |
 | 2014 | [The Ghost](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Matt Theinert and Ghost Frequencies, Tacoma |
+| 2014 | [Rhino Redemption](https://makerfaire.com/maker/entry/50860) | Kevin Clark, T.M. Potter and crew, Reared in Steel, Petaluma, California |
 | 2015 | [Valyrian Steel](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang and Playaworks, Las Vegas |
 | 2016 | [¡AXOLOTL! The Earth Guardian](https://axolotlartcar.com/) | La Calaca Village, designed by Elias Cattan and Ludovic Celle |
 | 2017 | [Burnstream Point Lighthouse](https://burnstreampointlighthouse.com/) | Bruce Reuser, Brad Zanzi and crew |
@@ -142,6 +143,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 ## Credits
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
+- Some close-up surfaces on Big Rig Jig and the balloon are based on CC0 materials from [ambientCG](https://ambientcg.com).
 - The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.

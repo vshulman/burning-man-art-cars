@@ -57,6 +57,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`ddfd4ef`](https://github.com/vshulman/burning-man-art-cars/tree/ddfd4ef381b3613d56dc55fa98c6dfe092576573) | 2026-12-30 23:16 | Twenty-one cars with The Bull; before Mariposa and Dream Slide |
 | [`e70045a`](https://github.com/vshulman/burning-man-art-cars/tree/e70045ab7c2937c546102b3338404f2038cbd483) | 2026-12-30 23:48 | Twenty-one cars; no list of the art, and the earlier phone menu |
 | [`805b886`](https://github.com/vshulman/burning-man-art-cars/tree/805b886ad5d5e25c1cd002e02fe6a5700486c0b3) | 2026-12-31 00:06 | Walter the Bus and Find art; before Doloresaurus |
+| [`0d72873`](https://github.com/vshulman/burning-man-art-cars/tree/0d72873fef47d3ce7adb85418682509133ae4d72) | 2026-12-31 00:15 | Doloresaurus; simpler Big Rig Jig and balloon up close, and squarer puddles |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

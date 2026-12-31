@@ -77,4 +77,5 @@ vec3 fogCol(vec3 v){vec3 d=normalize(v);return skyAt(vec3(d.x,max(d.y,0.)*.6+.01
 `;
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nvarying vec3 vFogDir;'+FOG+'\n#endif';
 THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=mix(max(gl_FragColor.rgb,vec3(0.)),fogCol(vFogDir),fogAmt(vFogDir));\n#endif';
-export function haze(m,extra){const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{s.uniforms.tSky=shared.tSky;s.uniforms.uFog=shared.uFog;s.uniforms.uGlow=shared.uGlow;if(extra)extra(s,r);};m.customProgramCacheKey=()=>'hz'+(extra?extra.key||extra.toString().length:'');return m;}
+export const lightFx={f:null};
+export function haze(m,extra){const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{s.uniforms.tSky=shared.tSky;s.uniforms.uFog=shared.uFog;s.uniforms.uGlow=shared.uGlow;if(extra)extra(s,r);if(!extra||!/^(ground|mound)/.test(extra.key||''))lightFx.f&&lightFx.f(s,extra&&extra.key);};m.customProgramCacheKey=()=>'hz'+(extra?extra.key||extra.toString().length:'');return m;}

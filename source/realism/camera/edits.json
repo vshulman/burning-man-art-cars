@@ -1,0 +1,36 @@
+{
+"app.js": [
+[
+";import {lightFx} from",
+";import {Lens,LENS,lensU} from './lens.js';import {lightFx} from"
+],
+[
+" Touch();const rt",
+" Touch(),lens_=low?null:new Lens();let lensE=null;const LX=new URLSearchParams(location.search).get('cam')=='old'?{blur:0,focus:0,loose:0}:{blur:0,focus:1,loose:1};window.__app.lens=LX;const rt"
+],
+[
+"=grade.uniforms;if(touch_",
+"=grade.uniforms;if(lens_&&lensE)lens_.set(u,cam,rd.depthTexture,rd.height,lensE);if(touch_"
+],
+[
+"touchU(),tBloom:{value",
+"touchU(),...(low?{}:lensU()),tBloom:{value"
+],
+[
+"}${TOUCH}float hh",
+"}${TOUCH}${low?'':LENS}float hh"
+],
+[
+".rgb);c=layDust(",
+".rgb);${low?'':'c=fin(lens(tDiffuse,vUv,vec4(c,c0.a),hh(gl_FragCoord.xy+fract(uT)*17.)));'}c=layDust("
+],
+[
+"   cc",
+"   // a camera on a long arm: the car pulls away from it when it speeds up and closes in when it brakes\n   if(!calm&&dt>0){if(!(Math.abs(cc.vs-v)<20))cc.vs=v;cc.vs+=(v-cc.vs)*(1-Math.exp(-dt*1.1));const g=clamp((v-cc.vs)*.62*LX.loose,-1,1)*Math.min(2.4,C.chase*.085);cc.lg=(cc.lg||0)+(g-(cc.lg||0))*(1-Math.exp(-dt*5));P.p.x-=fx*cc.lg;P.p.z-=fz*cc.lg;P.t.x-=fx*cc.lg*.45;P.t.z-=fz*cc.lg*.45}\n   cc"
+],
+[
+"m)}}comp.render(",
+"m)}}if(lens_){const b=C.box,on=!calm&&Q.glow;lensE={dt,blur:on&&state.mode=='drive'&&!tour.on&&state.view!=3?LX.blur:0,focus:on&&state.mode=='drive'&&!tour.on&&state.view==1&&LX.focus?cam.position.distanceTo(S.pos)+C.hit:0,car:{x:S.pos.x,z:S.pos.z,h:S.h,len:(C.w||C.hit*2)*.5+.7,wide:C.box[2]+.9,top:(C.tall||6)+1}}}comp.render("
+]
+]
+}

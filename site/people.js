@@ -37,6 +37,9 @@ export class Folk{
   for(const[k,s]of[[1,L_],[0,R_]]){const m=k?-1:1;this.limb(RE,qs,jp,s,s.up,s.lo,s.ha,hands[k],poles[k]);qs[s.ha].copy(qs[s.lo]);this.limb(RE,qs,jp,s,s.th,s.ca,s.fo,new V(-.02+m*.06,RE[s.fo].y,.14*m),new V(1,0,.25*m))}
   this.write(this.base+slot,RE,qs,jp);this.touched=1;return this.base+slot}
  hand(pi,row,side){const s=side?L_:R_,b=s.ha,RE=this.H.people[pi].rest[b],T=this.H.people[pi].tail[b],r=pi*this.fr+row,x0=(r%this.tw)*NB*3+b*3,y=Math.floor(r/this.tw),o=(y*W+x0)*4,M=this.mat,g=[0,0,0].map((_,i)=>RE[i]*.35+T[i]*.65);return[0,1,2].map(i=>M[o+i*4]*g[0]+M[o+i*4+1]*g[1]+M[o+i*4+2]*g[2]+M[o+i*4+3])}
+ // where both soles are on the ground right now: x, height, z for each. a: someone real() has posed this frame
+ feet(a){if(a.r0==null||a.pi==null)return null;const o=this._f||(this._f=new Float32Array(6)),RE=this.H.people[a.pi].rest,c=Math.cos(a.h),q=Math.sin(a.h),z=a.s||1,at=(row,b,k)=>{const lv=row>=this.base,r=lv?row-this.base:row,M=lv?this.lm:this.mat,y=lv?0:Math.floor(r/this.tw),e=(y*(lv?0:this.tex.image.width)+(r%this.tw)*NB*3+b*3)*4,g=[RE[b][0]+.07,0,RE[b][2]];return M[e+k*4]*g[0]+M[e+k*4+1]*g[1]+M[e+k*4+2]*g[2]+M[e+k*4+3]};
+  [L_,R_].forEach((s,i)=>{const v=[0,1,2].map(k=>{const u=at(a.r0,s.fo,k);return(a.w>.01?u*(1-a.w)+at(a.r1,s.fo,k)*a.w:u)*z});o[i*3]=a.x+v[0]*c+v[2]*q;o[i*3+1]=Math.max(0,v[1]);o[i*3+2]=a.z-v[0]*q+v[2]*c});return o}
  // ---- shapes
  make(p,pi,l,T){const L=p.lod[l],b=this.b,D=this.D,g=new THREE.InstancedBufferGeometry(),A=(C,o,n)=>new C(b.slice(D+o,D+o+n*C.BYTES_PER_ELEMENT));let pos=A(Int16Array,L.pos,L.n*3),nor=A(Int8Array,L.nor,L.n*4),uv=A(Uint16Array,L.uv,L.n*2),ix=A(Uint8Array,L.ix,L.n*4),w=A(Uint8Array,L.w,L.n*4),ext=A(Uint16Array,L.ext,L.n*2),tri=A(Uint16Array,L.tri,L.t*3),lay=null,N=L.n;
   // fur: copies of the coat, each a little farther out, with the gaps between hairs cut away in the shader

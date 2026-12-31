@@ -162,6 +162,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 - The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.
+- The sharpened picture on phones is based on AMD's FidelityFX Super Resolution 1, under the MIT License. The notice is at the top of [site/sharp.js](site/sharp.js).
 - The Barlow and Barlow Condensed fonts, by Jeremy Tribby, are under the SIL Open Font License and load from Google Fonts.
 - The other cars and the art were modeled by looking at photos. The photos belong to their photographers and aren't in this repository.
 

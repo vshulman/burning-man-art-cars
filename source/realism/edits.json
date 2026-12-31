@@ -1,0 +1,64 @@
+{
+"app.js": [
+[
+"window.__app=",
+"import {Kin,kinU,lightUp} from './kin.js';import {Touch,TOUCH,touchU,noTouch} from './touch.js';import {lightFx} from './sky.js';\nwindow.__app="
+],
+[
+"// ---- cars.",
+"lightFx.f=lightUp;let kin=null;\n// ---- cars."
+],
+[
+"const rt=",
+"const touch_=low?null:new Touch();const rt="
+],
+[
+"=grade.uniforms,on=kd&",
+"=grade.uniforms;if(touch_&&!touch_.off&&Q.glow){touch_.draw(R,cam,rd.depthTexture,rd.width,rd.height,u);u.uAoK.value=1}else u.uAoK.value=0;const on=kd&"
+],
+[
+"layU(),tBloom:{value",
+"layU(),...touchU(),tBloom:{value"
+],
+[
+"}${LAY}float hh",
+"}${LAY}${TOUCH}float hh"
+],
+[
+"main(){vec3 c=layDust(fin(texture2D(tDiffuse,vUv).rgb),vUv)",
+"main(){vec4 c0=texture2D(tDiffuse,vUv);vec3 c=fin(c0.rgb);c=layDust(c*touch(vUv,dot(c,vec3(.3,.5,.2))*toneMappingExposure,c0.a),vUv)"
+],
+[
+"128:256);dustP.m",
+"128:256);kinU.tGl.value=GL_.rt.texture;kin=new Kin(scene);window.__app.kin=kin;window.__app.kinU=kinU;dustP.m"
+],
+[
+"depthWrite=false;m.vertexColors=",
+"depthWrite=false;noTouch(m);m.vertexColors="
+],
+[
+");if(glT<=0",
+");if(kin){kin.update({life:life,cam:cam.position,night:L.night,sun:sunAt(state.t).el>-1.2?1-state.dust:.35,gl:GL_,P:gr.u.uLp.value,Q:gr.u.uLc.value,nl:gr.u.uLn.value,low});if(kin.off)kin.mesh.visible=false}if(glT<=0"
+],
+[
+",1);GL_.draw(",
+",1);kinU.uGlC.value.set(g.x,g.y,1/150,(L.night+.12*(1-L.night))*kinU.uGlK.value);{const q=kinU.uNkP.value;neck.getWorldPosition(q);if(neck.intensity<.5)q.y=-9;const c=neck.color,n=neck.intensity*.16;kinU.uNkC.value.set(c.r*n,c.g*n,c.b*n)}GL_.draw("
+]
+],
+"sky.js": [
+[
+"export function ",
+"export const lightFx={f:null};\nexport function "
+],
+[
+",r);};m.",
+",r);if(!extra||!/^(ground|mound)/.test(extra.key||''))lightFx.f&&lightFx.f(s,extra&&extra.key);};m."
+]
+],
+"people.js": [
+[
+" // ---- shapes",
+" // where both soles are on the ground right now: x, height, z for each. a: someone real() has posed this frame\n feet(a){if(a.r0==null||a.pi==null)return null;const o=this._f||(this._f=new Float32Array(6)),RE=this.H.people[a.pi].rest,c=Math.cos(a.h),q=Math.sin(a.h),z=a.s||1,at=(row,b,k)=>{const lv=row>=this.base,r=lv?row-this.base:row,M=lv?this.lm:this.mat,y=lv?0:Math.floor(r/this.tw),e=(y*(lv?0:this.tex.image.width)+(r%this.tw)*NB*3+b*3)*4,g=[RE[b][0]+.07,0,RE[b][2]];return M[e+k*4]*g[0]+M[e+k*4+1]*g[1]+M[e+k*4+2]*g[2]+M[e+k*4+3]};\n  [L_,R_].forEach((s,i)=>{const v=[0,1,2].map(k=>{const u=at(a.r0,s.fo,k);return(a.w>.01?u*(1-a.w)+at(a.r1,s.fo,k)*a.w:u)*z});o[i*3]=a.x+v[0]*c+v[2]*q;o[i*3+1]=Math.max(0,v[1]);o[i*3+2]=a.z-v[0]*q+v[2]*c});return o}\n // ---- shapes"
+]
+]
+}

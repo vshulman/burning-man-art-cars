@@ -65,6 +65,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`894c22c`](https://github.com/vshulman/burning-man-art-cars/tree/894c22cb0cf0a46f516b9edb9c97689d2ad4df80) | 2026-12-31 03:04 | Night freeze fixed; before your own car's song always led the music |
 | [`c209872`](https://github.com/vshulman/burning-man-art-cars/tree/c209872a4937c1a9775ebc427824ec77136e128e) | 2026-12-31 03:14 | 33 art pieces, with an art tour that cut between camera angles |
 | [`346f4af`](https://github.com/vshulman/burning-man-art-cars/tree/346f4af8c04be9b26a90c25395e65df84659ec8c) | 2026-12-31 03:31 | Calmer art tour and Lord Snort; before the close-up Church Trap, Steampunk Tree House and Serpent Mother |
+| [`6815987`](https://github.com/vshulman/burning-man-art-cars/tree/681598734c6add1dc2c34633eb468ecb40dd6636) | 2026-12-31 04:49 | Eleven art pieces with close-up detail; before the iPhone shadow freeze fix |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

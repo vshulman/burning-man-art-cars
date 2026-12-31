@@ -19,12 +19,21 @@ export class GroundLight{
  side(x0,z0,x1,z1,h,w,c,k){if(this.ns>=NS)return;const i=this.ns++;this.u.sA.value[i].set(x0,h,z0,0);this.u.sB.value[i].set(x1,0,z1,w);this.u.sC.value[i].set(c[0]*k,c[1]*k,c[2]*k,0)}
  draw(){this.u.nB.value=this.nb;this.u.nS.value=this.ns;const o=this.R.getRenderTarget();this.R.setRenderTarget(this.rt);this.R.render(this.s,this.c);this.R.setRenderTarget(o)}
 }
+// A Mac's driver builds every shader again for each kind of picture it draws into (smooth edges or not), 50 to 200 ms each, and the page freezes for it.
+// So reflections are drawn into the same kind as the main picture. ?same=0 : as before, to compare
+export const same=!/[?&]same=0\b/.test(location.search)&&!(matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)||new URLSearchParams(location.search).has('phone'));const FLAT=new Map();let fq=null;
+export function drawFace(R,scene,cam,cube,face){if(!same){R.setRenderTarget(cube,face);R.clear();R.render(scene,cam);return}
+ const n=cube.width;let t=FLAT.get(n);if(!t)FLAT.set(n,t=new THREE.WebGLRenderTarget(n,n,{type:THREE.HalfFloatType,samples:4}));
+ if(!fq){fq={s:new THREE.Scene(),c:new THREE.Camera(),u:{t:{value:null}}};const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({name:'face',toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending,uniforms:fq.u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;void main(){gl_FragColor=texelFetch(t,ivec2(gl_FragCoord.xy),0);}'}));q.frustumCulled=false;fq.s.add(q)}
+ const m=cube.texture.generateMipmaps;R.setRenderTarget(t);R.clear();R.render(scene,cam);fq.u.t.value=t.texture;R.setRenderTarget(cube,face);cube.texture.generateMipmaps=m;R.render(fq.s,fq.c)}
 export class Mirror{
- constructor(R){this.R=R;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cam=new THREE.PerspectiveCamera();this.m=new THREE.Matrix4();this.a=new THREE.Vector3();this.b=new THREE.Vector3();this.r=new THREE.Matrix4();this.cc=new THREE.Color()}
+ constructor(R){this.R=R;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:same?4:0,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cam=new THREE.PerspectiveCamera();this.m=new THREE.Matrix4();this.a=new THREE.Vector3();this.b=new THREE.Vector3();this.r=new THREE.Matrix4();this.cc=new THREE.Color()}
  size(w,h){this.rt.setSize(Math.max(2,Math.round(w)),Math.max(2,Math.round(h)))}
  // all: the whole world for wet ground, otherwise only the cars, beams and fire against black
  draw(scene,cam,all,hide){const c=this.cam,R=this.R;cam.updateMatrixWorld();this.a.setFromMatrixPosition(cam.matrixWorld);this.r.extractRotation(cam.matrixWorld);this.b.set(0,0,-1).applyMatrix4(this.r).add(this.a);this.b.y*=-1;this.a.y*=-1;c.position.copy(this.a);c.up.set(0,1,0).applyMatrix4(this.r);c.up.y*=-1;c.up.negate();c.lookAt(this.b);
   c.near=cam.near;c.far=cam.far;c.updateMatrixWorld();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrix.elements[9]*=-1;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.layers.mask=(all?11:2)|(this.fire||0);
   this.m.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-  const o=R.getRenderTarget(),s=R.shadowMap.autoUpdate,bg=scene.background,al=R.getClearAlpha();R.getClearColor(this.cc);R.shadowMap.autoUpdate=false;R.setClearColor(0,1);const v=hide.map(h=>h.visible);hide.forEach(h=>h.visible=false);R.setRenderTarget(this.rt);R.clear();R.render(scene,c);hide.forEach((h,i)=>h.visible=v[i]);R.setRenderTarget(o);R.setClearColor(this.cc,al);R.shadowMap.autoUpdate=s}
+  const o=R.getRenderTarget(),s=R.shadowMap.autoUpdate,bg=scene.background,al=R.getClearAlpha();R.getClearColor(this.cc);R.shadowMap.autoUpdate=false;R.setClearColor(0,1);const v=hide.map(h=>h.visible);hide.forEach(h=>h.visible=false);// the lights are left out of this picture. They stay in the list with no strength: leaving them away would need a second version of every shader
+  const Z=[];if(same&&!all){if(!this.li||++this.n>120){this.n=0;this.li=[];scene.traverse(o=>{if(o.isLight){o.layers.enable(1);this.li.push(o)}})}for(const l of this.li){Z.push(l.intensity);l.intensity=0}}
+  R.setRenderTarget(this.rt);R.clear();R.render(scene,c);for(let i=0;i<Z.length;i++)this.li[i].intensity=Z[i];hide.forEach((h,i)=>h.visible=v[i]);R.setRenderTarget(o);R.setClearColor(this.cc,al);R.shadowMap.autoUpdate=s}
 }

@@ -47,6 +47,21 @@ export function unload(r){r.root.removeFromParent();for(const l of[...r.lasers,.
 export async function lowest(body){const g={},v=new THREE.Vector3(),L=[];body.updateWorldMatrix(true,true);const inv=body.matrixWorld.clone().invert(),m4=new THREE.Matrix4();body.traverse(o=>o.isMesh&&o.geometry.attributes.position&&!o.material.isShaderMaterial&&L.push([o,m4.clone().multiplyMatrices(inv,o.matrixWorld)]));
  for(const[o,m]of L){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){if(!(i&2047)){const w=bite();if(w)await w}v.fromBufferAttribute(a,i).applyMatrix4(m);if(v.y>1.1)continue;const k=Math.round(v.x*4)+'|'+Math.round(v.z*1.5);if(!g[k]||v.y<g[k].y)g[k]=v.clone()}}
  return Object.values(g)}
+// A Mac's driver finishes a shader only when something is first drawn with it, 100 to 200 ms each on a first visit, and no picture appears meanwhile. Several in one frame were the
+// freezes of one or two seconds. So once the page is up, a thing whose shader was never drawn waits its turn: one build at a time, then a pause to match what it cost. ?gate=0 : as before
+const SEEN=new WeakSet(),FINE=new WeakSet(),ASKED=new WeakSet(),WANT=new Set();export const gate={on:!/[?&](gate|same)=0\b/.test(location.search)&&!(matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)||new URLSearchParams(location.search).has('phone')),free:0,busy:0,ask:[],view:null,cost:0,hurry:0,n:0,
+ // rush: while "Loading playa" shows, builds follow each other without a pause. quiet(): ms since the last one, so whoever shows it knows when there is nothing left
+ rush:false,last:0,quiet(){return this.busy||this.ask.length||WANT.size?0:performance.now()-this.last},
+ put(R,scene){if(!this.on)return;this.R=R;this.scene=scene;window.__gate=this;const old=R.renderBufferDirect,P=R.properties;R.renderBufferDirect=function(cam,sc,geo,m,o,grp){if(sc!==scene||FINE.has(m))return old.call(R,cam,sc,geo,m,o,grp);if(pace.fast||o.userData.now){old.call(R,cam,sc,geo,m,o,grp);const p=P.get(m).currentProgram;if(p)SEEN.add(p);FINE.add(m);WANT.delete(m);return}
+   const has=P.get(m).programs;let known=false;if(has)for(const p of has.values())if(SEEN.has(p)){known=true;break}
+   // not asked for yet, or still being made: that must not hold up the picture either
+   if(!known&&gate.view){let ok=false;if(has)for(const p of has.values())if(p.isReady()){ok=true;break}if(!ok){if(!ASKED.has(m)){ASKED.add(m);gate.ask.push(o)}return}}
+   if(!known){if(gate.busy||performance.now()<gate.free||WANT.size&&!WANT.has(m))return;gate.busy=gate.rush?1:4;gate.cost=0;gate.n++;gate.last=performance.now()}
+   old.call(R,cam,sc,geo,m,o,grp);const p=P.get(m).currentProgram;if(p)SEEN.add(p);FINE.add(m);WANT.delete(m)}},
+ // raw: how long the last frame took
+ tick(raw,now){const o=this.ask.shift();if(o)prebuild(this.R,this.scene,this.view(),Object.create(o,{children:{value:[]}}));if(!this.busy)return;this.cost=Math.max(this.cost,raw-22);if(!--this.busy)this.free=this.rush?0:now+Math.max(0,Math.min(700,this.cost*(this.hurry?1.2:3.5)))},
+ // resolves when all of these have been drawn once
+ async all(M,hurry){for(const m of M)if(!FINE.has(m))WANT.add(m);const end=performance.now()+20000;this.hurry+=hurry?1:0;while(!pace.fast&&M.some(m=>WANT.has(m))&&performance.now()<end)await next();this.hurry-=hurry?1:0;for(const m of M)WANT.delete(m)}};
 const BUILT=new WeakSet();
 // ?smooth=0 : the art tour as it was before 2026-12-31 (loading and arriving), to compare
 export const smooth=!/[?&]smooth=0\b/.test(location.search);
@@ -73,7 +88,7 @@ export async function warm(R,scene,views,r,extra,n=1){const root=r.root,ms=[],tx
  for(const[o]of ms){o.frustumCulled=false;o.visible=false}root.visible=true;
  // a wheel hub or the body can hold other meshes, so each one is shown together with its parents
  const met=new Set();for(i=0;i<ms.length;){for(let k=0;k<5*n&&i<ms.length;){let o=ms[i++][0];k+=met.has(o.material)?1:5;met.add(o.material);for(;o&&o!=root;o=o.parent)o.visible=true}await next()}
- await next();for(const[o,v,f]of ms){o.visible=v;o.frustumCulled=f}root.position.y=0}
+ if(gate.on){for(const[o]of ms)o.visible=true;await gate.all([...one.keys()],n>1)}await next();for(const[o,v,f]of ms){o.visible=v;o.frustumCulled=f}root.position.y=0}
 // sends a big 3D texture over in layers instead of all at once
 export async function sendVolume(R,t,layers=8){const im=t.image,gl=R.getContext(),{width:w,height:h,depth:d,data}=im;t.source.dataReady=false;t.needsUpdate=true;R.initTexture(t);const id=R.properties.get(t).__webglTexture;
  for(let z=0;z<d;z+=layers){const n=Math.min(layers,d-z);R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_3D,id);for(const[k,v]of[[gl.UNPACK_FLIP_Y_WEBGL,false],[gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false],[gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE],[gl.UNPACK_ALIGNMENT,1],[gl.UNPACK_ROW_LENGTH,0]])R.state.pixelStorei(k,v);gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,z,w,h,n,gl.RED,gl.UNSIGNED_BYTE,data,z*w*h);R.state.unbindTexture();await next()}

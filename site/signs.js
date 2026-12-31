@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const $=q=>document.querySelector(q),F="'Barlow Condensed',Impact,sans-serif",TAU=Math.PI*2,Q=3;
 const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
-const ss_=x=>Math.max(0,Math.min(1,x));let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ss_=x=>Math.max(0,Math.min(1,x));const TEAL='#0d7f7c';let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 // ---- drawing, in points
 const wheel=(g,x,y,s,c)=>{g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.lineWidth=11;g.beginPath();g.arc(50,50,40,0,7);g.stroke();g.beginPath();g.arc(50,50,9,0,7);g.fill();for(const a of[1.571,3.393,-.251]){g.beginPath();g.moveTo(50+8*Math.cos(a),50+8*Math.sin(a));g.lineTo(50+38*Math.cos(a),50+38*Math.sin(a));g.stroke()}g.restore()};
 const route=(g,x,y,s,c)=>{g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.lineWidth=8;g.lineCap='round';g.setLineDash([.1,15]);g.beginPath();g.moveTo(14,84);g.bezierCurveTo(70,96,80,62,46,56);g.bezierCurveTo(20,50,26,30,66,34);g.stroke();g.beginPath();g.moveTo(80,46);g.bezierCurveTo(58,20,68,4,80,4);g.bezierCurveTo(92,4,102,20,80,46);g.fill();g.beginPath();g.arc(14,84,8,0,7);g.fill();g.restore()};
@@ -13,7 +13,7 @@ let wb=0;const wideBy=g=>{if(!wb){const f=g.font;g.font='700 100px '+F;wb=g.meas
 const layer=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
 const wear=(g,w,h,n,a)=>{g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';for(let i=0;i<n;i++){g.globalAlpha=a*rnd();g.fillRect(rnd()*w,rnd()*h,2+rnd()*rnd()*w*.09,.6+rnd()*1.7)}g.restore()};
 // wood with paint on it and words on the paint, w by h points at x,y of the sheet
-const board=(g,I,x,y,w,h,paint,words,k=Q)=>{const W=w*k,H=h*k;g.drawImage(I,rnd()*90,rnd()*120,400,Math.min(380,400*h/w),x,y,W,H);if(paint){g.globalAlpha=.94;g.drawImage(layer(W,H,q=>{q.fillStyle=paint;q.fillRect(0,0,W,H);wear(q,W,H,W*1.4,.55)}),x,y);g.globalAlpha=1}if(words)g.drawImage(layer(W,H,q=>{q.scale(k,k);words(q,w,h);wear(q,W,H,W*.8,.45)}),x,y)};
+const board=(g,I,x,y,w,h,paint,words,k=Q,worn=.45)=>{const W=w*k,H=h*k;g.drawImage(I,rnd()*90,rnd()*120,400,Math.min(380,400*h/w),x,y,W,H);if(paint){g.globalAlpha=.94;g.drawImage(layer(W,H,q=>{q.fillStyle=paint;q.fillRect(0,0,W,H);wear(q,W,H,W*1.4,.55)}),x,y);g.globalAlpha=1}if(words)g.drawImage(layer(W,H,q=>{q.scale(k,k);words(q,w,h);wear(q,W,H,W*.8,worn)}),x,y)};
 // ---- shapes: extruded, with the sheet's part r=[x,y,w,h] on them, all merged per material
 const poly=a=>{const s=new THREE.Shape();a.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));return s},rect=(w,h)=>poly([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]);
 const arrow=(w,h,t)=>poly([[-w/2,-h/2],[w/2-t,-h/2],[w/2,0],[w/2-t,h/2],[-w/2,h/2],[-w/2+7,h*.12],[-w/2+2,-h*.1]]);
@@ -31,7 +31,7 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  const root=new THREE.Group();root.visible=false;const nt=new THREE.Texture(N);nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.channel=1;nt.needsUpdate=true;
  const std=(map,o)=>new THREE.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.1,roughness:.8,metalness:0,fog:false,...o});
  const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{c,g:c.getContext('2d'),t}};
- let A,D,wood,photo,plank,bolt=new THREE.MeshStandardMaterial({color:0xa89a88,emissive:0x5a4a3a,emissiveIntensity:.35,metalness:.6,roughness:.45,fog:false}),bulb=new THREE.MeshBasicMaterial({color:0xffc070,fog:false}),lamp=new THREE.MeshBasicMaterial({fog:false}),halo=new THREE.MeshBasicMaterial({color:0xff8a3c,fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),hue=new THREE.Color(),P={},kind='',L=null,said='',lift=calm?1:0;
+ let A,D,wood,photo,plank,paint,bolt=new THREE.MeshStandardMaterial({color:0xa89a88,emissive:0x5a4a3a,emissiveIntensity:.35,metalness:.6,roughness:.45,fog:false}),bulb=new THREE.MeshBasicMaterial({color:0xffc070,fog:false}),lamp=new THREE.MeshBasicMaterial({fog:false}),halo=new THREE.MeshBasicMaterial({color:0xff8a3c,fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),hue=new THREE.Color(),P={},kind='',L=null,said='',lift=calm?1:0;
  const free=()=>{root.traverse(o=>o.geometry?.dispose());root.clear()};
  // the words on the plank: Drive, or how far the car is
  const words=()=>{const s=go.textContent.toUpperCase();if(s==said)return;said=s;sd=11;const[w,h]=L.drive;D.g.clearRect(0,0,D.c.width,D.c.height);board(D.g,I,0,0,w,h,'#ff6b2c',(g,w,h)=>{let px=h*.8;g.font=`700 ${px}px ${F}`;let t=g.measureText(s).width;const i=h*.62,k=Math.min(1,(w-60)/(t+i+14));px*=k;t*=k;const x=(w-t-i-14)/2;wheel(g,x,(h-i)/2,i,'#2a1006');text(g,s,x+i+14,h/2,px,'#2a1006')});D.t.needsUpdate=true};
@@ -39,13 +39,13 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
   if(key==kind)return;kind=key;said='';free();sd=5;
   // drive [w,h,middle above the bottom edge], tour [w,h], print [w,h]
   L={k,ph,low,drive:[dw,low?50:ph?66:88,low?38:ph?49:82],tour:low?[150,46]:ph?[176,58]:[250,66],print:low?[72,78]:ph?[80,88]:[114,120]};
-  A?.t.dispose();D?.t.dispose();wood?.dispose();photo?.dispose();plank?.dispose();A=sheet(1024,900);D=sheet(Math.ceil(dw*Q),L.drive[1]*Q);
-  wood=std(A.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});photo=std(A.t,{roughness:.55});plank=std(D.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});
+  A?.t.dispose();D?.t.dispose();wood?.dispose();photo?.dispose();paint?.dispose();plank?.dispose();A=sheet(1024,900);D=sheet(Math.ceil(dw*Q),L.drive[1]*Q);
+  wood=std(A.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});photo=std(A.t,{roughness:.55});paint=std(A.t,{normalMap:nt,normalScale:new THREE.Vector2(.6,.6),roughness:.6});plank=std(D.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});
   const g=A.g,Z=[1024,900],[tw,th]=L.tour,[pw,pht]=L.print,R={tour:[0,0,tw*Q,th*Q],plain:[0,600,512,296],dark:[520,600,300,40],post:[900,600,60,290]};
-  board(g,I,0,0,tw,th,'#efe0c4',(g,w,h)=>{const i=h*.56,px=h*(w>200?.6:.48);route(g,h*.38,(h-i)/2,i,'#4a2412');text(g,'ART TOUR',h*.38+i+(w>200?8:4),h/2,px,'#3a1c0e')});
-  board(g,I,0,600,512/Q,296/Q);board(g,I,520,600,100,40/Q,'#54301c');g.save();g.translate(960,600);g.rotate(Math.PI/2);board(g,I,0,0,290/Q,20);g.restore();
+  board(g,I,0,0,tw,th,TEAL,(g,w,h)=>{const i=h*.56,px=h*(w>200?.6:.48);route(g,h*.38,(h-i)/2,i,'#ffc65c');text(g,'ART TOUR',h*.38+i+(w>200?8:4),h/2,px,'#fff3da')},Q,.22);
+  board(g,I,0,600,512/Q,296/Q);board(g,I,520,600,100,40/Q,'#6b2a12');g.save();g.translate(960,600);g.rotate(Math.PI/2);board(g,I,0,0,290/Q,20);g.restore();
   // photo prints: the front one has its name and a number
-  const print=(x,y,c,r,name,n)=>{const k=name?Q:1.5,w=pw*k,h=pht*k,m=w*.055,H=h-2*m-(name?h*.235:0),W=w-2*m;g.fillStyle='#efe6d6';g.fillRect(x,y,w,h);const s=Math.max(W/256,H/192),sw=W/s,sh=H/s;g.drawImage(I,512+c*256+(256-sw)/2,r*192+(192-sh)/2,sw,sh,x+m,y+m,W,H);if(name){const px=h*.19;text(g,name,x+m+2,y+h-m-h*.105,px,'#26170f');text(g,String(n),x+w-m-2,y+h-m-h*.105,px*.86,'#b8481a','right')}return[x,y,w,h]};
+  const print=(x,y,c,r,name,n)=>{const k=name?Q:1.5,w=pw*k,h=pht*k,m=w*.055,H=h-2*m-(name?h*.235:0),W=w-2*m;g.fillStyle='#fff6e6';g.fillRect(x,y,w,h);const s=Math.max(W/256,H/192),sw=W/s,sh=H/s;g.drawImage(I,512+c*256+(256-sw)/2,r*192+(192-sh)/2,sw,sh,x+m,y+m,W,H);g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.45;g.drawImage(I,512+c*256+(256-sw)/2,r*192+(192-sh)/2,sw,sh,x+m,y+m,W,H);g.restore();if(name){const px=h*.19;text(g,name,x+m+2,y+h-m-h*.105,px,'#1d0e06');text(g,String(n),x+w-m-2,y+h-m-h*.105,px*.86,'#d8480c','right')}return[x,y,w,h]};
   R.g=[print(0,212,0,0,'Garage',cars),print(720,212,0,1),print(720,400,0,2)];R.a=[print(360,212,1,0,'Find art',pieces),print(840,420,1,1),print(840,212,1,2)];
   // pieces, each about its own middle
   const add=(n,parts,at)=>{const G=new THREE.Group();for(const[g,m]of parts)G.add(new THREE.Mesh(g,m));for(const o of G.children){o.renderOrder=4}G.userData={at,h:0,d:0};G.position.set(...at);G.rotation.z=at[3]||0;P[n]=G;return G};
@@ -54,10 +54,10 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
   const go_=add('go',[[slab(rect(w-2.6,h-2.6),11,[0,0,D.c.width,D.c.height],[D.c.width,D.c.height],M()),plank]],[0,y,0,0]);root.add(go_);
   {const st=low?14:ph?16:19,nx=Math.round((w-8)/st),ny=Math.max(2,Math.round((h-6)/st)),X=w/2-2,Y=h/2-2,q=[];for(let i=0;i<nx;i++)q.push([-X+2*X*i/nx,Y]);for(let i=0;i<ny;i++)q.push([X,Y-2*Y*i/ny]);for(let i=0;i<nx;i++)q.push([X-2*X*i/nx,-Y]);for(let i=0;i<ny;i++)q.push([-X,-Y+2*Y*i/ny]);
    const o=new THREE.InstancedMesh(new THREE.SphereGeometry(low?3.1:ph?3.7:4.6,12,8),lamp,q.length),m=new THREE.Matrix4();q.forEach((a,i)=>{o.setMatrixAt(i,m.makeTranslation(a[0],a[1],11));o.setColorAt(i,hue.setRGB(1,1,1))});o.frustumCulled=false;o.renderOrder=4;go_.add(o);go_.userData.lamps=o;
-   const e=low?34:ph?44:64,k=.5,c=layer((w+4*e)*k,(h+4*e)*k,g=>{g.filter=`blur(${e*.55*k}px)`;g.fillStyle='#fff';g.fillRect(1.6*e*k,1.6*e*k,(w+.8*e)*k,(h+.8*e)*k)});halo.map?.dispose();halo.map=new THREE.CanvasTexture(c);const b=new THREE.Mesh(new THREE.PlaneGeometry(w+4*e,h+4*e),halo);b.position.z=-6;b.renderOrder=3;go_.add(b)}
+   const e=low?34:ph?44:64,k=.5,c=layer((w+4*e)*k,(h+4*e)*k,g=>{g.shadowColor='#fff';g.shadowBlur=e*1.1*k;g.shadowOffsetX=4000;g.fillStyle='#fff';g.fillRect(1.6*e*k-4000,1.6*e*k,(w+.8*e)*k,(h+.8*e)*k)});halo.map?.dispose();halo.map=new THREE.CanvasTexture(c);const b=new THREE.Mesh(new THREE.PlaneGeometry(w+4*e,h+4*e),halo);b.position.z=-6;b.renderOrder=3;go_.add(b)}
   const sign=new THREE.Group();root.add(sign);P.sign=sign;
   const stack=(r,n)=>{const q=[];r.forEach((t,i)=>q.push(slab(rect(pw-.6,pht-.6),.9,t,Z,M(i*pw*.08,i*pw*.045,(2-i)*2.200,-i*.09),.3)));if(n==2)q.pop();return merge(q)};
-  const tour=[[slab(arrow(tw-2.6,th-2.6,th*.48),8,R.tour,Z,M()),wood],[dots([[12-tw/2,th*.27,10],[12-tw/2,-th*.3,10]],2.8,1),bolt],[dots(strung(24-tw/2,tw/2-th*.62,th/2+3,ph||low?7:9),low?2.6:3.3),bulb]];
+  const tour=[[slab(arrow(tw-2.6,th-2.6,th*.48),8,R.tour,Z,M()),paint],[dots([[12-tw/2,th*.27,10],[12-tw/2,-th*.3,10]],2.8,1),bolt],[dots(strung(24-tw/2,tw/2-th*.62,th/2+3,ph||low?7:9),low?2.6:3.3),bulb]];
   // the hanger: a beam that comes in over the right edge, everything else hangs from it on chains and swings a little. Its middle is where the beam meets the edge
   const chain=(x,y0,y1,z=2)=>{const n=Math.max(2,Math.round((y0-y1)/7.5)),st=(y0-y1)/n;return Array.from({length:n},(_,i)=>new THREE.TorusGeometry(4.6,1.5,6,10).scale(.72,st*.155,1).rotateY(i%2?1.3:.25).translate(x,y0-st*(i+.5),z))};
   const wrap=(x,w,h)=>[-1,1].map(a=>new THREE.TorusGeometry(h*.72,1.2,6,14).rotateY(Math.PI/2).translate(x+a*3,0,2));
@@ -69,7 +69,7 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
     hang(swing,[-88,88].flatMap(x=>[...wrap(X+x,0,24),...chain(X+x,-14,-37)]));
     swing.add(add('tour',tour,[X,-68,0,0]));
     lower.position.y=-68;hang(lower,[-88,88].flatMap(x=>chain(X+x,-32,-60)));
-    lower.add(add('panel',[[merge(panel(M())),wood]],[X,-146,0,0]),add('gar',[[stack(R.g,3),photo],[dots([[0,58,9]],4,1),bolt]],[X-71,-145,12,.02]),add('art',[[stack(R.a,3),photo],[dots([[0,58,9]],4,1),bolt]],[X+62,-148,12,-.036]))}}
+    lower.add(add('panel',[[merge(panel(M())),wood],[dots(strung(-140,140,90,12),3.3),bulb]],[X,-146,0,0]),add('gar',[[stack(R.g,3),photo],[dots([[0,58,9]],4,1),bolt]],[X-71,-145,12,.02]),add('art',[[stack(R.a,3),photo],[dots([[0,58,9]],4,1),bolt]],[X+62,-148,12,-.036]))}}
   else{const T=ph?[-282,-62]:[-104,-46],G=ph?[-148,-60]:[-146,-112],D=ph?[-58,-61]:[-62,-114];
    sign.add(add('post',[[slab(rect(ph?420:240,ph?15:13),12,R.plain,Z,M(ph?-186:-84,0,-6,.006)),wood]],[0,0,0,0]));
    const up=(x,w,y)=>[-w,w].flatMap(a=>[...wrap(x+a,0,ph?15:13),...chain(x+a,-9,y)]),y=th/2+3;
@@ -84,7 +84,11 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  const body=document.body.classList,hide=()=>body.contains('tm')||!$('#perf').hidden;
  function tick(dt){const on=open(),to=on?1:0;if(!on&&lift<=0){root.visible=false;return}
   make();lift=calm?to:Math.max(0,Math.min(1,lift+(on?dt*2:-dt*5)));root.visible=lift>0;if(!root.visible)return;
-  cam.updateMatrixWorld();const S=screen(),n=night();{const f=Math.max(0,Math.min(1,(v.copy(sun()).normalize().dot(dir.set(0,0,1).applyQuaternion(cam.quaternion))+.15)*1.7)),b=(1-f)*(1-n);wood.emissiveIntensity=.05+n*.5+b*.3;plank.emissiveIntensity=.1+n*.4+b*.55}{const w=Math.max(n,ss_((v.copy(sun()).normalize().y-.2)*2.5));plank.color.setRGB(1,1-.32*w,1-.58*w);plank.emissive.setRGB(1,1-.3*w,1-.5*w)}photo.emissiveIntensity=.3+n*.1;bulb.color.set(0xffc070).multiplyScalar(1+n*1.600);
+  cam.updateMatrixWorld();const S=screen(),n=night();{const f=Math.max(0,Math.min(1,(v.copy(sun()).normalize().dot(dir.set(0,0,1).applyQuaternion(cam.quaternion))+.15)*1.7)),b=(1-f)*(1-n);wood.emissiveIntensity=.05+n*.5+b*.3;plank.emissiveIntensity=.1+n*.4+b*1.25}{const w=Math.max(n,ss_((v.copy(sun()).normalize().y-.2)*2.5));plank.color.setRGB(1,1-.32*w,1-.58*w);plank.emissive.setRGB(1,1-.3*w,1-.5*w)}{const w=ss_((v.copy(sun()).normalize().y-.2)*2.5),f=ss_((sun().normalize().dot(dir.set(0,0,1).applyQuaternion(cam.quaternion))+.15)*1.7),b=(1-f)*(1-n);
+   photo.color.setScalar(1-.88*w);photo.emissive.setRGB(1,.95,.86);photo.emissiveIntensity=.5-w*.3+b*.22+n*.12;
+   paint.color.setScalar(1-.82*w);paint.emissive.setRGB(1,.97,.9);paint.emissiveIntensity=.62-w*.34+b*.35+n*.16;
+   wood.color.setRGB(1-.4*w,1-.45*w,1-.52*w);wood.emissive.setRGB(1,.86,.68);wood.emissiveIntensity+=.14*(1-n)}
+  bulb.color.set(0xffc070).multiplyScalar(2.5);
   // the running light: every fourth bulb is brightest, one step at a time, softly
   {const o=P.go.userData.lamps,c=B.go.disabled?0:1;for(let i=0;i<o.count;i++){const a=calm?.6:.5+.5*Math.cos((i-time*2.6)*Math.PI/2),f=c?1.7-n*.9+a*a*(3.2-n*1.6):.35;o.setColorAt(i,hue.set(0xffb45c).multiplyScalar(f))}o.instanceColor.needsUpdate=true;halo.opacity=c*(.32-n*.12)*(1+P.go.userData.h*.6)}
   // close enough to stand before the ground at the lower edge
@@ -102,7 +106,7 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  const inset=()=>{const s=getComputedStyle(box);sb=parseFloat(s.paddingBottom)||0;sr=parseFloat(s.paddingRight)||0;const S=screen();make();L.fit=L.ph?Math.min(1.15,S.w/390):1;document.body.style.setProperty('--fit',L.fit);document.body.style.setProperty('--sh',-shift()+'px');fitName();seat=1};let sr=0;
  for(const n in B){const b=B[n];for(const t of['pointerdown','keydown'])b.addEventListener(t,x=>{if(t=='pointerdown'||x.code=='Enter'||x.code=='Space')P[n].userData.d=1});for(const t of['pointerup','pointercancel','pointerleave','keyup','blur'])b.addEventListener(t,()=>P[n].userData.d=0)}
  new MutationObserver(words).observe(go,{childList:true,characterData:true,subtree:true});
- document.body.append(box);inset();scene.add(root);addEventListener('resize',inset);
+ document.body.append(box);inset();root.traverse(o=>o.userData.now=1);scene.add(root);addEventListener('resize',inset);
  const all=[];root.traverse(o=>o.isMesh&&all.push(o));await build(all);
  // only now the flat buttons make room
  const r0=$('#info .row');for(const l of r0.querySelectorAll('.las'))$('#lks').append(l);box.append(go,B.tour,B.gar,fab);body.add('signs');inset();

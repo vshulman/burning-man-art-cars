@@ -1,0 +1,8 @@
+// node start.mjs <out | https url> <picture prefix> [phone]: pictures of the start screen from the first moment it shows (must come up whole: ground, car, signs, Drive)
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const [,,src,pic,ph]=process.argv;let base=src,srv;const ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
+if(!/^https/.test(src)){srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);await new Promise(r=>setTimeout(r,200));base='http://localhost:'+srv.address().port}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:!srv&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await b.newPage(ph?{viewport:{width:390,height:760},hasTouch:true,isMobile:true}:{viewport:{width:1100,height:640}}),e=[],T=Date.now(),s=()=>Math.round((Date.now()-T)/1e3)+'s';p.on('pageerror',x=>e.push(x.message));p.on('response',r=>r.status()>399&&e.push(r.status()+' '+r.url()));
+await p.goto(base+'/');await p.waitForFunction("document.body.classList.contains('ready')",null,{timeout:100000,polling:100});console.log(s(),'ready');
+for(let i=0;i<4;i++){await p.screenshot({path:pic+'-'+i+'.png'});console.log(s(),'picture',i);await p.waitForTimeout(i?4000:1200)}console.log('errors',e);process.exit(e.length?1:0);

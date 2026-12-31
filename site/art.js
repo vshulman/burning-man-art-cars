@@ -2,7 +2,7 @@
 // loaded after the first car, and a detailed one that loads as you come closer and goes again when you leave. No real lamps: their own light is worked out in the shader, and world.lights carries it to the ground.
 import {PS,grow} from './size.js';
 import * as THREE from 'three';
-import {haze,shared} from './sky.js';
+import {haze,shared} from './sky.js';import {drawFace} from './glow.js';
 import {dusty,rootU} from './root.js';
 import {Runway} from './runway.js';
 import {next,prebuild,prebuildAll,bite,again,smooth} from './load.js';import {pop,enter} from './sky.js';
@@ -530,16 +530,16 @@ void main(){vec3 gx=dFdx(vP),gy=dFdy(vP);`+(sun?`vec3 s=normalize(vS);float lit=
 this.sK.value=Math.min(1,box.sun)*Math.min(1,Math.max(0,shared.uSunDir.value.y-.03)*14);this.hr=box.t;const nt=shared.uNight.value;let best=null,bd=1e9;
   // the nearest few show their detailed version
   for(const P of this.list){P.dist=Math.hypot(cam.position.x-P.x,cam.position.z-P.z);if(P.len){const s=Math.sin(P.r),c=Math.cos(P.r),x=cam.position.x-P.x,z=cam.position.z-P.z,u=x*s+z*c;P.dist=Math.hypot(Math.max(0,Math.abs(u)-P.len),x*c-z*s)+P.rad}if(!P.has&&(P.dist<this.LOAD+P.rad||this.due(P)))this.want(P);else if(P.has==2&&P.dist>this.DROP+P.rad&&!this.due(P))this.drop(P)}
-  const top=this.list.filter(P=>P.has==2&&P.dist<this.NEAR+P.rad+(P.isNear?6:0)).sort((a,b)=>a.dist-(a.isNear?4:0)-b.dist+(b.isNear?4:0)).slice(0,this.MAX);
+  const top=this.list.filter(P=>P.has==2&&P.dist<this.NEAR+P.rad+(P.isNear?6:0)+(this.tour&&P==this.tour[0]?140:0)).sort((a,b)=>a.dist-(a.isNear?4:0)-b.dist+(b.isNear?4:0)-(this.tour?(a==this.tour[0]?200:0)-(b==this.tour[0]?200:0):0)).slice(0,this.MAX);
   if(this.run)this.run.tick(dt,t,cam,nt,beat||0);
   for(const P of this.list)if(P.cS){const S=P.cS,on=this.sK.value>.01&&P.dist<320;S.q.visible=on;if(P.sp)P.sp.visible=shared.uNight.value>.02;if(on)this.shed(P,P.hOn&&P.hi.pane||P.isNear&&P.near.pane||P.far.pane);const z=P.dist<90&&box.far?box.far.stat.find(s=>s.mound&&Math.hypot(s.x-P.x,s.z-P.z)<1):null;if(z){const m=z.mound,c=z.k.cell;S.lay.uPc.value.set(c%8,Math.floor(c/8),m.scale.x,m.visible?1:0);S.lay.uPp.value.set(m.position.x,m.position.z,Math.cos(z.r),Math.sin(z.r))}else S.lay.uPc.value.w=0}
-  let hN=null,hd=1e9;for(const P of this.list)if(P.hq){const d=P.dist-P.rad;if(P.hOk&&d>this.HD&&!this.due(P))this.dropHq(P);if(d-(P==this.hq?6:0)<hd&&d<this.HL){hd=d-(P==this.hq?6:0);hN=P}}
+  let hN=null,hd=1e9;for(const P of this.list)if(P.hq){const d=P.dist-P.rad;if(P.hOk&&d>this.HD&&!this.due(P))this.dropHq(P);if(d-(P==this.hq?6:0)<hd&&d<this.HL&&(!this.tour||this.tour.includes(P))){hd=d-(P==this.hq?6:0);hN=P}}
   if(smooth){if(hN&&hN.hOk&&this.hq!=hN){const o=this.hq;this.hq=hN;if(o&&!this.due(o))this.dropHq(o)}
    // one more close-up than the one on show, for the next stop. Phones only hold one at a time
    if(this.coming&&!this.hqBusy&&!(hN&&!hN.hOk)){const n=this.list.filter(P=>P.hOk).length;if(n<(this.low?1:2)){const P=this.coming.find(P=>P.hq&&P.has==2&&!P.hOk&&!(P.hNo>performance.now()));if(P)this.wantHq(P)}}}
   if(hN&&!hN.hOk&&hN.isNear&&!(hN.hNo>performance.now())){if(this.hq&&this.hq!=hN)this.dropHq(this.hq);this.wantHq(hN)}const hP=this.hq&&this.hq.hOk&&this.hq.dist-this.hq.rad<this.HN+(this.hq.hOn?3:0)?this.hq:null;
   for(const P of this.list){const d=P.dist,n=top.includes(P);if(n!=P.isNear){P.isNear=n;P.near.visible=n&&!P.hOn;P.far.visible=!n}
-   {const h=P==hP&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h}}
+   {const h=(P==hP||!!this.tour&&P==this.tour[0]&&!!P.hOk)&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h}}
    const fd=Math.hypot(foc.x-P.x,foc.z-P.z),cast=fd<box.w+14+P.rad+P.h||(()=>{const d=box.d,l=Math.hypot(d.x,d.z)||1,a=P.x-foc.x,b=P.z-foc.z,u=(a*d.x+b*d.z)/l,v=Math.abs(b*d.x-a*d.z)/l,R=box.w*1.45+P.rad;return v<R&&u>0&&u<250&&(u-R)*Math.max(.002,d.y/l)<P.h})();if(cast!=P.cast||n!=P.cn){P.cast=cast;P.cn=n;P.G.traverse(o=>{if(o.isMesh&&o.name!='flames'&&o.name!='fx')o.castShadow=cast})}
    if(fd-P.rad<bd){bd=fd-P.rad;best=P}
    if(P.id=='tree-of-tenere'&&nt>.01){// the lamps under the tree follow what its leaves are showing
@@ -567,5 +567,5 @@ this.sK.value=Math.min(1,box.sun)*Math.min(1,Math.max(0,shared.uSunDir.value.y-.
  mirror(dt,cam,P,d){if(Math.abs(this.hr-this.hr0)>.4)this.redo=3;this.hr0=this.hr;this.wait-=dt;if(this.stale){this.wait=0;this.stale=false}// after a jump in time all six at once, two frames later, when the sun's shadows are drawn anew
   if(this.redo&&!--this.redo){for(let i=0;i<6;i++)this.side(P,i);this.face=6;return}if(this.face>5&&this.wait<=0){this.face=0;this.wait=d<90?.35:d<260?3:12}if(this.face>5)return;
   this.skip=!this.skip;if(this.skip&&d>40)return;this.side(P,this.face++)}
- side(P,i){const R=this.R,o=R.getRenderTarget(),a=R.shadowMap.autoUpdate,cs=this.cc.coordinateSystem;if(cs!==R.coordinateSystem){this.cc.coordinateSystem=R.coordinateSystem;this.cc.updateCoordinateSystem();this.cc.updateMatrixWorld(true)}R.shadowMap.autoUpdate=false;const m=[];P.G.traverse(x=>{if(x.isMesh&&x!==this.sh){m.push([x,x.visible]);x.visible=false}});this.group.traverse(x=>{if(x.isMesh&&x.visible&&x.material===this.mm){m.push([x,true]);x.visible=false}});this.cube.texture.generateMipmaps=i==5;R.setRenderTarget(this.cube,i);R.clear();const c=this.cc.children[i];c.layers.mask=3;R.render(this.scene,c);R.setRenderTarget(o);R.shadowMap.autoUpdate=a;for(const[x,v]of m)x.visible=v}
+ side(P,i){const R=this.R,o=R.getRenderTarget(),a=R.shadowMap.autoUpdate,cs=this.cc.coordinateSystem;if(cs!==R.coordinateSystem){this.cc.coordinateSystem=R.coordinateSystem;this.cc.updateCoordinateSystem();this.cc.updateMatrixWorld(true)}R.shadowMap.autoUpdate=false;const m=[];P.G.traverse(x=>{if(x.isMesh&&x!==this.sh){m.push([x,x.visible]);x.visible=false}});this.group.traverse(x=>{if(x.isMesh&&x.visible&&x.material===this.mm){m.push([x,true]);x.visible=false}});this.cube.texture.generateMipmaps=i==5;const c=this.cc.children[i];c.layers.mask=3;drawFace(R,this.scene,c,this.cube,i);R.setRenderTarget(o);R.shadowMap.autoUpdate=a;for(const[x,v]of m)x.visible=v}
 }

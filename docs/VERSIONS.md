@@ -75,6 +75,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`2f62973`](https://github.com/vshulman/burning-man-art-cars/tree/2f6297351f0ec4058cdea5335b75278dda32ea33) | 2026-12-31 15:50 | Larger playa, with the calmer art tour and flat start buttons |
 | [`9470676`](https://github.com/vshulman/burning-man-art-cars/tree/9470676cf98b52e031d60fd91dc645dbe5e1b9e9) | 2026-12-31 17:13 | New art tour, hanging signs and menu cog, with 26 cars and 35 art pieces |
 | [`877bc87`](https://github.com/vshulman/burning-man-art-cars/tree/877bc87dad0d38013bc97d452c633a2f63ff39d5) | 2026-12-31 17:40 | 31 cars and 39 named art pieces, before the side driving view and the brass cog |
+| [`82d39d8`](https://github.com/vshulman/burning-man-art-cars/tree/82d39d8f9485b453ecd210449eb784cda1a8b604) | 2026-12-31 18:54 | Side driving view, grounded bikes and brass cog; before the Mac stutter fix and the art tour that looks at the art |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

@@ -179,7 +179,7 @@ export const CARS=[
   fire:[],fk:1,flame:[0,6,0],flameI:0,
   rig:{head:[0xfff0d8,26,[1.3,1.85,0],[14,-.3,0]],neck:[0xff3038,5,[.2,1.4,0],[-1.2,.2,0]],a:[0xff2830,5,[-.4,1.35,0]],b:[0xff2830,5,[-3.2,1.30,0]],c:[0xffa8a0,4,[-2.0,2.35,0]],d:[0xffc0b8,2,[.2,1.9,0]]},
   glow:{marhide:2,marface:2,marfib:1.1,marrust:1.4,marlamp:5,marred:2.4},beams:['head_L','head_R'],bl:9},
- {id:'serpent-twins',w:8.2,pz:1.4,song:'serpents',b:'Two 50-foot serpents made from barrels. The black one breathes fire, the white one glows like a rainbow.',file:'models/serpent-twins.json',size:3e6,y:2011,n:'Serpent Twins',by:'Jon Sarriugarte and Kyrsten Mate, Oakland, California',
+ {id:'serpent-twins',w:8.2,pz:1.55,song:'serpents',b:'Two 50-foot serpents made from barrels. The black one breathes fire, the white one glows like a rainbow.',file:'models/serpent-twins.json',size:3e6,y:2011,n:'Serpent Twins',by:'Jon Sarriugarte and Kyrsten Mate, Oakland, California',
   d:'Two 50-foot serpents made from barrels. The black one breathes fire, the white one glows like a rainbow.',
   f:[['Length','50 ft each'],['Lights','More than 15,000 LEDs'],['Real top speed','9 mph']],src:['Form & Reform','https://formandreform.com/serpent-twins/'],
   sus:.15,k:1.0,view:[8.4,1.7,-2.6],ty:.95,tall:2.3,wb:1.36,R:.165,hit:1.4,top:8,acc:2.2,grip:1.5,chase:9.5,seat:[-.12,1.42,0],box:[.1,1.2,.62],under:[.10,.08,.16],act:'Fire breath',trk:[.4,1.36],el:1,

@@ -13,4 +13,4 @@ The tins ended 4.2 cm above the ground (now 1.4 cm, wheels touch), and the follo
 Day, sunset, night, driver's seat, driving, followers (never closer than 1.58 m), upright phone 390x780, garage picture, light version, no page errors. Not checked: a real graphics card or phone, how the song sounds. About 140,000 triangles, 0.78 MB plus 0.15 MB of pictures, loaded only when needed; crowd.json grows by 0.09 MB (loads after the start).
 
 ## Guesses and gaps
-Night lights are borrowed from a photo of another cupcake. The drivers are simple stand-ins. renders/*-PRIVATE.jpg contain other people's photos: never publish, keep out of GitHub.
+Night lights are borrowed from a photo of another cupcake. The drivers are simple stand-ins.

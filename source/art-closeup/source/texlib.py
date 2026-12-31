@@ -164,4 +164,47 @@ def fur():
     # long shaggy fur, hot pink with pale locks, one picture is .5 m, the hair runs along y
     a=noise(1.1,191,(26,.75));b=noise(2.6,192,(34,.8));c_=noise(8,193,(6,.8));lk=noise(24,194,(1.7,.8))+.45*c_+.25*b;t=np.clip(.5+.75*lk,0,1)[...,None];hot=np.array([.62,.030,.170]);pale=np.array([.74,.31,.37]);mid=np.array([.74,.13,.27])
     c=np.where(t<.5,hot*(1-t*2)+mid*t*2,mid*(2-t*2)+pale*(t*2-1));h=a*.8+b*1.1+c_*1.0;sh=np.clip(.84+.10*a+.17*b+.10*c_,.28,1.25);save('fur',np.clip(c*sh[...,None],0,1),nor(nd.gaussian_filter(h*.8,1.0,mode='wrap'),.5),np.clip(.62-.06*a,.35,.9),82)
+def board():
+    # old barn boards left in the sun: raised grain that bends round knots, cracks, nail stains. Colour comes from the model, grain runs along y, one picture is 1.2 m
+    y,x=np.mgrid[0:N,0:N].astype(np.float32);R=np.random.default_rng(201);dx=np.zeros((N,N),np.float32);kn=np.zeros((N,N),np.float32)
+    for _ in range(17):
+        kx,ky,r=R.random()*N,R.random()*N,R.uniform(5,12);u=(x-kx+N/2)%N-N/2;v=((y-ky+N/2)%N-N/2);dx+=-np.sign(u)*r*3.0*np.exp(-np.abs(u)/(r*3.2))*np.exp(-(v/(r*5.5))**2);kn=np.maximum(kn,np.exp(-((u/r)**2+(v/(r*1.35))**2)**1.6))
+    dx+=noise(60,202,(3,1))*7
+    def w(a):return nd.map_coordinates(a,[y,x+dx],order=1,mode='grid-wrap')
+    g1=w(noise(1.6,203,(70,.75)));g2=w(noise(4,204,(40,.9)));g3=w(noise(.9,205,(26,.7)));bl=noise(46,206,(2.4,.6));b2=noise(14,207,(3,.6));gr=noise(.8,208)
+    cr=np.clip(w(noise(1.1,209,(64,.8)))*1.0+noise(40,210,(2,.6))*.7-2.75,0,1.2)/1.2
+    h=g1*.75+g2*.55+g3*.35;h=(h-h.mean())/h.std();v=np.clip(.60*(1+.17*h+.10*g2+.12*bl+.07*b2+.04*gr),.10,1.05);silver=np.clip(.45+.22*h+.35*bl,0,1)
+    c=v[...,None]*(np.array([1.10,.97,.80])*(1-silver[...,None])+np.array([1.0,1.0,.98])*silver[...,None]);dk=np.clip(cr*1.0+kn*.62,0,.93)[...,None];c=c*(1-dk)+np.array([.10,.062,.035])*dk
+    st=np.clip(noise(7,211,(5,.45))+noise(50,212)*.8-2.5,0,1)[...,None]*.5;c=c*(1-st)+np.array([.10,.08,.07])*st
+    save('board',np.clip(c,0,1),nor(nd.gaussian_filter(h*1.0-cr*7-kn*1.5,.7,mode='wrap'),.42),np.clip(.86-.03*h+.02*b2,.6,1),84)
+def music():
+    # old sheet music glued into bands: three pages side by side, two pages high, .90 by .80 m. Amber glue along the joints
+    S=2;W=N*S;im=Image.new('L',(W,W),255);d=ImageDraw.Draw(im);R=np.random.default_rng(221);pw,ph=W/3,W/2
+    for a in range(3):
+        for b in range(2):
+            x0,y0=a*pw+pw*.09,b*ph+ph*.07;x1=(a+1)*pw-pw*.09;ns=8;gap=(ph*.88)/ns
+            if (a+b)%3==0:d.rectangle((x0+pw*.18,y0-10,x1-pw*.18,y0+4),fill=60)
+            for s in range(ns):
+                sp=gap*.105;sy=y0+s*gap+gap*.18
+                for l in range(5):d.line((x0,sy+l*sp,x1,sy+l*sp),fill=95,width=3)
+                for q in range(5):xx=x0+(x1-x0)*q/4;d.line((xx,sy,xx,sy+4*sp),fill=60,width=4)
+                xx=x0+pw*.06;pv=None
+                while xx<x1-12:
+                    p=R.integers(-1,9);yy=sy+p*sp/2;r=sp*.62;d.ellipse((xx-r*1.25,yy-r,xx+r*1.25,yy+r),fill=25);up=1 if p>4 else -1;ty=yy-up*sp*3.1;sx=xx+up*r*1.1;d.line((sx,yy,sx,ty),fill=40,width=4)
+                    if pv and R.random()<.55 and pv[2]==up:d.line((pv[0],pv[1],sx,ty),fill=20,width=10)
+                    if R.random()<.3:d.ellipse((xx-r*1.25,yy+sp*1.4-r,xx+r*1.25,yy+sp*1.4+r),fill=25)
+                    pv=(sx,ty,up);xx+=pw*R.uniform(.045,.10)
+                if s%2:
+                    xx=x0
+                    while xx<x1-30:w_=R.uniform(14,60);d.line((xx,sy+gap*.62,min(xx+w_,x1),sy+gap*.62),fill=120,width=9);xx+=w_+R.uniform(10,30)
+    ink=1-np.asarray(im.resize((N,N),Image.BOX),np.float32)/255;y,x=np.mgrid[0:N,0:N]/N
+    ex=np.minimum((x*3)%1,1-(x*3)%1)*.30;ey=np.minimum((y*2)%1,1-(y*2)%1)*.40;b1,b2=noise(36,222),noise(9,223);gl=np.exp(-np.maximum(ey-.004,0)/(.016*np.clip(1+.35*b1,.3,2)))*(.70+.3*b2.clip(-1,1))+np.exp(-ex/(.008*np.clip(1+.3*b1,.3,2)))*.75+np.clip(b1*.5+b2*.3-1.0,0,1)*.7;gl=np.clip(gl,0,1)[...,None]
+    tone=np.array([[1,.90,1.05],[.93,1.04,.97]])[np.floor(y*2).astype(int)%2,np.floor(x*3).astype(int)%3];c=np.array([.70,.635,.50])*(tone*(1+.045*b1+.03*b2+.015*noise(1,224)))[...,None];c=c*(1-gl)+c*np.array([.80,.50,.20])*gl;c=c*(1-.80*ink[...,None]);cr=noise(16,225)+.7*noise(7,226)
+    save('music',np.clip(c,0,1),nor(nd.gaussian_filter(cr*2.2,3,mode='wrap'),.13),np.clip(.72-.32*gl[...,0]+.03*b2,.25,1),86)
+def rust():
+    # old rusted plate: red-brown, orange bloom, dark scale in patches, a few drips. One picture is 1.7 m, down is down. Too many upright streaks make it look like wood
+    g,_,_=acg('Metal026');g=g.mean(2);g=(g-g.mean())/g.std();a=noise(95,241);b=noise(26,242);c_=noise(6,243);d=noise(1.1,244);s1=noise(7,245,(9,1));s2=noise(2.2,246,(26,.8));e_=noise(12,249);f_=noise(2.6,250)
+    k=np.clip(.53+.09*a+.07*b+.065*e_+.075*c_+.06*f_+.035*s1-.05*g,0,1)[...,None];D=np.array([.075,.031,.018]);M_=np.array([.225,.074,.027]);O=np.array([.42,.155,.045]);col=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1));col=col*(1+.13*d+.09*f_+.05*c_)[...,None]
+    dr=np.clip(s2*.75+s1*.45+a*.5-2.1,0,1)[...,None]*.38;col=col*(1-dr)+np.array([.40,.29,.20])*dr;pit=np.clip(noise(1.7,247)+noise(16,248)*.9-1.9,0,1)[...,None]*.75;col=col*(1-pit)+np.array([.035,.018,.012])*pit
+    save('rust',np.clip(col,0,1),nor(nd.gaussian_filter(d*.35+c_*.9+b*1.2-pit[...,0]*4,.8,mode='wrap'),.24),np.clip(.80+.05*c_-.06*a,.5,1),84)
 for f in(sys.argv[1:] or['tank','paint','rubber','iron','frame_','chrome','tyre','shield']):globals()[f]()

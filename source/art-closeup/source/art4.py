@@ -15,6 +15,11 @@ ALL=len(sys.argv)>3 and sys.argv[3]=='all'
 if ALL:
     r("{id:'raygun-gothic-rocketship',","{id:'raygun-gothic-rocketship',hq:['alum','steel','ply','cloth','iron'],")
     r("{id:'red-hood',","{id:'red-hood',hq:['knit','fur','rope'],");r("rad:2.8,h:3.4,hit:[[0,0,1.7]]","rad:2.4,h:2.8,hit:[[0,0,1.55]]")
+    r("{id:'church-trap',","{id:'church-trap',hq:['board','music','ply','bark','rope'],")
+    r("lamps:[[-1,2.8,0,8,C(3.4,1.8,.65)],[2.4,2.6,0,7,C(3.2,1.5,.55)]","lamps:[[-1.6,2.3,0,9,C(2.1,1.12,.42)],[1.7,1.3,1.8,7,C(.85,.46,.18)]")
+    r('lamps:[[2.6,.4,3.4,15,C(1.8,1.05,.45)],[-2.8,.4,2,14,C(1.6,.85,.35)],[0,4,.4,5,C(1.6,.16,.10)]]','lamps:[[1.2,5.6,3.6,11,C(1.25,.86,.50)],[-2.6,5.4,-2.2,11,C(1.1,.76,.44)],[0,4,.4,5,C(1.6,.16,.10)]]')  # steamp lamps: warm floods up in the limbs as in the 2007 night photo
+    r("{id:'steampunk-tree-house',","{id:'steampunk-tree-house',hq:['rust','iron','steel','board'],")
+    r("{id:'serpent-mother',","{id:'serpent-mother',hq:['alum','steel','rust','frame','iron'],")
     r("{id:'ursa-mater',","{id:'ursa-mater',hq:['penny'],");r("lamps:[[-1.8,.3,3.2,8,C(1.5,.95,.5)],[2.4,.3,2.4,8,C(1.4,.85,.45)]]","lamps:[[-1.8,.3,3.2,8,C(.80,.62,.42)],[2.4,.3,2.4,8,C(.72,.55,.36)]]")  # ursa lamps, paler and weaker as in the makers' night photographs
     r("{id:'pulse-and-bloom',","{id:'pulse-and-bloom',hq:['lace','wrap','sari','cloth','ply','rope'],")
     r("hit:[[0,0,1.08],[-5.06","hit:[[-1.35,-1.75,.55],[0,0,1.08],[-5.06")
@@ -31,7 +36,7 @@ if ALL:
 if ALL:r("{id:'trojan-horse',","{id:'trojan-horse',hq:['scuff','ply','edge','iron'],")
 r("// ---- materials. Paint","""// ---- the close-up version, for the nearest piece only. hq: the surfaces it is made of, pictures of 1024 pixels in tex/hq (512 on phones): <name>_a colour, <name>_b dents and roughness
 // how each surface behaves: [shine of a clear coat, how much dust lies on it, rain streaks, size of the fine detail]
-const SURF={steel:[0,.34,1,3.1],paint:[1,.45,.25,3.7],tyre:[0,.24,0,0],frame:[0,.34,.3,2.7],iron:[0,.7,.4,2.9],shield:[0,.25,0,0],cloth:[.10,.04,0,0],wicker:[0,.22,0,0],ply:[0,.25,0,0],leather:[0,.18,0,2.3],rope:[0,.12,0,0],penny:[0,.20,.22,0],knit:[0,.05,.05,2.7],fur:[0,.03,0,-1],alum:[0,.16,.18,3.1],scuff:[.10,.24,.35,2.7],edge:[0,.22,0,0],lace:[0,.1,0,0],wrap:[0,.14,0,0],sari:[0,.10,0,0],bark:[0,.22,.5,3.3]};
+const SURF={steel:[0,.34,1,3.1],paint:[1,.45,.25,3.7],tyre:[0,.24,0,0],frame:[0,.34,.3,2.7],iron:[0,.7,.4,2.9],shield:[0,.25,0,0],cloth:[.10,.04,0,0],wicker:[0,.22,0,0],ply:[0,.25,0,0],leather:[0,.18,0,2.3],rope:[0,.12,0,0],penny:[0,.20,.22,0],knit:[0,.05,.05,2.7],fur:[0,.03,0,-1],alum:[0,.16,.18,3.1],board:[0,.17,.14,0],rust:[0,.20,.16,2.9],music:[0,.05,0,-2],scuff:[.10,.24,.35,2.7],edge:[0,.22,0,0],lace:[0,.1,0,0],wrap:[0,.14,0,0],sari:[0,.10,0,0],bark:[0,.22,.5,3.3]};
 // ---- materials. Paint""")
 r("this.group=new THREE.Group();this.scene.add(this.group);","this.HL=this.low?42:62;this.HN=this.low?20:34;this.HD=this.low?58:84;this.HS=this.low?512:1024;this.hq=null;this.group=new THREE.Group();this.scene.add(this.group);")
 r(" mat(kind,U){",""" // the pictures of one piece, stacked into two textures and sent to the graphics card one per frame
@@ -58,7 +63,7 @@ r("   if(kind=='stain')f=","""   // the close-up version: real surfaces, soft sh
      diffuseColor.rgb=mix(q0,vec3(.40,.325,.235)*(.75+.4*g2),du);`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp((ly<0?vPk.r+(g1-.5)*.05:tb.b+(vPk.r-.5)*2.)+du*.5+(g1-.5)*.12*kd.z,.04,1.);')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPk.g*(1.-du)*(1.-.6*smoothstep(.62,.85,tb.b));')
-    .replace('#include <normal_fragment_maps>',`if(kd.w<0.&&!gl_FrontFacing)normal=-normal;if(ly>=0){vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec3 a=cross(dpy,normal),b=cross(normal,dpx);vec3 T=a*gx.x+b*gy.x,B=a*gx.y+b*gy.y;float k=max(dot(T,T),dot(B,B));if(k>0.){k=inversesqrt(k)*sign(dot(dpx,a));vec2 nn=(tb.rg-.5)*2.*(1.-.7*far_)*(1.-du*.6);normal=normalize(normal+(T*nn.x+B*nn.y)*k);}}`)
+    .replace('#include <normal_fragment_maps>',`if(kd.w<0.&&kd.w>-1.5&&!gl_FrontFacing)normal=-normal;if(ly>=0){vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec3 a=cross(dpy,normal),b=cross(normal,dpx);vec3 T=a*gx.x+b*gy.x,B=a*gx.y+b*gy.y;float k=max(dot(T,T),dot(B,B));if(k>0.){k=inversesqrt(k)*sign(dot(dpx,a));vec2 nn=(tb.rg-.5)*2.*(1.-.7*far_)*(1.-du*.6);normal=normalize(normal+(T*nn.x+B*nn.y)*k);}}`)
     .replace('#include <emissivemap_fragment>',`CLOTH if(em>.01&&!cl_){vec3 c=em>.77?vec3(.10,1.,.80)*1.6:em>.6?vec3(1.,.86,.62)*7.:em>.47?vec3(1.,.022,.010)*9.:em>.41?vec3(1.,.075,.045)*1.4:vec3(1.,.27,.02)*7.;totalEmissiveRadiance+=c*(uNight*2.2+(em>.41&&em<.47||em>.77?0.:.05));diffuseColor.rgb*=mix(1.,.3,uNight);}`);
    if(kind=='stain')f=""")
 r("min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\\n'+LAMP);","min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\\n'+LAMP+(kind!='hq'?'':`{float nv=saturate(dot(normal,normalize(vViewPosition))),sa=clamp(pow(nv+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.),a1=ao;\n#ifdef USE_ENVMAP\nif(kd.x>0.){vec3 n0=normalize(mix(normalize(vNormal)*(gl_FrontFacing?1.:-1.),normal,.35));float f_=.04+.96*pow(1.-saturate(dot(n0,normalize(vViewPosition))),5.);reflectedLight.indirectSpecular+=getIBLRadiance(normalize(vViewPosition),n0,.10+.5*du)*f_*kd.x*(1.-du);}\n#endif\nreflectedLight.indirectDiffuse*=a1;reflectedLight.indirectSpecular*=mix(sa,a1,.5);reflectedLight.directDiffuse*=.35+.65*smoothstep(0.,.5,ao);reflectedLight.directSpecular*=smoothstep(0.,.35,ao);}`));")

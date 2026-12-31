@@ -104,10 +104,10 @@ function song(name,track){const s=SONGS[name];if(!s||track=='own'||track=='chill
  const own={clk:soft(s.clk),cga:soft(s.cga),scr:soft(s.scr),tom:soft(s.tom),seq:null,arp:null,lead:null,lt:s.lt||'square',lo:s.lo??1,ch:[m,m,m,last],root:[r,r,r,r+up]};
  const thin=[[4,R,R,R,R,R,3,R,R,R,R,R,2,R,R,R,R,R,R,R,R,R,R,R,1,R,R,2,R,R,R,R],[0,R,R,2,R,R,3,R,R,R,2,R,R,R,R,R],[3,R,R,3,R,R,R,R,4,R,R,R,R,R,2,R]][i%3];
  if(track=='bass')return made[id]={...own,bpm:138+i%5,sw:.06,kt:'hard',kick:['x.....x.........','x.........x.....','x..x......x.....'][i%3],snr:'........x.......',clap:'........x.......',hat:['x.x.x.x.x.x.x.xx','x.xxx.x.x.xxx.x.'][i%2],open:'..............x.',shk:'',
-  bass:[[[0,0],[6,0],[10,3],[12,0]],[[0,0],[3,0],[8,0],[14,1]],[[0,0],[4,0],[7,12],[8,0],[12,-2]]][i%3],bt:'wobble',stab:[[4],[6,14],[11]][i%3],st:'saw',cut:700,arp:thin,v:.92,punch:Math.max(.5,s.punch*1.1)};
+  bass:[[[0,0],[6,0],[10,3],[12,0]],[[0,0],[3,0],[8,0],[14,1]],[[0,0],[4,0],[7,12],[8,0],[12,-2]]][i%3],bt:'wobble',stab:[[4],[6,14],[11]][i%3],st:'saw',cut:700,arp:thin,v:.92,punch:Math.max(.5,(s.punch??0)*1.1)};
  return made[id]={...own,bpm:122+i*5%8,sw:.08,kt:'hard',kick:F4,snr:'',clap:BC,hat:['xoxoxoxoxoxoxoxo','x.xox.xox.xox.xo','oxoxoxoxoxoxoxox'][i%3],open:OFF,shk:i%2?'xoxoxoxoxoxoxoxo':'',rumble:i%2,
   bass:[[[2,0],[3,0],[6,0],[7,0],[10,0],[11,0],[14,0],[15,1]],[[2,0],[6,0],[10,0],[13,3],[14,0]],[[2,0],[3,0],[6,0],[8,0],[10,0],[11,10],[14,-2]],[[3,0],[6,0],[9,0],[11,0],[14,12]]][i%4],bt:['growl','reese','acid','reese','saw'][i%5],
-  stab:[[3],[3,6],[10],[0,3,6,11]][i%4],st:'saw',cut:480,arp:thin,v:.98,punch:Math.max(.5,s.punch*1.15)}}
+  stab:[[3],[3,6],[10],[0,3,6,11]][i%4],st:'saw',cut:480,arp:thin,v:.98,punch:Math.max(.5,(s.punch??0)*1.15)}}
 export const tempo=(name,track='own')=>SONGS[name]?song(name,track).bpm*(track=='chill'?SLOW:1):120;
 export const punch=(name,track='own')=>(song(name,track)?.punch??0)*(track=='chill'?.6:1);
 export const songs=Object.keys(SONGS);

@@ -68,6 +68,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`6815987`](https://github.com/vshulman/burning-man-art-cars/tree/681598734c6add1dc2c34633eb468ecb40dd6636) | 2026-12-31 04:49 | Eleven art pieces with close-up detail; before the iPhone shadow freeze fix |
 | [`363efd4`](https://github.com/vshulman/burning-man-art-cars/tree/363efd444975093a6d08be700b5b881682e10e51) | 2026-12-31 04:55 | 24 cars and 34 art pieces; before Maria del Camino, the Serpent Twins and Medusa Madness |
 | [`5c3d5e8`](https://github.com/vshulman/burning-man-art-cars/tree/5c3d5e8080da985c54c6f621b354f82324eda25d) | 2026-12-31 05:35 | 26 cars and 35 art pieces; Maria's hood still without its portrait |
+| [`5afecd4`](https://github.com/vshulman/burning-man-art-cars/tree/5afecd4e6ae285ce70a524427e26fbace4a62981) | 2026-12-31 05:51 | Maria's hood portrait added; the ground could turn black at night with Serpent Twins or Cupcake Cars |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

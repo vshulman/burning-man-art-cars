@@ -56,7 +56,8 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    if(a.v){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}
    // the same limits as yours: the Esplanade, and the open end past the Temple
    {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900*PS;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
-   if(r.root.visible){c.settle(r);if(a.v>0){if(!c.calm){const h=a.v*.0030,t=this.t0+a.ph;r.body.rotation.x=h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4);r.body.rotation.z=h*Math.sin(t*6.7+1);r.root.updateMatrixWorld(true)}
+   {const h=a.v*.0030,t=this.t0+a.ph,ac=dt>0?cl((a.v-(a.pv??a.v))/dt,-4,3):0;a.pv=a.v;a.dp=(a.dp||0)+(ac-(a.dp||0))*Math.min(1,dt*3.5);const on=c.calm?0:1;a.rx=on*(h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4));a.rz=on*(h*Math.sin(t*6.7+1)+a.dp*.0085)}
+   if(r.root.visible){c.settle(r);if(a.v>0||Math.abs(a.dp)>.02){if(!c.calm){r.body.rotation.x=a.rx;r.body.rotation.z=a.rz;r.root.updateMatrixWorld(true)}}if(a.v>0){
      for(const n in r.wheels){const q=r.wheels[n];q.rotation.z-=a.v*dt/q.userData.y;if(n[0]=='F')q.rotation.y=cl(a.tr*X.wb/Math.max(a.v,1),-.5,.5)}c.trail(r,a,k)}}
    else{r.root.position.set(r.x,0,r.z);r.root.rotation.y=r.h}
    cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:a.v,moving:a.v>.5,music:mus,me:false})}

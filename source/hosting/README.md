@@ -36,5 +36,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node night.mjs <out | https url> <picture> [phone]` switches through many cars at night; every frame must finish.
 - `node place.mjs <out | https url>` opens an old and a new shared spot, and checks the link that Share gives.
 - `node signs.mjs <out | https url> <picture> [phone]` presses the hanging signs with real clicks: the art tour, then Drive.
+- `node fire.mjs` waits for the Fire button on a finished build and presses it.
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

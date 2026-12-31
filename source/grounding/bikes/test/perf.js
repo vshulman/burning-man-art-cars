@@ -1,0 +1,6 @@
+module.exports=async({pg,ev,log,ph})=>{await ev(`setMode('drive');${ph?'':'setMax(true);'}resize()`);await pg.waitForFunction('__ev("life&&life.folk")');
+ for(const t of[17,22]){const r=await ev(`__app.set(${t},0);dirty=1;for(let i=0;i<40;i++)tick(1/30);
+  const rr=life.a.filter(a=>a.k=='ride');const place=()=>rr.forEach((a,i)=>{a.lead=null;a.fol=null;a.x=S.pos.x+Math.cos(S.h)*(6+(i%7)*3);a.z=S.pos.z-Math.sin(S.h)*(6+(i%7)*3)+(i/7-2.5)*2.5;a.h=.6;a.v=4.2;a.cr=4.6;a.fade=1;a.face=null});
+  const gl=R.getContext(),px=new Uint8Array(4),O={off:[],on:[],cpu:[]},ru=rides.update.bind(rides);let cp=0;rides.update=(...x)=>{const a=performance.now();ru(...x);cp=performance.now()-a};
+  for(let k=0;k<16;k++){const on=k%2;place();RIDE.jolt=RIDE.tracks=RIDE.dust=on;for(let i=0;i<60;i++){for(const a of rr){a.tx=a.x+200;a.tz=a.z-120;a.out=0}const a=performance.now();tick(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-a;if(i>25){O[on?'on':'off'].push(d);if(on)O.cpu.push(cp)}}await new Promise(r=>setTimeout(r,0))}
+  rides.update=ru;const md=a=>{a.sort((x,y)=>x-y);return[a[a.length>>1],a[Math.floor(a.length*.9)]].map(v=>+v.toFixed(2))};return JSON.stringify({t:${t},riders:rr.length,dpr,off:md(O.off),on:md(O.on),cpu:md(O.cpu)})`);log(r)}}

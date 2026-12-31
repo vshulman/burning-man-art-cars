@@ -1,0 +1,5 @@
+# Steady shadows (2026-12-31)
+People and shadows flickered in the bike clip. It is in the live game, not the clip: with your car standing still, app.js redrew the sun or moon shadow only every second frame (a speed saving from perf/NOTES.md, 2026-12-29). Whatever moved got a shadow that lagged and caught up, on the ground and on itself.
+`python3 install.py <site folder>`, once, changes app.js only. The shadow is now redrawn every frame while a person, bike or other car near the camera moves (70 m, phones 40 m); with nothing moving near, still every second frame.
+Tested on live-next/5-larger-playa, alone and with ../bikes/install.py after it. flicker-map.png: picture, flicker before, flicker after. In real time before: redrawn 0,1,0,1; after: every frame.
+Cost, RTX 4090, ten bikes near a parked car, median frame before / after: computer 8.2/7.7, 10.9/10.7, 11.5/11.7 ms; phone settings 6.5/6.1, 6.4/6.4, 6.9/8.0 ms (8:00, 17:24, 22:00). It is the same work the game already does while driving. No real Mac or iPhone measured.

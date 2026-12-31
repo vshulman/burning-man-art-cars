@@ -164,7 +164,7 @@ final class Game {
         // instances: car parts first
         let pl = Game.planes(vpN); var flames: [FlameU] = []
         for (n, c) in ([me] + others).enumerated() {
-            let away = len(c.pose.pos - eye), whole = n == 0 || away < 32 * max(1, spec.k), seen = n == 0 || Game.sees(pl, c.pose.pos + V3(0, 4, 0), 9), nearby = len(c.pose.pos - S.pos) < 48
+            let away = len(c.pose.pos - eye), whole = n == 0 || away < 32 * max(1, spec.k), local = c.pose.pos - eye, along = abs(dot3(local, c.dir)), inside = n > 0 && eye.y < c.spec.tall && along < c.spec.box[1] + 1 && abs(dot3(local, V3(-c.dir.z, 0, c.dir.x))) < c.spec.box[2] + 1.2, seen = n == 0 || !inside && Game.sees(pl, c.pose.pos + V3(0, 4, 0), 9), nearby = len(c.pose.pos - S.pos) < 48
             for (i, p) in c.parts.enumerated() { let k = F.inst.count; F.inst.append(inst(c.now[i], c.was[i], f4(p.wheel >= 0 || p.arm >= 0 || p.jaw >= 0 ? p.at.d.xyz : V3(), p.wheel >= 0 ? 2 : 1)))
                 for j in p.mesh.indices { let q = pack.head.mesh[p.mesh[j]], d = Draw(mesh: whole ? p.mesh[j] : p.far[j], mat: q.mat, dynamic: true, first: k, count: 1), f = Draw(mesh: p.far[j], mat: q.mat, dynamic: true, first: k, count: 1)
                     if seen { F.main.append(d); if away < 120 { F.mirror.append(n == 0 && zoomNow < 1.3 && wet > 0.1 ? d : f) } }

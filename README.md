@@ -103,6 +103,8 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
 | 2025 | Rose Wonders | Thomas Dambo |
 
+On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023.
+
 There is also a red hooded figure whose maker we couldn't find. If you know who made it, please open an issue.
 
 ## How it works

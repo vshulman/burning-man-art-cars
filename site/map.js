@@ -2,7 +2,7 @@
 // To put something new on it, push {k:'camp' or 'art', x, z, n:'Name'} onto world.places. Anything without a name gets a dot only.
 import {CITY_R,at} from './world.js';
 const TAU=Math.PI*2,INK='#fbf1e2',HOT='#ff6a2b',EDGE=600,F="'Barlow Condensed',sans-serif";
-const COL={man:'#ffd9a0',temple:'#ffd9a0',camp:'#ff8fc0',art:'#7fd6ff'};
+const COL={man:'#ffd9a0',temple:'#ffd9a0',camp:'#ff8fc0',art:'#7fd6ff',dino:'#35f5d8'};
 export function makeMap(root,places){
  const cv=document.createElement('canvas'),g=cv.getContext('2d'),base=document.createElement('canvas');root.append(cv);
  let big=false,W=0,dp=1,due=0,key='',view=0;

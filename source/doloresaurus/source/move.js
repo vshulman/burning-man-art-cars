@@ -1,0 +1,4 @@
+(()=>{const A=__app,d=A.dino;const cr=A.comp.render;A.comp.render=()=>{};A.cam;let log={slide:0,thru:0,st:{},n:0,nan:0,maxv:0,sw:0,lateral:0};let last=d.foot.map(f=>[f.x,f.z,f.sw]);
+let u=d.update,E;d.update=function(dt,e){E=e;return u.call(this,dt,e)};
+for(let i=0;i<600;i++){A.tick(1/24);log.n++;log.st[d.st]=(log.st[d.st]||0)+1;d.foot.forEach((f,j)=>{const l=last[j];if(!f.sw&&!l[2])log.slide=Math.max(log.slide,Math.hypot(f.x-l[0],f.z-l[1]));const r=Math.hypot(f.x-d.pos.x,f.z-d.pos.z);log.lateral=Math.max(log.lateral,r);last[j]=[f.x,f.z,f.sw]});log.maxv=Math.max(log.maxv,Math.abs(d.v));if(d.U.uB.value.some(v=>!isFinite(v.x+v.y+v.z+v.w)))log.nan++;const c=Math.cos(d.h),s=-Math.sin(d.h);for(const a of A.life.a){const ox=a.x-d.pos.x,oz=a.z-d.pos.z;if(a.fade>.5&&a.y!==-50&&ox*ox+oz*oz<9){const U=Math.max(-2,Math.min(2,ox*c+oz*s));if(Math.hypot(ox-c*U,oz-s*U)<.55)log.thru++}}}
+A.comp.render=cr;console.error('MOVE',JSON.stringify(log));return 0})()

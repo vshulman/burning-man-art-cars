@@ -1,0 +1,4 @@
+(()=>{__app.snd.on=false;const A=__app,d=A.dino,S=A.S;const cr=A.comp.render;A.comp.render=()=>{};let u=d.update;d.update=function(dt,e){window.EE=e;return u.call(this,dt,e)};A.tick(.03);const q=EE.cars.find(c=>c.music);d.put(q.x+q.hit+9,q.z+3,3);
+let L={near:0,thru:0,slide:0,st:{},ph:[]},last=d.foot.map(f=>[f.x,f.z,f.sw]);
+for(let i=0;i<450;i++){A.tick(1/24);L.st[d.st]=(L.st[d.st]||0)+1;d.foot.forEach((f,j)=>{const l=last[j];if(!f.sw&&!l[2])L.slide=Math.max(L.slide,Math.hypot(f.x-l[0],f.z-l[1]));last[j]=[f.x,f.z,f.sw]});if(i<24&&i%6==0)L.ph.push(+EE.ph.toFixed(2));const c=Math.cos(d.h),s=-Math.sin(d.h);for(const a of A.life.a){const ox=a.x-d.pos.x,oz=a.z-d.pos.z;if(a.fade>.3&&ox*ox+oz*oz<9){L.near++;const U=Math.max(-2,Math.min(2,ox*c+oz*s));if(i>12&&Math.hypot(ox-c*U,oz-s*U)<.55)L.thru++}}}
+A.comp.render=cr;console.error('THRU',JSON.stringify(L));return 0})()

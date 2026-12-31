@@ -343,7 +343,7 @@ const queueF=[],show_=(p=1)=>{if(!calm)rig.fire.forEach((e,j)=>queueF.push([.1+M
 // the track the visitor picked, or the one that fits the hour
 const trackNow=()=>state.track||byHour(state.to??state.t);
 function music(dt){const M=snd.music,t=shared.uTime.value,track=trackNow(),live=M&&snd.on&&M.c.state=='running',L=[];let near=1e9,lead=null;tmp2.set(1,0,0).applyQuaternion(cam.quaternion);
- for(const k in rigs){const r=rigs[k];if(!r.c.song||!r.lit&&r!=rig)continue;const d=r.root.position.distanceTo(cam.position);r.cd=d;if(d<near){near=d;lead=r}if(state.mus[k]!==false&&d<420)L.push({key:k,song:r.c.song,d:d*.75,pan:tmp.copy(r.root.position).sub(cam.position).normalize().dot(tmp2)})}
+ for(const k in rigs){const r=rigs[k];if(!r.c.song||!r.lit&&r!=rig)continue;const d=r.root.position.distanceTo(cam.position);r.cd=d;if(d<near){near=d;lead=r}if(state.mus[k]!==false&&d<420)L.push({key:k,own:r==rig&&state.mode!='row',song:r.c.song,d:d*.75,pan:tmp.copy(r.root.position).sub(cam.position).normalize().dot(tmp2)})}
  if(M)M.mix(snd.on?L:[],track);
  for(const k in rigs){const r=rigs[k];if(!r.c.song)continue;const p=punch(r.c.song,track),x=live&&M.deck(k);let q=9;if(x){q=x.since();const h=x.kicks[0];if(h!==r.kickAt&&q<.12){r.kickAt=h;thump(r,r.cd,p)}r.uBeat.value=calm||q>1.2?0:Math.exp(-q*6)*1.15*(.55+.45*Math.min(1,p))}else{const T=60/tempo(r.c.song,track),e=t%T;r.uBeat.value=calm?0:Math.max(0,.5-e*2.6);const h=Math.floor(t/T);if(h!==r.beatN){r.beatN=h;if(!live&&!calm&&e<.12&&dt>0&&(r==rig||r.lit))dustKick(r,r.cd,p)}}
   const on=!calm&&q<.6;r.shk=on?Math.exp(-q*9)*Math.sin(q*95)*p:0;r.uWoof.value=on?.062*Math.exp(-q*8.5)*Math.cos(q*42)*Math.min(1.1,p):0;if(r!=rig&&r.root.visible)r.body.position.y=r.shk*.010}

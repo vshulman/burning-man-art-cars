@@ -194,8 +194,8 @@ class Deck{
    this.set(track);const t=this.next,g=this.pads.gain;g.setTargetAtTime(0,t,.06);this.pads=this.G(1,this.duck);this.step=384;this.C=this.M.clock(this.name,track,this.step,t);this.tune()}this.one(this.next,this.step++);this.next+=60/this.C.bpm/4}
   while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift()}
  since(){const k=this.kicks[0],t=this.c.currentTime-(this.c.outputLatency||0);return k!=null&&k<=t?t-k:9}
- place(d,pan,lead){const t=this.c.currentTime,near=Math.pow(16/Math.max(16,d),1.15),cut=Math.max(130,17000*Math.pow(Math.min(1,22/Math.max(d,1)),1.75));this.cut=lead?cut:Math.min(cut,420);
-  this.vol.gain.setTargetAtTime(near*(lead?.82:.42)*this.amp,t,lead?.22:.35);this.far.frequency.setTargetAtTime(this.cut,t,lead?.18:.3);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
+ place(d,pan,lead,under=.42){const t=this.c.currentTime,near=Math.pow(16/Math.max(16,d),1.15),cut=Math.max(130,17000*Math.pow(Math.min(1,22/Math.max(d,1)),1.75));this.cut=lead?cut:Math.min(cut,420);
+  this.vol.gain.setTargetAtTime(near*(lead?.82:under)*this.amp,t,lead?.22:.35);this.far.frequency.setTargetAtTime(this.cut,t,lead?.18:.3);if(this.pan.pan)this.pan.pan.setTargetAtTime(pan*Math.min(.65,d/60),t,.1)}
  // fade out, then the deck is free again
  stop(){if(!this.key||this.off)return;this.off=this.c.currentTime+.7;this.vol.gain.setTargetAtTime(0,this.c.currentTime,.13)}
  free(now){if(this.off&&now>this.off){this.off=0;this.key=this.s=null;this.kicks.length=0}return!this.key}
@@ -208,12 +208,12 @@ export class Music{
   this.clocks={};this.track='own';this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this))}
  // where a song is: at audio time t it was at step p. Songs start as the chords come in
  clock(name,track,p,t){let C=this.clocks[name];if(C&&p==null&&C.track==track)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:256}return this.clocks[name]={p,t,bpm:tempo(name,track),track}}
- // who plays now. list: [{key,song,d,pan}], d is the distance. track: one of TRACKS
+ // who plays now. list: [{key,song,d,pan,own}], d is the distance, own marks the visitor's car, which always leads. track: one of TRACKS
  mix(list,track='own'){const now=this.c.currentTime;this.track=track;for(const x of this.decks)x.free(now);list=list.filter(x=>SONGS[x.song]).sort((a,b)=>a.d-b.d);
-  // the main car only changes when another is clearly closer
-  const was=list.find(x=>x.key===this.lead),L=was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0];this.lead=L?L.key:null;
+  // without a car of your own the main one only changes when another is clearly closer
+  const own=list.find(x=>x.own),was=list.find(x=>x.key===this.lead),L=own||(was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0]);this.lead=L?L.key:null;
   const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
-  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,track)}x.place(p.d,p.pan,p===L)}}
+  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,track)}x.place(p.d,p.pan,p===L,own?.24:.42)}}
  tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.track)}
  deck(key){return this.decks.find(x=>x.key===key&&!x.off)}
  // when the last kick of this car sounded, and how many seconds ago

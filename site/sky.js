@@ -1,6 +1,6 @@
 // Sky, haze and the key light. One small sky texture feeds the dome, the fog and the reflections, so they always agree.
 import * as THREE from 'three';
-export const shared={tSky:{value:null},uFog:{value:new THREE.Vector4(4.2e-5,6e-4,14,1)},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uNight:{value:0},uTime:{value:0},uWind:{value:new THREE.Vector3(0,0,0)},uGlow:{value:new THREE.Color(0,0,0)},uStorm:{value:0}};
+export const shared={tSky:{value:null},uFog:{value:new THREE.Vector4(4.2e-5,6e-4,14,0)},uSunDir:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},uNight:{value:0},uTime:{value:0},uWind:{value:new THREE.Vector3(0,0,0)},uGlow:{value:new THREE.Color(0,0,0)},uStorm:{value:0}};
 export const SKYLOOK=`
 uniform sampler2D tSky;
 vec3 skyAt(vec3 d){ d.y=max(d.y,.0015); d=normalize(d); float u=atan(d.z,d.x)*.15915494+.5; float v=sqrt(asin(clamp(d.y,0.,1.))*.63661977); return textureLod(tSky,vec2(u,v),0.).rgb; }`;
@@ -72,10 +72,16 @@ export class Sky{
 THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogDir;\n#endif';
 THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDir=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 export const FOG='uniform vec4 uFog;uniform vec3 uGlow;'+SKYLOOK+`
-float fogAmt(vec3 v){float L=length(v);float y0=max(cameraPosition.y,0.),y1=max(cameraPosition.y+v.y,0.);float dy=y1-y0;float e0=exp(-y0/uFog.z),e1=exp(-y1/uFog.z);float m=abs(dy)<.01?e0:uFog.z*(e0-e1)/dy;return 1.-exp(-L*(uFog.x+uFog.y*m));}
+float fogAmt(vec3 v){float L=length(v);float y0=max(cameraPosition.y,0.),y1=max(cameraPosition.y+v.y,0.);float dy=y1-y0;float e0=exp(-y0/uFog.z),e1=exp(-y1/uFog.z);float m=abs(dy)<.01?e0:uFog.z*(e0-e1)/dy;return max(1.-exp(-L*(uFog.x+uFog.y*m)),smoothstep(.55,1.1,L*uFog.w));}
 vec3 fogCol(vec3 v){vec3 d=normalize(v);return skyAt(vec3(d.x,max(d.y,0.)*.6+.012,d.z))*.97+uGlow;}
 `;
-THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nvarying vec3 vFogDir;'+FOG+'\n#endif';
-THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=mix(max(gl_FragColor.rgb,vec3(0.)),fogCol(vFogDir),fogAmt(vFogDir));\n#endif';
+THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform float uOut;varying vec3 vFogDir;'+FOG+'\n#endif';
+THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=mix(max(gl_FragColor.rgb,vec3(0.)),fogCol(vFogDir),max(uOut*min(.6,length(vFogDir)*.0025),fogAmt(vFogDir)));if(uOut>0.)gl_FragColor.a*=clamp(1.-uOut+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.3,0.,1.);\n#endif';
 export const lightFx={f:null};
-export function haze(m,extra){const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{s.uniforms.tSky=shared.tSky;s.uniforms.uFog=shared.uFog;s.uniforms.uGlow=shared.uGlow;if(extra)extra(s,r);if(!extra||!/^(ground|mound)/.test(extra.key||''))lightFx.f&&lightFx.f(s,extra&&extra.key);};m.customProgramCacheKey=()=>'hz'+(extra?extra.key||extra.toString().length:'');return m;}
+// uOut: 1 = still hidden in the haze, 0 = there. enter(o) brings an object out of it over about a second and a half; enterTick runs once a frame
+export const pop=/[?&]pop=(old|fade|haze)/.exec(location.search)?.[1]||(/[?&]smooth=0/.test(location.search)?'old':'fade');
+const COME=[];export function enter(o,t=1.6,more){if(pop=='old')return;const U=new Set(),H=[];for(const g of[].concat(o))g.traverse(o=>{let y=0;for(const m of[].concat(o.material||[]))if(m.uOut){U.add(m.uOut);y=!m.transparent}
+  // solid things dissolve: the card turns their alpha into how many of a pixel's edge samples they cover. Set around three's own bookkeeping, so that no shader has to be built again
+  if(y){const a=o.onBeforeRender,b=o.onAfterRender;H.push(()=>{o.onBeforeRender=a;o.onAfterRender=b});o.onBeforeRender=function(R,...q){a.call(this,R,...q);const g=R.getContext();g.enable(g.SAMPLE_ALPHA_TO_COVERAGE)};o.onAfterRender=function(R,...q){const g=R.getContext();g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);b.call(this,R,...q)}}});for(const u of U)u.value=1;COME.push({U,H,t,k:0,more});more&&more(0)}
+export function enterTick(dt){for(let i=COME.length;i--;){const c=COME[i];c.k=Math.min(1,c.k+Math.min(dt,.05)/c.t);const e=c.k*c.k*(3-2*c.k);for(const u of c.U)u.value=1-e;c.more&&c.more(e);if(c.k>=1){for(const h of c.H)h();COME.splice(i,1)}}}
+export function haze(m,extra){const uOut=m.uOut||(m.uOut={value:0});const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{s.uniforms.uOut=uOut;s.uniforms.tSky=shared.tSky;s.uniforms.uFog=shared.uFog;s.uniforms.uGlow=shared.uGlow;if(extra)extra(s,r);if(!extra||!/^(ground|mound)/.test(extra.key||''))lightFx.f&&lightFx.f(s,extra&&extra.key);};m.customProgramCacheKey=()=>'hz'+(extra?extra.key||extra.toString().length:'');return m;}

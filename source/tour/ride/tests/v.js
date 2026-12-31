@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const SITE=process.env.HOME+'/ride',T=process.env.HOME+'/three/node_modules/three';
+module.exports=async(fn,ids)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:1000,height:700}});pg.on('pageerror',e=>console.log('ERR',e.message));
+ const M={'.js':'text/javascript','.html':'text/html','.webp':'image/webp','.json':'application/json'};
+ await pg.route('**/*',r=>{const u=r.request().url().split('?')[0];const f=u.endsWith('/v.html')?'/tmp/w/v.html':u.startsWith('http://app.test/')?SITE+'/'+u.slice(16):u.includes('three@0.186.1')?T+u.split('three@0.186.1')[1]:null;f&&fs.existsSync(f)?r.fulfill({status:200,body:fs.readFileSync(f),contentType:M[path.extname(f)]||'application/octet-stream'}):r.abort()});
+ await pg.goto('http://app.test/v.html');await pg.waitForFunction('window.ok');for(const i of ids)try{await fn(pg,i,await pg.evaluate(i=>load(i),i))}catch(e){console.log('FAIL',i,e.message.slice(0,300))}await b.close()};

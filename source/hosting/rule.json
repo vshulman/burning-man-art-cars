@@ -3,7 +3,7 @@
  "description": "Link preview per car: /?car=<id> is answered with the page /c/<id>",
  "action": "rewrite",
  "enabled": true,
- "expression": "(http.request.uri.path eq \"/\" and http.request.uri.args[\"car\"][0] in {\"la-contessa\" \"neverwas-haul\" \"abraxas\" \"golden-mean\" \"snail\" \"robot-heart\" \"el-pulpo-mecanico\" \"pulpo\" \"mayan-warrior\" \"mister-fusion\" \"walking-pod\" \"baaahs\" \"sheep\" \"ghost\" \"valyrian-steel\" \"axolotl\" \"burnstream-lighthouse\" \"lighthouse\" \"sepia-lux\" \"cuttlefish\" \"el-pulpo-magnifico\" \"lucy-escargo\" \"lucy\" \"mayan-warrior-galaxyer\" \"galaxyer\" \"retroman\" \"pacman\" \"dont-panic\" \"the-bull\" \"walter\"})",
+ "expression": "(http.request.uri.path eq \"/\" and http.request.uri.args[\"car\"][0] in {\"la-contessa\" \"neverwas-haul\" \"abraxas\" \"golden-mean\" \"snail\" \"robot-heart\" \"el-pulpo-mecanico\" \"pulpo\" \"mayan-warrior\" \"mister-fusion\" \"walking-pod\" \"baaahs\" \"sheep\" \"ghost\" \"valyrian-steel\" \"axolotl\" \"burnstream-lighthouse\" \"lighthouse\" \"sepia-lux\" \"cuttlefish\" \"el-pulpo-magnifico\" \"lucy-escargo\" \"lucy\" \"mayan-warrior-galaxyer\" \"galaxyer\" \"retroman\" \"pacman\" \"dont-panic\" \"the-bull\" \"walter\" \"rhino-redemption\"})",
  "action_parameters": {
   "uri": {
    "path": {

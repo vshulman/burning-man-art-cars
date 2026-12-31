@@ -13,7 +13,7 @@ Copy this folder somewhere outside the repository, run `npm i`, then `node build
 For some seconds after a deploy a new file can answer 404, and browsers could keep that answer for a year. So deploy updates twice: first the old `index.html` with the old and new files, then the new `index.html` once `node gate.mjs <out>` says that every file is there.
 
 ## Check
-`node live.mjs` opens the live page at desktop and phone size. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.
+`node live.mjs <upload folder>` compares every live page with that folder. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.
 
 ## Two pages
 `/` is the full playa, built from `site/`. `/cars` is the earlier version with only the cars, built with `--page cars`. Both share the `a/` folder, and `/art` redirects to `/` with its query, so older links keep working.
@@ -31,3 +31,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node spot.mjs <out | https url> <picture> <path?query> [bars]` opens one link and takes a picture.
 - `node menu.mjs <out | https url> <picture prefix> [phone]` tries Find art and the phone menu.
 - `node dino.mjs <out | https url> <picture> [phone]` checks that Doloresaurus comes out at night and is gone by day.
+- `node near.mjs <out | https url> <picture> <big-rig-jig|looners-balloon|rain> [phone]` drives up to a piece and checks its close-up files.
+
+`bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

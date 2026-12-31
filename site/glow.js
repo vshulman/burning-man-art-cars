@@ -21,7 +21,7 @@ export class GroundLight{
 }
 // A Mac's driver builds every shader again for each kind of picture it draws into (smooth edges or not), 50 to 200 ms each, and the page freezes for it.
 // So reflections are drawn into the same kind as the main picture. ?same=0 : as before, to compare
-export const same=!/[?&]same=0\b/.test(location.search)&&!(matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)||new URLSearchParams(location.search).has('phone'));const FLAT=new Map();let fq=null;
+export const same=!/[?&]same=0\b/.test(location.search);const FLAT=new Map();let fq=null;
 export function drawFace(R,scene,cam,cube,face){if(!same){R.setRenderTarget(cube,face);R.clear();R.render(scene,cam);return}
  const n=cube.width;let t=FLAT.get(n);if(!t)FLAT.set(n,t=new THREE.WebGLRenderTarget(n,n,{type:THREE.HalfFloatType,samples:4}));
  if(!fq){fq={s:new THREE.Scene(),c:new THREE.Camera(),u:{t:{value:null}}};const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({name:'face',toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending,uniforms:fq.u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;void main(){gl_FragColor=texelFetch(t,ivec2(gl_FragCoord.xy),0);}'}));q.frustumCulled=false;fq.s.add(q)}

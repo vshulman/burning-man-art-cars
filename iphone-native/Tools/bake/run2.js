@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('.webp')&&u.startsWith('/none'))u='/site/tex/puff.webp';const f=path.join(__dirname,u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',f.endsWith('js')?'text/javascript':f.endsWith('html')?'text/html':'application/octet-stream');r.end(fs.readFileSync(f))}).listen(8125);
+const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error/i.test(m.type())&&console.log(m.text().slice(0,300)));
+await p.goto('http://localhost:8125/page.html');await p.waitForFunction('window.ok',{timeout:20000});
+for(const c of ['mayan-warrior','robot-heart','el-pulpo-mecanico','golden-mean']){const s=await p.evaluate(c=>car2(c),c);fs.writeFileSync('out/car_'+c+'.json',s);const j=JSON.parse(s),n=(k)=>j.parts.reduce((a,q)=>a+q[k].reduce((a,m)=>a+Buffer.from(m.I,'base64').length/12,0),0);console.log(c,s.length,n('m'),n('far'),j.points)}
+for(const c of ['tree-of-tenere','space-whale','mariposa','big-rig-jig']){const s=await p.evaluate(c=>art(c),c);fs.writeFileSync('out/art_'+c+'.json',s);console.log(c,s.length,JSON.parse(s).m.map(m=>m.mat))}
+await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)})

@@ -1,0 +1,50 @@
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {MeshoptSimplifier} from '/mo/node_modules/meshoptimizer/meshopt_simplifier.js';
+import {Sky,shared} from '/site/sky.js';import {build,mountains} from '/site/world.js';
+const R=new THREE.WebGLRenderer();const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const load=async f=>GL.parseAsync(await(await fetch(f)).arrayBuffer(),'/none/');
+const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const D=Math.PI/180;
+function meshes(root,rel){const o_=[];const inv=rel?rel.matrixWorld.clone().invert():new THREE.Matrix4();root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();const M=inv.clone().multiply(o.matrixWorld);const n=g.attributes.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),C=new Float32Array(n*4).fill(1);const v=new THREE.Vector3(),nm=new THREE.Matrix3().getNormalMatrix(M),a=g.attributes;
+ for(let i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(M);P.set([v.x,v.y,v.z],i*3);if(a.normal){v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],i*3)}if(a.uv)U.set([a.uv.getX(i),a.uv.getY(i)],i*2);if(a.color)C.set([a.color.getX(i),a.color.getY(i),a.color.getZ(i),a.color.itemSize>3?a.color.getW(i):1],i*4)}
+ const m=o.material;o_.push({mat:m.name.replace(/\.\d+$/,''),col:!!a.color,uv:!!a.uv,P:b64(P),N:b64(N),U:b64(U),C:b64(C),I:b64(new Uint32Array(g.index.array))})});return o_}
+window.car=async()=>{const g=await load('/site/mayan-warrior.glb');g.scene.updateMatrixWorld(true);const out={groups:{},points:{}};const W=[];g.scene.traverse(o=>{if(/^wheel_[FR][LR]\d?$/.test(o.name))W.push(o)});
+ for(const w of W){const p=new THREE.Vector3().setFromMatrixPosition(w.matrixWorld);out.groups[w.name]={pivot:p.toArray(),q:w.quaternion.toArray(),m:meshes(w,{matrixWorld:new THREE.Matrix4().makeTranslation(p)})};w.removeFromParent()}
+ g.scene.traverse(o=>{if(/^(fire_|head_|tail_|seat|steer)/.test(o.name))out.points[o.name]=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).toArray()});out.groups.body={pivot:[0,0,0],m:meshes(g.scene)};return JSON.stringify(out)};
+window.world=async()=>{const w=await load('/site/playa.glb'),m=await load('/site/man-classic.glb');const r=build(w,false,m);w.scene.updateMatrixWorld(true);m.scene.updateMatrixWorld(true);const c3=c=>c?[c.r,c.g,c.b]:null;
+ const kinds={};for(const[n,root,list]of r.kinds)kinds[n]={m:meshes(root,root),l:list.map(e=>({p:e.p.toArray(),r:e.r||0,s:e.s||1,c:c3(e.c),k:c3(e.k)}))};
+ const pt=r.group.children.find(o=>o.isPoints),a=pt.geometry.attributes;const mo=mountains();mo.updateMatrixWorld();const mg=mo.geometry;
+ return JSON.stringify({kinds,lights:r.lights.map(l=>[l[0],l[1],l[2],l[3],l[4].r,l[4].g,l[4].b,l[5]]),solid:r.solid,places:r.places,bikes:r.bikes.length,pts:{p:b64(a.position.array),c:b64(a.color.array),m:b64(a.mv.array)},mount:{P:b64(mg.attributes.position.array),N:b64(mg.attributes.normal.array),C:b64(mg.attributes.color.array),I:b64(new Uint32Array(mg.index.array))}})};
+window.sky=async t=>{const sky=new Sky(R);const u=(t-6.05)/13.9;let el=u<0?u*160:u>1?-(u-1)*160:50*Math.sin(Math.PI*u);el=Math.max(el,-19);const az=32+206*clamp((t-6.4)/13.2,-.05,1.05);const s=new THREE.Vector3(Math.sin(az*D)*Math.cos(el*D),Math.sin(el*D),-Math.cos(az*D)*Math.cos(el*D));
+ shared.uSunDir.value.copy(s);const night=1-ss(el,-13,-3.5);shared.uNight.value=night;sky.u.uDust.value=1.15;const sc=Sky.sunColor(el,1),up=ss(el,-.9,1.4),sunI=15.5*up,day=ss(el,3,28);sky.mat.uniforms.uCloud.value=1;shared.uSunCol.value.copy(sc).multiplyScalar(up*3.2);const useSun=el>-1.2,key={d:useSun?s:sky.moon,c:new THREE.Color(),i:0};
+ if(useSun){key.c.copy(sc);const m=Math.max(sc.r,sc.g,sc.b)||1;key.c.multiplyScalar(1/m);key.i=sunI*lerp(m,Math.pow(m,.55),.8)*lerp(1,.62,day)}else{key.c.set(.58,.72,1);key.i=.30*ss(el,-1.2,-9)}
+ const kd=key.d.clone().normalize(),sinK=Math.max(0,kd.y),e=new THREE.Color(.05,.075,.12).multiplyScalar(ss(el,-9,12)*2.2);const g=new THREE.Color((key.c.r*key.i*sinK+e.r)*.4*.318,(key.c.g*key.i*sinK+e.g)*.35*.318,(key.c.b*key.i*sinK+e.b)*.29*.318);g.r+=.0012*night;g.g+=.001*night;g.b+=.0012*night;
+ let exp=lerp(lerp(.80,.56,day),1.5,ss(el,2.5,-13));if(el<2.5&&el>-13)exp*=1+1.1*Math.sin(Math.PI*ss(el,2.5,-13));const k=ss(el,9,1)*ss(el,-12,-3);
+ sky.bake(g);const px=new Float32Array(512*192*4);const rd=(rt,w,h)=>{const q=new Float32Array(w*h*4);R.readRenderTargetPixels(rt,0,0,w,h,q);return q};
+ // the picture behind everything: sky, clouds and Milky Way, without sun, moon and stars, on the web version's own grid (finer near the horizon)
+ const m=sky.mat.clone();m.uniforms=Object.assign({},sky.mat.uniforms,{uTime:{value:40}});m.depthTest=false;m.side=THREE.DoubleSide;
+ const cut=(f,a,b)=>{if(!f.includes(a))throw Error('no '+a);return f.replace(a,b)};
+ m.fragmentShader=cut(cut(cut(m.fragmentShader,'c+=sc*s*n*2.6;',''),'varying vec3 vD;','varying vec2 vUv;'),'vec3 d=normalize(vD);','float a_=(vUv.x-.5)*6.2831853,e_=vUv.y*vUv.y*1.5707963;vec3 d=vec3(cos(a_)*cos(e_),sin(e_),sin(a_)*cos(e_));');
+ m.fragmentShader=cut(m.fragmentShader,'float mu=dot(d,uSunDir);float sd=','if(false){float mu=dot(d,uSunDir);float sd=').replace(/gl_FragColor=vec4\(c,1\.\);\}\s*$/,'}gl_FragColor=vec4(c,1.);}');
+ m.vertexShader='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ const W=2048,H=512,rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.FloatType,depthBuffer:false}),sc_=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;sc_.add(q);R.setRenderTarget(rt);R.render(sc_,new THREE.Camera());
+ const pic=rd(rt,W,H);
+ const rt2=new THREE.WebGLRenderTarget(512,192,{type:THREE.FloatType,depthBuffer:false});R.setRenderTarget(rt2);R.render(sky.qs,sky.qc);const base=rd(rt2,512,192);R.setRenderTarget(null);
+ return JSON.stringify({el,sun:s.toArray(),sunCol:shared.uSunCol.value.toArray(),night,key:[...kd.toArray(),key.c.r*key.i,key.c.g*key.i,key.c.b*key.i],moon:sky.moon.toArray(),ground:g.toArray(),fog:[2.6e-5,1.5e-4+(el<10?1.2e-4:0),13],glow:[.004*night,.0026*night,.0019*night],env:lerp(1.25,1,day)+night*.6,exp,tint:[1+.13*k,1-.05*k,1+.07*k],bloom:[lerp(.14,.32,night),lerp(1.6,.8,night)],dusk:ss(el,6,-3),pic:b64(pic),base:b64(base)})};
+
+const simp=(P,I,ratio,err)=>{const[r]=MeshoptSimplifier.simplify(I,P,3,Math.max(12,Math.floor(I.length*ratio/3)*3),err,['Permissive']);return r};
+// for far away: a mesh of its own with fewer triangles
+function far(ms,ratio,err){return ms.map(m=>{const f=s=>{const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return u.buffer};const P=new Float32Array(f(m.P)),I=new Uint32Array(f(m.I));const r=I.length>900?simp(P,I,ratio,err):I;return {mat:m.mat,I:b64(r)}})}
+window.car2=async id=>{await MeshoptSimplifier.ready;const g=await load('/w2/'+id+'.glb');g.scene.updateMatrixWorld(true);const out={parts:[],points:{}},cut=[];
+ g.scene.traverse(o=>{if(/^(wheel_[FR][LR]\d?|arm_\d|jaw_\d)$/.test(o.name))cut.push(o)});
+ g.scene.traverse(o=>{if(/^(fire_|head_|eye_[LR]|tail_|seat|neck)/.test(o.name)){let a=o.parent;while(a&&!cut.includes(a))a=a.parent;out.points[o.name]=a?{on:a.name,p:new THREE.Vector3().setFromMatrixPosition(a.matrixWorld.clone().invert().multiply(o.matrixWorld)).toArray()}:{on:'body',p:new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).toArray()}}});
+ for(const w of cut){const wh=w.name.startsWith('wheel'),M=wh?new THREE.Matrix4().makeTranslation(new THREE.Vector3().setFromMatrixPosition(w.matrixWorld)):w.matrixWorld.clone();const m=meshes(w,{matrixWorld:M});out.parts.push({name:w.name,m,at:M.toArray(),far:far(m,.25,.03)})}
+ for(const w of cut)w.removeFromParent();const m=meshes(g.scene);out.parts.unshift({name:'body',at:new THREE.Matrix4().toArray(),m,far:far(m,.22,.02)});return JSON.stringify(out)};
+window.art=async id=>{const f=async(s)=>{const g=await load('/w2/art/'+id+s+'.glb');g.scene.updateMatrixWorld(true);const pk=[];g.scene.traverse(o=>{if(o.isMesh){const a=o.geometry.attributes._pack||o.geometry.attributes._PACK,q=new Float32Array(a.count*4);for(let i=0;i<a.count;i++)q.set([a.getX(i),a.getY(i),a.getZ(i),a.getW(i)],i*4);pk.push([o.name.replace(/^far_/,'').replace(/_\d+$/,''),b64(q)])}});return meshes(g.scene).map((m,i)=>({...m,mat:pk[i][0],K:pk[i][1]}))};return JSON.stringify({m:await f(''),far:await f('_far')})};
+window.ok=1;
+</script>

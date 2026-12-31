@@ -13,7 +13,7 @@ Copy this folder somewhere outside the repository, run `npm i`, then `node build
 For some seconds after a deploy a new file can answer 404, and browsers could keep that answer for a year. So deploy updates twice: first the old `index.html` with the old and new files, then the new `index.html` once `node gate.mjs <out>` says that every file is there.
 
 ## Check
-`node live.mjs <upload folder>` compares every live page with that folder. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.
+`node live.mjs` opens the live page at desktop and phone size, and `node same.mjs <upload folder>` compares every live page with that folder. `node late.mjs <out> <seconds>` tests a visit where the main script arrives late.
 
 ## Two pages
 `/` is the full playa, built from `site/`. `/cars` is the earlier version with only the cars, built with `--page cars`. Both share the `a/` folder, and `/art` redirects to `/` with its query, so older links keep working.

@@ -1,0 +1,6 @@
+import {execFile} from 'child_process';import fs from 'fs';// node same.mjs <upload folder>: every page of the public site is the one in the folder, and the redirects work
+const P=process.argv[2].replace(/[/]*$/,'/'),g=u=>new Promise(r=>execFile('curl',['-s','-m','20','-w','\n%{http_code} %{redirect_url}','https://driveplaya.com'+u],{maxBuffer:9e6},(e,o)=>r(o||'')));
+const strip=s=>s.replace(/<!-- Cloudflare Pages Analytics -->|<script[^>]*cloudflareinsights[^>]*><\/script>/g,'').replace(/\s+/g,'');
+const ids=[...new Set(fs.readdirSync(P+'c').map(f=>f.replace('.html','')))];const jobs=[];for(let i=0;i<40;i++)jobs.push(['/','index.html'],['/cars','cars.html'],['/?car=abraxas','c/abraxas.html']);for(const i of ids)jobs.push(['/?car='+i,'c/'+i+'.html']);
+const c={},bad={};let k=0;await Promise.all(Array(12).fill().map(async()=>{while(k<jobs.length){const[u,f]=jobs[k++],o=await g(u),n=o.lastIndexOf('\n'),ok=o.slice(n+1).startsWith('200')&&strip(o.slice(0,n))==strip(fs.readFileSync(P+f,'utf8'));ok?c[f]=(c[f]||0)+1:bad[u]=(bad[u]||0)+1}}));
+console.log('same',c['index.html'],c['cars.html'],c['c/abraxas.html'],'pages',Object.keys(c).length,'of',ids.length+2,'different',bad);for(const u of ['/art','/art/','/bars','/art?car=ghost&time=night'])console.log(u,(await g(u)).split('\n').pop());

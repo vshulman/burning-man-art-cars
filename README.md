@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-two famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -43,7 +43,7 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 | R | Put the car back |
 | Esc | Back to the lineup |
 
-On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you.
+On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all.
 
 ## The cars and the people who made them
 
@@ -56,6 +56,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2006 | [Abraxas](https://burningman.org/black-rock-city/black-rock-city-2026/2026-mutant-vehicles) | The Abraxas Dragon Team, San Diego |
 | 2008 | [The Golden Mean](https://formandreform.com/golden-mean/) | Kyrsten Mate, Jon Sarriugarte and friends |
 | 2008 | [Robot Heart](https://www.billboard.com/music/music-news/burning-man-robot-heart-george-mueller-geo-founder-died-9630680) | George Mueller and the Robot Heart crew |
+| 2009 | [Walter the Bus](https://journal.burningman.org/2017/07/black-rock-city/participate-in-brc/walter-tribe-carries-the-torch-in-arizona/) | Kirk Strawn and the Walter Tribe, Phoenix, Arizona |
 | 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |
 | 2012 | [Mayan Warrior](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas and a Mexico City crew |
 | 2012 | [Mister Fusion](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang, Las Vegas |
@@ -130,7 +131,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 ## License
 
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
-- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `site/art-cards/`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
 - **People:** `site/models/people.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 

@@ -1,0 +1,2 @@
+const os=require('os');
+module.exports=async({pg})=>{await pg.waitForFunction("__app.art&&__app.art.list.length>=19");await pg.evaluate("document.querySelector('#hear')?.remove();__app.setMode('drive');1");for(const[n,t]of[['noon',13],['night',21.8]]){await pg.evaluate(`(async()=>{const a=__app;a.set(${t},0);a.quick=1;for(let i=0;i<60;i++)a.tick(.05);a.quick=0;for(let i=0;i<4;i++)a.tick(.3);document.body.classList.add('tm')})()`);await pg.waitForTimeout(3000);await pg.screenshot({path:os.homedir()+'/out/'+process.argv[2]+n+'.png'})}}

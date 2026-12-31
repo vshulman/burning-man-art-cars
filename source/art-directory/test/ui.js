@@ -1,0 +1,26 @@
+const os=require('os');
+module.exports=async({pg,log,phone})=>{const J=x=>pg.evaluate(x),C=q=>phone?pg.tap(q):pg.click(q),pic=n=>pg.screenshot({path:os.homedir()+'/out/'+process.argv[2]+n+'.png',timeout:100000}),A=(n,ok,x)=>log(ok?'PASS':'FAIL',n,x??'');
+ await J(`window.step=async s=>{const a=__app;a.quick=1;for(let i=0;i<s*20;i++)a.tick(.05);a.quick=0;for(let i=0;i<3;i++)a.tick(.03);await new Promise(r=>setTimeout(r,500))}`);
+ await pg.waitForFunction("__app.art&&__app.art.list.length>=19");await J("document.querySelector('#hear')?.remove();step(1)");await pic('_1main');
+ // on phones Find art is a row of the menu
+ const open_=async()=>{if(await J("!!document.querySelector('#dirb').offsetWidth"))return C('#dirb');await C('#tm');await pg.waitForTimeout(500);await C('#pm>button:has(span:text-is("Find art"))')};
+ await open_();A('opens',await J("document.querySelector('#dir').open"));await pg.waitForFunction("document.querySelector('#dir img').complete");await pg.waitForTimeout(600);await pic('_2page');
+ A('cards',await J("document.querySelectorAll('#dir li').length==22&&document.querySelectorAll('#dir small:not(:empty)').length==0"));A('no sideways overflow',await J("(d=>d.scrollWidth<=d.clientWidth)(document.querySelector('#dir'))"));
+ A('buttons fit',await J("[...document.querySelectorAll('#dir button')].every(b=>b.scrollWidth<=b.clientWidth)"));
+ await pg.keyboard.press('Escape');A('escape closes, stays on main',await J("!document.querySelector('#dir').open&&__app.state.mode=='show'"));
+ // guide, from the main screen
+ await open_();await C('[aria-label="Guide me to Church Trap"]');await pg.waitForFunction("__app.guide.to");await J('step(3)');A('guide drives',await J("__app.state.mode=='drive'&&__app.guide.to.id=='church-trap'"),await J("document.querySelector('#guide').innerText"));await pic('_3guide');
+ await C('#map');await J('step(.3)');await pic('_4map');await C('#map');
+ // the arrow agrees with the picture: where the piece stands on screen
+ const ag=await J(`(()=>{const a=__app,o=[];for(const h of[0,1,2,3,4,5]){a.S.h=h;a.cc.h=h;a.quick=1;for(let i=0;i<60;i++)a.tick(.05);a.quick=0;a.tick(.05);a.tick(.12);const v=new a.THREE.Vector3(a.guide.to.x,1,a.guide.to.z).applyMatrix4(a.cam.matrixWorldInverse),w=Math.atan2(v.x,-v.z),r=+/rotate\\(([-\\d.]+)deg/.exec(document.querySelector('#guide svg').style.transform)[1]*Math.PI/180;o.push(Math.abs(Math.atan2(Math.sin(w-r),Math.cos(w-r))))}return Math.max(...o)})()`);A('arrow direction off by at most, rad',ag<.1,ag);
+ await open_();A('distances while driving',await J("document.querySelectorAll('#dir small:not(:empty)').length==22&&document.querySelectorAll('#dir li.on').length==1"));await pic('_5pagedrive');await pg.keyboard.press('Escape');await pg.waitForTimeout(400);A('still driving after escape',await J("__app.state.mode=='drive'&&document.activeElement.id=='c'"));
+ // arriving
+ await J("(p=>{__app.S.pos.set(p.x-p.rad-__app.rig.c.hit-6,0,p.z);step(.3)})(__app.guide.to)");A('arrives',await J("!__app.guide.to&&document.querySelector('#guide').innerText.includes('here')"));await pic('_6here');
+ await J("__app.guide.start({x:0,z:0,rad:1,n:'x'});__app.S.pos.set(60,0,60)");await C('#guide button');A('cancel',await J("!__app.guide.to&&!document.querySelector('#guide').matches('.on')"));
+ // jumping, every piece
+ await open_();await C('[aria-label="Take me to The Space Whale"]');await pg.waitForFunction("Math.hypot(__app.S.pos.x-84,__app.S.pos.z-46)<30&&!document.querySelector('#dip.on')");await J('step(2)');await pg.waitForTimeout(3000);await J('step(1)');await pic('_7there');
+ const all=await J(`(async()=>{const a=__app,o=[],P=a.art.list.filter(p=>p.n);for(const p of P){document.querySelector('#dir [aria-label="Take me to '+p.n+'"]').click();await new Promise(r=>setTimeout(r,700));a.quick=1;for(let i=0;i<30;i++)a.tick(.05);a.quick=0;a.tick(.02);const d=Math.hypot(a.S.pos.x-p.x,a.S.pos.z-p.z)-p.rad-a.rig.c.hit,v=new a.THREE.Vector3(p.x,2,p.z).project(a.cam),bump=a.world.solid.some(s=>Math.hypot(s[0]-a.S.pos.x,s[1]-a.S.pos.z)<s[2]+a.rig.c.hit-.05);if(d<0||d>25||bump||Math.abs(v.x)>1||v.z>1)o.push([p.id,+d.toFixed(1),bump,+v.x.toFixed(2)])}return o})()`);A('every jump lands beside its piece, piece in the picture',!all.length,all);
+ // from the art tour and from the lineup
+ await J("__app.setTour(true)");await open_().catch(()=>J("document.querySelector('#dirb').click()"));await J(`document.querySelector('[aria-label="Take me to BELIEVE"]').click()`);await pg.waitForTimeout(900);A('from the tour',await J("!__app.tour.on&&Math.hypot(__app.S.pos.x-92,__app.S.pos.z+100)<35"));
+ await J("__app.setMode('row')");await J('step(1)');await open_();await C('[aria-label="Guide me to Big Rig Jig"]');await pg.waitForTimeout(600);A('from the lineup',await J("__app.state.mode=='drive'&&__app.guide.to.id=='big-rig-jig'"));
+ A('drive there',...await J(`(async()=>{const a=__app,S=a.S;a.quick=1;let t=0;while(a.guide.to&&t<240){const p=a.guide.to,w=Math.atan2(-(p.z-S.pos.z),p.x-S.pos.x)-S.h,e=Math.atan2(Math.sin(w),Math.cos(w));a.keys.up=1;a.keys.l=e>.08;a.keys.r=e<-.08;a.tick(.05);t+=.05;if(Math.hypot(a.guide.to.x-S.pos.x,a.guide.to.z-S.pos.z)-a.guide.to.rad-a.rig.c.hit<8.5){a.quick=0;a.tick(.05);a.quick=1}}a.keys.up=a.keys.l=a.keys.r=0;a.quick=0;return[!a.guide.to,Math.round(t)+' s']})()`))}

@@ -27,12 +27,13 @@ export const link={car,time:hour(get('time')),air:air<0?null:air,place:row?null:
 export const toLink=s=>{let m=Math.round(s.t*60);const n=v=>Math.round(v)||0;return'?car='+s.car+'&place='+(s.row?'lineup':[n(s.x),n(s.z),((n(s.h*180/Math.PI)%360)+360)%360].join())+'&time='+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+'&weather='+AIRS[s.air][0]+(s.drive?'&drive':'')};
 // an exact spot is kept, unless something stands there now: then the nearest free one
 function parkExact(p,c,solid,cars){const B=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])];for(const e of[0,2,4,7,11,16,22,30])for(let i=0;i<(e?12:1);i++){const x=p.x+Math.cos(i*Math.PI/6)*e,z=p.z+Math.sin(i*Math.PI/6)*e;if(Math.hypot(x,z)<890&&B.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+c.hit)&&cars.every(k=>Math.hypot(k.x-x,k.z-z)>k.c.hit+c.hit+1))return{x,z,h:p.h}}return p}
-export function parkAt(c,solid,cars,drive){if(link.place.h!=null)return parkExact(link.place,c,solid,cars);const p=link.place,R=Math.hypot(p.x,p.z),city=!p.r&&R<CITY_R,far=drive?c.chase*1.06:Math.hypot(c.view[0],c.view[2]);
+// to: a place other than the one in the address: {x,z,r}, gap: metres further out, side: how far the camera stands to the side, turn: how the car is turned from the line to the place
+export function parkAt(c,solid,cars,drive,to){if(!to&&link.place.h!=null)return parkExact(link.place,c,solid,cars);const p=to||link.place,R=Math.hypot(p.x,p.z),city=!p.r&&R<CITY_R,far=drive?c.chase*1.06:Math.hypot(c.view[0],c.view[2]);
  // out: from the place towards the camera
  let o=R<1?Math.PI/2:Math.atan2(-p.z,-p.x);if(!p.r&&!city)o+=Math.PI;
  const block=[...solid,...PIECES.map(q=>[q.x,q.z,q.rad])],free=(x,z,m)=>block.every(b=>Math.hypot(b[0]-x,b[1]-z)>b[2]+m)&&Math.hypot(x,z)<(R<CITY_R+5?CITY_R-10-c.hit:890);
- let first=null;for(const pass of[1,0])for(const e of[0,4,8,13])for(const t of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,Math.PI]){const a=o+t,d=p.r?p.r+c.hit+4+e:e,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
+ let first=null;for(const pass of[1,0])for(const e of[0,4,8,13])for(const t of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,Math.PI]){const a=o+t,d=p.r?p.r+c.hit+4+(p.gap||0)+e:e,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
   // the camera stands a little to the side, so that the place shows beside the car and not only behind it
-  const b=(p.r?a:o)+.22,h=drive?-b-Math.PI+(touch?.8:-(c.sf||(c.view[2]<0?-1:1))*1.98):-b-Math.atan2(-c.view[2],c.view[0]),q={x,z,h:Math.atan2(Math.sin(h),Math.cos(h))};first=first||q;
+  const b=(p.r?a:o)+(p.side??.22),h=drive?-b-Math.PI+(p.turn??(touch?.8:-(c.sf||(c.view[2]<0?-1:1))*1.98)):-b-Math.atan2(-c.view[2],c.view[0]),q={x,z,h:Math.atan2(Math.sin(h),Math.cos(h))};first=first||q;
   if(free(x,z,c.hit+1.5)&&cars.every(k=>Math.hypot(k.x-x,k.z-z)>k.c.hit+c.hit+3)&&(!pass||free(x+Math.cos(b)*far,z+Math.sin(b)*far,1.5)))return q}
  return first}

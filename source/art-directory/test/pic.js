@@ -1,0 +1,6 @@
+// env VIEWS="id:hour:az:dist:eye:look:fov ..." : a card picture per art piece
+const os=require('os');
+module.exports=async({pg,log})=>{await pg.waitForFunction("__app.art&&__app.art.list.length>=19&&__app.fl.sheet.image.width>8");log('art');
+ await pg.evaluate(()=>{const a=__app;a.world.solid.length=0;const c=document.createElement('style');c.textContent='body>*:not(canvas):not(:has(canvas)),#map{display:none!important}';document.head.append(c);a.setMode('drive');
+  window.A=async(id,h,az,d,y,ty,fov)=>{const P=a.art.list.find(p=>p.id==id);az*=Math.PI/180;a.set(h);for(let i=0;i<5;i++){a.S.pos.set(P.x,0,P.z);a.S.h=0;a.S.v=0;a.S.rv=0;a.freecam=[Math.sin(az)*d,y,Math.cos(az)*d,ty,fov];a.car.visible=false;Object.values(a.rigs).forEach(q=>q.root.scale.setScalar(.0001));if(a.drones)a.drones.group.visible=false;a.scene.traverse(o=>{if(o.isLine)o.visible=false});if(!i){a.tick(.033);for(let k=0;k<200&&P.has!=2;k++)await new Promise(r=>setTimeout(r,100))}Object.values(a.rigs).forEach(q=>q.root.position.y=-80);a.S.y=-80;if(a.life)a.life.group.visible=false;a.art.stale=i<3;a.tick(i==2||i==3?.7:.033)}}});
+ for(const v of process.env.VIEWS.split(' ')){const[id,...n]=v.split(':');await pg.evaluate(([id,n])=>A(id,...n),[id,n.map(Number)]);await pg.screenshot({path:os.homedir()+'/out/art/'+id+'.png',timeout:100000});log(id)}}

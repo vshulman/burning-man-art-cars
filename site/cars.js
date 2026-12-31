@@ -150,4 +150,11 @@ export const CARS=[
   k:1.45,view:[8.2,.9,6.9],ty:2.0,tall:4.4,wb:3.14,R:.33,hit:2.0,top:14,acc:2.6,grip:1.1,chase:11,seat:[2.45,3.75,0],box:[-.1,1.9,1.0],under:[.05,.16,.55],act:'Fire the horns',
   fire:['fire_L','fire_R'],jet:.55,fk:2.3,flame:[2.9,4.4,0],flameI:3,
   rig:{head:[0xf2f4ff,20,[2.1,.84,0],[15,-.3,0]],neck:[0xffb070,26,[4.6,4.6,.6],[2.6,2.2,0]],a:[0x1050ff,9,[2.15,.62,1.0]],b:[0x7018ff,8,[2.15,.62,-1.0]],c:[0x20ff60,2.2,[.55,2.62,0]],d:[0x10a0ff,6,[-1.2,.62,0]]},
-  glow:{bulhide:2,bulcol:2,buleye:4.5,bulled:2.6,bulflood:6,red:2.4},beams:['head_L','head_R'],bl:9}];
+  glow:{bulhide:2,bulcol:2,buleye:4.5,bulled:2.6,bulflood:6,red:2.4},beams:['head_L','head_R'],bl:9},
+ {id:'walter',w:9.6,song:'cruise',b:'A Volkswagen bus grown to twice its size, on top of an old airport crash truck.',file:'models/walter.json',size:3e6,y:2009,n:'Walter the Bus',by:'Kirk Strawn and the Walter Tribe, Phoenix, Arizona',
+  d:'A Volkswagen bus grown to twice its size, on top of an old airport crash truck.',
+  f:[['Rides on','An old airport crash truck'],['Scale','Two to one']],src:['Burning Man Journal','https://journal.burningman.org/2017/07/black-rock-city/participate-in-brc/walter-tribe-carries-the-torch-in-arizona/'],
+  k:1.9,pz:1.32,view:[9.8,1.5,9.4],ty:2.25,tall:4.5,wb:4.70,R:.70,hit:2.6,top:13,acc:1.9,grip:1.15,chase:14.5,seat:[2.74,3.28,-.42],box:[-.1,2.1,1.25],under:[.10,.45,.42],act:'',
+  fire:[],fk:1,flame:[0,6,0],flameI:0,
+  rig:{head:[0xfff0d8,30,[4.9,1.40,0],[17,-.3,0]],neck:[0xffc890,10,[1.0,3.85,0],[-2.4,2.2,0]],a:[0x40ffb0,7,[.3,1.0,2.5]],b:[0x40ffb0,7,[.3,1.0,-2.5]],c:[0xff40a0,9,[2.9,3.35,0]],d:[0xffc040,7,[-1.6,3.4,0]]},
+  glow:{walbody:1.7,walblue:1.5,walalu:.8,walled:2.1,wallamp:4,walamb:2.2,red:.6},beams:['head_L','head_R'],bl:11}];

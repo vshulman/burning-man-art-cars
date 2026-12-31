@@ -1,0 +1,20 @@
+const os=require('os');
+module.exports=async({pg,log})=>{const J=x=>pg.evaluate(x),pic=n=>pg.screenshot({path:os.homedir()+'/out/'+process.argv[2]+n+'.png',timeout:100000}),A=(n,ok,x)=>log(ok?'PASS':'FAIL',n,x??''),W=ms=>pg.waitForTimeout(ms);
+ await J(`document.querySelector('#hear')?.remove();window.step=async s=>{const a=__app;a.quick=1;for(let i=0;i<s*20;i++)a.tick(.05);a.quick=0;for(let i=0;i<3;i++)a.tick(.03);await new Promise(r=>setTimeout(r,500))}`);
+ const over=`(()=>{const v=e=>e.offsetWidth&&getComputedStyle(e).visibility!='hidden'&&+getComputedStyle(e).opacity>.05,q=[...document.querySelectorAll('#tools button,#sun button,#map,#sw,#pm>button,#sign.on,#pk button,#info button,#stick,#hud button,#guide,#time,h1')].filter(v),o=[];q.forEach((e,i)=>{const a=e.getBoundingClientRect();if(a.left<0||a.right>innerWidth||a.bottom>innerHeight||a.top<0)o.push('off '+(e.id||e.ariaLabel));q.slice(i+1).forEach(f=>{if(e.contains(f)||f.contains(e))return;const c=f.getBoundingClientRect();if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>3&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>3)o.push((e.id||e.ariaLabel)+' x '+(f.id||f.ariaLabel))})});return o})()`;
+ await J('step(.2)');await pic('_a');A('main clear',!(await J(over)).length,await J(over));
+ await pg.tap('#tm');await W(500);await pic('_b');A('menu opens',await J("getComputedStyle(document.querySelector('#pm')).visibility=='visible'"),await J("[...document.querySelectorAll('#pm>button')].filter(b=>b.offsetWidth).map(b=>b.innerText.replace('\\n',' ')).join(', ')"));await pg.tap('#tm');
+ await J("__app.setMode('drive');step(3)");await W(700);A('drive clear',!(await J(over)).length,await J(over));await pic('_c');
+ await pg.tap('#tm');await W(500);await pic('_d');A('open drawer clear',!(await J(over)).length,await J(over));const row=n=>`#pm>button:has(span:text-is("${n}"))`,val=n=>pg.locator(row(n)).locator('b').textContent();
+ for(const n of['Camera','Track','Music','Sound','Lights','Max graphics']){const a=await val(n);await pg.tap(row(n));await W(250);const b=await val(n);A(n,a!=b,a+' > '+b)}
+ A('menu fits',await J("(r=>[...document.querySelectorAll('#pm>*')].every(e=>!e.offsetWidth||e.getBoundingClientRect().right<=innerWidth))()&&(p=>p.getBoundingClientRect().bottom<=innerHeight)(document.querySelector('#pm'))"),await J("(p=>p.scrollHeight-p.clientHeight)(document.querySelector('#pm'))")+' px to scroll');
+ {const n=()=>J("document.querySelector('#swn').textContent"),a=await n();await pg.tap('#tm');await pg.tap('#swx');await W(300);await J('step(.5)');await W(1500);A('next car from the driving screen',a!=await n(),a+' > '+await n());await pg.tap('#swp');await W(1500)}
+ await pg.tap('#swn');await W(300);A('garage from the car name',await J("document.querySelector('#gar').open&&!document.body.classList.contains('tm')"));await pg.keyboard.press('Escape');await W(300);
+ await pg.tap('#tm');await W(400);await pg.tap(row('Settings'));await W(400);A('settings',await J("!document.querySelector('#perf').hidden&&!document.body.classList.contains('tm')"));await pg.tap('#pdone');
+ await pg.tap('#tm');await W(400);await pg.tap(row('Share'));await W(700);A('share',await J("document.querySelector('#shn').classList.contains('on')&&!document.body.classList.contains('tm')"),await J("document.querySelector('#shn').textContent"));await pic('_s');await W(3800);
+ await pg.tap('#tm');await W(400);await pg.tap(row('Find art'));await W(500);await pg.tap('[aria-label="Guide me to Church Trap"]');await W(500);await J('step(1)');await W(400);await pic('_e');A('guiding clear',!(await J(over)).length,await J(over));
+ await pg.tap('#guide button');A('a tap on the arrow stops it',await J("!__app.guide.to"));
+ await J("document.querySelector('#sign').classList.add('on')");
+ await J("(async()=>{const a=__app;a.quick=0;a.S.v=6;for(let i=0;i<30;i++){a.S.v=6;a.S.vx=6*Math.cos(a.S.h);a.S.vz=-6*Math.sin(a.S.h);a.quick=i<29;a.tick(.2)}})()");
+ await pg.tap('#exit');await W(300);A('back',await J("__app.state.mode=='show'"));
+}

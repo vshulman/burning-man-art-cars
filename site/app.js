@@ -22,6 +22,8 @@ import {Tracks} from './tracks.js';
 import {Mud,wetSky,wetU} from './mud.js';
 import {CARS} from './cars.js';
 import {makeGarage} from './garage.js';
+import {makeDirectory} from './directory.js';
+import {makePhoneMenu} from './phone.js';
 import {link,parkAt} from './link.js';
 import {makeShare} from './share.js';
 import {Show,uSh,uNe,MLED,NEO,songAt} from './galaxyshow.js';
@@ -34,6 +36,7 @@ import {WPD,WPD_GLOW,WPD_DUST,WPD_EMIT,wpdMat,wpdTick,wpdTrail} from './walkingp
 import {uBP,BPL,BPL_DEFS,BPL_GLOW,BPL_DUST,BPL_EMIT,bplMat,bplTick} from './lighthouse.js';
 import {ABX,ABX_GLOW,ABX_DUST,ABX_EMIT,abxMat} from './abraxas.js';
 import {BUL,BUL_DEFS,BUL_GLOW,BUL_DUST,BUL_EMIT,bulMat} from './bull.js';
+import {N2,N2_DEFS,N2_GLOW,N2_DUST,N2_EMIT,n2Mat,n2Tick} from './nextcars.js';
 import {uLC,LUCY_DEFS,LUCY_GLOW,LUCY_DUST,LUCY_EMIT,lucySkin,lucyMat,lucyTick} from './lucy.js';
 import {makeMap} from './map.js';
 import {traffic,SOUND} from './traffic.js';
@@ -110,7 +113,7 @@ const load=$('#load'),sizes={g:6.5e6,w:7.3e6,m:0},got={g:0,w:0,m:0};// the loadi
 const SHARE={models:62,shaders:30},DONE={};const part=(k,f)=>{DONE[k]=Math.max(DONE[k]||0,clamp(f,0,1));let n=4;for(const q in SHARE)n+=SHARE[q]*(DONE[q]||0);window.__load?.(n)};
 const prog=()=>{if(!document.body.classList.contains('ready'))part('models',(got.g+got.w+got.m)/(sizes.g+sizes.w+sizes.m))};
 // packed sizes in bytes, for the loading bars
-const PACK={'models/the-bull.json':425461,'models/abraxas.json':963866,'models/burnstream-lighthouse.json':518507,'models/walking-pod.json':288491,'models/dont-panic.json':693249,'models/valyrian-steel.json':1431624,'models/axolotl.json':554565,'models/baaahs.json':432863,'models/el-pulpo-magnifico.json':1944121,'models/el-pulpo-mecanico.json':1368318,'models/ghost.json':178671,'models/golden-mean.json':766321,'models/la-contessa.json':634051,'models/lucy-escargo.json':543147,'models/mayan-warrior-galaxyer.json':936094,'models/mayan-warrior.json':706296,'models/mister-fusion.json':677590,'models/neverwas-haul.json':823440,'models/playa.json':1153960,'models/man-classic.json':135762,'models/man-keeper.json':320312,'models/retroman.json':405243,'models/robot-heart.json':627528,'models/sepia-lux.json':514731};
+const PACK={'models/walter.json':570918,'models/the-bull.json':425461,'models/abraxas.json':963866,'models/burnstream-lighthouse.json':518507,'models/walking-pod.json':288491,'models/dont-panic.json':693249,'models/valyrian-steel.json':1431624,'models/axolotl.json':554565,'models/baaahs.json':432863,'models/el-pulpo-magnifico.json':1944121,'models/el-pulpo-mecanico.json':1368318,'models/ghost.json':178671,'models/golden-mean.json':766321,'models/la-contessa.json':634051,'models/lucy-escargo.json':543147,'models/mayan-warrior-galaxyer.json':936094,'models/mayan-warrior.json':706296,'models/mister-fusion.json':677590,'models/neverwas-haul.json':823440,'models/playa.json':1153960,'models/man-classic.json':135762,'models/man-keeper.json':320312,'models/retroman.json':405243,'models/robot-heart.json':627528,'models/sepia-lux.json':514731};
 const glb=(u,k)=>model(u,n=>{got[k]=n;prog()});
 // the two cameras that look at cars: the main one, and the one for reflections on the ground, which leaves the lights out
 const views=()=>{mir.cam.layers.mask=2;return[[cam,comp.readBuffer],[mir.cam,mir.rt]]};const TL=new THREE.TextureLoader(),GL=new GLTFLoader().register(picPlugin),dec=MeshoptDecoder.ready.then(()=>MeshoptDecoder,()=>import('https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_decoder_reference.js').then(m=>m.MeshoptDecoder)),parse=async b=>{GL.setMeshoptDecoder(await dec);const g=await GL.parseAsync(b,'');return low?shrink(g,512):g};
@@ -186,11 +189,11 @@ const GLOW={mled:`float P_=26.;vec2 g=vEU*P_,c=floor(g),f=fract(g)-.5;float fw=f
   vec2 hq=vec2(fract(c.x/1.5+t*.06)*1.5-.75,c.y-.46)*2.7;float hy=hq.y*1.15-.55*sqrt(abs(hq.x)),hd=hq.x*hq.x+hy*hy;vec3 B=mix(vec3(1.,.20,.01)*.55,vec3(1.,.03,.10)*1.8,smoothstep(1.0,.86,hd));e=mix(A,B,ph)*emissiveK*px*(1.+uBeat);`,
  disc:`float g=dot(diffuseColor.rgb,vec3(.4,.4,.2));e=mix(vec3(.9,.035,.008),vec3(1.,.28,.05),smoothstep(.05,.35,g))*emissiveK*(.05+2.6*g)*(.8+.2*sin(uTime*1.5+vEP.x*2.));`,
  mandala:`e=diffuseColor.rgb*emissiveK;`,face:`e=diffuseColor.rgb*emissiveK;`};
-Object.assign(EMIT,BUL_EMIT,ABX_EMIT,WPD_EMIT,BPL_EMIT,DP_EMIT,LUCY_EMIT,BAA_EMIT,VAL_EMIT);Object.assign(GLOW,BUL_GLOW,ABX_GLOW,WPD_GLOW,BPL_GLOW,DP_GLOW,LUCY_GLOW,BAA_GLOW,VAL_GLOW);
+Object.assign(EMIT,N2_EMIT,BUL_EMIT,ABX_EMIT,WPD_EMIT,BPL_EMIT,DP_EMIT,LUCY_EMIT,BAA_EMIT,VAL_EMIT);Object.assign(GLOW,N2_GLOW,BUL_GLOW,ABX_GLOW,WPD_GLOW,BPL_GLOW,DP_GLOW,LUCY_GLOW,BAA_GLOW,VAL_GLOW);
 // ¡AXOLOTL!: every plank and gill has its own lamp, the head is washed by a few big ones. uv.x says which lamp, uv.y how far from it (1 is a light strip). Four looks take turns
 const AXO=`float id=floor(vEU.x*32.),v=vEU.y,k=uTime/13.,m=smoothstep(.80,1.,fract(k)),a=mod(floor(k),4.),hd=step(19.5,id)*step(id,26.5)*step(1.8,vEP.x)*step(vEP.y,5.2),z=hd>.5?mix(1.,2.,smoothstep(-.5,.5,sin(vEP.x*1.9+vEP.y*1.3+uTime*.25))):id;vec3 c=vec3(0.);for(int i=0;i<2;i++){float q=mod(a+float(i),4.),h=.84-z*.29,s=.95;if(q>2.5){h=mix(.50,.90,hd>.5?z-1.:step(.5,fract(z*.31+.1)));}else if(q>1.5){h=.78+.07*sin(z*1.3);s=hd>.5?.75:fract(z*.37)>.45?.95:.45;}else if(q>.5){h=.94+(hd>.5?.09*(z-1.):.22*fract(z*.41));}if(abs(id-26.)<.5){h=.78;s=.85;}if(id>28.5){s=.35;}c+=mix(vec3(1.),hu(h),s)*(i==0?1.-m:m);}
   float st=step(.97,v),ao=clamp(vEC.r*1.15,0.,1.);diffuseColor.rgb*=mix(1.,.22,smoothstep(0.,.25,emissiveK));e=c*c*c*emissiveK*(mix(1.35,.22,min(1.,v))*mix(.30,1.,ao*ao)+st*2.4)*(1.+uBeat*.40);`;GLOW.axo=GLOW.axn=GLOW.axw=AXO;GLOW.mled=MLED;GLOW.neo=NEO;
-const DUST={axb:.12,axg:.22,mosaic:.1,axo:.30,axn:.2,axw:.2,...LUCY_DUST,...BUL_DUST,...ABX_DUST,...BPL_DUST,...WPD_DUST,...DP_DUST,...BAA_DUST,...VAL_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
+const DUST={axb:.12,axg:.22,mosaic:.1,axo:.30,axn:.2,axw:.2,...LUCY_DUST,...N2_DUST,...BUL_DUST,...ABX_DUST,...BPL_DUST,...WPD_DUST,...DP_DUST,...BAA_DUST,...VAL_DUST,paint:.5,rubber:.62,rim:.6,perf:.7,leather:.5,glass:.25,chrome:.35,soot:.4,rust:.55,alu:.5,aluham:.5,gold:.3,ball:.35,redp:.3,graf_side:.4,graf_rear:.4,copper_:.3,matte:.7,cloth:.45,dark:.5,face:.35,disc:.3,mandala:.1,led:.12,glow:.05,red:.05,sign:.05};
 function dress(o,r,seen){const c=r.c;o.layers.set(1);o.castShadow=o.receiveShadow=true;let m=o.material;const nm=m.name.replace(/\.\d+$/,'');if(seen[nm]){o.material=seen[nm];if(nm=='bplperf')bplMat(seen[nm],nm,o);if(m.userData.noCast||seen[nm].userData.noCast)o.castShadow=false;return}
   if(nm=='copper'){const ph=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(ph,m);ph.defines={STANDARD:'',PHYSICAL:''};m=ph;m.clearcoat=.32;m.clearcoatRoughness=.28;m.color.multiplyScalar(.82)}
   m.name=nm;for(const t of[m.map,m.normalMap,m.roughnessMap])if(t)t.anisotropy=8;m.vertexColors=!!o.geometry.attributes.color;
@@ -207,6 +210,7 @@ function dress(o,r,seen){const c=r.c;o.layers.set(1);o.castShadow=o.receiveShado
   if(BPL.test(nm)){bplMat(m,nm,o);if(m.userData.noCast)o.castShadow=false}
   if(ABX.test(nm)){abxMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(BUL.test(nm)){bulMat(m,nm);if(m.userData.noCast)o.castShadow=false}
+  if(N2.test(nm)){n2Mat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(VAL.test(nm))valMat(m);
   if(/^lucy/.test(nm)){lucyMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(nm=='far'){m.side=THREE.DoubleSide;m.roughness=m.metalness=1}finish(m,nm,r);o.material=seen[nm]=m;r.mats.push(m)}
@@ -235,6 +239,7 @@ ${/^lucy/.test(nm)?LUCY_DEFS:''}
 ${/^baa/.test(nm)?BAA_DEFS:''}
 ${/^dp/.test(nm)?DP_DEFS:''}
 ${VAL.test(nm)?VAL_DEFS:''}
+${N2_DEFS(nm)}
 ${BUL.test(nm)?BUL_DEFS:''}
 ${BPL.test(nm)?BPL_DEFS:''}`);
   if(ct||cd)f=f.replace('#include <common>','#include <common>\nuniform float uCut;');if(cd)f=f.replace('#include <lights_fragment_begin>',`if(uCut>.5)totalEmissiveRadiance*=${cd.toFixed(3)};\n#include <lights_fragment_begin>`);
@@ -355,7 +360,7 @@ const PCOL=[[1,.62,.02],[1,.62,.02],[.05,.62,.95],[.10,.95,.16],[1,.62,.02],[1,.
 const pg={hot:0,wt:0,far:0,sc:0,g:0,was:0,v:0,on:0,dir:0,m:.6,tr:null};
 // the rebuilt warrior's screens drift between four moods: amber, electric blue, violet and green, fire red
 function galaxy(){for(const k in rigs){const r=rigs[k];if(!r.show)continue;const a=r.show.col.a,b=r.show.col.b;uG0.value.setRGB(...a);uG1.value.setRGB(...b);r.tint=a.map((x,q)=>x*.7+b[q]*.3);r.und=r.tint.map(x=>x*.22);r.uKC.value.setRGB(...r.tint);if(r==rig)for(const l of[jarA,jarB,neck,inside,cowl])l.color.setRGB(...r.tint)}}
-function chase(dt){galaxy();{const i=CARS.findIndex(c=>c.id=='burnstream-lighthouse'),r=rigs[i];if(r)bplTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{a:jarA,b:jarB,c:inside,d:cowl},{scene,cam,night:L.night,dusk:ss(sunAt(state.t).el,6,-3),lights:state.lights,wind:state.wind,gl:GL_,snd,calm})}{const i=CARS.findIndex(c=>c.id=='dont-panic'),r=rigs[i];if(r)dpTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl},{scene,cam,night:L.night,lights:state.lights,wind:state.wind,calm})}{const i=CARS.findIndex(c=>c.id=='valyrian-steel'),r=rigs[i];if(r)valTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,c:inside,d:cowl},S.v,calm)}{const i=CARS.findIndex(c=>c.id=='baaahs'),r=rigs[i];if(r)baaTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl},{scene,cam,night:L.night,lights:state.lights,speed:S.v,wind:state.wind,gl:GL_,calm})}{const i=CARS.findIndex(c=>c.id=='lucy-escargo'),r=rigs[i];if(r)lucyTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl})}const ip=CARS.findIndex(c=>c.pal=='pac'),ig=CARS.findIndex(c=>c.pal=='gho');if(ip<0||(!rigs[ip]&&!rigs[ig]))return;const t=shared.uTime.value,on=(keys.fire||inp.fire)&&document.activeElement?.type!='range',me=rig&&rig.c.pal;
+function chase(dt){galaxy();n2Tick(shared.uTime.value,CARS,rigs,rig,{neck,a:jarA,b:jarB,c:inside,d:cowl});{const i=CARS.findIndex(c=>c.id=='burnstream-lighthouse'),r=rigs[i];if(r)bplTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{a:jarA,b:jarB,c:inside,d:cowl},{scene,cam,night:L.night,dusk:ss(sunAt(state.t).el,6,-3),lights:state.lights,wind:state.wind,gl:GL_,snd,calm})}{const i=CARS.findIndex(c=>c.id=='dont-panic'),r=rigs[i];if(r)dpTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl},{scene,cam,night:L.night,lights:state.lights,wind:state.wind,calm})}{const i=CARS.findIndex(c=>c.id=='valyrian-steel'),r=rigs[i];if(r)valTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,c:inside,d:cowl},S.v,calm)}{const i=CARS.findIndex(c=>c.id=='baaahs'),r=rigs[i];if(r)baaTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl},{scene,cam,night:L.night,lights:state.lights,speed:S.v,wind:state.wind,gl:GL_,calm})}{const i=CARS.findIndex(c=>c.id=='lucy-escargo'),r=rigs[i];if(r)lucyTick(dt,shared.uTime.value,r,r==rig,!!((keys.fire||inp.fire)&&document.activeElement?.type!='range'),{neck,a:jarA,b:jarB,d:cowl})}const ip=CARS.findIndex(c=>c.pal=='pac'),ig=CARS.findIndex(c=>c.pal=='gho');if(ip<0||(!rigs[ip]&&!rigs[ig]))return;const t=shared.uTime.value,on=(keys.fire||inp.fire)&&document.activeElement?.type!='range',me=rig&&rig.c.pal;
  if(me=='pac'&&on)pg.sc=9;if(me=='gho'&&on&&!pg.was)pg.g=(pg.g+1)%4;pg.was=on;pg.sc=Math.max(0,pg.sc-dt);const k=Math.floor(t/9)%8,a=.5+.5*Math.sin(t*(me=='pac'&&(state.mode=='drive'&&Math.abs(S.v)>1||pg.sc>0)||me!='pac'&&traffic.hunt?9:2.2)),P=PCOL[k],flash=pg.sc>0&&pg.sc<2.5&&Math.sin(t*16)>0,G=pg.sc>0?(flash?[.8,.85,1]:[.02,.05,1]):GCOL[pg.g];
  uPac[0].value.set(...P,1);uPac[1].value.set(...G,1);uPM.value.set(PMOD[k],calm?.55:.06+.78*a,pg.sc>0?1:0,flash?1:0);
  for(const[i,c]of[[ip,P],[ig,G]])if(rigs[i]){const r=rigs[i];r.und=c.map(x=>x*.32);r.uKC.value.setRGB(...c);r.tint=c;if(r==rig&&L.night>.01)for(const l of[jarA,jarB])l.color.setRGB(...c)}
@@ -429,7 +434,7 @@ const sunV=new V3();function glare(){sunV.copy(shared.uSunDir.value).multiplySca
 let shT=0,pt0=0,glT=0;const mph=$('#mph'),sign=$('#sign');
 // the speed limit sign: shows above 10 mph, and after a few seconds moves up beside the time of day, small. It goes away once the car has been
 // under 9 for a moment, and comes back small if that was only a short dip, so it doesn't blink around 10
-function corner(){const s=$('#ic').getBoundingClientRect(),p=sign.offsetParent.getBoundingClientRect(),k=.58;let x=s.left-10-sign.offsetWidth*k,y=s.top;if(x<96){x=s.left+4;y=s.top+64}return`translate(${(x-p.left-sign.offsetLeft).toFixed(1)}px,${(y-p.top-sign.offsetTop).toFixed(1)}px) scale(${k})`}
+function corner(){const s=$('#ic').getBoundingClientRect(),p=sign.offsetParent.getBoundingClientRect(),k=.58;let x=s.left-10-sign.offsetWidth*k,y=s.top;if(!s.width){const e=$('#exit').getBoundingClientRect();const l=innerHeight<561;x=e.right+(l?134:84);y=e.top+(l?82:2)}else if(x<96){x=s.left+4;y=s.top+64}return`translate(${(x-p.left-sign.offsetLeft).toFixed(1)}px,${(y-p.top-sign.offsetTop).toFixed(1)}px) scale(${k})`}
 let sgS=0,sgT=0,sgO=0,sgH=99;function limit(dt,m){if(!sgS){sgH+=dt;if(m>10){sgS=sgH<15?2:1;sgT=sgO=0;sign.style.transition='none';sign.style.transform=sgS==2?corner():'';sign.offsetWidth;sign.style.transition='';sign.classList.add('on')}return}
  sgT+=dt;if(sgS==1&&sgT>3.5){sgS=2;sign.style.transform=corner()}sgO=m<9?sgO+dt:0;if(sgO>1.2){sgH=state.mode=='drive'?0:99;sgS=0;sign.classList.remove('on')}}
 
@@ -443,7 +448,7 @@ function tick(dt){const t=shared.uTime.value+=dt;if(state.to!=null){const d=stat
  // parked cars only sway, so the sun or moon shadow is redrawn every other frame, in turn with the reflection
  key.shadow.autoUpdate=!key.shadow.map||state.to!=null||(state.mode=='drive'&&mvg)||(nF_&1)==1;if((csT-=dt)<=0||state.to!=null){csT=.25;world.cast(foc.x,foc.z,key.userData,SR)}world.update(t,cam.position,L.night);camps.update(cam.position);glT-=dt;groundLights();if(glT<=0)glT=.15;reflectDue-=dt;if(!state.sheen&&carEnv&&face<0);else if(face>=0)reflect();else if(reflectDue<=0){reflect();reflectDue=state.to!=null?.5:L.night>.3?(Math.abs(S.v)>2?.9:2.5):4}
  sky.dome.position.set(0,0,0);grade.uniforms.uT.value=t;snd.tick(S.rpm,S.load,Math.abs(S.v),Math.min(1,f*.35),S.bass<140?0:L.night*clamp(1.15-Math.abs(Math.hypot(foc.x,foc.z)-CITY_R)/420,.08,.9),state.mode=='drive',state.mode=='drive'?S.rat*.9:0,state.wind*.6+state.dust,C);
- mud.sound(snd,state.mode=='drive'?Math.abs(S.v)+Math.abs(S.slip||0):0,mud.pool(S.pos.x,S.pos.z));if(state.mode=='drive'){const m=Math.round(Math.abs(S.v)*2.237);if(mph.textContent!=m){mph.textContent=m}limit(dt,m);blurb(dt);map.tick(dt,{x:S.pos.x,z:S.pos.z,h:S.h},mapCars)}else limit(dt,0);{const g=GL_.u.uC.value,m=gr.u;m.uGC.value.set(g.x,g.y,1/150,1);GL_.draw();const k=state.sheen?Math.max(L.night,ss(sunAt(state.t).el,6,-3)*.35):0;m.uMirK.value=k*(1-mud.wet);const wm=mud.wet>.01&&state.sheen;if(!!wm!=mirW){mirW=!!wm;mirSize()}m.uMirL.value=wm?0:1;wetU.uWetK.value=wm?1:0;if(wm||(k>.01&&!(nF_&1))){mir.draw(scene,cam,!!wm,wm?[gr.mesh,dustP.mesh,drift.mesh]:[dustP.mesh,fireP.mesh,drift.mesh]);m.uMirM.value.copy(mir.m)}}comp.render();if(small)edges(dt);if(hdr&&hdr.on){if(hdr.lost)setHdr(false);else try{hdr.draw()}catch(e){console.error(e);setHdr(false)}}}
+ mud.sound(snd,state.mode=='drive'?Math.abs(S.v)+Math.abs(S.slip||0):0,mud.pool(S.pos.x,S.pos.z));if(state.mode=='drive'){const m=Math.round(Math.abs(S.v)*2.237);if(mph.textContent!=m){mph.textContent=m}limit(dt,m);blurb(dt);map.tick(dt,{x:S.pos.x,z:S.pos.z,h:S.h},mapCars,guide.to);if(guide.to)guide.tick(dt,S.pos,cam.getWorldDirection(gdir),C.hit)}else limit(dt,0);{const g=GL_.u.uC.value,m=gr.u;m.uGC.value.set(g.x,g.y,1/150,1);GL_.draw();const k=state.sheen?Math.max(L.night,ss(sunAt(state.t).el,6,-3)*.35):0;m.uMirK.value=k*(1-mud.wet);const wm=mud.wet>.01&&state.sheen;if(!!wm!=mirW){mirW=!!wm;mirSize()}m.uMirL.value=wm?0:1;wetU.uWetK.value=wm?1:0;if(wm||(k>.01&&!(nF_&1))){mir.draw(scene,cam,!!wm,wm?[gr.mesh,dustP.mesh,drift.mesh]:[dustP.mesh,fireP.mesh,drift.mesh]);m.uMirM.value.copy(mir.m)}}comp.render();if(small)edges(dt);if(hdr&&hdr.on){if(hdr.lost)setHdr(false);else try{hdr.draw()}catch(e){console.error(e);setHdr(false)}}}
 // iPhone Safari paints the strips behind the clock and the address bar in the background colour of whatever is fixed along the top and bottom edge.
 // It takes the colour from the style, so two strips that show nothing carry the colour the scene has there. New elements each time: Safari looks again only then
 let edT=0,edC=[],edX;function edges(dt){if((edT-=dt)>0)return;edT=state.to!=null?.7:2;const gl=R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*4),row=(y,sh)=>{gl.readPixels(0,y,w,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const c=[0,0,0];for(let i=0;i<w;i+=4)for(let k=0;k<3;k++){let v=px[i*4+k]/255;if(hlv)v=Math.min(1,3.3*v*v);c[k]+=v*255}const n=Math.ceil(w/4),a=sh*(state.mode=='drive'?.35:1),d=[20,11,7];return c.map((v,k)=>Math.round(v/n*(1-a)+d[k]*a))};
@@ -492,7 +497,20 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 // the dock: the lineup, then one small picture per car. A ring fills while a car loads, and the picture gets its colour when the car can be driven
 const sharing=makeShare({CARS,touch,now:()=>({i:state.sel,row:state.mode=='row',drive:state.mode=='drive',x:S.pos.x,z:S.pos.z,h:S.h,t:state.to??state.t,air})});
 const{dock,open:garage}=makeGarage({CARS,share:sharing.car,go:i=>go(i),step:d=>step(d),lineup:()=>setMode('row'),mode:()=>state.mode});
-$('#swn').onclick=()=>garage(true);const menu=v=>{document.body.classList.toggle('tm',v);$('#tm').setAttribute('aria-expanded',v)};$('#tm').onclick=()=>menu(!document.body.classList.contains('tm'));$('#stick').addEventListener('pointerdown',()=>menu(false));
+// ---- find art: go to a piece at once, or be led there
+const gdir=new V3(),wheel=async()=>{if(!rigs[state.sel]){await ensure(state.sel);if(!rigs[state.sel])return false}if(rig!=rigs[state.sel])select(state.sel);if(tour.on)setTour(false);if(state.mode!='drive')setMode('drive');map.set(false);return state.mode=='drive'};
+const guide=makeDirectory({PIECES,me:()=>S.pos,driving:()=>state.mode=='drive',
+ async lead(p){if(await wheel())guide.start(p)},
+ async take(p){guide.stop();const b=$('#dip');b.classList.add('on');const t=performance.now();try{if(!await wheel())return;await new Promise(r=>setTimeout(r,Math.max(0,380-performance.now()+t)));if(state.mode!='drive')return;
+  // far enough back for the whole piece, but near enough for its text. The showcase camera stands beside the car, the others behind it
+  // the triangle of camera, car and piece
+  const A=everyCar(),tall=innerWidth<innerHeight,gap=clamp(p.h*2.6-C.chase-p.rad-C.hit-4,0,17),D=p.rad+C.hit+4+gap,c=C.chase*1.06,
+   // f: how far from the middle of the picture the piece shows, further beside a long car. w: the turn that puts it there
+   f=tall?.15:.30+clamp(C.w*.01,.03,.15),w=f+Math.asin(Math.min(1,c*Math.sin(f)/D)),to={x:p.x,z:p.z,r:p.rad,gap,...(state.view?{turn:w+.22}:{side:w})};
+  if(!state.view)cc.side=C.sf||(C.view[2]<0?-1:1);const q=parkAt(C,world.solid,Object.values(A).filter(r=>r!=rig),true,to);S.pos.set(q.x,0,q.z);S.h=q.h;S.v=S.vx=S.vz=S.st=S.y=S.vy=S.roll=S.pitch=S.rv=S.pv=0;
+  for(const w of world.places)if(w.x==p.x&&w.z==p.z)w.seen=0;last=null;kd.lw=null;dug=0;cc.h=S.h;cc.yaw=0;shot.t=0;bl=1;glT=csT=0;reflectDue=.1;if(art)art.stale=true;artOff();palNear()}
+  finally{requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('on')))}}});window.__app.guide=guide;
+$('#swn').onclick=()=>garage(true);const menu=v=>{document.body.classList.toggle('tm',v);$('#tm').setAttribute('aria-expanded',v)};$('#tm').onclick=()=>menu(!document.body.classList.contains('tm'));$('#stick').addEventListener('pointerdown',()=>menu(false));makePhoneMenu({menu});
 canvas.addEventListener('pointerdown',()=>{menu(false);map&&map.set(false)});
 // ---- captions stand under the cars
 const facts=c=>c.f.map(([a,b])=>{const d=el('div');d.append(el('dt','',a),el('dd','',b));return d});

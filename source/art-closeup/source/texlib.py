@@ -137,4 +137,31 @@ def rope():
     # braided rope, one picture is one time round and 6 cm along
     y,x=np.mgrid[0:N,0:N]/N;a=(x*8+y*8);b_=(x*8-y*8);p=np.abs(np.sin(np.pi*a));q=np.abs(np.sin(np.pi*b_));o=(np.floor(a)+np.floor(b_))%2;h=np.where(o>0,p**.6,q**.6);f=1+.12*noise(1.2,81,(4,.5))
     save('rope',(np.array([.62,.56,.46])*(.35+.65*h[...,None])*f[...,None]),nor(h*14,.6),np.full((N,N),.82))
+def penny():
+    # fur of pennies set on edge in cement, one picture is .36 m. Fur runs along y. Every coin is a tilted half disc: buried on one side, its free edge standing out
+    R=np.random.default_rng(31);pm=N/360.;r=9.5*pm;H=np.full((N,N),-1.,np.float32);C=np.zeros((N,N,3),np.float32);E=np.zeros((N,N),np.float32);nx,ny=52,25
+    kinds=np.array([[.115,.058,.036],[.17,.075,.042],[.27,.112,.058],[.40,.175,.098],[.085,.068,.052],[.56,.29,.19]]);pr=[.30,.27,.22,.10,.07,.04]
+    for i in range(nx):
+        for j in range(ny):
+            if R.random()<.02:continue
+            cx=(i+.5+R.normal(0,.16))*N/nx;cy=(j+.5+(i%2)*.5+R.normal(0,.14))*N/ny;a=R.normal(.10,.14);t=np.radians(np.clip(R.normal(42,8),24,62));s=1 if R.random()<.97 else -1;b0=R.uniform(-.6,1.2)*pm;c=kinds[R.choice(6,p=pr)]*R.uniform(.8,1.25)
+            q=int(r*1.15);gy,gx=np.mgrid[-q:q+1,-q:q+1];X=gx+int(cx)-cx;Y=gy+int(cy)-cy;v=(Y*np.cos(a)+X*np.sin(a))/r;u=(X*np.cos(a)-Y*np.sin(a))*s/(r*np.sin(t));m=v*v+u*u;ok=(m<=1)&(u>=-.12);h=u*r*np.cos(t)+b0;rim=np.clip((np.sqrt(m)-.84)/.10,0,1)
+            iy=(gy+int(cy))%N;ix=(gx+int(cx))%N;w=ok&(h>H[iy,ix]);A,B=iy[w],ix[w];H[A,B]=(h+rim*.5*pm)[w];col=c*(1-.30*np.exp(-((u-.45)**2+v*v)/.12)[...,None]*R.uniform(-.4,1)+.75*rim[...,None]);C[A,B]=col[w];E[A,B]=rim[w]
+    gap=H<-.5;g=.5+.12*noise(2.0,152)+.10*noise(7,153);C[gap]=np.array([.135,.098,.066])*(.8+.5*g[gap])[:,None];H[gap]=-2.2*pm+g[gap]*1.6*pm
+    lo=nd.gaussian_filter(H,7*pm*.55,mode='wrap');oc=np.clip(.80+(H-lo)/(7.5*pm)*.55,.22,1.12);C=C*oc[...,None];mo=noise(45,154);C*=(1+.06*mo)[...,None];ro=np.clip(.40+.07*noise(3,155)-.10*E+.45*gap,.2,.95)
+    n=nor(nd.gaussian_filter(H,.7,mode='wrap'),.42);n[...,:2]-=(n[...,:2].mean((0,1))-.5)*.6;save('penny',np.clip(C,0,1),n,ro,84)
+def alum():
+    # sheet aluminium, polished once and then years outside: soft dents, fine scratches, grey smudges that ran down, one picture is 1.6 m
+    st=noise(3,161,(26,.5));s2=noise(2.2,162,(60,.6));bl=noise(34,163,(1.6,.8));b2=noise(11,164,(2.4,.7));f=noise(.8,165,(.6,14));f2=noise(.7,166,(10,.6))
+    sm=np.clip(.35*bl+.28*b2+.20*st-.10,0,1.4)/1.4;v=.80*(1+.035*st+.02*s2+.018*f+.012*f2)*(1-.52*sm);warm=np.clip(.35+.30*noise(60,167)+.5*sm,0,1)[...,None]
+    sc=np.clip((noise(1.3,168,(.5,9))+noise(20,169)*.8-2.7)*.9,0,1);v=v*(1-sc*.35)+.92*sc*.35;c=v[...,None]*(np.array([.965,.985,1.0])*(1-warm)+np.array([1.0,.955,.885])*warm)
+    dent=noise(80,170,(1.4,.9))*4.2+noise(30,171)*.7;n=nor(nd.gaussian_filter(dent,3,mode='wrap')+.05*f+.02*st,.20);save('alum',np.clip(c,0,1),n,np.clip(.215+.28*sm+.03*st+.02*f+.10*sc,.08,.8),84)
+def knit():
+    # stretched jersey cloth with playa dust on it, colour comes from the model, one picture is .8 m
+    y,x=np.mgrid[0:N,0:N]/N;w=.5+.5*np.sin(2*np.pi*x*256)*np.sin(2*np.pi*y*256);f=noise(1.2,181,(2.2,.6));wr=noise(26,182,(1.8,.8))+.5*noise(11,183,(1.8,.7));sp=np.clip(noise(3,184)*.6+noise(28,185)*1.0-1.55,0,1);st=np.clip(noise(5,186,(6,.7))*.5+noise(60,187)*.8-1.1,0,1)*.5;d=np.clip(sp+st,0,.8)[...,None]*.7
+    v=.80*(1+.04*f+.02*wr+.07*(w-.5));c=np.dstack([v]*3)*(1-d*.6)+np.array([.95,.90,.84])*d*.6;save('knit',np.clip(c,0,1),nor(nd.gaussian_filter(wr*1.1,2,mode='wrap')+.22*w+.10*f,.22),np.clip(.78+.05*f+.1*d[...,0],0,1),82)
+def fur():
+    # long shaggy fur, hot pink with pale locks, one picture is .5 m, the hair runs along y
+    a=noise(1.1,191,(26,.75));b=noise(2.6,192,(34,.8));c_=noise(8,193,(6,.8));lk=noise(24,194,(1.7,.8))+.45*c_+.25*b;t=np.clip(.5+.75*lk,0,1)[...,None];hot=np.array([.62,.030,.170]);pale=np.array([.74,.31,.37]);mid=np.array([.74,.13,.27])
+    c=np.where(t<.5,hot*(1-t*2)+mid*t*2,mid*(2-t*2)+pale*(t*2-1));h=a*.8+b*1.1+c_*1.0;sh=np.clip(.84+.10*a+.17*b+.10*c_,.28,1.25);save('fur',np.clip(c*sh[...,None],0,1),nor(nd.gaussian_filter(h*.8,1.0,mode='wrap'),.5),np.clip(.62-.06*a,.35,.9),82)
 for f in(sys.argv[1:] or['tank','paint','rubber','iron','frame_','chrome','tyre','shield']):globals()[f]()

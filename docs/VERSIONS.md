@@ -59,6 +59,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`805b886`](https://github.com/vshulman/burning-man-art-cars/tree/805b886ad5d5e25c1cd002e02fe6a5700486c0b3) | 2026-12-31 00:06 | Walter the Bus and Find art; before Doloresaurus |
 | [`0d72873`](https://github.com/vshulman/burning-man-art-cars/tree/0d72873fef47d3ce7adb85418682509133ae4d72) | 2026-12-31 00:15 | Doloresaurus; simpler Big Rig Jig and balloon up close, and squarer puddles |
 | [`8892898`](https://github.com/vshulman/burning-man-art-cars/tree/889289881bcb8ca84aad1234c4fc8338be67d23a) | 2026-12-31 00:50 | Rhino Redemption, and close-up detail on Big Rig Jig and the balloon; before the arrow menu |
+| [`47c92bc`](https://github.com/vshulman/burning-man-art-cars/tree/47c92bcc47d9a79c25b7babaf39aee7b9156c5e4) | 2026-12-31 02:18 | Cupcake Cars, Coyote, The Pier and Homouroboros, with the arrow menu; 26 art pieces |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

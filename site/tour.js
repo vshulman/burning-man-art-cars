@@ -6,7 +6,7 @@ const {hypot,cos,sin,atan2,min,max,abs,PI}=Math,TAU=PI*2,cl=(v,a,b)=>min(b,max(a
 // how far out a piece reaches on the ground, everything you can bump into included
 const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(p.k=='man'?9:p.k=='temple'?12:4),h:12};const s=q.s||1;return{e:max(q.rad,...q.hit.map(h=>(hypot(h[0],h[1])+h[2])*s)),h:q.h}};
 // when each piece looks best. The lit ones at night; those whose night lamps are a guess, or that are about sun and sky, by day
-const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
+const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={uchronia:'night',homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
 const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=25,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
 
 const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880)};

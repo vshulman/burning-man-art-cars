@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-six real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -84,6 +84,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 | --- | --- | --- |
 | 2005 | Dance Dance Immolation | Interpretive Arson |
 | 2006 | Serpent Mother | Flaming Lotus Girls |
+| 2006 | Uchronia | Arne Quinze and Jan Kriekels |
 | 2007 | Big Rig Jig | Mike Ross |
 | 2007 | Homouroboros | Peter Hudson |
 | 2007 | Steampunk Tree House | Sean Orlando and the Five Ton Crane Arts Group |
@@ -91,21 +92,27 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2011 | Trojan Horse | Douglas Bevans and team |
 | 2012 | The Pier and La Llorona | Matthew Schultz and the Pier Group |
 | 2013 | BELIEVE | Laura Kimpton and Jeff Schomberg |
+| 2013 | Black Rock Bijou | The Bijou Crew |
 | 2013 | Church Trap | Rebekah Waites |
 | 2013 | Coyote | Bryan Tedrick |
 | 2014 | Embrace | Matthew Schultz and The Pier Group |
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
+| 2015 | LOVE | Alexander Milov |
+| 2016 | Mechan 9 | Tyler Fuqua |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |
 | 2016 | The Black Rock Lighthouse Service | Jonny and Max Poynton |
 | 2016 | The Space Whale | The Pier Group with Matthew Schultz, Android Jones and Andy Tibbetts |
 | 2017 | Tree of Ténéré | Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift |
 | 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
+| 2018 | Baba Yaga’s House | Jessi Sprocket Janusee |
 | 2018 | The Orb | Bjarke Ingels and Jakob Lange |
+| 2019 | The Flybrary | Christina Sporrong |
 | 2023 | Hot air balloon | Looners Camp |
 | 2023 | Mariposa | Christopher Schardt |
 | 2024 | Dream Slide | William Nemitoff |
 | 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
+| 2024 | Naga and the Captainess | Cjay Roughgarden, Stephanie Shipman and Jacquelyn Scott |
 | 2025 | Rose Wonders | Thomas Dambo |
 
 On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023.

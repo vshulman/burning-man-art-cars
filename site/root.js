@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import {shared} from './sky.js';
 import {wetU} from './mud.js';
 import {n2Shape} from './nextcars.js';
-const CELL=[8,8],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
+const CELL=[8,12],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
 export const rootU={uFar:{value:null},uFarM:{value:new THREE.Matrix4()},uFarK:{value:0},uFarR:{value:new THREE.Vector2(1/2048,1/2048)},uBase:{value:0},uAO:{value:null},uAK:{value:.8}};
 // goes into the ground's shader: beyond the detailed shadow, look in the wide one
 export function farShadow(s){Object.assign(s.uniforms,{uFar:rootU.uFar,uFarM:rootU.uFarM,uFarK:rootU.uFarK,uFarR:rootU.uFarR});

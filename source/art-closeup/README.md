@@ -8,7 +8,8 @@ Third, rich level for playa art, for the nearest piece only.
 - `site/` is that first pair. art4.py is for an art.js WITHOUT the close-up level; the shared one has it now, so use `python3 source/addmore.py <current art.js> <new art.js>`, which merges in what art4.py gained since (git's three-way merge, stops if something doesn't fit). After a batch is in, copy art4.py over art4_v1.py.
 - `next/` = Trojan Horse, Tree of Tenere, Pulse & Bloom. Checked in that day's shared site, no page errors. next/art.js was made from the shared art.js of that evening; if that has changed, run addmore.py again.
 
-- `batch3/` = Ursa Mater, Raygun Gothic Rocketship, red hood: models, textures, source. NOT approved yet. Once `next/` is in the shared site: copy the old source/art4.py to source/art4_v1.py, batch3/source/art4.py to source/art4.py, then run addmore.py on the shared art.js and check it in the full site.
+- `batch3/` = Ursa Mater, Raygun Gothic Rocketship, red hood:. `python3 batch3/install.py <site>` once, stops if art.js doesn't fit.
+- For the next batch: `source/makepatch.py <old art4.py> <new art4.py> <current art.js> patch.json` finds the exact replacements (works though the shared art.js has other people's pieces in it, addmore.py no longer does), then the same install.py. source/art4.py is the batch 3 state, art4_v2.py batch 2.
 
 ## How it works
 - `<id>_hq` loads within 62 m of the piece's edge (42 phones), shows within 34 (20), is freed past 84 (58). One piece at a time.

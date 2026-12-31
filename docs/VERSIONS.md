@@ -78,6 +78,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`82d39d8`](https://github.com/vshulman/burning-man-art-cars/tree/82d39d8f9485b453ecd210449eb784cda1a8b604) | 2026-12-31 18:54 | Side driving view, grounded bikes and brass cog; before the Mac stutter fix and the art tour that looks at the art |
 | [`a7cbb8e`](https://github.com/vshulman/burning-man-art-cars/tree/a7cbb8e7a08f3801da671359638adca61be34d7b) | 2026-12-31 20:14 | Mac stutter fix and the art tour that looks at the art; before the arrow by the art title |
 | [`b15e40d`](https://github.com/vshulman/burning-man-art-cars/tree/b15e40dfbd454bdc87e329dc2b675f3cfc0b3a2a) | 2026-12-31 20:40 | Arrow by the art title and worn ground; has a fault, switching back to a car driven earlier fails, so use the next one |
+| [`44116cc`](https://github.com/vshulman/burning-man-art-cars/tree/44116ccd2141717fa51de9289e77502f425a3a08) | 2026-12-31 21:13 | Working version with the arrow by the art title and worn ground; before the picture quality switch |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

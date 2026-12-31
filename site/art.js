@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {haze,shared} from './sky.js';import {drawFace} from './glow.js';
 import {dusty,rootU} from './root.js';
 import {Runway} from './runway.js';
-import {next,prebuild,prebuildAll,bite,again,smooth} from './load.js';import {pop,enter} from './sky.js';
+import {next,prebuild,prebuildAll,bite,again,smooth,early,lane,pace} from './load.js';import {pop,enter} from './sky.js';
 const C=(...a)=>new THREE.Color(...a),V=(...a)=>new THREE.Vector3(...a);
 // n: name, y: year, by: who made it, d: the line shown when driving past
 // x, z: where it stands, r: how it is turned (0 faces the lineup), rad: how far out it reaches, h: height
@@ -441,7 +441,9 @@ void main(){vec3 gx=dFdx(vP),gy=dFdy(vP);`+(sun?`vec3 s=normalize(vS);float lit=
    fragmentShader:`varying vec2 vU;varying vec3 vW;uniform float uK;uniform vec3 uF,uSunDir;uniform vec2 uBx;void main(){float a=1.-smoothstep(.94,1.,length(vU));vec2 s=normalize(uSunDir.xz),q=vW.xz-uF.xz;float ins=step(abs(dot(q,vec2(s.y,-s.x))),uBx.x)*step(abs(dot(q,s))*uSunDir.y,uBx.y);gl_FragColor=vec4(mix(vec3(1.),vec3(.34,.38,.46),a*uK*(1.-ins)),1.);}`}));this.sh.frustumCulled=false;this.sh.renderOrder=1;this.sh.visible=false;this.scene.add(this.sh)}
  async load(from){await this.pics();const v=this.views()[0][0],f=v.getWorldDirection(new THREE.Vector3()),far=a=>{const x=a.x-from.x,z=a.z-from.z,d=Math.hypot(x,z),X=a.x-v.position.x,Z=a.z-v.position.z;return pop=='fade'&&d<450&&(X*f.x+Z*f.z)/(Math.hypot(X,Z)||1)<.6*Math.hypot(f.x,f.z)?d+300:d};
   // what the opening picture shows comes first, then the rest, nearest first
-  const L=PIECES.slice().sort((a,b)=>far(a)-far(b));for(const P of L){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await next()}}
+  const L=PIECES.slice().sort((a,b)=>far(a)-far(b));
+  if(early){const run=async(_,i)=>{while(i>2&&!pace.rush&&L.length)await next();const l=lane(true);try{for(let P;P=L.shift();){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await l.go()}}finally{l.end()}};await Promise.all(Array.from({length:pace.idle?6:1},run));return}
+  for(const P of L){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await next()}}
  // reads one file and hangs its meshes in the piece, out of sight until their shaders and shapes are ready
  async part(P,to,file){const g=await this.parse(await this.model('models/art/'+file+'.json')),L=g.scene.children.slice();for(const o of L){const k=o.name.replace('far_','').replace(/_\d+$/,'');await this.extra(k);o.material=k=='mir'?(this.mm||(this.mm=this.orb(P))):P['m'+k]||(P['m'+k]=this.mat(k,P.U));o.receiveShadow=k!='mir';o.castShadow=!!P.cast;o.geometry.boundingSphere||o.geometry.computeBoundingSphere();if(k=='glow'&&P.id=='shrumen-lumen')o.geometry.boundingSphere.radius*=1.3;if(/_9$/.test(o.name))o.userData.p0=o.position.clone();to.add(o)}
   for(const o of L)if(/dic/.test(o.name)){const c=o.clone();c.material=this.film_();c.name='fx';c.castShadow=c.receiveShadow=false;c.renderOrder=2;o.renderOrder=3;to.add(c)}
@@ -458,7 +460,7 @@ void main(){vec3 gx=dFdx(vP),gy=dFdy(vP);`+(sun?`vec3 s=normalize(vS);float lit=
   if(P.id=='shrumen-lumen')SHR.forEach((q,i)=>{const[x,z]=wx(q[0],q[1]);this.uSh.value[i].set(x,z,0,0)});
   P.G=G;P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();P.hi.visible=false;if(P.hq)P.U={...U,two:1,...(P.or?{or:P.or}:{}),...(P.mz?{mz:1,uMz:{value:new THREE.Vector4(P.x,P.z,Math.cos(P.r),Math.sin(P.r))}}:{}),...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};P.isNear=false;P.has=0;G.add(P.near,P.far,P.hi);await this.part(P,P.far,(P.m||P.id)+'_far');if(P.id=='sonic-runway')this.run=new Runway(this,P);
   if(P.id=='serpent-mother')await this.fire(P,G);if(P.fire)await this.fire(P,G,P.fire);if(P.id=='dance-dance-immolation')await this.fire(P,G,'models/art/ddi_fire.json');if(P.id=='looners-balloon')await this.fire(P,G,'models/art/looners_fire.json');if(P.id=='the-orb')this.ground_();if(P.id=='hybycozo')this.cast(P);if(P.id=='black-rock-lighthouse')this.beam(P);if(P.id=='paraluna')this.disc(P);if(P.mz)this.sea(P);
-  P.far.visible=true;P.near.visible=false;if(pop=='fade')enter(P.far,1.6,k=>P.pl&&P.pl.forEach(e=>{e[0][5]=(e[3]??=e[0][5])*k}));this.group.add(G);G.updateMatrixWorld(true);
+  await this.prepare?.(P.far,1);P.far.visible=true;P.near.visible=false;if(pop=='fade')enter(P.far,1.6,k=>P.pl&&P.pl.forEach(e=>{e[0][5]=(e[3]??=e[0][5])*k}));this.group.add(G);G.updateMatrixWorld(true);
   for(const h of P.hit){const[x,z]=wx(h[0],h[1]);this.world.solid.push([x,z,h[2]*sz])}
   const PC={g:[.08,1.1,.22],n:[.9,.93,1.05],c:[.10,.95,1.1],w:[1.6,.92,.4],v:[.55,.18,1.5],b:[.15,.22,1.6],f:[1.7,.62,.16],l:[.10,.34,1.5],r:[1.5,.05,.03],b2:[1.7,.75,.28],w:[1,.8,.7],e:[1.25,.62,.72],s:[1.3,.66,.22]};P.pl=[];for(const l of P.pool){const[x,z]=wx(l[0],l[2]);const c=PC[l[5]]?C(...PC[l[5]]):P.lc[0].clone();const e=[x,l[1]*sz,z,l[3],c,l[4]];P.pl.push([e,c.clone(),l[5]]);this.world.lights.push(e)}
   this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P);this.onPiece&&this.onPiece(P)}

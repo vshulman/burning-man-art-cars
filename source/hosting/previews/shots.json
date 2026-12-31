@@ -437,5 +437,25 @@
  {
   "car": "serpent-twins",
   "bg": "golden-mean"
+ },
+ {
+  "car": "heavy-meta",
+  "bg": "golden-mean"
+ },
+ {
+  "car": "airpusher",
+  "bg": "golden-mean"
+ },
+ {
+  "car": "nautilus",
+  "bg": "golden-mean"
+ },
+ {
+  "car": "gon-kirin",
+  "bg": "golden-mean"
+ },
+ {
+  "car": "titanics-end",
+  "bg": "golden-mean"
  }
 ]

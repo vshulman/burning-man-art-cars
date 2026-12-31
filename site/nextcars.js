@@ -7,7 +7,10 @@ vec3 walK(vec3 p){vec3 c=wh(.20+.21*p.y+.068*p.x-uTime*.035);return c*c*.97+.012
 float walL(vec3 p){float z=min(abs(p.z)/1.2,1.),v=p.x>4.?1.10+1.46*(1.-pow(1.-z,1.7)):2.57,d=abs(p.y-v)*(p.x>4.?.72:1.);float a=min(abs(length(p.xy-vec2(2.35,.62))-.86),abs(length((p.xy-vec2(-2.47,.55))*vec2(1.,1.35))-.84));
  return p.y>2.75?.30:exp(-d*3.)+.45*exp(-a*5.)+.35*exp(-abs(p.y-.6)*5.)+.035;}`;
 const lit=`e=emissiveK>.002?walK(vEP)*walL(vEP)*diffuseColor.rgb*emissiveK*mix(.4,1.,vEC.g):vec3(0.);`;
-export const N2=/^(wal(body|blue|alu|led|lamp|amb)|rhi(led|lamp)|mar(hide|face|fib|rust|pan|pod|lamp|red|lug|dust)|cup(wire|fur|pile)|ser(blk|blks|sil|sils|poly|slit|lens|eye|ext|gem|rub)|hev(hide|plate|white|sail|mesh|bus|rod|glass|pane|cloth|led|lamp|ball|wood|sign|chain))$/;
+// Titanic's End: four fans of eleven beams from the projectors under the bridge, all in one sweep. Flat over the crowd, then tilted, then straight up. Gives angle to the side, angle up, which projector
+export function n2Fan(i,t,big=0){const f=i%4,n=((i>>2)-5)/5,q=(t/11)%3,ez=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},j=Math.floor(q),b=ez((q-j-.82)/.18),S=[[.21,.13,.62,.10,0],[.30,.50,.42,.20,.45],[.17,1.02,.30,.36,0]],A=S[j],B=S[(j+1)%3],[h,e0,sw,sp,ro]=A.map((v,k)=>v+(B[k]-v)*b),
+ s=Math.sin(t*(.42+big*.9)),l=s*sw*(1+big*.5)+(f-1.5)*sp+n*h*(1+big*.6)*Math.cos(ro),e=e0+.05*Math.sin(t*.7)+n*h*Math.sin(ro)*(s>0?1:-1)+big*.10*Math.sin(t*1.9),x=Math.sin(l),y=Math.cos(l)*Math.sin(e),z=Math.cos(l)*Math.cos(e);return[Math.atan2(x,z),Math.asin(y),4+f]}
+export const N2=/^(wal(body|blue|alu|led|lamp|amb)|rhi(led|lamp)|mar(hide|face|fib|rust|pan|pod|lamp|red|lug|dust)|cup(wire|fur|pile)|ser(blk|blks|sil|sils|poly|slit|lens|eye|ext|gem|rub)|hev(hide|plate|white|sail|mesh|bus|rod|glass|pane|cloth|led|lamp|ball|wood|sign|chain)|nau(hull|teal|riv|dark|brass|iris|glass|pane|lens|led|lamp|canv|wood|rub)|gon(rust|leafrust|tyre|panpaint|mesh|paint|steel|dark|led|lamp|claw|rub)|tit(panel|tube|led|white|blk|sail|ice|deck|steel|red|lamp|sign|rub)|air(wood|rope|pnt|side|art|fab|umb|steel|blk|box|gril|tread|brass|alu|glass|pane|cloth|lamp|led|bulb))$/;
 // ---------------------------------------------------------------- the Serpent Twins: colours run down the bodies, as in the makers' night photos
 const SER_DEFS='vec3 sh(float h){vec3 c=clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);return c*c*(3.-2.*c);}';
 // Maria's drilled holes: a grid measured in metres on the metal. Near, they are real gaps; far away, where they are smaller than a pixel, the metal just gets darker
@@ -28,13 +31,78 @@ vec3 hevD(vec3 p){vec3 d=p-vec3(2.40,2.12,0.);float R=length(d);d/=R;vec3 s=vec3
  for(int i=0;i<2;i++){float g=float(i),N=6.+3.*g,a=atan(d.z,d.x)+uTime*(.5-.13*g)+g,h=asin(clamp(d.y,-1.,1.))*N/3.1416*2.+g*.4,r=floor(h),k=max(3.,floor(cos((r+.5-g*.4)/N*1.5708)*N*2.6));float x=a/6.2832*k,c=floor(x);vec3 f=fract(sin(vec3(r*37.+mod(c,k)*17.+g*5.)+vec3(0.,1.7,4.1))*4375.5);
  vec2 q=vec2(x-c,h-r)-.5-(f.xy-.5)*.45;float w=mix(.10,.27,f.z*f.z);s+=mix(vec3(1.,.55,.22),vec3(.75,.80,1.),step(.72,f.y))*exp(-dot(q,q)/(w*w)*1.6)*f.x*f.x*1.7*(1.-smoothstep(.36,.5,max(abs(q.x),abs(q.y))));}
  return s*1.5/(.6+R*R*.55);}
-vec3 hevL(vec3 p,vec3 n){float s=p.z<0.?-1.:1.,t=uTime*.35,q=.5+.5*sin(t),b=.85+.4*uBeat;vec3 B=vec3(.012,.13,1.),T=vec3(.01,.66,.62),V=vec3(.30,.06,1.),c;
+vec3 hevL(vec3 p,vec3 n){float s=p.z<0.?-1.:1.,t=uTime*.35,q=.5+.5*sin(t),b=.85+.4*uBeat;vec3 B=vec3(.006,.12,1.25),T=vec3(.004,.62,.66),V=vec3(.30,.06,1.),c;
  c=hevP(p,n,vec3(-1.55,.75,s*2.15),.95)*mix(B,T,q)*b;c+=hevP(p,n,vec3(.75,.85,s*2.05),.75)*mix(T,B,q);c+=hevP(p,n,vec3(-4.35,.45,s*1.5),.62)*mix(B,V,.5+.5*sin(t+2.));
  c+=hevP(p,n,vec3(1.35,3.15,s*1.25),.26)*V*b*step(1.2,p.x+p.y*.1);c+=hevP(p,n,vec3(3.7,2.7,s*1.05),.52)*mix(V,vec3(1.,.10,.45),.35+.35*sin(t*1.7));c+=hevP(p,n,vec3(-.9,3.25,0.),.30)*mix(V,B,.5)*step(3.,p.y);
  c+=(hevP(p,n,vec3(2.40,2.12,0.),.40)*vec3(1.,.36,.10)+hevD(p)*max(0.,dot(n,normalize(vec3(2.40,2.12,0.)-p))+.1))*(1.-smoothstep(2.45,2.6,p.y))*smoothstep(.7,1.2,p.x);return c;}
 // a direction seen from the camera, turned into the car's own axes
 vec3 hevT(vec3 v,vec3 a,vec3 b,vec3 A,vec3 B){vec3 c=cross(a,b);float k=1./max(dot(c,c),1e-30);return dot(v,cross(b,c))*k*A+dot(v,cross(c,a))*k*B+dot(v,c)*k*cross(A,B);}`;
-export const N2_DEFS=nm=>/^hev/.test(nm)?HEV_DEFS:/^mar/.test(nm)?MAR_DEFS:/^wal/.test(nm)?WAL_DEFS:/^ser/.test(nm)?SER_DEFS:'';
+// ---------------------------------------------------------------- Airpusher: a balloon lit from inside that slides from one color to the next, umbrellas in many colors, oil lanterns along the rope
+const AIR_DEFS=MAR_DEFS+`vec3 aP(float k){k=mod(k,6.);vec3 c[6];c[0]=vec3(.0,.045,1.);c[1]=vec3(.17,.0,1.);c[2]=vec3(1.,.0,.09);c[3]=vec3(1.,.16,.0);c[4]=vec3(.30,.70,.0);c[5]=vec3(.0,.50,.62);int i=int(k);vec3 a=c[i],b=c[i==5?0:i+1];return mix(a,b,smoothstep(.45,1.,fract(k)));}
+// g: 0 at the tail, 1 at the nose; both ends drift apart and meet again
+vec3 aB(float g){float s=uTime/17.;return aP(s+(.5+.5*sin(uTime*.083))*1.5*g);}
+vec3 aU(float id){float k=fract(uTime/26.),r=floor(uTime/26.),f=smoothstep(.86,1.,k);vec3 o=vec3(0.);for(int i=0;i<2;i++){float m=mod(r+float(i),3.),h=fract(sin((id+1.)*(m*7.3+12.7))*437.5);vec3 c;if(m<.5){float q=mod(id,12.)/11.+(h-.5)*.12;c=q<.10?vec3(.10,1.,.0):q<.27?vec3(1.,.66,.08):q<.46?vec3(1.,.10,.20):q<.74?vec3(.30+.3*h,.0,1.):vec3(.60,.72,1.);}else c=m<1.5?mix(vec3(.75,.84,1.),vec3(.0,.09,1.),step(.35,h)):aP(id*.55+h*.6);
+ o+=c*(i==0?1.-f:f);}return o;}
+vec3 airQ(vec3 p,vec3 n,vec3 l,float k){vec3 d=l-p;float r=dot(d,d);return vec3((max(0.,dot(n,d)*inversesqrt(r+1e-4))+.04)*k/(r+.04));}
+vec3 airL(vec3 p,vec3 n){float s=p.z<0.?-1.:1.;vec3 c=vec3(0.);
+ // seven lanterns a side
+ if(p.y>2.7&&p.y<4.6){vec2 L[7];L[0]=vec2(-2.36,1.51);L[1]=vec2(-1.27,1.51);L[2]=vec2(-.18,1.37);L[3]=vec2(.91,1.18);L[4]=vec2(2.01,1.02);L[5]=vec2(3.12,.85);L[6]=vec2(4.48,.52);for(int i=0;i<7;i++)c+=airQ(p,n,vec3(L[i].x,3.60,s*(L[i].y+.07)),.085)*vec3(1.,.52,.10)*(.9+.1*sin(uTime*(5.+float(i))+float(i)*2.));}
+ // floodlights on the front beam wash the flat bow, more of them the lower planks
+ vec3 a=vec3(1.,.70,.0);c+=(airQ(p,n,vec3(2.98,1.0,s*.62),1.35)+airQ(p,n,vec3(2.98,1.0,-s*.62),1.35))*a*smoothstep(1.2,1.9,p.y)*mix(.12,1.,smoothstep(.12,.5,max(n.x,0.)));
+ if(s<0.)c+=(airQ(p,n,vec3(1.9,1.35,-2.3),2.1)+airQ(p,n,vec3(-1.6,1.5,-2.6),1.7))*vec3(1.,.23,.035)*smoothstep(1.5,2.0,p.y);
+ // what the umbrellas throw on the truck and the hull above
+ vec3 u1=aU(s>0.?8.:20.),u2=aU(s>0.?2.:13.);if(p.x<2.7)c+=airQ(p,n,vec3(1.35,1.0,s*1.55),.85)*u1+airQ(p,n,vec3(-1.75,1.0,s*1.55),.70)*u2+airQ(p,n,vec3(-.1,.9,s*1.5),.20)*mix(u1,u2,.5);
+ // bulbs in the lounge
+ if(p.x<-.15&&p.y<2.72&&p.y>.9)c+=(airQ(p,n,vec3(-1.05,2.42,-.55),.42)+airQ(p,n,vec3(-2.45,2.36,-.45),.34)+airQ(p,n,vec3(-.52,2.3,.55),.20))*vec3(1.,.40,.08)*smoothstep(-.74,-.67,-p.z);
+ if(p.x<-3.0)c+=airQ(p,n,vec3(-4.5,2.9,s*2.),.55)*vec3(1.,.30,.05);
+ // the balloon shines down on the deck and the rail, the chandelier on the tip
+ c+=aB(.55)*(airQ(p,n,vec3(-.6,6.2,0.),3.4)+airQ(p,n,vec3(2.9,6.4,s*1.2),1.2))*smoothstep(2.2,3.6,p.y);c+=airQ(p,n,vec3(5.36,3.42,0.),.42)*vec3(1.,.50,.10);return c;}`;
+// ---------------------------------------------------------------- Nautilus: strips of light in the belt, light behind the frame of the eye, under the deck and in the louvres; a warm room behind the round windows
+const NAU_DEFS=HEV_DEFS+`float nauE(float x){x=abs(x);return .165+.58*exp(-pow(x/.60,2.3));}
+vec3 nauZ(float k){float a=.5+.5*sin(uTime*.23+k*1.9),b=.5+.5*sin(uTime*.31+k*2.7+2.);return mix(mix(vec3(.17,.0,1.),vec3(.0,.05,1.),a*a),vec3(.62,.0,.62),b*b*b*.55);}
+vec3 nauL(vec3 p,vec3 n){float s=p.z<0.?-1.:1.,az=abs(p.z),bt=.9+.35*uBeat;vec3 c=vec3(0.);
+ // spill of the belt strips on the sheets above and below
+ {float d=max(0.,abs(p.y-.91)-.08),f=smoothstep(1.55,1.95,p.x)*step(p.x,3.3)+smoothstep(-1.6,-1.9,p.x)*step(-3.35,p.x);c+=nauZ(p.x>0.?0.:1.)*f*(exp(-d*13.)*.85+exp(-d*4.)*.14)*step(.05,abs(n.z)+.3*abs(n.y))*step(p.y,1.75);}
+ // the light behind the eye frame falls on the hull around it
+ {float dx=p.x-.04,h=nauE(dx),d=(p.y-.86)*(p.y>.86?1.:-1.)-h;float w=smoothstep(1.75,1.3,abs(dx))*step(.55,az)*step(p.y,1.75);c+=nauZ(2.)*w*step(-.03,d)*(exp(-max(d,0.)*15.)*1.25+exp(-max(d,0.)*4.5)*.22);}
+ // under the deck
+ if(p.y<2.26&&p.y>1.2&&p.x<.2){c+=(hevP(p,n,vec3(-.45,2.13,s*.80),.16)+hevP(p,n,vec3(-1.05,2.13,s*.78),.16)+hevP(p,n,vec3(-1.62,2.12,s*.45),.13))*nauZ(3.)*2.2;}
+ // louvres of the skirt on the shoulder
+ if(p.y<2.05&&p.x>-.7&&p.x<1.6){for(int i=0;i<5;i++){float x=1.25-float(i)*.42;c+=hevP(p,n,vec3(x,1.99+.12*abs(x-.35),s*(.62+.36*(1.-abs(x-.2)*.75))),.035)*vec3(.55,.62,1.);}}
+ // dust under the hull glows and lights the bottom sheets
+ c+=nauZ(4.)*.22*exp(-max(0.,p.y-.05)*3.2)*(.35+.65*max(0.,-n.y+.35));
+ // front of the tower and arch: a small lamp at the foot of the opening; the lamps in the cockpit reach the hatch, the rails and the canopy
+ c+=hevP(p,n,vec3(1.72,2.08,0.),.16)*nauZ(5.)*1.6*step(1.2,p.x);
+ if(p.y>2.2)c+=(hevP(p,n,vec3(-.35,2.75,0.),.42)*vec3(1.,.40,.10)+hevP(p,n,vec3(-1.15,3.05,0.),.25)*vec3(1.,.40,.10)+hevP(p,n,vec3(.75,3.1,0.),.10)*vec3(1.,.06,.02))*1.2;
+ c+=hevP(p,n,vec3(-3.55,.9,s*.35),.10)*nauZ(1.)*step(p.x,-2.6);
+ return c*bt;}
+`;
+// ---------------------------------------------------------------- Gon KiRin: ropes of light along every plate. How much of it falls on each spot is baked (vertex alpha), the colour comes from here:
+// three schemes seen in the makers' and visitors' night photos (blue to green with a violet head; all red; teal with a red heart), drifting from one to the next
+const GON_DEFS=HEV_DEFS+`vec3 gonC(vec3 p){float az=abs(p.z),q=mod(uTime/38.,3.);vec3 w=vec3(max(smoothstep(.82,1.,1.-q),smoothstep(2.82,3.,q)),0.,0.);w.x=q<1.?1.-smoothstep(.82,1.,q):smoothstep(2.82,3.,q);w.y=smoothstep(.82,1.,q)*(1.-smoothstep(1.82,2.,q));w.z=1.-w.x-w.y;
+ float hd=smoothstep(4.75,5.15,p.x)*step(az,1.75),nk=smoothstep(2.35,2.75,p.x)*(1.-hd)*step(1.95,p.y)*step(az,1.02),bo=smoothstep(2.6,2.3,p.x)*smoothstep(-2.3,-1.8,p.x)*step(3.35,p.y)*step(p.y,min(4.78,3.92+.30*(p.x+1.66)))*smoothstep(1.12,1.04,az),un=step(p.y,p.x>-4.6?3.35:2.1)*smoothstep(1.02,.90,az)*step(p.x,2.9),lg=step(p.y,3.42)*smoothstep(.95,1.05,az),bk=smoothstep(-1.2,-3.6,p.x),b0=smoothstep(2.6,-1.2,p.x);
+ vec3 a=mix(mix(vec3(.0,.11,1.),vec3(.0,.36,.95),b0),vec3(.0,.72,.34),bk),b=vec3(1.,.012,.010),c=vec3(.0,.72,.66);
+ a=mix(a,vec3(.03,.24,1.),lg);a=mix(a,vec3(.16,.05,1.),un);a=mix(a,vec3(.03,.80,.14),bo);a=mix(a,vec3(.03,.10,1.),nk);a=mix(a,mix(vec3(.10,.035,1.),vec3(.26,.09,.85),smoothstep(5.6,8.2,p.x)),hd);
+ c=mix(c,vec3(1.,.07,.025),max(bo*smoothstep(4.5,3.9,p.y),un));c=mix(c,vec3(1.,.11,.02),nk);c=mix(c,vec3(.10,.72,.26),hd*.8);
+ return a*w.x+b*w.y+c*w.z;}
+// where much light falls it runs towards white, as on the eye and on film
+vec3 gonH(vec3 c,float g){return mix(c,vec3(dot(c,vec3(.25,.55,.2)))*.6+vec3(.42,.46,.62)*step(c.r,.9)+vec3(.55,.12,.06)*step(.9,c.r),smoothstep(.25,1.1,g)*.38)*1.0;}`;
+// ---------------------------------------------------------------- Titanic's End: LED boards and LED edges. Four looks, each from a photo: pink with drifting streaks, blue with white and green, teal with pink edges, all yellow
+const TIT_DEFS=HEV_DEFS+`vec4 titW(){float q=mod(uTime/26.,4.);vec4 w;for(int i=0;i<4;i++){float d=abs(q-float(i)-.42);d=min(d,4.-d);w[i]=1.-smoothstep(.42,.58,d);}return w/max(1e-3,dot(w,vec4(1.)));}
+float titN(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(fract(sin(i*12.9898)*43758.5453),fract(sin((i+1.)*12.9898)*43758.5453),f);}
+vec3 titV(vec3 c,float s){return mix(vec3(dot(c,vec3(.333))),c,s);}
+vec3 titP(vec3 p,vec4 w){float s=p.x*.62*sign(-p.x)+p.y*1.05,t=uTime;vec3 c=vec3(0.);
+ if(w.x>0.){float k=pow(titN(s*2.3-t*.8),3.)*1.5+.5*pow(titN(s*6.1-t*1.7+9.),4.),h=smoothstep(5.2,1.6,p.y+.5*sin(p.x*1.3+t*.3));c+=w.x*(mix(vec3(.07,.06,1.15),vec3(.80,.03,.66),h)*(.44+.25*uBeat)+vec3(1.,.50,1.)*k*(.7+.6*h));}
+ if(w.y>0.){float v=.5+.5*sin(s*1.15-t*.75),g=smoothstep(.55,.95,.5+.5*sin(p.x*.5+p.y*.9+t*.5));c+=w.y*(vec3(.0,.008,.07)+vec3(.0,.09,1.15)*smoothstep(.22,.75,v)*.8+mix(vec3(.75,.9,1.),vec3(.10,1.,.05),g)*smoothstep(.66,.92,v)*(1.5+.5*uBeat));}
+ if(w.z>0.)c+=w.z*vec3(.0,.20,.27)*(1.+.22*uBeat+.12*sin(p.x*.6-t*.8));
+ if(w.w>0.)c+=w.w*vec3(.44,.475,.0)*(1.+.25*uBeat+.12*sin(s*1.4-t*1.1));
+ return c;}
+vec3 titE(vec3 p,vec4 w,float o,float u){float t=uTime;vec3 c=w.x*mix(vec3(.20,.15,1.)*(.8+.3*sin(u*2.+t)),vec3(1.,.012,.42)*1.5,o);
+ float g=titN(p.x*1.1+p.y*.8-t*1.4);c+=w.y*mix(mix(vec3(.05,.25,1.),vec3(.05,1.,.10),smoothstep(.25,.6,g)),vec3(1.,.85,.35),smoothstep(.62,.9,g));
+ float k=smoothstep(.55,.80,titN(p.x*.55-p.y*.9+t*.9));c+=w.z*mix(vec3(.0,.13,1.),vec3(1.,.05,.34),k)*1.15;c+=w.w*vec3(.50,.52,.01);return c;}
+// the lamps under the bridge flood the stage
+vec3 titS(vec3 p,vec4 w){float z=smoothstep(4.,2.5,abs(p.x))*smoothstep(1.7,2.1,p.y)*smoothstep(5.2,4.4,p.y)*smoothstep(2.4,1.7,abs(p.z));return z*(w.x*vec3(.10,.10,1.)+w.y*vec3(.55,.06,.42)+w.z*vec3(.32,.015,.10)+w.w*vec3(.34,.02,.17));}`;
+export const N2_DEFS=nm=>/^tit/.test(nm)?TIT_DEFS:/^gon/.test(nm)?GON_DEFS:/^nau/.test(nm)?NAU_DEFS:/^air/.test(nm)?AIR_DEFS:/^hev/.test(nm)?HEV_DEFS:/^mar/.test(nm)?MAR_DEFS:/^wal/.test(nm)?WAL_DEFS:/^ser/.test(nm)?SER_DEFS:'';
 export const N2_GLOW={walbody:lit,walblue:lit,walalu:lit,
  // Maria del Camino: white and pink light inside the body leaks out through the drilled holes, red under the frame
  marhide:`{vec2 h=marO(vEU*5.5,.025,.0042,1.);diffuseColor.a=1.-h.x;if(h.x>.96)discard;diffuseColor.rgb*=1.-h.y*.85;}if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035,.032,.032);e=gl_FrontFacing?vec3(0.):mix(vec3(1.,.20,.46),vec3(.95,.66,.95),vEC.g)*emissiveK*(.30+.16*uBeat);`,marfib:`float nt=smoothstep(0.,.3,emissiveK);e=mix(vec3(1.,.05,.20),vec3(1.,.42,.60),vEC.g*vEC.g)*emissiveK*(.16+1.25*vEC.g*vEC.g)*(.8+.3*uBeat);diffuseColor.rgb*=1.-.7*nt;`,
@@ -75,15 +143,109 @@ const HN='normalize(vON)*(gl_FrontFacing?1.:-1.)',HB='if(!gl_FrontFacing)diffuse
 #endif
 e=diffuseColor.rgb*hevL(vEP,hn)*emissiveK*${k};}`;
 // brushed sheets: the clean grey ones shine, brown and burnt places are dull
-const STEEL=`{float sx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)),sr=clamp((1.-sn/max(sx,.001))*1.9+smoothstep(.22,.05,sx)*.7,0.,1.);float g=texture2D(uNz,vEU*vec2(1.1,1.3)).r-.5;roughnessFactor=clamp(mix(.33,.72,sr)+g*.22,.24,.9);metalnessFactor=mix(.90,.55,sr);diffuseColor.rgb*=1.10;}`;
-N2_GLOW.hevhide=STEEL+HB+HL('1.','1.');N2_GLOW.hevplate=MAR_GRIT('vEU','.20','.0015')+HL('.8');N2_GLOW.hevwhite=HL('.8');N2_GLOW.hevbus=MAR_GRIT('vEP.xy*.9+vEP.z*.7','.5','.002')+HL('1.4');N2_GLOW.hevcloth=`{float k=step(4.4,vEP.y)*step(vEP.x,.6);normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),.7*k));vec2 q=vEP.xz;float w=texture2D(uNz,vec2(q.x*.35,q.y*1.7)).r*.6+texture2D(uNz,q*vec2(1.3,3.1)+.4).r*.4,s=min(abs(fract(q.x/.62)-.5)*2.,1.);diffuseColor.rgb*=mix(1.,(.62+.62*w)*(1.-.25*smoothstep(.95,.99,s))*mix(.72,1.,smoothstep(.0,.25,1.-abs(q.y)/1.08)),k);}`+HL('.45');
+const STEEL=`{float sx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)),sr=clamp((1.-sn/max(sx,.001))*1.9+smoothstep(.22,.05,sx)*.7,0.,1.);float g=texture2D(uNz,vEU*vec2(1.1,1.3)).r-.5;roughnessFactor=clamp(mix(.41,.76,sr)+g*.22,.24,.9);metalnessFactor=mix(.90,.55,sr);diffuseColor.rgb*=1.10;}`;
+N2_GLOW.hevhide=STEEL+HB+HL('.55','.8');N2_GLOW.hevplate=MAR_GRIT('vEU','.20','.0015')+HL('.8');N2_GLOW.hevwhite=HL('.8');N2_GLOW.hevbus=MAR_GRIT('vEP.xy*.9+vEP.z*.7','.5','.002')+HL('1.4');N2_GLOW.hevcloth=`diffuseColor.rgb*=mix(1.,.25,clamp(emissiveK,0.,1.));{float k=step(4.4,vEP.y)*step(vEP.x,.6);normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),.7*k));vec2 q=vEP.xz;float w=texture2D(uNz,vec2(q.x*.35,q.y*1.7)).r*.6+texture2D(uNz,q*vec2(1.3,3.1)+.4).r*.4,s=min(abs(fract(q.x/.62)-.5)*2.,1.);diffuseColor.rgb*=mix(1.,(.62+.62*w)*(1.-.25*smoothstep(.95,.99,s))*mix(.72,1.,smoothstep(.0,.25,1.-abs(q.y)/1.08)),k);}`+HL('.45');
 const HM=(p,r)=>`{vec2 h=marO(vEU,${p},${r},1.);diffuseColor.a=1.-min(1.,h.x+h.y);if(h.x>.96)discard;}`;
 N2_GLOW.hevsail=HM('.030','.0098')+HU('.45')+HL('.9');N2_GLOW.hevmesh=HM('.026','.0086')+`{vec3 hn=normalize(vON);float d=length(vEP-vec3(2.35,1.95,0.));e=diffuseColor.rgb*emissiveK*(vec3(1.,.34,.09)*.85/(d*d*1.6+.22)+hevD(vEP)*3.2+hevP(vEP,hn,vec3(3.9,2.3,vEP.z<0.?-.9:.9),.5)*vec3(.34,.07,1.));}`;
 Object.assign(N2_GLOW,{hevled:`e=vEC*emissiveK*(.75+.35*sin(vEP.x*2.2+vEP.y*1.7-uTime*1.6)+uBeat*.6);`,hevlamp:`e=vEC*emissiveK*(vEC.b<.2&&vEP.x<-2.?.35:1.);`,
  hevball:`{vec3 n=${HN};float a=fract(sin(dot(floor(n*9.),vec3(12.9,78.2,37.7)))*43758.5),k=pow(max(0.,sin(a*40.+uTime*2.2)),14.);e=mix(vec3(1.,.50,.20),vec3(1.,.85,.6),fract(a*7.))*emissiveK*(.22+2.4*k);}`});
-export const N2_EMIT={hevhide:1,hevplate:1,hevwhite:1,hevbus:1,hevcloth:1,hevsail:1,hevmesh:1,hevled:1,hevlamp:1,hevball:1,walbody:1,walblue:1,walalu:1,walled:1,wallamp:1,walamb:1,rhiled:1,rhilamp:1,marhide:1,marface:1,marfib:1,marrust:1,marlamp:1,marred:1,cupwire:1,serpoly:1,serslit:1,serlens:1,serblk:1,serblks:1,sersil:1,sersils:1,sereye:1,serext:1,sergem:1};
-export const N2_DUST={hevhide:.16,hevplate:.12,hevwhite:.10,hevsail:.12,hevmesh:.2,hevbus:.34,hevrod:.2,hevglass:.30,hevpane:.2,hevcloth:.2,hevled:0,hevlamp:.08,hevball:.04,hevwood:.5,hevsign:.12,hevchain:.12,walbody:.42,walblue:.42,walalu:.42,walgrey:.5,wallens:.3,walled:0,wallamp:.12,walamb:.1,bam:.45,flag:.3,flagy:.3,flagd:.3,rhihide:.22,rhihead:.22,rhimesh:.4,rhisteel:.4,rhilamp:.12,rhiled:.05,marhide:.30,marface:.30,marfib:.25,marrust:.34,marroof:.3,marpan:.22,marpod:.12,marlug:.26,mardust:.6,marpnt:.4,markit:.3,marlamp:.12,marred:.15,cuptin:.3,cupvin:.09,cuppile:.2,cupfur:.11,cupcloth:.16,cupface:.05,cupwire:0,serblk:.07,serblks:.08,sersil:.13,sersils:.15,serpoly:.14,serslit:0,serlens:.06,sereye:.02,serext:.12,sergem:0,serrub:.17};
-export function n2Mat(m,nm){if(/^hev/.test(nm)){if(N2_EMIT[nm])m.color.multiplyScalar(4/3);if(/hide|plate|sail|mesh|cloth/.test(nm)){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(/sail|mesh/.test(nm)){m.alphaToCoverage=true;m.alphaTest=0;m.transparent=false;m.forceSinglePass=true}if(nm=='hevled')m.userData.noCast=true}if(/^ser(blk|sil)/.test(nm)){m.color.multiplyScalar(4/3);m.emissive.set(nm[3]=='b'?11.32:-9,1,10)}else if(N2_GLOW[nm]&&N2_EMIT[nm])m.emissive.set(1,1,1);if(nm=='walled'||nm=='rhiled'){m.vertexColors=false;m.userData.noCast=true}if(nm=='walbody'||nm=='walblue')m.color.multiplyScalar(1.25);if(nm=='marhide'||nm=='marface'){m.color.multiplyScalar(1.4);m.side=THREE.DoubleSide;m.shadowSide=THREE.BackSide;m.alphaToCoverage=true;m.alphaTest=0;m.transparent=false;m.forceSinglePass=true}}
+// ---------------------------------------------------------------- Airpusher
+const AIL=k=>`{vec3 hn=${HN};e=diffuseColor.rgb*airL(vEP,hn)*emissiveK*${k};}`;
+N2_GLOW.airwood=`{float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),w=texture2D(uNz,vec2(vEP.x*.16+vEP.z*.5,vEP.y*.62)).r,w2=texture2D(uNz,vec2(vEP.x*.5,vEP.y*1.7+vEP.z)).r;diffuseColor.rgb=mix(l*vec3(1.16,1.,.84),diffuseColor.rgb,.88-.34*smoothstep(.5,.72,w2))*mix(.58,1.12,smoothstep(.32,.68,w*.6+w2*.4));}`+MAR_GRIT('vEU*vec2(4.,1.44)','.34','.0015')+AIL('1.');N2_GLOW.airrope=AIL('1.');N2_GLOW.airpnt=MAR_GRIT('vEU','.30','.0015')+AIL('1.');N2_GLOW.airside=MAR_GRIT('vEU*vec2(5.8,1.45)','.30','.0015')+AIL('1.');
+for(const k of['steel','blk','box','cloth','brass','alu','art'])N2_GLOW['air'+k]=(k=='steel'?MAR_GRIT('vEP.xy*.9+vEP.z*.7','.7','.002'):'')+AIL('1.');
+N2_GLOW.airbrass+=`e+=step(4.9,vEP.x)*vec3(1.,.55,.02)*emissiveK*.07;`;N2_GLOW.airgril=`{vec2 h=marO(vEU,.0125,.0042,1.);diffuseColor.rgb*=1.-.85*min(1.,h.x+h.y);float g=texture2D(uNz,vEU*.9+vEP.yz*.3).r*.6+texture2D(uNz,vEU*3.1).r*.4;diffuseColor.rgb*=mix(1.5,.45,smoothstep(.40,.62,g));}`+AIL('1.');
+N2_GLOW.airtread=`{vec2 h=marO(vEU,.056,.0155,0.);if(h.x>.5)discard;diffuseColor.rgb*=1.-h.y*.8;}`+AIL('1.');
+// thin white cloth: brightest where the lamp sits behind it, ribs and folds show against the light
+N2_GLOW.airumb=`{float id=floor(vEU.x*32.),r=vEU.y,q8=(fract(vEU.x*32.)-.1)*10.,sc=fract(q8),an=q8*.7854;vec3 c=aU(id);float nt=clamp(emissiveK,0.,1.),h=fract(id*.618+.1);
+ float nv=abs(dot(normalize(normal),normalize(vViewPosition)));normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),.18));
+ float wv=texture2D(uNz,vEP.xy*1.7+vEP.z).r,rb=min(sc,1.-sc)*.7854*max(r,.04),rw=max(fwidth(rb),.004),rib=1.-smoothstep(.003,.003+rw*1.1,rb),pan=sin(3.1416*sc);
+ diffuseColor.rgb*=mix(.74,.10,nt)*(.93+.14*wv);
+ vec2 d=r*vec2(cos(an),sin(an))-.42*vec2(cos(id*2.4),sin(id*2.4));float hot=exp(-dot(d,d)*(3.2+2.*h)),q=.5+.5*sin(uTime*.6+id*2.1);
+ float I=(.27+.95*hot)*(.80+.45*h)*(.45+.55*smoothstep(.2,1.,nv))*mix(1.,.90+.13*pan,smoothstep(.1,.5,r))*(.90+.2*wv)*(1.-.45*rib)*(1.-.35*smoothstep(.93,1.,r));
+ e=mix(c,vec3(1.),.62*hot*hot)*emissiveK*I*(.84+.16*q)*(1.+uBeat*.35);}`;
+N2_GLOW.airlamp=`diffuseColor.rgb=mix(vec3(.34,.31,.26),diffuseColor.rgb*.4,clamp(emissiveK,0.,1.));e=vEC*emissiveK*(.86+.14*sin(uTime*7.+vEP.x*9.+vEP.z*5.)*step(3.3,vEP.y));`;N2_GLOW.airbulb=`diffuseColor.rgb=mix(vec3(.62,.58,.50),diffuseColor.rgb*.5,clamp(emissiveK,0.,1.));e=vEC*emissiveK*(1.+1.4*step(4.6,vEP.x));`;
+N2_GLOW.airled=`diffuseColor.rgb=mix(vec3(.42,.40,.36),diffuseColor.rgb*.3,clamp(emissiveK,0.,1.));e=vec3(1.,.30,.03)*emissiveK*(.75+.25*sin(vEP.y*5.-uTime*2.4)+uBeat*.4);`;
+// the balloon: white coated cloth in long gores, seams, faint stains; at night two big lamps low inside it, and the badge thrown on its left side
+N2_GLOW.airfab=`{float t=vEU.x,a=vEU.y,R=length(vEP.zy-vec2(0.,6.96+(vEP.x+10.22)*.0274));vec2 fw=vec2(length(vec2(dFdx(t),dFdy(t)))*16.8,0.);float av=abs(fract(a*12.+.5)-.5)/12.*6.2832*max(R,.05);fw.y=max(length(vec2(dFdx(vEP.x),dFdy(vEP.x))),length(dFdx(vEP.zy))+length(dFdy(vEP.zy)))*.7;
+ float rg=9.;rg=min(rg,abs(t-.155));rg=min(rg,abs(t-.29));rg=min(rg,abs(t-.43));rg=min(rg,abs(t-.565));rg=min(rg,abs(t-.70));rg=min(rg,abs(t-.845));rg*=16.8;
+ float se=max(1.-smoothstep(.006,.006+fw.y*1.2+.006,av)*step(0.,av),1.-smoothstep(.006,.006+fw.y*1.2+.006,rg))*(1./(1.+fw.y*26.));
+ float sR=smoothstep(.15,1.5,R);
+ float n1=texture2D(uNz,vec2(vEP.x*.11,a*2.3)).r,n2=texture2D(uNz,vec2(vEP.x*.37+.3,a*7.1)).r,n3=texture2D(uNz,vec2(vEP.x*1.9,a*3.)).r,st=(n1*.5+n2*.35+n3*.15-.5)*2.;
+ float pu=(texture2D(uNz,vec2(vEP.x*3.1,a*1.3)).r-.5)*exp(-av*5.)*(1.-smoothstep(.02,.06,fw.y)); // little puckers along the long seams
+ float nt=clamp(emissiveK,0.,1.),lo=smoothstep(8.6,5.0,vEP.y);
+ diffuseColor.rgb=vec3(.66,.64,.605)*vEC*(1.+st*.10)*(1.-se*.30*sR)*(1.+pu*.30);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.43,.34),smoothstep(.05,.5,st)*.12+lo*.06);
+ {vec3 ux=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);normal=normalize(normal+ux*st*.05+normalize(dFdx(-vViewPosition)+1e-6)*pu*.22);}
+ vec3 c=aB(t);float l1=1./(dot(vEP-vec3(-1.35,5.55,0.),vEP-vec3(-1.35,5.55,0.))*.26+.16),l2=1./(dot(vEP-vec3(.95,5.70,0.),vEP-vec3(.95,5.70,0.))*.26+.16),l=l1+l2*.8;
+ float I=.30+.17*max(0.,l-.22)*(.66+.68*n2);vec3 w=mix(c,min(vec3(1.),c+vec3(.10,.42,.18)*(c.b>.5?1.:.35)),clamp(l*.42-.16,0.,1.));w=mix(w,vec3(1.),clamp(l*.16-.30,0.,.45));
+ {float cl=texture2D(uNz,vEP.xy*vec2(.10,.17)+.2).r*.6+texture2D(uNz,vEP.xy*.41).r*.4;vec2 h1=(vEP.xy-vec2(-4.5,5.75))/vec2(1.7,.9),h2=(vEP.xy-vec2(-1.35,6.0))/vec2(1.0,1.15);float hs=(exp(-dot(h1,h1))+.8*exp(-dot(h2,h2)))*smoothstep(.22,.70,cl)*smoothstep(.5,1.3,abs(vEP.z));w=mix(w,min(vec3(1.),c+(c.b>.5?vec3(.0,.62,.05):vec3(.12,.30,.06))),clamp(hs*1.5,0.,1.));I+=hs*.55;}
+ e=w*I*(1.+st*.16)*(1.-se*.40*sR)*(1.+pu*.55)*emissiveK*(1.+uBeat*.10);
+ if(vEP.z<0.){vec2 q=vec2(-(vEP.x-.45),vEP.y-6.95)/1.4;q=vec2(q.x*.966-q.y*.259,-(q.x*.259+q.y*.966));if(max(abs(q.x),abs(q.y))<1.){float g=smoothstep(.0,1.,texture2D(map,q*.5+.5).r),on=smoothstep(.15,.45,sin(uTime*.19+1.2))*1.*step(vEP.z,-.9);e=mix(e,vec3(1.,.97,1.)*emissiveK*.9,g*on*.92*smoothstep(.35,1.,nt));}}
+ diffuseColor.rgb*=1.-.97*nt;roughnessFactor=mix(roughnessFactor,1.,nt);}`;
+// ---------------------------------------------------------------- Nautilus
+const NAU_GRIT=`{vec2 g=vEU*1.6;float a=texture2D(uNz,g*3.7).r,b=texture2D(uNz,mat2(.8,.6,-.6,.8)*g*11.).r,c=texture2D(uNz,mat2(.6,.8,-.8,.6)*g*29.).r,k=(texture2D(uNz,g*vec2(1.3,1.9)+a*.06).r*.5+texture2D(uNz,g*5.3+vec2(a,b)*.11).r*.5-.5)*2.+(c-.5)*.12,top=smoothstep(.35,.85,normalize(vON).y);diffuseColor.rgb*=clamp(1.+k*.17,.5,1.5);
+ // the upper half is dusty: a pale even film, a little thinner where people brushed past
+ {float up=smoothstep(.93,1.05,vEP.y),w=texture2D(uNz,vEP.xy*vec2(.9,1.3)+vEP.z*.2).r*.5+a*.5,d=mix(.05,.33,up)*(.55+.9*w);float L=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.34,.30)*(.42+1.5*L),d);roughnessFactor=clamp(roughnessFactor+d*.35,.28,.95);metalnessFactor*=1.-d*.6;}
+ // dust lies on what faces the sky and dulls it
+ roughnessFactor=clamp(roughnessFactor+k*.20+top*.36,.28,.95);metalnessFactor*=1.-.55*top;}`;
+const NAU_ROOM=(s)=>`vec3 vd;{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),A=-dFdx(vEP),B=-dFdy(vEP);vd=hevT(vViewPosition,a,b,A,B);}
+ vec2 rp=vEP.xy-vd.xy/max(.12,abs(vd.z))*(rp_far)*${s}-vec2(.04,.86);float rr=length(rp),nt2=clamp(emissiveK,0.,1.);
+ vec3 s1=vec3(rp-vec2(.68,.30),0.),s2=vec3(rp-vec2(-.68,.30),0.),s3=vec3(rp-vec2(0.,.80),0.);float wl=1./(1.+dot(s1,s1)*16.)+1./(1.+dot(s2,s2)*16.)+1./(1.+dot(s3,s3)*14.),co=exp(-dot(s1,s1)*420.)+exp(-dot(s2,s2)*420.)+exp(-dot(s3,s3)*420.);
+ float rib=.62+.38*smoothstep(.08,.20,abs(fract(rp.x*3.2)-.5)),dr=smoothstep(.62,.60,rr),rg=smoothstep(.03,.015,abs(rr-.40)),gl=smoothstep(.375,.365,rr),fl=smoothstep(-.50,-.52,rp.y);
+ vec3 rc=vec3(1.,.34,.055)*(.012+.42*wl*wl)*mix(rib,.35,dr);rc=mix(rc,vec3(.17,.0,1.)*.025+vec3(1.,.4,.1)*.03,gl);rc+=vec3(1.,.5,.12)*rg*.16*(1.+wl);rc=mix(rc,vec3(.9,.05,.02)*(.10+.12*wl)+vec3(.12,.05,.01),fl);rc+=vec3(1.,.62,.2)*co*1.5;`.replace('rp_far','2.2');
+const NL=(k,sh='.5')=>`{vec3 hn=${HN};
+#ifdef USE_NORMALMAP
+{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),A=-dFdx(vEP),B=-dFdy(vEP);hn=normalize(hevT(normal,a,b,A,B));hV=normalize(hevT(vViewPosition,a,b,A,B));hS=${sh};hF=.55;}
+#endif
+e=diffuseColor.rgb*nauL(vEP,hn)*emissiveK*${k};}`;
+Object.assign(N2_GLOW,{nauhull:NAU_GRIT+NL('1.'),nauteal:NAU_GRIT+NL('1.'),nauriv:NL('1.'),naudark:NL('(vEP.y>2.3?.55:1.6)'),naubrass:NL('(vEP.y>2.3?.6:1.)'),naucanv:NL('.5')+'diffuseColor.rgb*=1.-.80*clamp(emissiveK,0.,1.);',nauwood:NL('1.'),
+ nauiris:`{vec2 q=vec2(vEU.x,1.-vEU.y);float r=length(q);if(r>1.)discard;float a=mix(.16,.60,smoothstep(-.75,.75,sin(uTime*.27))),ph=atan(q.y,q.x),nt=clamp(emissiveK,0.,1.);
+ float b=(ph-acos(clamp(a/max(r,a),0.,1.)))*1.909859,u=fract(b),id=mod(floor(b),12.),w=max(fwidth(q.x)+fwidth(q.y),.002);
+ float in_=1.-smoothstep(a-w,a+w,r),sea=smoothstep(0.,.05+w*2.,u)*mix(.52,1.,smoothstep(0.,.42,u)),br=texture2D(uNz,vec2(u*.35+id*.13,r*2.4)).r;
+ vec3 bc=diffuseColor.rgb*sea*(.80+.40*br)*(.92+.16*fract(id*.618));
+ // the room behind the opening, seen in depth: lamps on the ribs, the other door, red cushions
+ ${NAU_ROOM('1.')}vec3 room=rc*mix(.10,.0,nt);
+ diffuseColor.rgb=mix(bc,room,in_);roughnessFactor=mix(clamp(.24+br*.30,.2,.6),.08,in_);metalnessFactor=mix(.85,.1,in_);normal=normalize(mix(normal+(1.-in_)*.10*(u-.5)*normalize(vec3(-q.y,q.x,.001)),normal,in_));
+ vec3 hn=${HN};e=(in_*rc+(1.-in_)*bc*(nauL(vEP,hn)+vec3(1.,.40,.08)*exp(-(r-a)*9.)*.35))*emissiveK;}`,
+ naupane:`{${NAU_ROOM('1.')}diffuseColor.rgb=mix(vec3(.010,.011,.013)+rc*.10,vec3(.004),nt2);e=rc*emissiveK;}`,
+ naulens:`diffuseColor.rgb=mix(vec3(.80,.80,.76)*min(vec3(1.),vEC*1.05),diffuseColor.rgb*.30,clamp(emissiveK,0.,1.));e=vEC*emissiveK*(vEP.y>2.95&&vEP.x>1.2?1.5:vEC.b<.68?.09:vEP.y>2.2?.34:.5);`,
+ naulamp:`e=vEC*emissiveK;`,
+ nauled:`{float nt=clamp(emissiveK,0.,1.);bool rd=vEC.r>.7&&vEC.b<.4,bl=vEP.y<1.1;vec3 c=rd?vec3(1.,.02,.01):bl?nauZ(vEP.x>0.?0.:1.):vEU.x>1.5?nauZ(3.):vec3(.55,.66,1.);float a=rd?.8:bl?.34+.12*sin(vEP.x*2.6+uTime*1.3)+.16*uBeat:vEU.x>1.5?.55:.62;
+ diffuseColor.rgb=mix(rd?vec3(.42,.02,.015):bl?vec3(.105,.088,.078):vec3(.20,.23,.25),vec3(.02),nt);roughnessFactor=.9;metalnessFactor=0.;e=c*a*emissiveK;}`});
+// light of the ropes on a surface: baked amount, colour by place, and the dents of the sheet catching it
+const GL=(k,s='.5')=>`{float ga=0.;
+#ifdef USE_COLOR_ALPHA
+ga=vColor.a;ga=ga/(1.02-ga);
+#endif
+float rl=1.;
+#ifdef USE_NORMALMAP
+{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition),A=-dFdx(vEP),B=-dFdy(vEP);vec3 hn=normalize(hevT(normal,a,b,A,B)),g0=normalize(vON)*(gl_FrontFacing?1.:-1.),d=hn-g0;rl=clamp(1.+(d.y*.9+d.x*sign(-vEP.x+2.)*.5)*${s}*2.,.35,1.9);}
+#endif
+e=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.34,.5,.16)))*vec3(1.05,1.05,1.),.72)*gonH(gonC(vEP),ga)*ga*rl*(.9+.3*uBeat)*emissiveK*${k};}`;
+// tread rubber: black, dull where it is rubbed, playa dust only in the grooves and on what faces the sky
+const GON_RUB=`{float g1=texture2D(uNz,vEP.xz*.55+vEP.y*.4).r,g2=texture2D(uNz,vEU*vec2(1.3,2.9)).r,up=(vON.y*(gl_FrontFacing?1.:-1.));float l=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(vec3(l)*vec3(1.,.985,.97),vec3(.30,.265,.22),smoothstep(.35,.95,up+(g1-.5)*1.5)*(.25+.55*g2)*.13);roughnessFactor=clamp(.74+(g2-.5)*.4,.5,.95);}`;
+Object.assign(N2_GLOW,{gonrust:'if(!gl_FrontFacing&&vEP.x>4.6)diffuseColor.rgb*=vec3(.34,.29,.27);roughnessFactor=clamp(roughnessFactor-.10+(texture2D(uNz,vEU*3.1).r-.5)*.5,.30,.9);'+GL('4.6'),gonleafrust:GL('4.5'),gontyre:GON_RUB+GL('115.','.8'),gonpanpaint:GL('2.5'),gonpaint:GL('2.5'),gonsteel:GL('3.'),gondark:'if(vEP.x>7.3&&length(vEP.yz-vec2(3.66,0.))<.25){diffuseColor.rgb*=.12;roughnessFactor=1.;}'+GL('6.'),
+ gonmesh:`{vec2 h=marO(vEP.xy,.021,.0062,1.);diffuseColor.a=1.-min(1.,h.x+h.y);if(h.x>.96)discard;}`+GL('4.'),
+ gonled:`{vec3 c=gonC(vEP);float a=.85+.25*sin(vEP.x*1.7+vEP.y*2.3-uTime*1.5)+.45*uBeat;c+=vec3(.30,.10,.0)*smoothstep(4.8,5.1,vEP.x)*step(.9,c.b)*step(1.6,vEP.y);e=(c*1.15+vec3(.09,.10,.13)*(1.-.8*step(.9,c.r)))*emissiveK*a;diffuseColor.rgb*=1.-.6*clamp(emissiveK,0.,1.);}`,
+ gonlamp:`e=vEC*emissiveK;`,
+ // gauze over wire: crumpled, thin enough for the light inside to show, brightest where one looks straight at it
+ gonclaw:`{vec2 g=vEU*vec2(2.1,1.);float n1=texture2D(uNz,g*vec2(.55,.8)).r,n2=texture2D(uNz,g*vec2(1.7,2.3)+.37).r,n3=texture2D(uNz,g*vec2(5.,6.)+.11).r,n=n1*.45+n2*.38+n3*.17;
+ vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*(gl_FrontFacing?1.:-1.),nw=1.-smoothstep(.01,.05,max(length(dFdx(g)),length(dFdy(g))));normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(n)*r1+dFdy(n)*r2)*.06*nw);
+ float fc=abs(dot(normalize(vViewPosition),normalize(normal))),tip=smoothstep(.42,.08,vEP.y);diffuseColor.rgb*=(.96+.30*(n-.5))*(.93+.07*smoothstep(.0,.35,abs(fract(vEU.x*9.)-.5)))*mix(1.,.88,tip);roughnessFactor=.62;
+ vec3 c=gonC(vEP);c=mix(c,vec3(.30,.75,1.),.45*step(c.r,.5));e=c*emissiveK*(.16+1.15*fc*fc*fc)*(1.+.9*(n-.5))*(1.-.5*tip)*(.9+.3*uBeat);diffuseColor.rgb*=1.-.5*clamp(emissiveK,0.,1.);}`});
+const TL=(k,a='')=>`{${a}float ga=0.;
+#ifdef USE_COLOR_ALPHA
+ga=vColor.a;ga=ga/(1.02-ga);
+#endif
+if(emissiveK>.002){vec4 w=titW();vec3 q=titP(vEP,w)*.75+titE(vEP,w,.6,0.)*.35,sd=normalize(vON)*(gl_FrontFacing?1.:-1.);e=diffuseColor.rgb*(q*ga*${k}*(1.-.65*step(8.4,abs(vEP.x)))+titS(vEP,w)*(.30+.55*max(0.,sd.y)+.35*max(0.,sd.z))*(.8+.4*uBeat))*emissiveK;e=titV(e,1.25);diffuseColor.rgb*=1.-.86*clamp(emissiveK*1.3,0.,1.);}}`;
+// playa dust and rain runs on white paint
+const TIW=`{float a=texture2D(uNz,vEP.xz*.31+vEP.y*.27).r,b=texture2D(uNz,vec2((vEP.x+vEP.z)*1.7,vEP.y*.16)).r;diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.72,.60),clamp((a*.6+b*.8-.46)*1.2+.45*smoothstep(1.7,.2,vEP.y)*(.4+a),0.,.85));roughnessFactor=clamp(roughnessFactor+(a-.5)*.25,.25,.9);}`;
+Object.assign(N2_GLOW,{titpanel:TIW+`{vec2 q=vEU/.0625,s=vec2(1.,1.7320508),a=mod(q,s)-.5*s,b=mod(q+.5*s,s)-.5*s;float d=min(length(a),length(b)),f=max(length(dFdx(q)),length(dFdy(q))),k=smoothstep(.30,.95,f),o=1.-smoothstep(.27-f*.4,.33+f*.4,d);diffuseColor.rgb*=mix(1.-.13*o,.96,k);
+ if(emissiveK>.002){vec4 w=titW();vec3 c=titP(vEP,w);e=titV(c,1.42)*mix(.30+2.1*o,1.,k)*emissiveK;}diffuseColor.rgb*=1.-.93*clamp(emissiveK*2.5,0.,1.);}`,
+ titled:`{vec4 w=titW();e=titV(titE(vEP,w,1.-vEU.y,vEU.x),1.32)*emissiveK*(.92+.25*uBeat);diffuseColor.rgb*=1.-.6*clamp(emissiveK,0.,1.);}`,
+ titlamp:`e=vEC*emissiveK*(.85+.4*uBeat);`,titsign:`e=vec3(.03,.10,1.)*emissiveK;`,tittube:TIW+TL('.28'),titwhite:TIW+TL('.24'),titblk:`if(vON.z>.6&&abs(vEP.x)>8.5&&vEP.y<4.4&&vEP.y>1.8){vec2 q=vec2(vEP.x*1.06,vEP.y)/.026,s=vec2(1.,1.7320508),a=mod(q,s)-.5*s,b=mod(q+.5*s,s)-.5*s;float d=min(length(a),length(b)),f=max(length(dFdx(q)),length(dFdy(q))),o=1.-smoothstep(.30-f*.4,.36+f*.4,d);diffuseColor.rgb*=mix(mix(1.25,.18,o),.80,smoothstep(.35,1.,f));}`+TL('1.'),titsail:TL('1.4'),titice:TL('1.'),titdeck:TL('.8'),titsteel:TL('1.'),titred:TL('1.')});
+export const N2_EMIT={titpanel:1,tittube:1,titled:1,titwhite:1,titblk:1,titsail:1,titice:1,titdeck:1,titsteel:1,titred:1,titlamp:1,titsign:1,gonrust:1,gonleafrust:1,gontyre:1,gonpanpaint:1,gonpaint:1,gonsteel:1,gondark:1,gonmesh:1,gonled:1,gonlamp:1,gonclaw:1,nauhull:1,nauteal:1,nauriv:1,naudark:1,naubrass:1,naucanv:1,nauwood:1,nauiris:1,naupane:1,naulens:1,naulamp:1,nauled:1,airwood:1,airrope:1,airpnt:1,airside:1,airart:1,airfab:1,airumb:1,airsteel:1,airblk:1,airbox:1,airgril:1,airtread:1,airbrass:1,airalu:1,aircloth:1,airlamp:1,airled:1,airbulb:1,hevhide:1,hevplate:1,hevwhite:1,hevbus:1,hevcloth:1,hevsail:1,hevmesh:1,hevled:1,hevlamp:1,hevball:1,walbody:1,walblue:1,walalu:1,walled:1,wallamp:1,walamb:1,rhiled:1,rhilamp:1,marhide:1,marface:1,marfib:1,marrust:1,marlamp:1,marred:1,cupwire:1,serpoly:1,serslit:1,serlens:1,serblk:1,serblks:1,sersil:1,sersils:1,sereye:1,serext:1,sergem:1};
+export const N2_DUST={nevcream:.26,nevplank:.30,nevroof:.26,nevzinc:.26,nevband:.16,nevtrim:.26,nevcrest:.10,nevflag:.14,nevglob:.2,win:.12,skin:.16,eyed:.06,holo:.62,sepzeb:.08,sepwht:.14,titpanel:.10,tittube:.12,titled:.05,titwhite:.14,titblk:.24,titsail:.16,titice:.12,titdeck:.4,titsteel:.3,titred:.28,titlamp:.03,titsign:.05,titrub:.5,gonrust:.27,gonleafrust:.28,gontyre:.05,gonpanpaint:.28,gonpaint:.24,gonsteel:.24,gondark:.34,gonmesh:.26,gonled:.12,gonlamp:.08,gonclaw:.16,gonrub:.5,nauhull:.20,nauteal:.18,nauriv:.12,naudark:.13,naubrass:.12,nauiris:.10,nauglass:.12,naupane:.16,naulens:.10,nauled:.12,naulamp:.05,naucanv:.22,nauwood:.12,naurub:.5,airwood:.16,airrope:.16,airpnt:.5,airside:.46,airart:.16,airfab:.03,airumb:.08,airsteel:.26,airblk:.36,airbox:.34,airgril:.3,airtread:.3,airbrass:.14,airalu:.2,airglass:.3,airpane:.2,aircloth:.2,airlamp:.08,airled:0,airbulb:0,hevhide:.16,hevplate:.12,hevwhite:.10,hevsail:.12,hevmesh:.2,hevbus:.34,hevrod:.2,hevglass:.30,hevpane:.2,hevcloth:.2,hevled:0,hevlamp:.08,hevball:.04,hevwood:.5,hevsign:.12,hevchain:.12,walbody:.42,walblue:.42,walalu:.42,walgrey:.5,wallens:.3,walled:0,wallamp:.12,walamb:.1,bam:.45,flag:.3,flagy:.3,flagd:.3,rhihide:.22,rhihead:.22,rhimesh:.4,rhisteel:.4,rhilamp:.12,rhiled:.05,marhide:.30,marface:.30,marfib:.25,marrust:.34,marroof:.3,marpan:.22,marpod:.12,marlug:.26,mardust:.6,marpnt:.4,markit:.3,marlamp:.12,marred:.15,cuptin:.3,cupvin:.09,cuppile:.2,cupfur:.11,cupcloth:.16,cupface:.05,cupwire:0,serblk:.07,serblks:.08,sersil:.13,sersils:.15,serpoly:.14,serslit:0,serlens:.06,sereye:.02,serext:.12,sergem:0,serrub:.17};
+export function n2Mat(m,nm){if(/^tit/.test(nm)){if(N2_EMIT[nm])m.emissive.set(1,1,1);if(nm=='titled')m.userData.noCast=true;return}if(/^gon/.test(nm)){if(N2_EMIT[nm])m.emissive.set(1,1,1);if(/rust|tyre|steel|paint|dark/.test(nm))m.color.multiplyScalar(/leaf/.test(nm)?1.05:/rust/.test(nm)?1.08:/tyre/.test(nm)?.17:/dark/.test(nm)?.9:1.3);if(nm=='gonmesh'){m.side=THREE.DoubleSide;m.alphaToCoverage=true;m.alphaTest=0;m.transparent=false;m.forceSinglePass=true}if(nm=='gonled')m.userData.noCast=true;return}if(/^nau/.test(nm)){if(N2_EMIT[nm])m.emissive.set(1,1,1);if(/hull|teal/.test(nm))m.color.multiplyScalar(1.15);if(nm=='nauled'||nm=='nauiris')m.userData.noCast=true;return}if(/^air/.test(nm)){if(N2_EMIT[nm])m.emissive.set(1,1,1);if(/wood|rope|pnt|side|art/.test(nm))m.color.multiplyScalar(1.25);if(nm=='airtread')m.side=THREE.DoubleSide;if(nm=='airled')m.userData.noCast=true;return}if(/^hev/.test(nm)){if(N2_EMIT[nm])m.color.multiplyScalar(4/3);if(/hide|plate|sail|mesh|cloth/.test(nm)){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(/sail|mesh/.test(nm)){m.alphaToCoverage=true;m.alphaTest=0;m.transparent=false;m.forceSinglePass=true}if(nm=='hevled')m.userData.noCast=true}if(/^ser(blk|sil)/.test(nm)){m.color.multiplyScalar(4/3);m.emissive.set(nm[3]=='b'?11.32:-9,1,10)}else if(N2_GLOW[nm]&&N2_EMIT[nm])m.emissive.set(1,1,1);if(nm=='walled'||nm=='rhiled'){m.vertexColors=false;m.userData.noCast=true}if(nm=='walbody'||nm=='walblue')m.color.multiplyScalar(1.25);if(nm=='marhide'||nm=='marface'){m.color.multiplyScalar(1.4);m.side=THREE.DoubleSide;m.shadowSide=THREE.BackSide;m.alphaToCoverage=true;m.alphaTest=0;m.transparent=false;m.forceSinglePass=true}}
 // ---------------------------------------------------------------- colours for the lamps and the glow on the dust, once a frame
 const hu=h=>[0,.667,.333].map(o=>{const c=Math.min(1,Math.max(0,Math.abs((((h+o)%1+1)%1)*6-3)-1));return c*c*.94+.03}),walC=(x,y,t)=>hu(.20+.21*y+.068*x-t*.035),mx=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
 // ---------------------------------------------------------------- Maria del Camino: the arm lifts, the car tips up on its tail, and the track pads run round
@@ -143,7 +305,34 @@ function serTick(t,r){const M=r.root.matrixWorld.elements,x=M[12],z=M[14],h=Math
 function hevTick(t,r){const B=r.by,q=r.hev||(r.hev={t,v:0,w:0,j:0,x:0,z:0,B:{}}),dt=Math.min(.1,Math.max(1e-4,t-q.t)),M=r.root.matrixWorld.elements;q.t=t;const v=Math.hypot(M[12]-q.x,M[14]-q.z)/dt;q.x=M[12];q.z=M[14];q.v+=(Math.min(9,v)-q.v)*Math.min(1,dt*2);const k=q.v/9;
  q.w+=dt*(.55+k*2.2);if(B.head){B.head.rotation.set(0,.20*Math.sin(t*.37)+.07*Math.sin(t*.93),.045*Math.sin(t*.61)-.02);B.jaw.rotation.z=.07*Math.sin(t*.8)-.02}
  const a=.055*Math.sin(q.w)+k*.05*Math.sin(q.w*1.9+1.);if(B.wing_L){B.wing_L.rotation.set(.05*Math.sin(q.w*.8),-.05*Math.sin(q.w*.8+.6),a);B.wing_R.rotation.set(-.05*Math.sin(q.w*.8),.05*Math.sin(q.w*.8+.6),a)}if(B.heart)B.heart.rotation.y=t*.5}
-const TICK={'heavy-meta'(t,r,me,L){hevTick(t,r);const x=.5+.5*Math.sin(t*.35),w=mx([.02,.22,1],[.02,.8,.75],x*x);r.und=w.map(c=>c*.24+.01);if(me){L.a.color.setRGB(...w);L.b.color.setRGB(...w);L.c.color.setRGB(1,.62,.30);L.d.color.setRGB(.5,.24,1)}},'serpent-twins'(t,r,me,L){serTick(t,r);const a=hu(.62-t*.03),b=hu(.12-t*.11);r.und=mx(a,[.5,.4,1],.5).map(x=>x*.16+.01);if(me){L.a.color.setRGB(...mx(b,[1,1,1],.2));L.b.color.setRGB(...mx(hu(.45-t*.11),[1,1,1],.2));L.c.color.setRGB(1,.35,.10);L.d.color.setRGB(1,.50,.20);}},'cupcake-cars'(t,r){cupTick(t,r);r.und=[.16,.13,.12]},'maria-del-camino'(t,r,me,L){const B=r.by,W=B.lift_car,A=B.lift_arm;if(!W)return;
+// ---------------------------------------------------------------- Airpusher: the balloon leans in its cradles, the chandelier swings
+const APC=[[0,.045,1],[.17,0,1],[1,0,.09],[1,.16,0],[.30,.70,0],[0,.50,.62]],apC=k=>{k=((k%6)+6)%6;const i=Math.floor(k),f=ez(k-i,.45,1);return mx(APC[i],APC[(i+1)%6],f)};
+function airTick(t,r){const B=r.by,M=r.root.matrixWorld.elements,q=r.air||(r.air={t,x:M[12],z:M[14],v:0,p:[0,0],s:[0,0],c:[0,0],d:[0,0]}),dt=Math.min(.05,Math.max(1e-4,t-q.t));q.t=t;const v=((M[12]-q.x)*M[0]+(M[14]-q.z)*M[2])/dt,a=Math.max(-4,Math.min(4,(v-q.v)/dt));q.x=M[12];q.z=M[14];q.v=Math.abs(v)<30?v:0;
+ // two damped swings: slow for the balloon, quick for the chandelier
+ q.s[0]+=(-q.p[0]*9-q.s[0]*1.6-a*.10)*dt;q.p[0]+=q.s[0]*dt;q.d[0]+=(-q.c[0]*24-q.d[0]*.9-a*.9+Math.sin(t*4.7)*Math.min(1,Math.abs(q.v)/4)*1.5)*dt;q.c[0]+=q.d[0]*dt;q.d[1]+=(-q.c[1]*24-q.d[1]*.9+Math.sin(t*4.1+1)*Math.min(1,Math.abs(q.v)/4)*1.8+Math.sin(t*.9)*.35)*dt;q.c[1]+=q.d[1]*dt;
+ const k=x=>Math.max(-.35,Math.min(.35,x));if(B.sway)B.sway.rotation.set(.007*Math.sin(t*.71),0,Math.max(-.02,Math.min(.02,q.p[0]))+.004*Math.sin(t*.53));if(B.chandelier)B.chandelier.rotation.set(k(q.c[1]),.3*Math.sin(t*.23),k(q.c[0]))}
+// Nautilus: the propeller turns with the car, and idles slowly when it stands
+function nauTick(t,r){const M=r.root.matrixWorld.elements,q=r.nau||(r.nau={t,x:M[12],z:M[14],a:0,v:0}),dt=Math.min(.05,Math.max(1e-4,t-q.t));q.t=t;const v=((M[12]-q.x)*M[0]+(M[14]-q.z)*M[2])/dt;q.x=M[12];q.z=M[14];if(Math.abs(v)<30)q.v+=(v-q.v)*Math.min(1,dt*3);q.a+=(.6+q.v*2.2)*dt;if(r.by.prop)r.by.prop.rotation.x=q.a}
+const nauZ=(t,k)=>{const a=.5+.5*Math.sin(t*.23+k*1.9),b=.5+.5*Math.sin(t*.31+k*2.7+2);return mx(mx([.17,0,1],[0,.05,1],a*a),[.62,0,.62],b*b*b*.55)};
+const gonW=t=>{const q=(t/38)%3,s=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},x=q<1?1-s(.82,1,q):s(2.82,3,q),y=s(.82,1,q)*(1-s(1.82,2,q));return[x,y,1-x-y]},gon3=(w,a,b,c)=>a.map((v,i)=>v*w[0]+b[i]*w[1]+c[i]*w[2]);
+// the row of lamps and projectors seen from the crowd: a blinding core, rays and a haze around each; and the dust between the beams of every fan
+const TITS=[[-6.7,3.69,2.0,.5],[-4.8,3.69,2.0,.5],[4.8,3.69,2.0,.5],[6.7,3.69,2.0,.5],[-3.1,4.68,1.28,1],[-2.35,4.8,1.45,.8],[-1.65,4.68,1.28,1],[-.95,4.8,1.45,.8],[0,4.68,1.28,1],[.95,4.8,1.45,.8],[1.65,4.68,1.28,1],[2.35,4.8,1.45,.8],[3.1,4.68,1.28,1]];
+function titFx(t,r,w){if(!r.titX){let m=null;r.body.traverse(o=>{if(o.isMesh&&o.material.name=='titled')m=o.material});if(!m)return;
+  const P=[],U=[],K=[],I=[];TITS.forEach((q,i)=>{for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(q[0],q[1],q[2]);U.push(a,b);K.push(q[3],i)}const k=i*4;I.push(k,k+1,k+2,k,k+2,k+3)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('k',new THREE.Float32BufferAttribute(K,2));g.setIndex(I);
+  const u={uK:{value:0},uC:{value:new THREE.Color()},uS:{value:1}},o={transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false};
+  const b=new THREE.Mesh(g,new THREE.ShaderMaterial({...o,uniforms:u,vertexShader:'attribute vec2 k;varying vec2 vU;varying float vK,vI;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 v=normalize(cameraPosition-w.xyz),d=normalize(mat3(modelMatrix)*vec3(0.,-.10,1.));vK=k.x*pow(clamp(dot(v,d),0.,1.),1.6);vI=k.y;vU=uv;vec4 m=viewMatrix*w;float s=3.2+.03*length(m.xyz);m.xyz+=vec3(uv*s,0.);m.xyz*=1.-1.2/max(3.,length(m.xyz));gl_Position=projectionMatrix*m;}',
+   fragmentShader:'varying vec2 vU;varying float vK,vI;uniform float uK,uS;uniform vec3 uC;void main(){float r=length(vU);if(r>1.||vK<.004)discard;float a=atan(vU.y,vU.x),f=(1.-r)*(1.-r);float ray=pow(abs(cos(a*4.+vI*.7)),90.)+.6*pow(abs(cos(a*7.+vI*1.9)),140.);float h=.012/(r*r+.012)*f*.42+.05*f*f+ray*f*f*1.5/(1.+r*7.);float c=.0011/(r*r+.0006)*f;gl_FragColor=vec4((uC*h+(uC*.35+.65)*c)*uK*uS*vK,1.);}'}));
+  const V=new Float32Array(4*12*3),X=[],J=[];for(let f=0;f<4;f++)for(let k=0;k<12;k++){X.push(k?1:0,k?(k-1)/10:.5);if(k>1){const q=f*12;J.push(q,q+k-1,q+k)}}
+  const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.BufferAttribute(V,3));h.setAttribute('uv',new THREE.Float32BufferAttribute(X,2));h.setIndex(J);const v=new THREE.Mesh(h,new THREE.ShaderMaterial({...o,uniforms:{...u,uT:{value:0}},vertexShader:'varying vec2 vU;varying vec3 vP;void main(){vU=uv;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying vec2 vU;varying vec3 vP;uniform float uK,uT;uniform vec3 uC;void main(){float x=vU.x,n=.62+.38*sin(vP.x*.31+uT*.5+sin(vP.z*.23-uT*.3)*2.)*sin(vP.z*.17+vP.y*.3);gl_FragColor=vec4(uC*uK*.055*n*pow(1.-x,2.2)*sqrt(max(0.,4.*vU.y*(1.-vU.y)))*smoothstep(0.,.02,x),1.);}'}));
+  for(const q of[b,v]){q.frustumCulled=false;q.layers.set(1);q.renderOrder=5;r.body.add(q)}r.titX={m,u,b,v}}
+ const X=r.titX,k=Math.min(1.2,X.m.emissiveIntensity/2.6);X.u.uK.value=k*(1+.35*(r.uBeat?.value||0));X.b.visible=X.v.visible=k>.02;if(k<=.02)return;
+ const c=tit4(w,[.30,.27,1],[.34,.52,1.],[.55,.62,1],[.0,.14,1]);X.u.uC.value.setRGB(...c);X.u.uS.value=1*w[0]+.7*w[1]+.45*w[2]+.45*w[3];X.v.material.uniforms.uT.value=t;const p=X.v.geometry.attributes.position,LZ=r.c.lz,sf=r.c.sf;
+ for(let f=0;f<4;f++){const o=LZ[4+f];p.setXYZ(f*12,o[0],o[1],o[2]);for(let q=0;q<11;q++){const[a,e]=n2Fan(q*4+f,t,0),L=60;p.setXYZ(f*12+1+q,o[0]+Math.sin(a)*Math.cos(e)*L,o[1]+Math.sin(e)*L,o[2]+sf*Math.cos(a)*Math.cos(e)*L)}}p.needsUpdate=true;
+ for(const m of r.lasers||[])m.material.uniforms.uC?.value.setRGB(...c.map(x=>x*.62))}
+const titW=t=>{const q=(t/26)%4,w=[0,1,2,3].map(i=>{let d=Math.abs(q-i-.42);d=Math.min(d,4-d);const x=Math.min(1,Math.max(0,(d-.42)/.16));return 1-x*x*(3-2*x)}),s=w[0]+w[1]+w[2]+w[3]||1;return w.map(x=>x/s)},tit4=(w,...c)=>[0,1,2].map(i=>c.reduce((a,q,k)=>a+q[i]*w[k],0));
+const TICK={"titanics-end"(t,r,me,L){const w=titW(t),g=tit4(w,[.62,.08,.62],[.06,.34,.95],[0,.42,.55],[.85,.74,.0]);r.und=g.map(x=>x*.75+.01);r.tint=g.map(x=>x*3.2);r.uKC?.value.setRGB(...g.map(x=>x*.35));titFx(t,r,w);if(me){L.neck?.color.setRGB(...tit4(w,[.42,.34,1],[.6,.8,1],[.7,.5,.9],[.8,.85,.0]));L.a.color.setRGB(...g);L.b.color.setRGB(...g);L.c.color.setRGB(...tit4(w,[.12,.10,1],[.8,.10,.6],[1,.05,.25],[1,.08,.45]));L.d.color.setRGB(...tit4(w,[.2,.16,1],[.2,.5,1],[.02,.2,.9],[.8,.75,.1]))}},'gon-kirin'(t,r,me,L){const w=gonW(t),R=[1,.03,.02],f=gon3(w,[.02,.2,1],R,[0,.75,.68]),u=gon3(w,[.12,.10,1],R,[1,.12,.04]);r.und=f.map(x=>x*.55+.01);r.uKC?.value.setRGB(...gon3(w,[.3,.1,1],R,[.1,.8,.4]));if(me){L.a.color.setRGB(...f.map(x=>x*.3));L.b.color.setRGB(...f.map(x=>x*.3));L.c.color.setRGB(...u.map(x=>x*.3));L.d.color.setRGB(...gon3(w,[.3,.08,1],R,[.1,.7,.4]).map(x=>x*.3));L.neck?.color.setRGB(...gon3(w,[.12,.10,1],R,[1,.2,.05]))}},nautilus(t,r,me,L){nauTick(t,r);const c=nauZ(t,4),d=nauZ(t,2);r.und=c.map(x=>x*.42+.01);r.uKC?.value.setRGB(...d);if(me){L.a.color.setRGB(...d.map(x=>x*.16));L.b.color.setRGB(...d.map(x=>x*.16));L.c.color.setRGB(.5,.21,.06);L.d.color.setRGB(...nauZ(t,1).map(x=>x*.3))}},airpusher(t,r,me,L){airTick(t,r);const c=apC(t/17+.4*(.5+.5*Math.sin(t*.083)));r.und=mx(c,[.5,.55,1],.35).map(x=>x*.62+.02);r.uKC?.value.setRGB(...c);if(me){L.a.color.setRGB(...mx(c,[.5,.6,1],.4).map(x=>x*.22));L.b.color.setRGB(...mx(c,[1,.5,.9],.4).map(x=>x*.22));L.c.color.setRGB(1,.46,.06);L.d.color.setRGB(...c.map(x=>x*.45))}},'heavy-meta'(t,r,me,L){hevTick(t,r);const x=.5+.5*Math.sin(t*.35),w=mx([.02,.22,1],[.02,.8,.75],x*x);r.und=w.map(c=>c*.24+.01);if(me){L.a.color.setRGB(...w);L.b.color.setRGB(...w);L.c.color.setRGB(1,.62,.30);L.d.color.setRGB(.5,.24,1)}},'serpent-twins'(t,r,me,L){serTick(t,r);const a=hu(.62-t*.03),b=hu(.12-t*.11);r.und=mx(a,[.5,.4,1],.5).map(x=>x*.16+.01);if(me){L.a.color.setRGB(...mx(b,[1,1,1],.2));L.b.color.setRGB(...mx(hu(.45-t*.11),[1,1,1],.2));L.c.color.setRGB(1,.35,.10);L.d.color.setRGB(1,.50,.20);}},'cupcake-cars'(t,r){cupTick(t,r);r.und=[.16,.13,.12]},'maria-del-camino'(t,r,me,L){const B=r.by,W=B.lift_car,A=B.lift_arm;if(!W)return;
  if(!r.mar){r.mar={t,l:0,s:[0,0],w:[null,null],p:[]};B.body?.parent.updateMatrixWorld(true);['L','R'].forEach((k,i)=>{let o=null;r.root.traverse(q=>{if(!o&&q.isMesh&&(q.name.startsWith('trk_'+k)||q.parent.name.startsWith('trk_'+k)))o=q});r.mar.p[i]=o?pads(o):null;r.mar.p[i]?.(0)})}
  const m=r.mar,dt=Math.min(.1,Math.max(0,t-m.t));m.t=t;const up=(r.open||0)>.45?1:0;m.l=Math.min(1,Math.max(0,m.l+(up?dt/6:-dt/4)));const e0=E0+.075,e=e0+(E1-e0)*ez(m.l,0,.62),f=Math.PI/2*ez(m.l,.22,1)-.10*(1-ez(m.l,0,.4));
  A.quaternion.setFromAxisAngle(AX,E0-e);W.position.set(A0[0]-Math.cos(e)*AL,A0[1]+Math.sin(e)*AL,0);W.quaternion.setFromAxisAngle(AX,f);

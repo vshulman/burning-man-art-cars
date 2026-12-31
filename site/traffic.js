@@ -45,7 +45,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    if(!(a.wait>0)&&!(a.rev>0)){
     // turn away from what is ahead, whichever way is shorter
     let near=1e9;const dodge=(x,z,m,far)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l>m+far)return 0;const u=ox*cs-oz*sn,s=ox*sn+oz*cs;if(u>0&&Math.abs(s)<m+.8&&l<near){near=l;want=r.h+(s>0?1:-1)*1.1;return l-m}return u>0&&Math.abs(s)<m+.8?l-m:0};
-    for(const[x,z,q]of w.solid)dodge(x,z,q+X.hit,9);
+    for(const[x,z,q]of w.solid)dodge(x,z,q+X.hit,9);if(w.near)for(const b of w.near(r.x,r.z))dodge(b.x,b.z,.6+X.hit,5);
     for(const j in rigs){const o=rigs[j];if(o==r||duo&&(pac&&o==H||gho&&o==P)&&gap>9)continue;const m=o.c.hit+X.hit,x=o==me?S.pos.x:o.x,z=o==me?S.pos.z:o.z,l=dodge(x,z,m,9);
      // give way to you, and to the car with the lower number
      if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5){go=0;a.hold=1}}

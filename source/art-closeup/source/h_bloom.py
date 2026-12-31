@@ -6,7 +6,7 @@ while len(PO)<20:
     a,q=r2.uniform(0,2*pi),8.2*math.sqrt(r2.random());p=(math.cos(a)*q,math.sin(a)*q*.8)
     if min(math.dist(p,o) for o in PO)>2.35:PO.append(p)
 HT=[18,17,15,14.5,13.5,13,12.5,12,12,11.5,11,11,10.5,10,10,9.5,9,9,8.5,8]
-DAY=[(.80,.77,.72),(.76,.74,.72),(.84,.78,.68)]
+DAY=[(.60,.535,.47),(.55,.50,.455),(.65,.565,.46)]
 from mathutils import noise as mn_
 def wn(x,y,z,s):return mn_.noise(V((x*s,y*s,z*s)))
 def curve(P,n):
@@ -31,19 +31,19 @@ for k,((x,y),h) in enumerate(zip(PO,HT)):
     for i,p in enumerate(st):
         t=(st[min(i+1,L)]-st[max(i-1,0)]).normalized();up=(up-t*up.dot(t)).normalized() if up is not None else t.orthogonal().normalized();sd=t.cross(up);l+=(p-st[i-1]).length if i else 0
         for j in range(n+1):q=2*pi*j/n;d=up*math.cos(q)+sd*math.sin(q);P.append(p+d*RS[i]);N_.append(d);U.append((j/n*.42,l))
-    g=rr(.85,1.12);b.tint=(g,g*rr(.95,1.0),g*rr(.86,1));b.raw=LOD==2;b.add('wrap',P,[(i*(n+1)+j,i*(n+1)+j+1,(i+1)*(n+1)+j+1,(i+1)*(n+1)+j) for i in range(L) for j in range(n)],U,True,N_);b.raw=False
+    g=rr(.62,.82);b.tint=(g,g*rr(.95,1.0),g*rr(.86,1));b.raw=LOD==2;b.add('wrap',P,[(i*(n+1)+j,i*(n+1)+j+1,(i+1)*(n+1)+j+1,(i+1)*(n+1)+j) for i in range(L) for j in range(n)],U,True,N_);b.raw=False
     # cushion: a stuffed canvas roll, pinched by cords, under a painted cloth
     R=.80+.17*s;ph=rr(0,6);nb=int(rr(9,13));Rm=lambda t:R*(1+.05*math.sin(3*t+k)+.04*math.sin(2*t+ph))
     def pin(t):u=(t/(2*pi)*nb+.18*math.sin(t*2+ph))%1;return min(u,1-u)
     def roll(t,v):
         w=1-.30*math.exp(-(pin(t)/.10)**2)+.05*wn(math.cos(t)*3,math.sin(t)*3,k,1.7);r_=.150*w;c=Rm(t);return V((x+math.cos(t)*(c+math.cos(v)*r_*1.12),y+math.sin(t)*(c+math.cos(v)*r_*1.12),.140+math.sin(v)*r_*.94))
-    b.tint=tuple(q*rr(.92,1.05) for q in(.56,.47,.36));m=(72,26,10)[LOD];b.surf('cloth',roll,lin(0,2*pi,m),lin(0,2*pi,(12,6,4)[LOD]),c=None,flip=False)
+    b.tint=tuple(q*rr(.85,1.05) for q in(.44,.36,.265));m=(72,26,10)[LOD];b.surf('cloth',roll,lin(0,2*pi,m),lin(0,2*pi,(12,6,4)[LOD]),c=None,flip=False)
     edge=lambda t:.10*math.sin(t*4+ph)+.07*math.sin(t*7+k)+.05*math.sin(t*13)
     def quilt(t,q):  # q: 0 at the stem, 1 at the hem that hangs over the roll
-        c=Rm(t);e=1.22+.5*edge(t)*.45;ro=q*c*e;xx,yy=math.cos(t)*ro,math.sin(t)*ro;d=ro/c;z=.315-.02*d*d if d<.86 else .30-1.0*(d-.86)**1.6
-        lump=.055*wn(xx,yy,k*3.1,2.1)+.028*wn(xx,yy,k*3.1,5.3)+.010*wn(xx,yy,k*3.1,13);dimple=-.05*math.exp(-(d/.16)**2);pi_=-.030*math.exp(-(pin(t)/.10)**2)*sm(.6,1,d)
+        c=Rm(t);e=1.22+.5*edge(t)*.45;ro=q*c*e;xx,yy=math.cos(t)*ro,math.sin(t)*ro;d=ro/c;z=.35-.05*d*d if d<.86 else .313-1.0*(d-.86)**1.6
+        lump=.115*wn(xx,yy,k*3.1,1.9)+.060*wn(xx,yy,k*3.1,4.6)+.018*wn(xx,yy,k*3.1,11);dimple=-.05*math.exp(-(d/.16)**2);pi_=-.030*math.exp(-(pin(t)/.10)**2)*sm(.6,1,d)
         return V((x+xx,y+yy,max(.05,z+lump*(1-.4*sm(.8,1.1,d))+dimple+pi_)))
-    b.tint=tuple(q*rr(.85,1.12) for q in(1.0,.95,.95));oo=rr(0,3);b.surf('sari',quilt,lin(0,2*pi,(80,28,12)[LOD]),lin(.03,1,(16,6,3)[LOD]),uv=lambda t,q:(math.cos(t)*q*R+oo,math.sin(t)*q*R+oo*.7),c=(x,y,-2))
+    b.tint=tuple(q*rr(.80,1.12) for q in(.66,.62,.60));oo=rr(0,3);b.surf('sari',quilt,lin(0,2*pi,(80,28,12)[LOD]),lin(.03,1,(16,6,3)[LOD]),uv=lambda t,q:(math.cos(t)*q*R+oo,math.sin(t)*q*R+oo*.7),c=(x,y,-2))
     if LOD==0:
         b.tint=(.40,.34,.26)
         for i in range(nb):  # the cords
@@ -65,8 +65,8 @@ for k,((x,y),h) in enumerate(zip(PO,HT)):
             b.tint=(1,1,1);b.dome('lred' if k%4==0 else 'lamb',p+o*(r0+.03)+t*.062,o,.006,.005,6)
     # steel disc with flat arms
     d=(st[-1]-st[-3]).normalized();U_=d.cross(V((0,0,1)));U_=(U_ if U_.length>.05 else V((1,0,0))).normalized();W_=d.cross(U_).normalized();RD=.135*s
-    b.tint=(.17,.125,.085);b.lathe('flat',top,d,[(-.03,r0*.7),(-.012,r0*1.2),(-.012,RD),(0,RD),(0,0)],22)
-    RINGS=[(4,1.02,.30,.40,rr(0,1),0),(5,1.12,.80,.43,rr(0,1),.10),(3,.88,1.34,.32,rr(0,1),.17)]
+    b.tint=(.80,1,.92);b.raw=True;b.dome('elw',top+d*.012,d,.050*s,.035*s,8) if LOD<2 else None;b.raw=False;b.tint=(.17,.125,.085);b.lathe('flat',top,d,[(-.03,r0*.7),(-.012,r0*1.2),(-.012,RD),(0,RD),(0,0)],22)
+    RINGS=[(3,1.02,.27,.36,rr(0,1),.02),(5,1.14,.74,.37,rr(0,1),.12),(4,1.0,1.26,.25,rr(0,1),.20)]
     for q,(np_,LL,op,wd,ph0,out) in enumerate(RINGS):
         for i in range(np_):
             t=2*pi*(i+ph0)/np_+rr(-.08,.08);e=U_*math.cos(t)+W_*math.sin(t);sd=d.cross(e);L_=LL*s*rr(.92,1.08);op_=op+rr(-.10,.10);wd_=wd*s*rr(.9,1.1);root=top+d*.012+e*(RD*.8+out*s)
@@ -78,8 +78,8 @@ for k,((x,y),h) in enumerate(zip(PO,HT)):
                     z=w*(j+.5)/m_;an=op_*(1.45-.80*z) if q<2 else op_*(1.0+.10*z);z0+=(e*math.sin(an)+d*math.cos(an))*(L_*w/m_)
                 an=op_*(1.45-.80*w) if q<2 else op_*(1.0+.10*w);nn=e*math.cos(an)-d*math.sin(an);w_=min(1,max(0,w));hw=wd_*hwf(w_)
                 cr=(.012*math.sin(g*6+i*2+w*5)+.010*math.sin(w*17+g*3+k)+.012*wn(g*1.3+i,w*2+k,q,3)*2)*s*(1-abs(g)**3) if LOD==0 else 0
-                return root+z0+sd*g*hw-nn*(abs(g)**1.7*hw*.42)+nn*cr,sd,nn
-            hwf=lambda w:(.09+.91*sm(0,.40,w)**.85) if w<.40 else (1-.62*((w-.40)/.42)**1.25 if w<.82 else .38*(1-((w-.82)/.18)**1.6*.88))
+                return root+z0+sd*g*hw-nn*(abs(g)**1.8*hw*.55)+nn*cr,sd,nn
+            hwf=lambda w:max(.05,math.sin(pi*min(1,max(0,.045+.925*w))**.88)**.86)*(1-.30*sm(.80,1,w))
             NU,NV=((7,15),(3,6),(1,3))[LOD];ve=[];uv=[]
             for iv in range(NV+1):
                 w=iv/NV

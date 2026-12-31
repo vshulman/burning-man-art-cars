@@ -1,0 +1,27 @@
+# fire2.py <site>: the newer thrown fire (joined to the mouth, optional long tongue), ONLY for cars that ask for it with `haze:` or `jetf:[across,along]` in cars.js.
+# uNew is 0 for every other car, and then each changed line gives exactly what it gave before (the Serpent Twins keep their fire).
+import sys
+S=sys.argv[1].rstrip('/')+'/'; f=open(S+'flame.js').read(); a=open(S+'app.js').read()
+if 'uFat' in f: sys.exit('fire2: already in')
+def r(s,x,y,n=1): assert s.count(x)==n,(s.count(x),x[:80]); return s.replace(x,y)
+f=r(f,"const vec3 FAT=vec3(2.1,.72,2.1);","uniform vec3 uFat;\n#define FAT uFat",2)
+f=r(f," float off=vB.y,cut="," float th=step(vX.y,.98)*uNew;float off=vB.y,cut=")
+f=r(f,"varying vec3 vP,vX;varying vec4 vA,vB,vC;","uniform float uNew;varying vec3 vP,vX;varying vec4 vA,vB,vC;")
+f=r(f,"c.z)).r<.5){t+=","c.z)).r<.5&&(th<.5||y>1.9)){t+=")
+f=r(f,"vec3 nq=vec3(q.xy,(y-uTime*4.8/sqrt(vA.w))*.62)*.72+vB.z;","float fx=mix(1.,uFat.x*.857,th),fy=mix(1.,uFat.y*1.04,th);vec3 nq=vec3(q.xy*fx,(y*fy-uTime*4.8/sqrt(vA.w))*.62)*.72+vB.z;")
+f=r(f,"if(h<.004&&y>.75)continue;","if(h<.004&&y>mix(.75,1.9,th))continue;")
+f=r(f,"h=max(h,stem*.34);if(h<.05)","h=max(h,stem*.34);if(th>.5&&y<1.9)h=max(h,(1.-smoothstep(.0,.045+.17*yb,length(wq.xy+(wq.xy-q.xy)*2.)))*smoothstep(-.02,.02,yb)*(1.-smoothstep(.7,1.8,yb))*step(y,vB.w)*.52);if(h<.05)")
+f=r(f,"q.xy*3.6,(y-uTime*5.6/sqrt(vA.w))*.95)","q.xy*3.6*fx,(y*fy-uTime*5.6/sqrt(vA.w))*.95)")
+f=r(f,",th=step(vX.y,.98);root*=1.-.6*th;",",to=step(vX.y,.98);root*=1.-mix(.6,.82,uNew)*to;")
+f=r(f,"vec3(1.,.20,.012)*1.5,th),","vec3(1.,.20,.012)*1.5,to),"); f=r(f,"uHot*mix(2.4,1.5,uNight),th),","uHot*mix(2.4,mix(1.5,1.05,uNew),uNight),to),")
+f=r(f,"const UP=[0,1,0];","const UP=[0,1,0],FATV=[2.1,.72];export const setFat=(F,q,n)=>{const[x,y]=q||[2.1,.72],u=F.m.uniforms;FATV[0]=x;FATV[1]=y;u.uFat.value.set(x,y,x);u.uNew.value=n?1:0};")
+f=r(f,"if(a!==UP){x*=2.1;y*=.72;z*=2.1}","if(a!==UP){x*=FATV[0];y*=FATV[1];z*=FATV[0]}")
+f=r(f,"uniforms:{uV:{value:null},","uniforms:{uNew:{value:0},uFat:{value:new THREE.Vector3(2.1,.72,2.1)},uV:{value:null},")
+f=r(f,"g=p.ax===UP?0:p.h*H*p.s*.5;","g=p.ax===UP?0:p.h*H*p.s*.5*(FATV[1]==.72?1:Math.min(1,.72/FATV[1]*1.2));")
+f=r(f,"q.uH.value=this.halo*.16;","q.uH.value=this.halo*.16*(this.hz??1);")
+i=a.index("from './flame.js'"); j=a.rindex('{',0,i); a=a[:j+1]+'setFat,'+a[j+1:]
+a=r(a," fl.update(dt,cam.position,"," setFat(fl,C.jetf,C.jetf||C.haze!=null);fl.update(dt,cam.position,")
+a=r(a,"fl.pass.enabled=grade.needsSwap=fl.mesh.visible;","fl.pass.hz=C.haze??1;fl.pass.enabled=grade.needsSwap=fl.mesh.visible;")
+a=r(a,'flame.intensity=mx*(1-Math.exp(-l*40/mx));','flame.intensity=mx*(1-Math.exp(-l*40/mx))*(C.jetf?1.9:1);')
+a=r(a,'flame.intensity*.012','flame.intensity*(C.jetf?.036:.012)')
+open(S+'flame.js','w').write(f); open(S+'app.js','w').write(a); print('fire2: in')

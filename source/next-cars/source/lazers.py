@@ -1,0 +1,10 @@
+# lazers.py <site>: cars whose laser projectors stand in a row and all aim at the audience (cars.js `sfa:1`, sources in lz); also lets a car have lz without mid
+import sys; f=sys.argv[1].rstrip('/')+'/app.js'; a=open(f).read()
+if 'r.c.sfa' in a: sys.exit('already there')
+def r(a,x,y): assert a.count(x)==1,(a.count(x),x); return a.replace(x,y)
+a=r(a,"if(r.c.lz&&i==43){","if(r.c.lz&&r.c.mid&&i==43){"); a=r(a,"(r.c.lz&&i%3?r.c.sf:s)*Math.cos(a)","(r.c.lz&&(i%3||r.c.sfa)?r.c.sf:s)*Math.cos(a)")
+a=r(a,"dirF.set(Math.sin(a)*Math.cos(e),Math.sin(e),","if(r.c.sfa){const q=n2Fan(i,t,big);a=q[0];e=q[1];tmp.set(...r.c.lz[q[2]]).applyMatrix4(r.body.matrixWorld)}dirF.set(Math.sin(a)*Math.cos(e),Math.sin(e),")
+a=r(a,"pp*GB,hit)","pp*GB*(r.c.sfa?.3:1),hit)")
+a=r(a,"import {N2,","import {n2Fan,N2,")
+a=r(a,"cam.position,.05*(1+big*.35)","cam.position,(r.c.sfa?.062:.05)*(1+big*.35)")
+open(f,'w').write(a); print('lazers in')

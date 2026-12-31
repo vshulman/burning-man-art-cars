@@ -21,8 +21,16 @@ for o in obs:
     vi=np.empty(n,int); o.data.loops.foreach_get('vertex_index',vi)
     s=np.zeros(len(o.data.vertices)); k=np.zeros(len(o.data.vertices)); np.add.at(s,vi,c[:,0]); np.add.at(k,vi,1); v=(s/np.maximum(k,1))[vi]
     v=.10+.90*np.clip(v*1.12,0,1)**.9
-    if 'bplperf' in o.name: v=np.full_like(v,.80)   # big flat sheets: only their corners are measured, and those sit under the frame
+    if '_gon' in o.name: v=.30+.70*v if not any(q in o.name for q in('gonled','gonlamp','gonclaw')) else(np.ones_like(v) if 'claw' not in o.name else .6+.4*v)
+    elif '_tit' in o.name: v=np.ones_like(v) if any(q in o.name for q in('titled','titsign')) else .72+.28*v if 'titpanel' in o.name else .62+.38*v if 'titsail' in o.name else .34+.66*v
+    elif 'bplperf' in o.name: v=np.full_like(v,.80)   # big flat sheets: only their corners are measured, and those sit under the frame
     elif any(q in o.name for q in('buleye','bulled','bulflood','leds','walled','wallamp','walamb','rhiled','marled','marlamp','marred','cupwire','serpoly','serlens','sereye','serslit','sergem')): v=np.ones_like(v)
+    elif '_airled' in o.name: v=np.ones_like(v)
+    elif '_airfab' in o.name or '_airumb' in o.name: v=.84+.16*v
+    elif any(q in o.name for q in('nauled','naulens','naulamp','naupane')): v=np.ones_like(v)
+    elif 'naucanv' in o.name: v=.55+.45*v
+    elif '_nau' in o.name: v=.32+.68*v
+    elif '_air' in o.name: v=.34+.66*v
     elif any(q in o.name for q in('hevled','hevlamp','hevball','hevsign')): v=np.ones_like(v)
     elif any(q in o.name for q in('hevwhite','hevsail','hevcloth')): v=.82+.18*v
     elif 'hevplate' in o.name: v=.62+.38*v
@@ -33,6 +41,10 @@ for o in obs:
     elif any(k in o.name for k in('abskin','abtab','abcop','abwing')): v=.40+.60*v
     elif any(k in o.name for k in('bplskin','_alu','wpd')): v=.42+.58*v
     c[:,:3]=v[:,None]; c[:,3]=1
+    if ('_gon' in o.name and not any(q in o.name for q in('gonled','gonlamp','gonrub'))) or ('_tit' in o.name and not any(q in o.name for q in('titled','titrub','titsign'))): # how much light the car's own LED lines throw on each point, kept in the alpha of the vertex colour
+        TI='_tit' in o.name; LL=np.load('out/titanic_led.npy' if TI else 'out/gonkirin_led.npy'); M=np.array(o.matrix_world); nv=len(o.data.vertices); P=np.empty(nv*3,np.float32); o.data.vertices.foreach_get('co',P); P=P.reshape(-1,3)@M[:3,:3].T+M[:3,3]; Nn=np.empty(nv*3,np.float32); o.data.vertex_normals.foreach_get('vector',Nn); Nn=Nn.reshape(-1,3)@M[:3,:3].T; E=np.zeros(nv)
+        for i in range(0,nv,2000): D=LL[None,:,:3]-P[i:i+2000,None]; r2=(D**2).sum(-1); cs=(D*Nn[i:i+2000,None]).sum(-1)/np.sqrt(r2+1e-6); E[i:i+2000]=((.10+.90*np.maximum(cs,0)+.22*np.maximum(-cs,0))*LL[None,:,3]/(r2+.03)/(1+r2*.35)).sum(1) if not TI else (np.maximum(cs,0)*(.12+.88*np.maximum(-(D*LL[None,:,4:7]).sum(-1)/np.sqrt(r2+1e-6),0))*LL[None,:,3]/(r2+.05)).sum(1)
+        E*=.030; print('LIT',o.name,np.percentile(E,[5,50,90,99]).round(2)); c[:,3]=(E/(1+E))[vi]
     ti=o.data.color_attributes.get('tint')
     if ti:
         q=np.empty(len(ti.data)*4,np.float32); ti.data.foreach_get('color',q); c[:,:3]*=q.reshape(-1,4)[vi,:3]; o.data.color_attributes.remove(ti); a=o.data.color_attributes['ao']; o.data.color_attributes.active_color=a

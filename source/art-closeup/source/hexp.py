@@ -20,12 +20,13 @@ for o in obs:
     co=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3)[vi]
     # corners that share a place and a direction share their shading
     k=np.concatenate([np.round(co*400),np.round(n*3)],1).astype(np.int64);_,inv=np.unique(k,axis=0,return_inverse=True);inv=inv.ravel();ao=(np.bincount(inv,v)/np.bincount(inv))[inv];print(m,round(float(ao.mean()),2),end=' ');ao=.08+.92*np.clip(ao,0,1)**.62
+    if m in CFG.get('lit',{}):ao=np.maximum(ao,CFG['lit'][m])
     t=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['tint'].data.foreach_get('color',t);t=t.reshape(-1,4)[:,:3][vi]
     uv=np.empty(nl*2,np.float32);me.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)
     if m in OWN:
         pv=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['pv'].data.foreach_get('color',pv);pk=pv.reshape(-1,4)[vi].copy()
         if m=='leaf':
-            c0=np.array(CFG['leaf_center']);d=np.linalg.norm((co-c0)*[1,1,1.05],axis=1);ao=np.clip(.30+.75*((d-2.2)/3.6),.3,1);nn=(co-c0)/np.maximum(d,.1)[:,None];w=(.40,.60,.60)[lod];n=n*(1-w*.75)+nn*w;n/=np.linalg.norm(n,axis=1)[:,None];pk[:,1]=ao;ao=np.where(ao>0,ao,1)
+            c0=np.array(CFG['leaf_center']);d=np.linalg.norm((co-c0)*[1,1,1.05],axis=1);ao=np.clip(.30+.75*((d-CFG.get('leaf_ao',[2.2,3.6])[0])/CFG.get('leaf_ao',[2.2,3.6])[1]),.3,1);nn=(co-c0)/np.maximum(d,.1)[:,None];w=(.40,.60,.60)[lod];n=n*(1-w*.75)+nn*w;n/=np.linalg.norm(n,axis=1)[:,None];pk[:,1]=ao;ao=np.where(ao>0,ao,1)
         elif m=='birds':pk[:,0]=ao
         elif m=='scr':pk[:]=(.85,0,0,.25)  # the game's screen is drawn by the page
         else:pk[:,3]=ao

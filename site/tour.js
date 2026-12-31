@@ -7,8 +7,8 @@ const {hypot,cos,sin,atan2,min,max,abs,PI}=Math,TAU=PI*2,cl=(v,a,b)=>min(b,max(a
 // how far out a piece reaches on the ground, everything you can bump into included
 const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(p.k=='man'?9:p.k=='temple'?12:4),h:12};const s=q.s||1;return{e:max(q.rad,...q.hit.map(h=>(hypot(h[0],h[1])+h[2])*s)),h:q.h}};
 // when each piece looks best. The lit ones at night; those whose night lamps are a guess, or that are about sun and sky, by day
-const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={medusa:'night',uchronia:'night',homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
-const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=20,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
+const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={'sonic-runway':'night',paraluna:'night',medusa:'night',uchronia:'night',homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
+const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=27,CLOSE=[7,21],ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
 
 const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880*PS)};
 // E: {S, car() -> the car's entry in cars.js, world(), cars() -> the others, calm, hop(fn) covers a jump, arrive(), touch}
@@ -42,7 +42,7 @@ export function makeTour(E){const S=E.S,T={on:false,hold:false,riding:0,q:[],pat
   // both ways round, short or long: the one that stays clear, meets the car's heading and ends facing the next piece
   for(const dir of[1,-1])for(const sw of[sw0*.94,sw0,sw0*1.1]){const s=a0+dir*off,e=s+dir*sw;let c=abs(sw-sw0)*2;for(let i=0;i<=8;i++){const a=s+dir*sw*i/8,u=p.x+cos(a)*r,v=p.z+sin(a)*r;if(!open(u,v,car.hit+12))c+=9;for(const o of O)if(hypot(u-o[0],v-o[1])<o[2]-1)c+=6}
    if(q!=p)c+=abs(wrap(e+dir*PI/2-exit))*3;const tx=p.x+cos(s)*r-x,tz=p.z+sin(s)*r-z;c+=abs(wrap(atan2(-tz,tx)-S.h))*2.5;if(c<bc)bc=c,b={dir,s,sw}}
-  const e=[p.x+cos(b.s)*r,p.z+sin(b.s)*r],mx=(x+e[0])/2,mz=(z+e[1])/2,l=hypot(e[0]-x,e[1]-z)||1,W=E.world().solid.filter(s=>hypot(s[0]-mx,s[1]-mz)<l*.75+r*2+20);let L=null,near=0,lc=1e9;
+  const e=[p.x+cos(b.s)*r,p.z+sin(b.s)*r],mx=(x+e[0])/2,mz=(z+e[1])/2,l=hypot(e[0]-x,e[1]-z)||1,W=E.world().solid.concat((E.world().allBikes?.()||[]).map(b=>[b.x,b.z,.55])).filter(s=>hypot(s[0]-mx,s[1]-mz)<l*.75+r*2+20);let L=null,near=0,lc=1e9;
   // straight, or bent a little to one side: the first line that slips between the lamp posts
   for(const o of[0,4,-4,8,-8,12,-12,17,-17,23,-23,30,-30]){if(abs(o)>l*.45)continue;const Q=[...P,...(o?[...way([x,z],[mx-(e[1]-z)/l*o,mz+(e[0]-x)/l*o],O),...way([mx-(e[1]-z)/l*o,mz+(e[0]-x)/l*o],e,O)]:way([x,z],e,O))],q=line(Q,Q.length-1,p,r,b,W);let c=abs(o)*.02;c+=trial(q.L,W);if(c<lc){lc=c;L=q.L;near=q.near}if(c<1)break}
   T.tight=lc>2;T.path=L;T.near=near;T.r=r;T.dir=b.dir;T.i=0;T.h=reach(p).h;T.rad=p.r||4;fired=0;best=0;since=0;T.time=0;T.wait=0;T.parked=false;T.takes=0;T.rideAt=E.ride&&!E.calm&&!((T.drives=(T.drives||0)+1)%2)==T.even?4:1e9;T.ms=max(T.ms||0,performance.now()-t0);return true}
@@ -73,7 +73,7 @@ export function makeTour(E){const S=E.S,T={on:false,hold:false,riding:0,q:[],pat
    else if(T.time>T.rideAt){const left=(T.near-T.i)*2;if(left>max(6,cruise()*2.4)+cruise()*3.5&&abs(S.v)>.4){fade(()=>{T.riding=1;T.ry=null});T.rideAt=1e9}else if(T.time>9)T.rideAt=1e9}}
   if(!fired&&T.i>T.near+4){fired=1;E.arrive()}
   // who is ahead
-  const cs=cos(S.h),sn=sin(S.h);T.side=0;T.lim=99;for(const o of E.world().solid){if(o[2]>.7)continue;const x=o[0]-S.pos.x,z=o[1]-S.pos.z,u=x*cs-z*sn,s=x*sn+z*cs,m=o[2]+car.hit+.7;if(u>-car.wb*.3&&u<m+15&&abs(s)<m)T.side+=(s>0?1:-1)*(m+.5-abs(s))*cl(1.4-u/(m+15),0,1)*1.6}for(const o of E.cars()){const x=o.x-S.pos.x,z=o.z-S.pos.z,u=x*cs-z*sn,s=x*sn+z*cs,m=o.hit+car.hit;if(u<-1||u>m+14||abs(s)>m+1.2)continue;T.side+=(s>0?1:-1)*(m+1.8-abs(s))*cl(1.3-(u-m)/14,0,1);T.lim=min(T.lim,max(u-m<2.5&&abs(s)<m*.75?0:1.4,(u-m)*.45))}};
+  const cs=cos(S.h),sn=sin(S.h);T.side=0;T.lim=99;for(const o of E.world().solid.concat((E.world().near?.(S.pos.x,S.pos.z)||[]).map(b=>[b.x,b.z,.55]))){if(o[2]>.7)continue;const x=o[0]-S.pos.x,z=o[1]-S.pos.z,u=x*cs-z*sn,s=x*sn+z*cs,m=o[2]+car.hit+.7;if(u>-car.wb*.3&&u<m+15&&abs(s)<m)T.side+=(s>0?1:-1)*(m+.5-abs(s))*cl(1.4-u/(m+15),0,1)*1.6}for(const o of E.cars()){const x=o.x-S.pos.x,z=o.z-S.pos.z,u=x*cs-z*sn,s=x*sn+z*cs,m=o.hit+car.hit;if(u<-1||u>m+14||abs(s)>m+1.2)continue;T.side+=(s>0?1:-1)*(m+1.8-abs(s))*cl(1.3-(u-m)/14,0,1);T.lim=min(T.lim,max(u-m<2.5&&abs(s)<m*.75?0:1.4,(u-m)*.45))}};
  // for the driving itself: {st: steering angle, a: how hard to speed up}
  T.wheel=f=>{const L=T.path,n=L.length;if(!n)return{st:0,a:-f};const la=ahead(f),k=min(n-1,T.i+Math.round(la/2)),c=L[k];let dx=c[0]-S.pos.x,dz=c[1]-S.pos.z;if(T.side){const l=hypot(dx,dz)||1,x=dx/l,z=dz/l;dx+=z*T.side;dz-=x*T.side}
   const e=wrap(atan2(-dz,dx)-S.h),l=max(3,hypot(dx,dz)),st=Math.atan(2*sin(cl(e,-1.5,1.5))/l*car.wb),to=max(0,(T.near-T.i)*2-6);let v=min(cruise(),Math.sqrt(stroll()**2+2*1.1*to));if(T.i>T.near)v=stroll();{const left=(n-3-T.i)*2+.3;v=T.parked?0:min(v,Math.sqrt(max(0,1.8*left)))};v*=1-.45*min(1,abs(e));v=min(v,T.lim);return{st,a:cl((v-f)*1.6,-4,min(2.6,car.acc))}};
@@ -92,28 +92,28 @@ export function makeTour(E){const S=E.S,T={on:false,hold:false,riding:0,q:[],pat
  T.at=()=>T.i>T.near-7;
  T.cut=()=>{if(T.riding){T.riding=0;T.sh=null;return}V.p=V.p>PI?V.p-PI:V.p+PI};
  T.camera=(dt,P,asp,yaw)=>{if(!car||!T.stop)return false;const port=T.port=asp<1.05,fov=port?56:44,hh=Math.atan(Math.tan(fov*PI/360)*asp),half=min(fov*PI/360,hh),wide=min(.5,hh*.8),slow=E.calm?.5:1,at=T.at()&&T.path.length>0;
-  const away=()=>-atan2(S.pos.z-T.stop.z,S.pos.x-T.stop.x),fresh=!T.sh||!V.on;if(fresh){Object.assign(V,{on:true,m:at?1:0,vm:0,h:away(),vh:0,p:(Math.random()<.5?0:PI)+.3,o:null,vo:0,va:0,up:0,vup:0,lift:0,vlift:0,art:T.stop,spin:0,age:0});V.a=V.h+wide*sin(V.p)}
+  const away=()=>-atan2(S.pos.z-T.stop.z,S.pos.x-T.stop.x),fresh=!T.sh||!V.on;if(fresh){Object.assign(V,{on:true,m:at?1:0,vm:0,h:away(),vh:0,p:(Math.random()<.5?0:PI)+.3,o:null,vo:0,va:0,up:0,vup:0,lift:0,vlift:0,art:T.stop,spin:0,age:0,z:0,vz:0});V.a=V.h+wide*sin(V.p)}
   V.age+=dt;if(at&&V.m<.02||fresh)V.art=T.stop;const c=V.art||T.stop,held=at&&c==T.stop;
-  ease(V,'m',held?1:0,held?2.6:2.2,dt);const m=smooth(V.m);
+  ease(V,'m',held?1:0,held?2.6:2.2,dt);ease(V,'z',held&&T.wait>CLOSE[0]&&T.wait<CLOSE[1]?1:0,2.4,dt);const z=smooth(V.z);const m=smooth(V.m);
   {if(!held){const to=V.h+wrap(away()-V.h);ease(V,'h',to,1.6,dt,.5)}}
   // where it stands around what it looks at, as an angle in the world
-  if(held&&V.m>.25){if(!V.spin){V.spin=V.va<0?-1:1;const q=T.q[0];if(q){const w=-atan2(c.z-q.z,c.x-q.x),l=s=>abs(wrap(V.a+s*CIRCLE*LINGER-w));V.spin=l(1)<l(-1)?1:-1}} // the way round that ends looking towards the next piece
-   V.va+=cl(V.spin*CIRCLE*slow-V.va,-.12*dt,.12*dt);V.a+=V.va*dt;V.back=true}
+  if(held&&V.m>.25){if(!V.spin){V.spin=V.va<0?-1:1;V.rate=CIRCLE;const q=PIECES.find(p=>p.x==c.x&&p.z==c.z);if(q){const D=wrap(atan2(-cos(q.r||0),sin(q.r||0))-V.a);V.spin=D<0?-1:1;V.rate=cl(abs(D)/15,.07,.19)}} // the way round, and how fast, that has the front of the piece in the close-up
+   V.va+=cl((T.wait<CLOSE[1]?V.spin*V.rate:(V.spin=T.q[0]&&T.wait<LINGER-1?wrap(-atan2(c.z-T.q[0].z,c.x-T.q[0].x)-V.a)<0?-1:1:V.spin)*CIRCLE)*slow*(1-.42*z)-V.va,-.12*dt,.12*dt);V.a+=V.va*dt;V.back=true}
   else{if(V.back){V.back=false;V.spin=0;V.h=away();V.vh=0;V.p=wrap(V.a-V.h)<0?PI*1.5:PI/2}
    V.p=(V.p+dt*SWEEP*slow*(held?0:1))%TAU;const to=V.a+wrap(V.h+wide*sin(V.p)-V.a);const a0=V.a,v0=V.va;ease(V,'a',to,3.2,dt,.36);V.va=cl(V.va,v0-.22*dt,v0+.22*dt);V.a=a0+V.va*dt}
   // how far: the whole car with plenty of ground around it, or the whole piece
-  const h=reach(c||{x:0,z:0}).h,rad=max((c&&c.r)||4,3),Rc=car.w*.5+(car.tall||4)*.2,Ra=max(rad*1.02,h*.56),dc=cl(Rc*(port?1.45:1.9)/sin(half),20,66),da=cl(Ra*(port?1.12:1.3)/sin(half),15,85);
-  const d=mix(dc,da,m),fx=mix(S.pos.x,c?c.x:0,m),fz=mix(S.pos.z,c?c.z:0,m),fy=mix((car.tall||4)*.42,h*.44,m);
-  let e=mix((port?.42:.35)+.05*sin(V.age*.09),(port?.33:.25)+.06*sin(V.age*.13),m),a=-V.a+yaw;const Q=tall(),spot=e=>[fx+cos(a)*d*cos(e),fy+d*sin(e),fz+sin(a)*d*cos(e)];
+  const{h,e:out}=reach(c||{x:0,z:0}),rad=max((c&&c.r)||4,3),Rc=car.w*.5+(car.tall||4)*.2,Ra=max(rad*1.02,h*.56),dc=cl(Rc*(port?1.45:1.9)/sin(half),20,66),da=cl(Ra*(port?1.12:1.3)/sin(half),15,85),dn=min(da*.8,max(out+3,da*.45,h>20?h*1.15:0)),fz_=cl((T.wait-CLOSE[0]-1)/(CLOSE[1]-CLOSE[0]-1),0,1);
+  const d=mix(dc,mix(da,dn,z),m),fx=mix(S.pos.x,c?c.x:0,m),fz=mix(S.pos.z,c?c.z:0,m),fy=mix((car.tall||4)*.42,h*mix(.44,mix(.7,.36,smooth(fz_)),z),m);
+  let e=mix((port?.42:.35)+.05*sin(V.age*.09),(port?.33:.25)+.06*sin(V.age*.13),m),a=-V.a+yaw;e=mix(e,.13,z*m);const Q=tall(),spot=e=>[fx+cos(a)*d*cos(e),fy+d*sin(e),fz+sin(a)*d*cos(e)];
   // over the top of whatever stands in between
   const looks=p=>{const dx=fx-p[0],dz=fz-p[2],l=hypot(dx,dz)||1;return Q.every(o=>{if(o[4]==c&&m>.35||o[4]==car&&m<.65)return true;const u=((o[0]-p[0])*dx+(o[1]-p[2])*dz)/l/l;if(u<=0||u>=1)return true;const off=abs((o[0]-p[0])*dz-(o[1]-p[2])*dx)/l;if(o[4]==car)return off>o[2]+rad*.45||p[1]+(fy*.6-p[1])*u>o[3]*.95;return off>o[2]*.8||p[1]+(fy-p[1])*u>o[3]*.92})};
   let up=0;for(;up<.72;up+=.08)if(looks(spot(e+up)))break;ease(V,'up',up>=.72?.3:up,2,dt);e+=V.up;let p=spot(e);
-  let lift=0;for(const o of Q){const g=hypot(o[0]-p[0],o[1]-p[2])-o[2];if(g<14)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3)/11)))}ease(V,'lift',lift,.9,dt);if(fresh)V.lift=lift;p[1]=max(2.5,p[1]+V.lift);
+  let lift=0;for(const o of Q){const g=hypot(o[0]-p[0],o[1]-p[2])-o[2];const w=mix(14,6,z);if(g<w)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3+z*2)/(w-3)))*(o[4]==c?1-z:1))}ease(V,'lift',lift,.9,dt);if(fresh)V.lift=lift;p[1]=max(mix(2.5,1.9,z),p[1]+V.lift);
   T.sh={k:m>.5?'art':'car',at,m,a:V.age};
   P.roll=0;P.ox=0;P.oy=.05*m+.02;P.p.set(p[0],p[1],p[2]);
   // on the way it looks past the car: turned towards the piece as far as the car stays well inside the picture, with the car low in it and the horizon above
   const df=hypot(fx-p[0],fz-p[2]),b=atan2(fz-p[2],fx-p[0]),q=wrap(atan2(T.stop.z-p[2],T.stop.x-p[0])-b),to=cl(q*.5,-.55*hh,.55*hh)*smooth((2.6-abs(q))/1.4);if(V.o==null)V.o=to;ease(V,'o',to,1.2,dt);
-  const n=b+V.o*(1-m),u=atan2(fy-p[1],df)+(1-m)*(port?.25:.23)*fov*PI/180;P.t.set(p[0]+cos(n)*df,p[1]+Math.tan(u)*df,p[2]+sin(n)*df);P.fov=fov;return fresh};
+  const n=b+V.o*(1-m),u=atan2(fy-p[1],df)+(1-m)*(port?.25:.23)*fov*PI/180;P.t.set(p[0]+cos(n)*df,p[1]+Math.tan(u)*df,p[2]+sin(n)*df);P.fov=mix(fov,port?43:30,z*m);T.sh.z=z;return fresh};
  // the wheel is handed back: where the ordinary camera can stand without art in between, and whether to cut there instead of flying through it.
  // angs: angles from straight behind to try, d: its distance, c: where the camera is now
  T.release=(angs,d,c)=>{const W=E.world().solid.filter(s=>s[2]>.3&&hypot(s[0]-S.pos.x,s[1]-S.pos.z)<d+s[2]+60),free=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l=hypot(dx,dz)||1;return W.every(s=>{const u=cl(((s[0]-ax)*dx+(s[1]-az)*dz)/l/l,0,1);return hypot(ax+dx*u-s[0],az+dz*u-s[1])>s[2]+.8})};

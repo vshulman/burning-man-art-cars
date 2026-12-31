@@ -1,6 +1,7 @@
 // The people of the playa: riders on lit bikes, friends on foot, dancers at the sound cars, fire spinners and a balloon chain.
 // Everyone is posed on the processor (a few joints each) and drawn from two small shapes, so a crowd costs a handful of draw calls and no downloads.
 import * as THREE from 'three';
+import{Lying}from'./lying.js';
 import {haze,shared} from './sky.js';
 const TAU=Math.PI*2,V3=THREE.Vector3,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ss=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -237,9 +238,9 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   const night=N>.01,bl=r=>{const k=this.bk[r];if(!night||!k.lit)return;const b=k.b,s=((b&RIMS?.8:0)+(b&SPOKES?.7:0)+(b&FRAME?.6:0)+(b&WHIP?.5:0))*k.fade;const c=[0,1,2].map(i=>k.g1[i]*.6+k.g2[i]*.4);this.puddle(k.x,k.z,c,s*N*.62,2.1);this.puddle(k.x,k.z,c,s*N*.10,5.2);if(b&HEAD&&(k.v||0)>.4){const x=Math.cos(k.h),z=-Math.sin(k.h);this.puddle(k.x+x*3.4,k.z+z*3.4,[1,.93,.80],N*.55*k.fade,1.0,x*2.6,z*2.6)}};
   for(const a of this.a){if(a.fade<=0){if(a.k=='spin'){const n=this.TS*12;this.tp.array.fill(0,a.fi*n,a.fi*n+n);this.cp.array.fill(0,a.fi*12,a.fi*12+12)}continue}if(!seen(a.x,a.z,1)&&a.k!='spin'&&a.k!='kite')continue;this.pose(a,dt,e);if(F)this.real(a,dt,put);else{a.set();put(a.R<nr?'pn':'pf',a.i)}if(a.k=='ride'){put(a.R<nr?'bn':'bf',a.b);wheel(a.b,a.x,a.z,a.h,a.lean);bl(a.b)}
    if(night&&a.glow>.03){if(a.k=='spin'){const f=.85+.15*Math.sin(uT.value*23+a.i*5);this.puddle(a.x,a.z,[1,.42,.10],N*2.6*f*a.fade,6.5)}else if(a.k!='ride')this.puddle(a.x,a.z,a.g,N*(a.totem?.34:.15)*a.fade,a.totem?2.6:1.5)}}
-  for(const p of this.all){{const t=p.ws!=wet&&(p.ws||wet)?0:wet&&!p.sd?0:1;if(p.wf!=t){p.wf=t>p.wf?Math.min(t,p.wf+dt*1.2):Math.max(t,p.wf-dt*1.2);this.bikeAt(p.r,p.x,p.z,p.h,p.lean,0,p.cr||0,(p.ws&&p.sd?.2:.8)*p.wf,p.wf)}else if(!p.wf&&p.ws!=wet){p.ws=wet;p.lean=wet&&p.sd&&p.fall?1.28:.16}}if(p.off||p.wf<=0)continue;if(p.ex&&!this.free(p.x,p.z,e.cars,.5)){p.off=1;continue}const d=Math.hypot(p.x-e.cam.x,p.z-e.cam.z);if(d>230||!seen(p.x,p.z,1))continue;put(d<nr?'bn':'bf',p.r);bl(p.r)}
+  for(const p of this.all){{const t=p.ws!=wet&&(p.ws||wet)?0:wet&&!p.sd?0:1;if(p.wf!=t){p.wf=t>p.wf?Math.min(t,p.wf+dt*1.2):Math.max(t,p.wf-dt*1.2);this.bikeAt(p.r,p.x,p.z,p.h,p.lean,0,p.cr||0,(p.ws&&p.sd?.2:.8)*p.wf,p.wf)}else if(!p.wf&&p.ws!=wet){p.ws=wet;p.lean=wet&&p.sd&&p.fall?1.28:.16}}if(p.off||p.wf<=0)continue;if(p.ex&&!this.free(p.x,p.z,e.cars,-1.5)){p.off=1;continue}const d=Math.hypot(p.x-e.cam.x,p.z-e.cam.z);if(d>230||!seen(p.x,p.z,1))continue;put(d<nr?'bn':'bf',p.r);bl(p.r)}
   for(const k in L){const g=this[k].geometry;g.instanceCount=L[k];g.attributes.iI.needsUpdate=true;this[k].visible=L[k]>0}
-  if(F)F.end();
+  if(F){(this.lie||(this.lie=new Lying(this.o.low,this.o.solid))).tick(F,e,dt,uN.value,wet);F.end()}
   this.P.t.needsUpdate=this.B.t.needsUpdate=true;this.disc.geometry.instanceCount=nd;this.disc.visible=nd>0&&night;for(const a of[this.dA,this.dB,this.dC])a.needsUpdate=true;this.pool.geometry.instanceCount=this.np;this.pA.needsUpdate=this.pB.needsUpdate=true;this.pool.visible=this.np>0;this.trail.visible=this.cords.visible=night;this.tp.needsUpdate=this.cp.needsUpdate=true}
  sees(x,z,e){t3.set(x,1,z).applyMatrix4(e.cp);return t3.z<1&&t3.z>-1&&Math.abs(t3.x)<1.05&&Math.abs(t3.y)<1.3}
  // how fast each car moves, worked out from where it was a moment ago. still: seconds since it last rolled

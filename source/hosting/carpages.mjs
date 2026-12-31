@@ -15,7 +15,7 @@ export async function carPages(out,site,url='https://driveplaya.com'){
   const title=`Explore the playa with the ${nm(c)} mutant vehicle`;
   if(c.id!='baaahs'){const f=path.join(here,'previews',c.id+'.jpg');if(!fs.existsSync(f)){console.log('no preview picture for '+c.id+': its links keep the plain preview');continue}
    const b=fs.readFileSync(f),pic=`a/preview-${c.id}.${crypto.createHash('sha256').update(b).digest('hex').slice(0,10)}.jpg`;fs.writeFileSync(path.join(out,pic),b);
-   const o=CARS.find(q=>q.id==shots.find(s=>s.car==c.id).bg),alt=`The ${nm(c)} art car on the desert at dusk, with ${o.n} in the distance`;
+   const S=shots.find(s=>s.car==c.id),o=CARS.find(q=>q.id==S.bg),alt=`The ${nm(c)} art car on the desert${S.t?' at dusk':''}, with ${o.n} in the distance`;
    for(const[k,n]of[['property','og:image'],['name','twitter:image']])set(k,n,`${url}/${pic}`);for(const[k,n]of[['property','og:image:alt'],['name','twitter:image:alt']])set(k,n,alt)}
   set('property','og:title',title);set('name','twitter:title',title);
   // without these two an app keeps the whole address that was shared (place, time, weather) instead of a shorter one

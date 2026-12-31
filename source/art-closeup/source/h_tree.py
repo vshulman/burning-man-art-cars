@@ -2,12 +2,12 @@
 from herolib import *
 from mathutils.kdtree import KDTree
 b=H();random.seed(11);DK=.95
-CR,CZ0,CH=5.7,3.9,6.1
+CR,CZ0,CH=6.7,4.0,5.9
 def dome(a):return 1+.10*math.sin(a*3+1)+.07*math.sin(a*5+2.2)
 rr=random.uniform;PT=[]
-while len(PT)<1500:
-    a=rr(0,2*pi);e=math.asin(rr(-.18,1));k=rr(.42,1)**.6;r=CR*dome(a)*(1+.07*math.sin(e*7+a*4));x,y,z=math.cos(a)*math.cos(e)*r*k,math.sin(a)*math.cos(e)*r*k,CZ0+max(-1.35,math.sin(e)*CH)*k
-    if e<0 and math.hypot(x,y)<2.6:continue
+while len(PT)<2500:
+    a=rr(0,2*pi);e=math.asin(rr(-.24,1));k=rr(.40,1)**.5 if len(PT)%5 else rr(.30,.62);r=CR*dome(a)*(1+.07*math.sin(e*7+a*4));x,y,z=math.cos(a)*math.cos(e)*r*k,math.sin(a)*math.cos(e)*r*k,CZ0+max(-1.7,math.sin(e)*CH)*k
+    if e<0 and math.hypot(x,y)<2.2:continue
     PT.append(V((x,y,z+DK)))
 nodes=[];par=[]
 def nd(p,q):nodes.append(V(p));par.append(q);return len(nodes)-1
@@ -15,7 +15,7 @@ q=nd((0,0,DK-.1),-1)
 for z in(.45,.9,1.35,1.7):q=nd((.05*z,.03*z,DK+z),q)
 # heavy limbs: some leave almost level and sweep up at the end, others rise at once
 LM={}
-LIMBS=[(0.1,3.3,2.7,1),(1.15,2.3,4.2,0),(2.2,3.0,3.1,1),(3.25,3.2,2.9,1),(4.2,2.0,4.6,0),(5.25,3.0,3.0,1),(.6,.7,5.2,0)]
+LIMBS=[(0.1,4.0,2.9,1),(1.15,2.6,4.2,0),(2.2,3.6,3.1,1),(3.25,4.0,2.8,1),(4.2,2.3,4.6,0),(5.25,3.6,3.0,1),(.6,.7,5.2,0)]
 for a,ro,zo,lv in LIMBS:
     k=q
     for i in range(1,8):
@@ -48,7 +48,7 @@ while start:
     for k in c:start+=[x for x in ch[k] if x not in seen]
     p=([nodes[par[i]]] if par[i]>=0 else [])+[nodes[k] for k in c];r=[min(R[c[0]],R[par[i]]*.9)*1.05]+[R[k] for k in c] if par[i]>=0 else [R[k] for k in c]
     CH_.append((p,r))
-BT=(1.0,1.0,1.0)
+BT=(.57,.53,.46)
 def bcol(p):  # paler where the sun and the hands of climbers have been, darker low down and in patches
     k=.5+.5*math.sin(p.x*1.7+math.sin(p.z*2.1)*1.3+p.y*1.1);return tuple(x*(.86+.26*k) for x in BT)
 def cr3(p,r,n):  # smooth curve through the points
@@ -68,10 +68,10 @@ for p,r in CH_:
     if LOD==2:b.tint=BT;b.tube('bark',p[::3]+[p[-1]],r[::3]+[r[-1]],3,cap=False);continue
     if max(r)<.03:
         if LOD:p,r=p[::2]+([p[-1]] if len(p)%2==0 else []),r[::2]+([r[-1]] if len(p)%2==0 else [])
-        b.tint=(.62,.58,.54);b.raw=True;tube('bark',p,r,3);b.raw=False
+        b.tint=(.46,.44,.38);b.raw=True;tube('bark',p,r,3);b.raw=False
     else:
         if LOD==0:p,r=cr3(p,r,2)
-        b.tint=(.9,.88,.85);b.raw=True;tube('bark',p,r,7 if LOD==0 else 4);b.raw=False
+        b.tint=(.60,.57,.51);b.raw=True;tube('bark',p,r,7 if LOD==0 else 4);b.raw=False
 # trunk and limbs grown together: thick tubes and roots melted into one skin, then carved
 if LOD==2:
     b.tint=BT
@@ -125,31 +125,37 @@ else:
     b.tf=bcol;b.raw=True;b.add('bark',P,F,U,True,Nn);b.raw=False;b.tf=None;print('trunk',len(F))
 # ---- leaves: pointed ovals on short stalks, by turns along the twigs
 tips=[(nodes[i],(nodes[i]-nodes[par[i]])) for i in range(N) if i>60 and R[i]<.045]
+# neighbouring twigs hang on one wire and light up in one colour, as on the night photograph
+def wire(i):
+    for _ in range(3):
+        if R[par[i]]<.06:i=par[i]
+    return i
+WR=[random.Random(wire(i)*7+3).random() for i in range(N) if i>60 and R[i]<.045]
 NL=(17500,16000,1350)[LOD];per=NL/len(tips);LN=0;print('nodes',N,'tips',len(tips),'per',round(per,2))
 random.seed(5)
 for ti,(p,dv) in enumerate(tips):
     n=int(per)+(random.random()<per%1);d=dv.normalized();s0=d.cross(V((rr(-.3,.3),rr(-.3,.3),1))).normalized()
     for k in range(n):
         o=V((p.x,p.y,(p.z-DK-3.4))).normalized();sd_=1 if (k+ti)%2 else -1;t=(k+rr(.1,.9))/max(1,n)
-        dr=(d*rr(.35,.8)+s0*sd_*rr(.5,1)+o*.35+V((rr(-.3,.3),rr(-.3,.3),rr(-.45,.35)))).normalized();sd=dr.cross(V((rr(-.45,.45),rr(-.45,.45),1))).normalized();up=sd.cross(dr).normalized()
+        dr=(d*rr(.45,.75)+s0*sd_*rr(.65,1)+o*.22+V((rr(-.17,.17),rr(-.17,.17),rr(-.30,.16)))).normalized();sd=dr.cross(V((rr(-.38,.38),rr(-.38,.38),1))).normalized();up=sd.cross(dr).normalized()
         if up.z<0:up=-up;sd=-sd
-        l=rr(.21,.29);w=l*rr(.32,.38);g=rr(.80,1.18);id_=random.random();skip=random.random()<.28;q=p-dv*t;st=q+dr*rr(.03,.06)-V((0,0,.01));bend=rr(.02,.10)*l;cup=rr(.10,.28)*w
+        l=rr(.25,.34);w=l*rr(.30,.35);g=rr(.80,1.18);id_=random.random();skip=random.random()<.28;q=p-dv*t;st=q+dr*rr(.03,.06)-V((0,0,.01));bend=rr(.02,.10)*l;cup=rr(.10,.28)*w
         # dull olive, paler underneath, some almost white
-        b.tint=tuple(x*g for x in((.405,.445,.235) if random.random()<.70 else (.54,.565,.40)))
-        b.pv=(id_,1,0,0)
+        b.tint=tuple(x*g for x in((.285,.355,.185) if random.random()<.74 else (.40,.46,.345)))
+        b.pv=(id_,1,WR[ti],0)
         if LOD==1:
             if skip:continue
             l*=1.13;w*=1.13
         if LOD==2:l*=2.7;w*=2.6
         at=lambda u,s_,z=0:st+dr*(l*u)+sd*(w*s_)+up*(z-bend*u*u*(1+u))
         b.raw=True
-        if LOD==0:b.add('leaf',[q,at(.24,.80,cup*.7),at(.20,0),at(.24,-.80,cup*.7),at(.56,.90,cup),at(.56,0),at(.56,-.90,cup),at(1,0,cup*.3)],[(0,2,1),(0,3,2),(1,2,5,4),(2,3,6,5),(4,5,7),(5,6,7)],[(0,.5),(.24,.90),(.20,.5),(.24,.10),(.56,.95),(.56,.5),(.56,.05),(1,.5)],True)
+        if LOD==0:b.add('leaf',[q,at(.22,.84,cup*.7),at(.18,0),at(.22,-.84,cup*.7),at(.54,.96,cup),at(.54,0),at(.54,-.96,cup),at(1,0,cup*.3)],[(0,2,1),(0,3,2),(1,2,5,4),(2,3,6,5),(4,5,7),(5,6,7)],[(0,.5),(.24,.90),(.20,.5),(.24,.10),(.56,.95),(.56,.5),(.56,.05),(1,.5)],True)
         elif LOD==1:b.add('leaf',[q,at(.32,1,cup),at(.32,-1,cup),at(.70,.66,cup),at(.70,-.66,cup),at(1,0)],[(0,2,1),(1,2,4,3),(3,4,5)],[(0,.5),(.32,1),(.32,0),(.70,.83),(.70,.17),(1,.5)],True)
         else:b.add('leaf',[q,at(.45,1),at(.45,-1),at(1,0)],[(0,2,1),(1,2,3)],[(0,.5),(.45,1),(.45,0),(1,.5)],True)
         b.raw=False;LN+=1
 b.pv=(1,1,1,1);print('leaves',LN)
 # ---- deck: sheets of pale plywood on a frame, dusty on top
-D=4.3;PW=(1.24,1.33,1.58);T=lambda k=.08:tuple(x*rr(1-k,1+k*.5) for x in PW)
+D=4.3;PW=(.94,1.04,1.24);T=lambda k=.08:tuple(x*rr(1-k,1+k*.5) for x in PW)
 if LOD==2:b.tint=PW;b.bx('ply',(0,0,DK/2),(2*D,2*D,DK))
 else:
     ns_=(7,4);wx=2*D/ns_[0];wy=2*D/ns_[1]

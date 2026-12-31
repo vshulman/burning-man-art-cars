@@ -1,0 +1,3 @@
+ // Titanic's End: deep slow house in F minor, wide pads like cold water, a sonar ping
+ berg:{bpm:118,ch:[[53,56,60,63],[49,53,56,60],[51,55,58,65],[48,53,56,63]],root:[29,25,27,24],kt:'hard',kick:'x...x...x...x...',snr:'',clap:'....x.......x...',hat:'..x...x...x...x.',open:'..x...x...x..xx.',tom:'',shk:'x.xxx.xxx.xxx.xx',
+  bass:[[2,0],[3,12],[6,0],[10,0],[11,7],[14,12]],bt:'sub',stab:[3,6,11],st:'saw',cut:760,arp:[0,R,R,2,R,R,3,R,R,1,R,R,2,R,4,R,3,R,R,2,R,R,1,R,R,0,R,R,2,R,3,R],lt:'kalimba',lo:1,v:.84,punch:1},

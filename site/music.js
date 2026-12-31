@@ -10,6 +10,21 @@ const N=m=>440*Math.pow(2,(m-69)/12);
 //  lead: notes (0 is a rest), or arp: chord tones counted upwards, both any length; lt (its sound), lo (octaves up)
 const F4='x...x...x...x...',BC='....x.......x...',OFF='..x...x...x...x.',R=null;
 const SONGS={
+ // Heavy Meta: a galloping heavy metal riff in E minor, power chords on a saw, double kick
+ dragonfire:{bpm:138,ch:[[52,59,64,67],[52,59,64,66],[48,55,60,64],[50,57,62,66]],root:[28,28,24,26],kt:'hard',kick:'x.xxx.xxx.xxx.xx',snr:'....x.......x...',clap:'',hat:'x...x...x...x...',open:'..............o.',tom:'...........o.oo.',shk:'',
+  bass:[[0,0],[2,0],[3,0],[4,0],[6,0],[7,0],[8,0],[10,3],[11,3],[12,5],[14,7],[15,5]],bt:'pluck',stab:[0,6,12],st:'saw',cut:1500,arp:[0,R,2,3,R,2,1,R,0,R,2,3,4,R,3,2,0,R,2,3,R,4,3,R,2,1,0,R,1,R,2,R],lt:'reed',lo:1,v:.82,punch:1},
+ // Airpusher: warm rolling deck house in A minor, a flute drifting over electric piano
+ airship:{bpm:120,sw:.07,ch:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]],root:[33,29,31,28],clap:'....x.......x...',hat:'x.o.x.o.x.o.x.oo',open:'..x...x...x...x.',shk:'xoxxxoxxxoxxxoxx',cga:'..x..o.x..x.o...',
+  bass:[[0,0],[3,0],[6,12],[7,0],[10,7],[11,0],[14,10]],bt:'sub',stab:[2,5,11],st:'ep',cut:1300,arp:[2,R,R,R,3,R,R,2,R,R,4,R,R,R,R,R,3,R,R,2,R,R,1,R,2,R,R,R,R,R,R,R],lt:'flute',lo:1,v:.9},
+ // Nautilus: a captain's organ in D minor over a slow deep-sea bass, bells like sonar
+ organ:{bpm:112,sw:.05,ch:[[50,57,62,65],[53,57,60,65],[48,55,60,64],[45,52,57,61]],root:[26,29,24,21],clap:'....x.......x...',hat:'..x...x...x...x.',open:'..............x.',shk:'x.xxx.xxx.xxx.xx',cga:'...x..x....x..o.',
+  bass:[[0,0],[4,0],[7,12],[10,0],[14,7]],bt:'sub',stab:[0,6,10],st:'organ',cut:1100,arp:[4,R,R,R,R,R,3,R,R,R,2,R,R,R,R,R,3,R,R,R,R,R,4,R,R,R,1,R,2,R,R,R],lt:'bell',lo:1,v:.88},
+ // Gon KiRin: big slow drums under a plucked five-note melody in D, half dragon dance, half dubstep
+ qilin:{bpm:140,ch:[[50,57,62,64],[48,55,60,62],[45,52,57,62],[43,50,55,62]],root:[26,24,21,19],kt:'hard',kick:'x......x..x.....',snr:'........x.......',clap:'........x......o',hat:'x.xxx.x.x.xxx.xx',open:'......o.........',tom:'x..x..x..x..x.x.',shk:'',
+  bass:[[0,0],[3,0],[6,12],[8,0],[11,7],[14,0]],bt:'sub',stab:[0,10],st:'saw',cut:900,arp:[0,R,2,R,3,R,R,2,4,R,3,R,2,R,0,R,1,R,2,R,3,R,4,R,3,R,2,R,1,R,0,R],lt:'kalimba',lo:1,v:.84,punch:1},
+ // Titanic's End: deep slow house in F minor, wide pads like cold water, a sonar ping
+ berg:{bpm:118,ch:[[53,56,60,63],[49,53,56,60],[51,55,58,65],[48,53,56,63]],root:[29,25,27,24],kt:'hard',kick:'x...x...x...x...',snr:'',clap:'....x.......x...',hat:'..x...x...x...x.',open:'..x...x...x..xx.',tom:'',shk:'x.xxx.xxx.xxx.xx',
+  bass:[[2,0],[3,12],[6,0],[10,0],[11,7],[14,12]],bt:'sub',stab:[3,6,11],st:'saw',cut:760,arp:[0,R,R,2,R,R,3,R,R,1,R,R,2,R,4,R,3,R,R,2,R,R,1,R,R,0,R,R,2,R,3,R],lt:'kalimba',lo:1,v:.84,punch:1},
  // Maria del Camino: slow machine music in D minor, metal hits on the off beats and a grinding bass
  metropolis:{bpm:104,ch:[[50,53,57,62],[50,53,58,62],[48,52,55,60],[49,52,57,61]],root:[26,22,24,21],kick:'x...x...x...x.x.',clap:'....x.......x..x',hat:'..x...x...x...x.',open:'......o.......o.',tom:'o.....o...o.....',shk:'x.xxx.xxx.xxx.xx',
   bass:[[0,0],[1,0],[3,0],[6,12],[8,0],[9,0],[11,3],[14,-2]],bt:'pluck',stab:[6,14],st:'saw',cut:850,arp:[0,R,2,R,R,1,R,3,R,R,2,R,1,R,R,R,0,R,3,R,R,2,R,1,R,R,4,R,3,R,2,R],lt:'reed',lo:0,v:.9,punch:1},
@@ -92,10 +107,10 @@ export const TRACKS=[['own','Car’s song'],['chill','Slow sunrise'],['deep','De
 // what plays if the visitor has not chosen, by the hour on the time slider
 export const byHour=h=>h<11?'chill':h>=20.6?'deep':'own';
 // how loud each car is. The big sound systems are at 1, a small cart is about half
-const SIZE={metropolis:0.7,serpents:0.74,sugar:0.42,charge:0.74,cruise:0.82,stampede:.70,dragon:.90,heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
+const SIZE={dragonfire:0.95,airship:1.0,organ:1.0,qilin:1.0,berg:1.0,metropolis:0.7,serpents:0.74,sugar:0.42,charge:0.74,cruise:0.82,stampede:.70,dragon:.90,heart:1,maya:1,galaxy:1,cumbia:.94,disco:.94,rainbow:.83,contessa:.78,pans:.78,guide:.78,pulpo:.75,sepia:.70,haul:.64,beacon:.64,forge:.61,fusion:.59,snail:.56,arcade:.52,ghost:.50,stride:.48};
 export const size=name=>SIZE[name]??.68;
 // how hard each car's subwoofers hit the ground: this sets the dust each kick lifts. A car that is not listed lifts none
-const SUBS={metropolis:0.65,serpents:0.8,sugar:0.4,charge:0.7,cruise:0.45,stampede:.45,dragon:.55,galaxy:1.3,heart:1.3,maya:1.3,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
+const SUBS={dragonfire:0.8,airship:0.9,organ:0.9,qilin:1.0,berg:1.0,metropolis:0.65,serpents:0.8,sugar:0.4,charge:0.7,cruise:0.45,stampede:.45,dragon:.55,galaxy:1.3,heart:1.3,maya:1.3,cumbia:.65,disco:.65,sepia:.55,guide:.4,rainbow:.35,pulpo:.12,pans:.12};
 export const subs=name=>SUBS[name]??0;
 const soft=p=>p&&p.replace(/o/g,'.').replace(/x/g,'o'),made={};
 function song(name,track){const s=SONGS[name];if(!s||track=='own'||track=='chill')return s;const id=name+track;if(made[id])return made[id];

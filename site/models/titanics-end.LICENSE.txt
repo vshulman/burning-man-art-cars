@@ -1,0 +1,5 @@
+titanics-end.json: 3D model of the art car Titanic's End (Big Arts Organization, 2022).
+Frame, panel, speaker and laser positions adapted from LXStudio-TE by the Titanic's End crew
+(https://github.com/titanicsend/LXStudio-TE, te-app/resources), CC BY-NC-SA 4.0. Changed: turned into a 3D model;
+stage, booth, stairs and trailer were added from photos.
+This model is shared under the same license: https://creativecommons.org/licenses/by-nc-sa/4.0/

@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-six famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-five real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Thirty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -59,8 +59,10 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2008 | [Robot Heart](https://www.billboard.com/music/music-news/burning-man-robot-heart-george-mueller-geo-founder-died-9630680) | George Mueller and the Robot Heart crew |
 | 2009 | [Walter the Bus](https://journal.burningman.org/2017/07/black-rock-city/participate-in-brc/walter-tribe-carries-the-torch-in-arizona/) | Kirk Strawn and the Walter Tribe, Phoenix, Arizona |
 | 2010 | [Maria del Camino](https://boingboing.net/2013/03/16/maria-del-camino-an-art-car-t.html) | Bruce Tomb, San Francisco |
+| 2010 | [Gon KiRin](https://www.kayafoundation.org/single-project) | Ryan C. Doyle and Teddy Lo, Detroit, Michigan |
 | 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |
 | 2011 | [Serpent Twins](https://formandreform.com/serpent-twins/) | Jon Sarriugarte and Kyrsten Mate, Oakland, California |
+| 2011 | [The Nautilus](https://fivetoncrane.org/project-item/the-nautilus/) | Sean Orlando, Christopher Bently and Five Ton Crane, Oakland, California |
 | 2012 | [Mayan Warrior](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas and a Mexico City crew |
 | 2012 | [Mister Fusion](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang, Las Vegas |
 | 2012 | [Walking Pod](https://www.core77.com/posts/23398/Unknown-Fields-Division-Does-Burning-Man-Walking-Pod-Mechanical-Beest-Vehicle) | Scott Parenteau |
@@ -69,9 +71,12 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2014 | [Rhino Redemption](https://makerfaire.com/maker/entry/50860) | Kevin Clark, T.M. Potter and crew, Reared in Steel, Petaluma, California |
 | 2015 | [Valyrian Steel](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang and Playaworks, Las Vegas |
 | 2016 | [¡AXOLOTL! The Earth Guardian](https://axolotlartcar.com/) | La Calaca Village, designed by Elias Cattan and Ludovic Celle |
+| 2016 | [Airpusher](https://airpusher.org/) | Airpusher Collective, Richmond, California |
 | 2017 | [Burnstream Point Lighthouse](https://burnstreampointlighthouse.com/) | Bruce Reuser, Brad Zanzi and crew |
+| 2017 | [Heavy Meta](https://www.heavymeta.ca/) | Marie Poliak, Kevin Bracken and Matt Von Wilde, Toronto, Canada |
 | 2022 | [Sepia Lux](https://makezine.com/article/drones-vehicles/cars/sepia-lux-the-illuminated-cuttlefish/) | Bill Kennedy, Brian Willison, Loren Crotty, Skyler Brand and Marilyn Rodriguez |
 | 2022 | [El Pulpo Magnifico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo, Jerry Kunkel, Will Startare and crew, Eureka, California |
+| 2022 | [Titanic's End](https://titanicsend.com/) | Big Arts Organization, California |
 | 2023 | [Lucy EsCarGo](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | The Preservation Society |
 | 2024 | [Mayan Warrior Galaxyer](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas, Álvaro Manzo, Paolo Montiel and Daniel Coello |
 | 2025 | [RetroMan](https://www.retroman.build/gallery/) | Zachary Priddy and Arta Razavi, Walnut Creek |
@@ -101,16 +106,21 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
 | 2015 | LOVE | Alexander Milov |
+| 2015 | Mazu, Goddess of the Empty Sea | Dream Community and The Department of Public Arts |
 | 2015 | Medusa Madness | Kevin Clark |
 | 2016 | Lord Snort | Bryan Tedrick |
 | 2016 | Mechan 9 | Tyler Fuqua |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |
+| 2016 | Sonic Runway | Rob Jensen, Warren Trezevant and team |
 | 2016 | The Black Rock Lighthouse Service | Jonny and Max Poynton |
 | 2016 | The Space Whale | The Pier Group with Matthew Schultz, Android Jones and Andy Tibbetts |
 | 2017 | Tree of Ténéré | Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift |
 | 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
 | 2018 | Baba Yaga’s House | Jessi Sprocket Janusee |
+| 2018 | Paraluna | Christopher Schardt |
 | 2018 | The Orb | Bjarke Ingels and Jakob Lange |
+| 2019 | Head Maze | Matthew Schultz and The Pier Group |
+| 2019 | Stone 27 | Benjamin Langholz |
 | 2019 | The Flybrary | Christina Sporrong |
 | 2023 | Hot air balloon | Looners Camp |
 | 2023 | Mariposa | Christopher Schardt |
@@ -150,6 +160,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music, which is written as code.
 - **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `site/art-cards/`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
+- **Titanic's End:** the model `site/models/titanics-end.json`, its far copy inside `site/models/crowd.json`, and `source/next-cars/source/titanic.py` are an exception: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as the crew's data asks. The [notice](site/models/titanics-end.LICENSE.txt) sits beside the model.
 - **People:** `site/models/people.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 
@@ -158,6 +169,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 ## Credits
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
+- The frame, panel, speaker and laser positions of Titanic's End are adapted from [LXStudio-TE](https://github.com/titanicsend/LXStudio-TE) by the Titanic's End crew, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They were turned into a 3D model, with the stage, booth, stairs and trailer added from photos.
 - Some surfaces on the art, up close, are based on CC0 materials from [ambientCG](https://ambientcg.com).
 - The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.

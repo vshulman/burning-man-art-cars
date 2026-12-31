@@ -1,0 +1,3 @@
+ // Nautilus: a captain's organ in D minor over a slow deep-sea bass, bells like sonar
+ organ:{bpm:112,sw:.05,ch:[[50,57,62,65],[53,57,60,65],[48,55,60,64],[45,52,57,61]],root:[26,29,24,21],clap:'....x.......x...',hat:'..x...x...x...x.',open:'..............x.',shk:'x.xxx.xxx.xxx.xx',cga:'...x..x....x..o.',
+  bass:[[0,0],[4,0],[7,12],[10,0],[14,7]],bt:'sub',stab:[0,6,10],st:'organ',cut:1100,arp:[4,R,R,R,R,R,3,R,R,R,2,R,R,R,R,R,3,R,R,R,R,R,4,R,R,R,1,R,2,R,R,R],lt:'bell',lo:1,v:.88},

@@ -1,0 +1,7 @@
+ {id:'nautilus',w:9.6,pz:1.35,song:'organ',b:'Captain Nemo\'s submarine, riveted in steel, with a round door that opens like an eye.',file:'models/nautilus.json',size:3e6,y:2011,n:'The Nautilus',by:'Sean Orlando, Christopher Bently and Five Ton Crane, Oakland, California',
+  d:'Captain Nemo\'s submarine, riveted in steel, with a round door that opens like an eye.',
+  f:[['Rides on','Airport tow tractor'],['Length','25 ft'],['Weight','11,000 lb']],src:['Five Ton Crane','https://fivetoncrane.org/project-item/the-nautilus/'],
+  sus:.15,k:1.5,view:[7.4,1.5,7.6],ty:1.95,tall:4.6,wb:1.91,R:.30,hit:2.2,top:6,acc:1.6,grip:1.4,chase:11.5,seat:[.25,3.50,0],box:[-.1,1.9,1.1],under:[.08,.01,.30],act:'',plain:1,trk:[.62,1.91],
+  fire:[],fk:1,flame:[0,3,0],flameI:0,
+  rig:{head:[0xfff0d8,26,[1.95,3.1,0],[14,-.3,0]],neck:[0x5030ff,1.2,[2.6,.9,0],[4.4,.2,0]],a:[0x6030ff,2.2,[.1,1.0,2.1]],b:[0x6030ff,2.2,[.1,1.0,-2.1]],c:[0xffa050,2.2,[-.3,2.95,0]],d:[0x6030ff,1.5,[-3.9,1.0,0]]},
+  glow:{nauhull:1.5,nauteal:1.5,nauriv:1.5,naudark:1.5,naubrass:1.5,naucanv:1.5,nauwood:1.5,nauiris:1.6,naupane:1.6,naulens:2.4,naulamp:3,nauled:2},beams:['head_L','head_R'],bl:9},

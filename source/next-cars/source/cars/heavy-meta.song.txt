@@ -1,0 +1,3 @@
+ // Heavy Meta: a galloping heavy metal riff in E minor, power chords on a saw, double kick
+ dragonfire:{bpm:138,ch:[[52,59,64,67],[52,59,64,66],[48,55,60,64],[50,57,62,66]],root:[28,28,24,26],kt:'hard',kick:'x.xxx.xxx.xxx.xx',snr:'....x.......x...',clap:'',hat:'x...x...x...x...',open:'..............o.',tom:'...........o.oo.',shk:'',
+  bass:[[0,0],[2,0],[3,0],[4,0],[6,0],[7,0],[8,0],[10,3],[11,3],[12,5],[14,7],[15,5]],bt:'pluck',stab:[0,6,12],st:'saw',cut:1500,arp:[0,R,2,3,R,2,1,R,0,R,2,3,4,R,3,2,0,R,2,3,R,4,3,R,2,1,0,R,1,R,2,R],lt:'reed',lo:1,v:.82,punch:1},

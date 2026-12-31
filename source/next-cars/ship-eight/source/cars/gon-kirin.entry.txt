@@ -1,0 +1,7 @@
+ {id:'gon-kirin',w:15.5,pz:1.42,song:'qilin',b:'A 69-foot dragon of scrap steel and truck tires on a 1963 Dodge. It breathes fire, and people ride in its mouth.',file:'models/gon-kirin.json',size:3e6,y:2010,n:'Gon KiRin',by:'Ryan C. Doyle and Teddy Lo, Detroit, Michigan',
+  d:'A 69-foot dragon of scrap steel and truck tires on a 1963 Dodge. It breathes fire, and people ride in its mouth.',
+  f:[['Length','69 ft'],['Rides on','1963 Dodge Power Wagon'],['Lights','2,500 ft of LEDs']],src:['Kaya Foundation','https://www.kayafoundation.org/single-project'],
+  k:2.4,view:[15.5,2.0,13.5],ty:3.0,tall:7.4,wb:3.55,R:.39,hit:3.4,top:9,acc:1.5,grip:1.3,chase:21,seat:[-.08,1.92,-.42],box:[0,3.2,1.6],under:[.03,.10,.24],act:'Fire',plain:1,trk:[.88,3.55],
+  fire:['fire_M'],throw:12,fk:1.8,jetf:[1.4,1.75],haze:.12,flame:[8.8,4.1,0],flameI:1.7,
+  rig:{head:[0xfff0d8,22,[2.7,.8,0],[14,-.3,0]],neck:[0x8a4aff,3,[3.6,4.6,2.2],[3.6,3.2,0]],a:[0x1060ff,3,[.6,1.0,-3.1]],b:[0x1060ff,3,[.6,1.0,3.1]],c:[0x4030ff,2.5,[-.4,2.2,0]],d:[0x8040ff,3,[6.4,1.9,0]]},
+  glow:{gonrust:1.5,gonleafrust:1.5,gontyre:1.5,gonpanpaint:1.5,gonpaint:1.5,gonsteel:1.5,gondark:1.5,gonmesh:1.5,gonled:3.4,gonlamp:3,gonclaw:1.5},beams:['head_L','head_R'],bl:9},

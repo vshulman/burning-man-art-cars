@@ -1,0 +1,7 @@
+ {id:'airpusher',w:16.8,pz:1.5,song:'airship',b:'A wooden airship on an old highway truck, under a 50-foot balloon that glows in every color.',file:'models/airpusher.json',size:3e6,y:2016,n:'Airpusher',by:'Airpusher Collective, Richmond, California',
+  d:'A wooden airship on an old highway truck, under a 50-foot balloon that glows in every color.',
+  f:[['Balloon','50 ft, inflatable'],['Rides on','Ex-Caltrans truck'],['First','Inflatable art car on the playa']],src:['Airpusher Collective','https://airpusher.org/'],
+  k:2.4,view:[14.5,1.7,13.5],ty:4.6,tall:10,wb:3.43,R:.396,hit:2.9,top:10,acc:1.8,grip:1.3,chase:21,seat:[.17,1.49,-.42],cut:{m:'airpane',b:[-.05,1.15,1.2,1.7,-1,1]},box:[-.4,3.0,1.2],under:[.10,.10,.24],act:'',trk:[.88,3.43],
+  fire:[],fk:1,flame:[0,3,0],flameI:0,
+  rig:{head:[0xfff0d8,26,[2.8,.83,0],[14,-.3,0]],neck:[0xffc420,1.1,[3.2,.6,0],[4.4,3.2,0]],a:[0xb0c8ff,3.5,[.2,.9,1.75]],b:[0xb0c8ff,3.5,[.2,.9,-1.75]],c:[0xffa050,2.5,[-1.6,2.2,-.5]],d:[0x4060ff,9,[-.5,4.6,0]]},
+  glow:{airwood:1.5,airrope:1.5,airpnt:1.5,airside:1.5,airart:1.5,airfab:1.5,airumb:1.9,airsteel:1.5,airblk:1.5,airbox:1.5,airgril:1.5,airtread:1.5,airbrass:1.5,airalu:1.5,aircloth:1.5,airlamp:3.6,airled:3.4,airbulb:5},beams:['head_L','head_R'],bl:9},

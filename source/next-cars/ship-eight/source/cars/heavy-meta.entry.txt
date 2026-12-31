@@ -1,0 +1,7 @@
+ {id:'heavy-meta',w:9.4,pz:1.5,song:'dragonfire',b:'A 30-foot steel dragon on a school bus. Fire from its mouth and tail, wings on winches, a mirror ball for a heart.',file:'models/heavy-meta.json',size:3e6,y:2017,n:'Heavy Meta',by:'Marie Poliak, Kevin Bracken and Matt Von Wilde, Toronto, Canada',
+  d:'A 30-foot steel dragon on a school bus. Fire from its mouth and tail, wings on winches, a mirror ball for a heart.',
+  f:[['Length','30 ft'],['Skin','Hand-cut, hand-welded steel'],['Rides on','GMC school bus']],src:['Heavy Meta','https://www.heavymeta.ca/'],
+  k:1.5,view:[8.6,2.1,8.2],ty:2.5,tall:6.3,wb:3.53,R:.372,hit:2.5,top:12,acc:2.0,grip:1.6,chase:14,seat:[.55,1.84,-.45],cut:{m:'hevpane',b:[1,1.75,1.3,2.1,0,1]},box:[-.4,3.2,1.4],under:[.03,.10,.24],act:'Fire',trk:[.9,3.53],
+  fire:['fire_M','fire_T'],throw:6,fk:1.75,haze:.3,flame:[6.2,5.2,0],flameI:1.5,
+  rig:{head:[0xfff0d8,26,[2.8,.97,0],[14,-.3,0]],neck:[0x8a4aff,3,[2.2,4.6,1.4],[2.6,4.6,0]],a:[0x1060ff,2.5,[-1.2,.55,-2.6]],b:[0x10c0c0,2.5,[-1.2,.55,2.6]],c:[0xffa050,3,[2.2,1.95,0]],d:[0x8040ff,4,[3.3,4.2,0]]},
+  glow:{hevhide:1.5,hevplate:1.5,hevwhite:1.5,hevbus:1.5,hevcloth:1.5,hevsail:1.5,hevmesh:1.5,hevled:3.2,hevlamp:4.5,hevball:2.4},beams:['head_L','head_R'],bl:9},

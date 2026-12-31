@@ -100,19 +100,31 @@ def lace():
     def star(x,y,r):q([(x+np.cos(j*np.pi/4)*r*(1 if j%2==0 else .30),y+np.sin(j*np.pi/4)*r*(1 if j%2==0 else .30)) for j in range(8)])
     def moon(x,y,r,a):
         P=[(x+np.cos(a+t)*r,y+np.sin(a+t)*r) for t in np.linspace(-1.3,1.3,14)]+[(x+np.cos(a)*r*.62+np.cos(a+t)*r*.78,y+np.sin(a)*r*.62+np.sin(a+t)*r*.78) for t in np.linspace(1.55,-1.55,14)];q(P)
-    # the column: fans of drops that stack up towards the tip
-    for c,(y,s) in enumerate(((.30,1.25),(.44,1.12),(.57,.95),(.68,.78),(.77,.60),(.845,.42))):
-        for a in(-.95,-.55,-.18,.18,.55,.95):drop(.5+np.sin(a)*.062*s,y+np.cos(a)*.020*s-.012*s,.112*s*(1-.22*abs(a)),.0185*s,a*.62,-a*.75)
-        for a in(-1,1):drop(.5+a*.115*s,y+.012,.085*s,.020*s,a*.25,-a*1.1);drop(.5+a*.022*s,y-.052*s,.044*s,.014*s,a*2.2,0)
-        star(.5,y+.004,.013*s)
-    # crescents and stars on both sides
+    # after the close photographs: lotus buds of nested curved slits stacked up to the tip, a spray of leaves below them, stars and scales on both sides
+    def rib(xc,y0,y1,b0,b1,t):  # a slit from y0 to y1 that bulges from x=b0 to b1 (halfway)
+        A=[];B=[]
+        for i in range(21):
+            u=i/20;x=b0*(1-np.sin(np.pi*u))+b1*np.sin(np.pi*u)**.8;h=t*np.sin(np.pi*u)**.7*.5;y=y0+(y1-y0)*u;A.append((xc+x-h,y));B.append((xc+x+h,y))
+        q(A+B[::-1])
+    def bud(y,H,W,t,n=3):
+        for a in range(-n,n+1):
+            f=a/n;e=.10*abs(f)*H
+            if a==0:rib(.5,y+H*.10,y+H*.46,0,0,t*1.1);rib(.5,y+H*.54,y+H*.90,0,0,t*1.1)
+            else:rib(.5,y+e,y+H*.47,f*W*.40,f*W*.92,t);rib(.5,y+H*.53,y+H-e,f*W*.92 if 0 else f*W*.55,f*W*.90,t)
+    bud(.390,.245,.098,.0190);bud(.645,.170,.070,.0150);bud(.823,.090,.040,.0120,2)
+    for y,w in((.384,.016),(.640,.013),(.819,.009)):star(.5,y,w)
+    for a in(-1,1):
+        for y,w in((.385,.052),(.640,.044)):drop(.5+a*w*.55,y+.004,w*1.0,.015,a*1.25,-a*.5)
+        # big leaves that swing down and out, smaller ones between them
+        drop(.5+a*.030,.372,.135,.030,a*2.62,a*.55);drop(.5+a*.075,.385,.150,.034,a*2.30,a*.75);drop(.5+a*.012,.330,.085,.020,a*2.95,0);drop(.5+a*.125,.400,.105,.026,a*1.75,a*.75)
+        drop(.5+a*.030,.225,.070,.018,a*2.7,-a*.6);drop(.5+a*.065,.205,.055,.014,a*2.3,-a*.6)
+    star(.5,.30,.020);star(.5,.215,.014);drop(.5,.18,.05,.012,np.pi,0)
     for sg in(-1,1):
-        cx,cy=.5+sg*.235,.40
-        for r_,n in((.032,5),(.060,8),(.088,11)):
-            for j in range(n):a=np.pi*(j+.5)/n*1.5-np.pi*.25;moon(cx+np.cos(a)*r_*sg,cy+np.sin(a)*r_,.0135+.045*r_,np.pi/2 if sg>0 else np.pi/2)
-        drop(cx-sg*.05,cy-.075,.11,.024,-sg*.9,sg*.9);drop(cx-sg*.02,cy-.10,.09,.018,-sg*1.2,sg*.9)
-        for x,y,r_ in((.17,.56,.017),(.24,.605,.012),(.15,.655,.014),(.205,.70,.010),(.30,.53,.010),(.10,.76,.009),(.27,.24,.012),(.19,.20,.009)):star(.5+sg*x,y,r_)
-        for x,y in((.13,.255),(.16,.285),(.20,.30),(.33,.33),(.36,.38),(.37,.44),(.35,.50)):d.ellipse([((.5+sg*x)-.0055)*N*k,(1-y-.0055)*N*k,((.5+sg*x)+.0055)*N*k,(1-y+.0055)*N*k],fill=0)
+        cx,cy=.5+sg*.262,.325
+        for r_,n in((.026,4),(.052,7),(.078,10),(.103,13)):
+            for j in range(n):a=np.pi*2*(j+.5)/n;moon(cx+np.cos(a)*r_*.86,cy+np.sin(a)*r_,.0085+.060*r_,a)
+        for x,y,r_ in((.165,.545,.020),(.215,.590,.016),(.165,.640,.015),(.255,.535,.014),(.215,.685,.012),(.130,.735,.011),(.300,.600,.011),(.32,.50,.011),(.125,.80,.008),(.17,.20,.013),(.23,.165,.010)):star(.5+sg*x,y,r_)
+        for x,y in((.12,.47),(.29,.47),(.35,.45),(.375,.39),(.38,.33),(.36,.26),(.31,.20),(.10,.13),(.26,.645),(.15,.59)):d.ellipse([((.5+sg*x)-.0065)*N*k,(1-y-.0065)*N*k,((.5+sg*x)+.0065)*N*k,(1-y+.0065)*N*k],fill=0)
     m=np.asarray(im.resize((N,N),3),np.float32)/255
     cr=noise(22,121,(2.4,.8))+noise(18,122,(.8,2.2))+.6*noise(7,123,(1.6,.7))+.6*noise(6,124,(.7,1.6));cr=np.abs(cr)**.8*np.sign(cr);h=cr*2.0;v=np.clip(.80+.07*cr-.05*noise(60,125),.35,.98)
     y,x=np.mgrid[0:N,0:N]/N;c=np.dstack([v,v*.965,v*.905]);c=.10+.90*c;rim=1-m;c=c*(1-.45*np.clip(nd.gaussian_filter(rim,3)*1.6,0,1)*m)[...,None]*m[...,None]
@@ -126,7 +138,7 @@ def sari():
     # the patterned cloth on the cushions: oranges, golds and brick red that run into each other, pale painted lines, folds
     a=noise(60,141);b_=noise(38,142);c_=noise(26,143);t=np.sin(a*1.9+b_*.9)+.5*np.sin(c_*2.3+a);P=np.array([[.26,.050,.028],[.50,.125,.030],[.62,.25,.035],[.60,.37,.075],[.46,.34,.17]]);s=np.clip((t+1.5)/3*4,0,3.999);i=s.astype(int);f=np.clip((s-i-.30)/.40,0,1)[...,None];c=P[i]*(1-f)+P[i+1]*f
     ln=np.exp(-(((s*1.0)%1-.5)/.055)**2)*(noise(30,144)>-.3);c=c*(1-ln[...,None]*.6)+np.array([.78,.62,.24])*ln[...,None]*.6;l2=np.exp(-((np.sin(b_*3+c_*1.6))/.10)**2)*(noise(44,145)>.35);c=c*(1-l2[...,None]*.55)+np.array([.80,.70,.50])*l2[...,None]*.55
-    fo=noise(44,146,(1.3,.8))+.45*noise(18,147,(.8,1.3));w=noise(1.2,148);c=c*(1+.07*fo+.05*w)[...,None];du=np.clip(.22+.16*noise(50,149)+.10*fo,0,.6)[...,None];c=c*(1-du*.55)+np.array([.44,.35,.25])*du*.55
+    fo=noise(44,146,(1.3,.8))+.45*noise(18,147,(.8,1.3));w=noise(1.2,148);c=c*(1+.07*fo+.05*w)[...,None];du=np.clip(.52+.20*noise(50,149)+.12*fo,.15,.9)[...,None];c=c*(1-du*.75)+np.array([.33,.25,.165])*du*.75
     save('sari',c,nor(fo*4+w*.35,.36),np.clip(.80+.03*w,.6,1),82)
 def edge():
     # sawn edge of plywood: thin layers, pale and dark by turns, one picture is .55 m, layers run along x
@@ -210,9 +222,9 @@ def rust():
 def corten():
     # weathering steel in the sun: golden brown with orange and grey-brown clouds, pale specks, dark spots, faint runs. One picture is 1.6 m
     a=noise(80,341);b=noise(24,342);c_=noise(7,343);d=noise(1.0,344);e_=noise(13,345);f_=noise(2.8,346);s1=noise(6,347,(8,1));s2=noise(2.0,348,(26,.8))
-    k=np.clip(.50+.07*a+.10*b+.045*e_+.06*c_+.10*f_+.04*s1+.03*d,0,1)[...,None];D=np.array([.075,.047,.034]);M_=np.array([.225,.135,.072]);O=np.array([.47,.26,.115]);col=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1))
-    w=np.clip(.45*noise(55,349)+.3*noise(10,350)-.25,0,1)[...,None]*.7;col=col*(1-w)+np.array([.23,.19,.15])*w;col=col*(1+.10*d+.09*f_+.05*c_)[...,None]
-    dr=np.clip(s2*.6+s1*.5+a*.6-1.9,0,1)[...,None]*.35;col=col*(1-dr)+np.array([.17,.085,.045])*dr;sp=np.clip(noise(1.9,351)+noise(14,352)*.8-2.2,0,1)[...,None]*.8;col=col*(1-sp)+np.array([.06,.035,.025])*sp
+    k=np.clip(.52+.035*a+.055*b+.05*e_+.06*c_+.07*f_+.03*s1+.03*d,0,1)[...,None];D=np.array([.150,.088,.050]);M_=np.array([.315,.190,.093]);O=np.array([.52,.325,.155]);col=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1))
+    w=np.clip(.45*noise(55,349)+.3*noise(10,350)-.25,0,1)[...,None]*.35;col=col*(1-w)+np.array([.36,.27,.175])*w;col=col*(1+.10*d+.09*f_+.05*c_)[...,None]
+    dr=np.clip(s2*.6+s1*.5+a*.6-1.9,0,1)[...,None]*.35;col=col*(1-dr)+np.array([.17,.085,.045])*dr;sp=np.clip(noise(1.9,351)+noise(14,352)*.8-2.3,0,1)[...,None]*.6;col=col*(1-sp)+np.array([.12,.068,.04])*sp
     save('corten',np.clip(col,0,1),nor(nd.gaussian_filter(d*.3+c_*.7+b*1.0-sp[...,0]*3,.8,mode='wrap'),.20),np.clip(.60+.07*c_+.05*e_+.05*b-.10*w[...,0],.3,1),84)
 def plank():
     # sun-dried reclaimed wood: brown under a grey skin, grain and fine cracks run up and down. One picture is 1 m

@@ -1,0 +1,20 @@
+# python3 add.py <site folder>: Sonic Runway into art.js, app.js, world.js and tour.js. Run once. Writes nothing if something doesn't fit
+import sys,os
+S=sys.argv[1].rstrip('/');here=os.path.dirname(os.path.abspath(__file__));F={n:open(f'{S}/{n}.js').read() for n in('art','app','world','tour')};P=open(here+'/pieces.txt').read()
+if 'sonic-runway' in F['art']:sys.exit('already in')
+def r(f,a,b):
+    if F[f].count(a)!=1:sys.exit(f'does not fit: {f}.js {F[f].count(a)}x {a[:80]}')
+    F[f]=F[f].replace(a,b)
+r('art',"export const PIECES=[\n","// m: whose model it uses, if not its own. len: half the length of a long piece, along its own z. run: which part of the Sonic Runway\nexport const PIECES=[\n"+P)
+r('art',"import {dusty} from './root.js';","import {dusty} from './root.js';\nimport {Runway} from './runway.js';")
+r('art',"await this.part(P,P.far,P.id+'_far');","await this.part(P,P.far,(P.m||P.id)+'_far');if(P.id=='sonic-runway')this.run=new Runway(this,P);")
+r('art',"await this.part(P,P.near,P.id);","await this.part(P,P.near,P.m||P.id);")
+r('art',"'models/art/'+P.id+'_hq.json'","'models/art/'+(P.m||P.id)+'_hq.json'")
+r('art',"P.dist=Math.hypot(cam.position.x-P.x,cam.position.z-P.z);","P.dist=Math.hypot(cam.position.x-P.x,cam.position.z-P.z);if(P.len){const s=Math.sin(P.r),c=Math.cos(P.r),x=cam.position.x-P.x,z=cam.position.z-P.z,u=x*s+z*c;P.dist=Math.hypot(Math.max(0,Math.abs(u)-P.len),x*c-z*s)+P.rad}")
+r('art',"  let hN=null,hd=1e9;for(const P of this.list)","  if(this.run)this.run.tick(dt,t,cam,nt,beat||0);\n  let hN=null,hd=1e9;for(const P of this.list)")
+r('app',"ahead('models/art/'+(P.id+'_far')+'.json')","ahead('models/art/'+(P.m||P.id)+'_far.json')")
+r('app',"art=new Art({R,scene,world,low,model,parse,views,fl})","art=new Art({R,scene,world,low,model,parse,views,fl,gl:GL_})")
+r('world',"const t=rnd()*TAU,r=p.rad+1.4+rnd()*1.7;bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r)","const t=rnd()*TAU,r=p.rad+1.4+rnd()*1.7;if(p.m=='sonic-mic')continue;if(p.len){/* beside a gate, clear of the way through */const a=(Math.floor(rnd()*8)-3.5)*9.83+2+rnd()*5,b=(rnd()<.5?-1:1)*(2.7+rnd()*1.3),c=Math.cos(p.r),s=Math.sin(p.r);bikes.push({p:new THREE.Vector3(p.x+b*c+a*s,0,p.z-b*s+a*c),r:rnd()*TAU,k:cloth()});continue}bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r)")
+r('tour',"BEST={","BEST={'sonic-runway':'night',")
+for n in F:open(f'{S}/{n}.js','w').write(F[n])
+print('added sonic-runway')

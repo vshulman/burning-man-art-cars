@@ -2,6 +2,7 @@
 // Bodies are MakeHuman (CC0), movement is from mocap.cs.cmu.edu. Three levels of detail; every joint position is worked out once, at the start.
 import * as THREE from 'three';
 import{model,next,again,bite}from'./load.js';
+import{REST,dark,rest,seed}from'./lying.js';
 const TAU=Math.PI*2,NB=20,W=1020,FPS=20,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x;
 const PAR=[-1,0,1,2,3,4, 3,6,7,8,0,10,11, 3,13,14,15,0,17,18];const L_={cla:6,up:7,lo:8,ha:9,th:10,ca:11,fo:12},R_={cla:13,up:14,lo:15,ha:16,th:17,ca:18,fo:19};
 const LIVE=6;                                    // poses worked out every frame: fire spinners and the balloon walker
@@ -11,16 +12,17 @@ export class Folk{
  constructor(o){this.o=o;this.group=new THREE.Group();this.near=o.low?5:9;this.mid=o.low?15:30;this.cut=this.near;this.cap=o.low?8:14;this._d=[]}
  async init(){const b=await model('models/people.json'),dv=new DataView(b),n=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),D=4+n;this.H=H;this.D=D;this.b=b;await next();
   await this.moves();await next();this.mesh=[];const J=H.people.map(async(p,i)=>{const T=await Promise.all(['c','n'].map(k=>this.pic(p.id+'_'+k)));T[0].colorSpace=THREE.SRGBColorSpace;for(let l=0;l<3;l++){(this.mesh[i]||(this.mesh[i]=[]))[l]=this.make(p,i,l,T);await next()}});await Promise.all(J);
-  for(const m of this.mesh.flat())this.group.add(m)}
+  for(const m of this.mesh.flat())this.group.add(m);this.group.add(this.dark=dark(this.o.low?70:200),this.still=seed(this))}
  async pic(n){const c={premultiplyAlpha:'none',colorSpaceConversion:'none'};const b=await again(async()=>{const r=await fetch('tex/people/'+n+'.webp');if(!r.ok)throw Error(n+' '+r.status);return r.blob()});let m=this.o.low?await createImageBitmap(b,{...c,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}).catch(()=>null):null;const small=!!m;m=m||await createImageBitmap(b,c);if(this.o.low&&!small){const s=await createImageBitmap(m,{...c,resizeWidth:512,resizeHeight:512,resizeQuality:'high'}).catch(()=>null);if(s){m.close();m=s}}
   const t=new THREE.Texture(m);t.flipY=true;t.flipY=false;t.anisotropy=this.o.low?1:4;t.needsUpdate=true;return t}
  // ---- movement: every clip played on every body once, kept as one picture of numbers
- async moves(){const{H,b,D}=this,np=H.people.length;let r=0;this.clips=H.clips.map(c=>{const k={...c,at:r,Q:new Int16Array(b.slice(D+c.q,D+c.q+c.n*NB*8)),P:new Int16Array(b.slice(D+c.p,D+c.p+c.n*6))};r+=c.n;return k});this.ride={kind:'ride',n:33,at:r};r+=33;this.fr=r;
+ async moves(){const{H,b,D}=this,np=H.people.length;let r=0;this.clips=H.clips.map(c=>{const k={...c,at:r,Q:new Int16Array(b.slice(D+c.q,D+c.q+c.n*NB*8)),P:new Int16Array(b.slice(D+c.p,D+c.p+c.n*6))};r+=c.n;return k});this.ride={kind:'ride',n:33,at:r};r+=33;this.lie={kind:'lie',n:REST,at:r};r+=REST;this.fr=r;
   this.base=np*r;const rows=np*r,tw=W/(NB*3),h=Math.ceil(rows/tw);this.tw=tw;this.mat=new Float32Array(W*h*4);this.of=k=>this.clips.filter(c=>c.kind==k);
   this.leg=H.people.map(p=>p.rest[L_.th][1]-p.rest[L_.fo][1]);const q=new Q(),qs=Array.from({length:NB},()=>new Q()),jp=Array.from({length:NB},()=>new V()),at=new V();
   for(let pi=0;pi<np;pi++){const p=H.people[pi],RE=p.rest.map(a=>new V(...a)),lg=this.leg[pi],an=RE[L_.fo].y,hip=RE[0].y;
    for(const c of this.clips){const w=bite();if(w)await w;const low=[];for(let pass=0,up=0;pass<2;pass++){for(let f=0;f<c.n;f++){for(let j=0;j<NB;j++){const o=(f*NB+j)*4;qs[j].set(c.Q[o],c.Q[o+1],c.Q[o+2],c.Q[o+3]).normalize()}at.set(c.P[f*3]/8000*lg,hip+c.P[f*3+1]/8000*lg+up,c.P[f*3+2]/8000*lg);this.fk(RE,qs,at,jp);if(!pass)low.push(Math.min(jp[L_.fo].y,jp[R_.fo].y)-an);else{const d=Math.min(jp[L_.fo].y,jp[R_.fo].y)-an;if(d<-.012)for(const v of jp)v.y-=d+.012;this.write(pi*this.fr+c.at+f,RE,qs,jp)}}if(!pass){low.sort((a,b)=>a-b);up=-low[Math.floor(low.length*.12)]}}}
-   for(let f=0;f<33;f++){this.riding(p,RE,f/32*TAU,qs,at,f==32);this.fk(RE,qs,at,jp);this.write(pi*this.fr+this.ride.at+f,RE,qs,jp)}}
+   for(let f=0;f<33;f++){this.riding(p,RE,f/32*TAU,qs,at,f==32);this.fk(RE,qs,at,jp);this.write(pi*this.fr+this.ride.at+f,RE,qs,jp)}
+   for(let f=0;f<REST;f++){rest(this,RE,f>>1,f&1,qs,at,jp,L_,R_);this.write(pi*this.fr+this.lie.at+f,RE,qs,jp)}}
   this.tex=new THREE.DataTexture(this.mat,W,h,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;this.lm=new Float32Array(W*4);this.lt=new THREE.DataTexture(this.lm,W,1,THREE.RGBAFormat,THREE.FloatType);this.lt.needsUpdate=true}
  fk(RE,qs,at,jp){const t=this._t||(this._t=new V());for(let j=0;j<NB;j++){if(!j)jp[0].copy(at);else{const p=PAR[j];t.subVectors(RE[j],RE[p]).applyQuaternion(qs[p]);jp[j].copy(jp[p]).add(t)}}}
  write(row,RE,qs,jp){const lv=row>=this.base;if(lv)row-=this.base;const x0=(row%this.tw)*NB*3,y=lv?0:Math.floor(row/this.tw),M=lv?this.lm:this.mat,m=this._m||(this._m=new THREE.Matrix4()),t=this._u||(this._u=new V());for(let j=0;j<NB;j++){m.makeRotationFromQuaternion(qs[j]);const e=m.elements;t.copy(RE[j]).applyQuaternion(qs[j]);const o=(y*W+x0+j*3)*4;for(let r=0;r<3;r++){M[o+r*4]=e[r];M[o+r*4+1]=e[4+r];M[o+r*4+2]=e[8+r]}M[o+3]=jp[j].x-t.x;M[o+7]=jp[j].y-t.y;M[o+11]=jp[j].z-t.z}}
@@ -55,7 +57,7 @@ void pose(){mat4 M=bn(i1.x,aI.x)*aW.x+bn(i1.x,aI.y)*aW.y;${l<2?'M+=bn(i1.x,aI.z)
  if(fur)p+=normalize(n)*${l==2?'.016':'.034*aY'}+vec3(0.,-.010*aY*aY,0.);
  p*=i2.y;float c0=cos(i2.x),s0=sin(i2.x);p.yz=mat2(c0,s0,-s0,c0)*p.yz;n.yz=mat2(c0,s0,-s0,c0)*n.yz;float ch=cos(i0.w),sh=sin(i0.w);mat3 R=mat3(ch,0.,-sh,0.,1.,0.,sh,0.,ch);gP=i0.xyz+R*p;gN=normalize(R*n);
  float dim=1.;if(led){float r=.0042,w=max(r,uPx*distance(gP,cameraPosition)*.55);dim=mix(1.,r/w,.5);gP+=gN*(w-r);}
- vE=vec3(0.);if(led)vE=wire(i3.rgb,i3.w,aE.x/4000.,i2.z,i4.rgb)*dim*(i2.w>.5?1.:0.);if(fur&&i2.w>.5){vec3 q=i4.w>5.?hue(gP.y*.45-uTime*.10+i2.z):i3.rgb;vE=q*q*(.05+.13*pow(.5+.5*sin(gP.y*9.+position.z*14.-uTime*1.7+i2.z*30.),2.))*(1.+uPulse*.8);}vFd=i1.w;vE*=uNight*vFd;vF=mix(i3.rgb*.6+i4.rgb*.4,vec3(.75,.68,.6),.30)*i5.w*uNight;vT=i5.rgb;vX=vec4(aY,fur?1.:0.,led?1.:0.,i2.z);}
+ vE=vec3(0.);if(led)vE=wire(i3.rgb,i3.w,aE.x/4000.,i2.z,i4.rgb)*dim*(i2.w>.5?1.:0.);if(fur&&i2.w>.5){vec3 q=i4.w>5.?hue(gP.y*.45-uTime*.10+i2.z):i3.rgb;vE=q*q*(.05+.13*pow(.5+.5*sin(gP.y*9.+position.z*14.-uTime*1.7+i2.z*30.),2.))*(1.+uPulse*.8);}vFd=i1.w;vE*=uNight*vFd;vF=mix(i5.w<0.?i3.rgb*.12+i4.rgb*.88:i3.rgb*.6+i4.rgb*.4,vec3(.75,.68,.6),i5.w<0.?.08:.30)*i5.w*uNight;vT=i5.rgb;vX=vec4(aY,fur?1.:0.,led?1.:0.,i2.z);}
 `}
  look(T,l,pi){const m=new THREE.MeshStandardMaterial({map:T[0],normalMap:l<2?T[1]:null,roughness:.85,metalness:0,side:l<2?THREE.DoubleSide:THREE.FrontSide}),u=this.o.u,src=this.vs(l);const ex=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...u});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <beginnormal_vertex>','pose();vec3 objectNormal=gN;').replace('#include <begin_vertex>','vec3 transformed=gP;');
@@ -66,8 +68,8 @@ varying vec3 vE,vF,vT;varying vec4 vX;varying float vFd;vec4 nT;float gF;float h
  else if(tx.a<.42)discard;diffuseColor.rgb*=tx.rgb*gF;`)
    .replace('#include <roughnessmap_fragment>',l<2?`nT=texture2D(normalMap,vNormalMapUv);float roughnessFactor=vX.y>.5?.95:nT.z;diffuseColor.rgb*=mix(vec3(1.),vT,nT.w);`:'float roughnessFactor=.88;')
    .replace('#include <normal_fragment_maps>',l<2?`{vec3 mapN;mapN.xy=(nT.xy*2.-1.)*1.15;mapN.z=sqrt(max(0.,1.-dot(mapN.xy,mapN.xy)));if(vX.y<.5)normal=normalize(tbn*mapN);}`:'')
-   .replace('#include <emissivemap_fragment>',`{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);totalEmissiveRadiance+=vE*3.1*(vX.y>.5?gF*(.35+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.5)):1.)+vF*((diffuseColor.rgb*1.35+.075)*(.62-.38*wn.y)+.30*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.));if(vX.y>.5)totalEmissiveRadiance+=diffuseColor.rgb*vF*.9*vX.x;}`)};ex.key='folk'+l+(this.o.low?'p':'');return this.o.haze(m,ex)}
- depth(l,T){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),src=this.vs(l);m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...this.o.u,uPx:{value:0}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <begin_vertex>','pose();vec3 transformed=gP;')};m.customProgramCacheKey=()=>'folkD'+l;return m}
+   .replace('#include <emissivemap_fragment>',`{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);totalEmissiveRadiance+=vE*3.1*(vX.y>.5?gF*(.35+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.5)):1.)+vF*((diffuseColor.rgb*1.35+.075)*(vF.r<0.?-(.50+.62*wn.y):.62-.38*wn.y)+(vF.r<0.?-.10:.30)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.));if(vX.y>.5)totalEmissiveRadiance+=diffuseColor.rgb*abs(vF)*.9*vX.x;}`)};ex.key='folk'+l+(this.o.low?'p':'');return this.o.haze(m,ex)}
+ depth(l,T){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),src=this.vs(l);m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...this.o.u,uPx:{value:0}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <begin_vertex>','if(i5.w<0.)gP=vec3(0.,-90.,0.);else pose();vec3 transformed=gP;')};m.customProgramCacheKey=()=>'folkD'+l;return m}
  // ---- each frame: begin(), add() for everyone in view, end()
  begin(){this._d.length=0;for(const p of this.mesh)for(const m of p)m._n=0}
  // a: {pi, x,y,z,h, lean, s, seed, r0,r1,w, fade, lit, g, m1, g2, m2, tint, glow}

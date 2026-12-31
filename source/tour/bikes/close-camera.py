@@ -1,0 +1,15 @@
+# part of patch-bikes.py: halfway through each stop the camera glides in, looks slowly down the piece from close by, and glides out again
+r(t,"LINGER=20,","LINGER=27,CLOSE=[7,21],")
+r(t,"spin:0,age:0})","spin:0,age:0,z:0,vz:0})")
+r(t,"ease(V,'m',held?1:0,held?2.6:2.2,dt);","ease(V,'m',held?1:0,held?2.6:2.2,dt);ease(V,'z',held&&T.wait>CLOSE[0]&&T.wait<CLOSE[1]?1:0,2.4,dt);const z=smooth(V.z);")
+r(t,"V.va+=cl(V.spin*CIRCLE*slow-V.va,","V.va+=cl((T.wait<CLOSE[1]?V.spin*V.rate:(V.spin=T.q[0]&&T.wait<LINGER-1?wrap(-atan2(c.z-T.q[0].z,c.x-T.q[0].x)-V.a)<0?-1:1:V.spin)*CIRCLE)*slow*(1-.42*z)-V.va,")
+r(t,"const h=reach(c||{x:0,z:0}).h,","const{h,e:out}=reach(c||{x:0,z:0}),")
+r(t,"da=cl(Ra*(port?1.12:1.3)/sin(half),15,85);","da=cl(Ra*(port?1.12:1.3)/sin(half),15,85),dn=min(da*.8,max(out+3,da*.45,h>20?h*1.15:0)),fz_=cl((T.wait-CLOSE[0]-1)/(CLOSE[1]-CLOSE[0]-1),0,1);")
+r(t,"const d=mix(dc,da,m),","const d=mix(dc,mix(da,dn,z),m),")
+r(t,"fy=mix((car.tall||4)*.42,h*.44,m);","fy=mix((car.tall||4)*.42,h*mix(.44,mix(.7,.36,smooth(fz_)),z),m);")
+r(t,"+.06*sin(V.age*.13),m),a=-V.a+yaw;","+.06*sin(V.age*.13),m),a=-V.a+yaw;e=mix(e,.13,z*m);")
+r(t,"if(g<14)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3)/11)))}","const w=mix(14,6,z);if(g<w)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3+z*2)/(w-3)))*(o[4]==c?1-z:1))}")
+r(t,"p[1]=max(2.5,p[1]+V.lift);","p[1]=max(mix(2.5,1.9,z),p[1]+V.lift);")
+r(t,"P.fov=fov;return fresh","P.fov=mix(fov,port?43:30,z*m);T.sh.z=z;return fresh")
+# how fast and which way round: so that the front of the piece is in the close-up
+r(t,"V.spin=V.va<0?-1:1;const q=T.q[0];if(q){const w=-atan2(c.z-q.z,c.x-q.x),l=s=>abs(wrap(V.a+s*CIRCLE*LINGER-w));V.spin=l(1)<l(-1)?1:-1}} // the way round that ends looking towards the next piece","V.spin=V.va<0?-1:1;V.rate=CIRCLE;const q=PIECES.find(p=>p.x==c.x&&p.z==c.z);if(q){const D=wrap(atan2(-cos(q.r||0),sin(q.r||0))-V.a);V.spin=D<0?-1:1;V.rate=cl(abs(D)/15,.07,.19)}} // the way round, and how fast, that has the front of the piece in the close-up")

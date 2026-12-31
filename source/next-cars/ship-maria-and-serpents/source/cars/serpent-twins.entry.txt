@@ -1,0 +1,7 @@
+ {id:'serpent-twins',w:8.2,pz:1.4,song:'serpents',b:'Two 50-foot serpents made from barrels. The black one breathes fire, the white one glows like a rainbow.',file:'models/serpent-twins.json',size:3e6,y:2011,n:'Serpent Twins',by:'Jon Sarriugarte and Kyrsten Mate, Oakland, California',
+  d:'Two 50-foot serpents made from barrels. The black one breathes fire, the white one glows like a rainbow.',
+  f:[['Length','50 ft each'],['Lights','More than 15,000 LEDs'],['Real top speed','9 mph']],src:['Form & Reform','https://formandreform.com/serpent-twins/'],
+  sus:.15,k:1.0,view:[8.4,1.7,-2.6],ty:.95,tall:2.3,wb:1.36,R:.165,hit:1.4,top:8,acc:2.2,grip:1.5,chase:9.5,seat:[-.12,1.42,0],box:[.1,1.2,.62],under:[.10,.08,.16],act:'Fire breath',trk:[.4,1.36],el:1,
+  solo:[-1.75,2.2,-1,1],fire:['fire_M'],throw:3,fk:1.2,flame:[3.4,1.0,0],flameI:3,
+  rig:{head:[0xf4f0ff,18,[1.8,.55,0],[12,-.2,0]],neck:[0xb8a8ff,3,[.2,1.6,0],[.6,.9,0]],a:[0xffffff,3,[-3.0,.30,-2.7]],b:[0xffffff,3,[-7.0,.30,-2.7]],c:[0xff7030,2,[-3.0,.35,0]],d:[0xff8a3a,12,[.15,2.6,-1.35]]},
+  glow:{serpoly:1.5,serslit:5,serlens:1.15,serblk:1.6,serblks:1.6,sersil:1.6,sersils:1.6,sereye:2.2,serext:1.3,sergem:1.5},beams:['head_L','head_R'],bl:8},

@@ -1,4 +1,4 @@
-# The Looners Camp balloon, after photographs Shape and place as in a_balloon.py, everything else new
+# The Looners Camp balloon, after the photographs/closeups. Shape and place as in a_balloon.py, everything else new
 from herolib import *
 b=H();N=24;R=8.6;Z0=12.2;BZ=8.6
 def smooth(P,n):

@@ -1,0 +1,3 @@
+ // Serpent Twins: a coiling half-time groove in F sharp minor with a snaking reed line
+ serpents:{bpm:98,ch:[[54,57,61,66],[54,57,60,66],[50,54,57,62],[52,56,59,64]],root:[30,30,26,28],kick:'x.....x...x.....',clap:'........x.......',hat:'..x.x.x...x.x.x.',open:'......o.......o.',tom:'...o..o....o..o.',shk:'x.xxx.xxx.xxx.xx',
+  bass:[[0,0],[3,1],[4,0],[6,12],[8,0],[11,1],[12,3],[14,1]],bt:'pluck',stab:[4,12],st:'ep',cut:950,arp:[0,1,R,2,1,R,3,2,R,1,2,R,0,R,1,R,0,1,R,3,2,R,4,3,R,2,1,R,2,R,0,R],lt:'reed',lo:0,v:.85},

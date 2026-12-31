@@ -26,12 +26,16 @@ for o in obs:
         pv=np.empty(len(me.vertices)*4,np.float32);me.color_attributes['pv'].data.foreach_get('color',pv);pk=pv.reshape(-1,4)[vi].copy()
         if m=='leaf':
             c0=np.array(CFG['leaf_center']);d=np.linalg.norm((co-c0)*[1,1,1.05],axis=1);ao=np.clip(.30+.75*((d-2.2)/3.6),.3,1);nn=(co-c0)/np.maximum(d,.1)[:,None];w=(.40,.60,.60)[lod];n=n*(1-w*.75)+nn*w;n/=np.linalg.norm(n,axis=1)[:,None];pk[:,1]=ao;ao=np.where(ao>0,ao,1)
+        elif m=='birds':pk[:,0]=ao
+        elif m=='scr':pk[:]=(.85,0,0,.25)  # the game's screen is drawn by the page
         else:pk[:,3]=ao
-        col=np.concatenate([np.sqrt(np.clip(t*ao[:,None],0,1)),np.ones((nl,1))],1)
+        col=np.concatenate([np.sqrt(np.clip(t*(1 if m=='birds' or m in CFG.get('raw',[]) else ao[:,None]),0,1)),np.ones((nl,1))],1)
         me.calc_loop_triangles();tr=np.empty(len(me.loop_triangles)*3,int);me.loop_triangles.foreach_get('loops',tr)
         for L,x in zip(A,(co,n,uv,col,pk,tr+off)):L.append(x)
         GR[gk][1]+=nl;continue
     sf,ts,ro,mt,em,mean,r1,code=MT[m]
+    if lod==0 and CFG.get('norm') and sf:  # the picture's own colour is taken out, so that the paint keeps the tint it was given
+        from PIL import Image;q=np.asarray(Image.open(f'/root/site/tex/hq/{sf}_a.webp').convert('RGB').resize((64,64)))/255.;mc=(q**2).mean((0,1));t=np.clip(t/np.maximum(mc,.12),0,2)
     if lod==0:
         col=np.concatenate([np.sqrt(np.clip(t/2,0,1)),ao[:,None]],1);pk=np.tile([.5+ro/2 if sf else ro,mt,((SL.index(sf)+1) if sf else 0)/15,em],(nl,1));uv=uv/ts
     else:
@@ -49,10 +53,11 @@ def acs(a,ct,ty,norm=False,tgt=34962,mm=False):
 for gk in sorted(GR,key=lambda k:k!='main'):
     A=GR[gk][0]
     co,n,uv,col,pk,tr=[np.concatenate(x) for x in A];co=co[:,[0,2,1]]*[1,1,-1];n=n[:,[0,2,1]]*[1,1,-1];u8=lambda a:np.clip(np.round(a*255),0,255).astype(np.uint8)
+    if gk=='main' and CFG.get('uvq'):uv=np.round(uv*CFG['uvq'])/CFG['uvq']
     key=np.concatenate([np.round(co*4000).astype(np.int64),np.round(n*50).astype(np.int64),np.round(uv*2048).astype(np.int64),u8(col).astype(np.int64)//3,u8(pk).astype(np.int64)],1);_,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);I=inv.ravel()[tr].reshape(-1,3)
     I=I[(I[:,0]!=I[:,1])&(I[:,1]!=I[:,2])&(I[:,0]!=I[:,2])].ravel()
     f=lambda x:x[ix].astype(np.float32)
     at={'POSITION':acs(f(co),5126,'VEC3',mm=True),'NORMAL':acs(f(n),5126,'VEC3'),'TEXCOORD_0':acs(f(uv),5126,'VEC2'),'COLOR_0':acs(u8(col[ix]),5121,'VEC4',True),'_PACK':acs(u8(pk[ix]),5121,'VEC4',True)}
-    nm=('hq' if lod==0 else 'solid') if gk=='main' else gk;q=len(js['meshes']);js['materials'].append({'name':nm});js['nodes'].append({'name':nm,'mesh':q});js['scenes'][0]['nodes'].append(q);js['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':acs(I.astype(np.uint32),5125,'SCALAR',tgt=34963),'material':q}]});print('MESH',name,lod,nm,'tris',len(I)//3,'verts',len(ix),'ao',round(float(ao.mean()),2))
+    nm=('hq' if lod==0 else 'solid') if gk=='main' else 'solid' if gk=='scr' else gk;q=len(js['meshes']);js['materials'].append({'name':nm});js['nodes'].append({'name':nm,'mesh':q});js['scenes'][0]['nodes'].append(q);js['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':acs(I.astype(np.uint32),5125,'SCALAR',tgt=34963),'material':q}]});print('MESH',name,lod,nm,'tris',len(I)//3,'verts',len(ix),'ao',round(float(ao.mean()),2))
 b+=b'\0'*(-len(b)%4);js['buffers']=[{'byteLength':len(b)}];h=json.dumps(js).encode();h+=b' '*(-len(h)%4)
 open(f"out/{name}{('_hq','','far')[lod]}.glb",'wb').write(struct.pack('<III',0x46546C67,2,28+len(h)+len(b))+struct.pack('<II',len(h),0x4E4F534A)+h+struct.pack('<II',len(b),0x4E4942)+b)

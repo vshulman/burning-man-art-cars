@@ -1,4 +1,4 @@
-# Church Trap, after photographs every board single, the bands of sheet music that burst out of the organ, organ, pulpit, pews
+# Church Trap, after the photographs: every board single, the bands of sheet music that burst out of the organ, organ, pulpit, pews
 from herolib import *
 b=H();L,Wd,HH,RI=10.0,3.0,3.1,1.95;tl=math.radians(17.9);R3=lambda a,ax:Matrix.Rotation(a,3,ax);rr=random.uniform
 BK=(L*math.cos(tl)/2,0,.04);X=Matrix.Translation(BK)@Matrix.Rotation(tl,4,'Y')@Matrix.Translation((-L,0,0));XI=X.inverted();b.X=X

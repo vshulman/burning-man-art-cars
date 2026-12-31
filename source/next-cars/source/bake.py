@@ -23,6 +23,10 @@ for o in obs:
     v=.10+.90*np.clip(v*1.12,0,1)**.9
     if 'bplperf' in o.name: v=np.full_like(v,.80)   # big flat sheets: only their corners are measured, and those sit under the frame
     elif any(q in o.name for q in('buleye','bulled','bulflood','leds','walled','wallamp','walamb','rhiled','marled','marlamp','marred','cupwire','serpoly','serlens','sereye','serslit','sergem')): v=np.ones_like(v)
+    elif any(q in o.name for q in('hevled','hevlamp','hevball','hevsign')): v=np.ones_like(v)
+    elif any(q in o.name for q in('hevwhite','hevsail','hevcloth')): v=.82+.18*v
+    elif 'hevplate' in o.name: v=.62+.38*v
+    elif 'hev' in o.name: v=.36+.64*v
     elif any(q in o.name for q in('walbody','walblue','walalu','rhi','mar','cup','ser')): v=.42+.58*v
     elif 'bulhide' in o.name or 'bulcol' in o.name: v=.40+.60*v
     elif 'abeye' in o.name or 'abflood' in o.name: v=np.ones_like(v)

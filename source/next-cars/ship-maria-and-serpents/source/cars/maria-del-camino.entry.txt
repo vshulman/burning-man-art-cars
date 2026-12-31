@@ -1,0 +1,7 @@
+ {id:'maria-del-camino',w:7.4,song:'metropolis',b:'A 1959 El Camino drilled full of holes, riding on excavator tracks. It stands up on its tail.',file:'models/maria-del-camino.json',size:3e6,y:2010,n:'Maria del Camino',by:'Bruce Tomb, San Francisco, California',
+  d:'A 1959 El Camino drilled full of holes, riding on excavator tracks. It stands up on its tail.',
+  f:[['Body','1959 El Camino'],['Rides on','Excavator tracks']],src:['Bruce Tomb','https://www.brucetomb.com/furniture-artworks'],
+  sus:.15,k:1.35,view:[7.6,1.5,6.2],ty:1.5,tall:5.4,wb:1.9,R:.28,hit:2.3,top:6,acc:1.6,grip:1.5,chase:10,seat:[-3.05,2.98,0],box:[-1.3,1.7,1.0],under:[.16,.02,.02],act:'Stand up',arms:1,plain:1,trk:[.78,1.9],
+  fire:[],fk:1,flame:[0,6,0],flameI:0,
+  rig:{head:[0xfff0d8,26,[1.3,1.85,0],[14,-.3,0]],neck:[0xff3038,5,[.2,1.4,0],[-1.2,.2,0]],a:[0xff2830,5,[-.4,1.35,0]],b:[0xff2830,5,[-3.2,1.30,0]],c:[0xffa8a0,4,[-2.0,2.35,0]],d:[0xffc0b8,2,[.2,1.9,0]]},
+  glow:{marhide:2,marface:2,marfib:1.1,marrust:1.4,marlamp:5,marred:2.4},beams:['head_L','head_R'],bl:9},

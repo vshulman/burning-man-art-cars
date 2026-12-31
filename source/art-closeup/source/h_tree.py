@@ -1,4 +1,4 @@
-# Tree of Ténéré, after photographs carved grey-tan trunk and heavy limbs, twigs with small pointed oval leaves, plywood deck
+# Tree of Ténéré, after the photographs/closeups: carved grey-tan trunk and heavy limbs, twigs with small pointed oval leaves, plywood deck
 from herolib import *
 from mathutils.kdtree import KDTree
 b=H();random.seed(11);DK=.95

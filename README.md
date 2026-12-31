@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-four real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-six famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-five real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -58,7 +58,9 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2008 | [The Golden Mean](https://formandreform.com/golden-mean/) | Kyrsten Mate, Jon Sarriugarte and friends |
 | 2008 | [Robot Heart](https://www.billboard.com/music/music-news/burning-man-robot-heart-george-mueller-geo-founder-died-9630680) | George Mueller and the Robot Heart crew |
 | 2009 | [Walter the Bus](https://journal.burningman.org/2017/07/black-rock-city/participate-in-brc/walter-tribe-carries-the-torch-in-arizona/) | Kirk Strawn and the Walter Tribe, Phoenix, Arizona |
+| 2010 | [Maria del Camino](https://boingboing.net/2013/03/16/maria-del-camino-an-art-car-t.html) | Bruce Tomb, San Francisco |
 | 2011 | [El Pulpo Mecanico](https://www.elpulpomecanico.com/about.html) | Duane Flatmo and Jerry Kunkel |
+| 2011 | [Serpent Twins](https://formandreform.com/serpent-twins/) | Jon Sarriugarte and Kyrsten Mate, Oakland, California |
 | 2012 | [Mayan Warrior](https://www.latimes.com/entertainment-arts/story/2025-10-23/from-ashes-to-dust-how-pablo-gonzalez-vargas-and-mayan-warrior-lived-to-fight-another-burning-man) | Pablo González Vargas and a Mexico City crew |
 | 2012 | [Mister Fusion](https://journal.burningman.org/2019/07/burning-man-arts/brc-art/the-machine-in-the-man-henry-chang-and-artgineering/) | Henry Chang, Las Vegas |
 | 2012 | [Walking Pod](https://www.core77.com/posts/23398/Unknown-Fields-Division-Does-Burning-Man-Walking-Pod-Mechanical-Beest-Vehicle) | Scott Parenteau |
@@ -99,6 +101,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
 | 2015 | LOVE | Alexander Milov |
+| 2015 | Medusa Madness | Kevin Clark |
 | 2016 | Lord Snort | Bryan Tedrick |
 | 2016 | Mechan 9 | Tyler Fuqua |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |

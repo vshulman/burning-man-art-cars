@@ -4,13 +4,17 @@
 import {open,grab,bite,next,sendVolume,inflate} from './load.js';
 import * as THREE from 'three';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';import {shared} from './sky.js';
 export const FIRE_LAYER=2,NS=80,H=5.183,W=2.17;const COLS=10,ROWS=8,LOOP=40,FPS=30,Y0=.11;
-const VERT=`attribute vec4 ia,ib,ic;varying vec3 vP;varying vec4 vA,vB,vC;
-void main(){vA=ia;vB=ib;vC=ic;float y=position.y*ib.w,pad=.13*length(ic.xy)*${H};float r=min(${(W/2).toFixed(2)},.16+y*.46)+pad;vec3 p=vec3(position.x*r,y-${Y0},position.z*r);p.xz+=ic.xy*max(0.,p.y);vP=ia.xyz+p*ia.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN,uO;uniform sampler2D uD,uS;uniform float uHot;uniform mat4 uIV;uniform vec2 uRes;uniform float uFr,uUseD,uSt,uTime,uNight,uGain;varying vec3 vP;varying vec4 vA,vB,vC;
+const VERT=`attribute vec4 ia,ib,ic;attribute vec3 ix;varying vec3 vX;varying vec3 vP;varying vec4 vA,vB,vC;
+const vec3 FAT=vec3(2.1,.72,2.1);
+mat3 bas(vec3 a){float k=1./(1.+a.y);return mat3(1.-a.x*a.x*k,-a.x,-a.x*a.z*k,a,-a.x*a.z*k,-a.z,1.-a.z*a.z*k);}
+void main(){vX=ix;vA=ia;vB=ib;vC=ic;float y=position.y*ib.w,pad=.13*length(ic.xy)*${H};float r=min(${(W/2).toFixed(2)},.16+y*.46)+pad;vec3 p=vec3(position.x*r,y-${Y0},position.z*r);p.xz+=ic.xy*max(0.,p.y);vP=ia.xyz+bas(ix)*(ix.y<.98?p*FAT:p)*ia.w;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+const FRAG=`precision highp float;precision highp sampler3D;uniform sampler3D uV,uN,uO;uniform sampler2D uD,uS;uniform float uHot;uniform mat4 uIV;uniform vec2 uRes;uniform float uFr,uUseD,uSt,uTime,uNight,uGain;varying vec3 vP,vX;varying vec4 vA,vB,vC;
+const vec3 FAT=vec3(2.1,.72,2.1);
+mat3 bas(vec3 a){float k=1./(1.+a.y);return mat3(1.-a.x*a.x*k,-a.x,-a.x*a.z*k,a,-a.x*a.z*k,-a.z,1.-a.z*a.z*k);}
 const mat3 TW=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
 // a: base xyz, scale. b: frame, seconds since the valve shut (-1 while open), seed, height. c: lean xz, turn cos sin
 float cell(float f,vec3 u){f=floor(f+.5);u.xy=clamp(u.xy,vec2(VX),vec2(1.-VX));return texture(uV,vec3((vec2(mod(f,${COLS}.),floor(f/${COLS}.))+u.xy)/vec2(${COLS}.,${ROWS}.),u.z)).r;}
-void main(){vec3 ro=(cameraPosition-vA.xyz)/vA.w,rd=normalize(vP-cameraPosition);vec2 ln=vC.xy;float top=vB.w-${Y0};
+void main(){vec3 ro=(cameraPosition-vA.xyz)/vA.w,rd=normalize(vP-cameraPosition);{mat3 b=bas(normalize(vX));ro=ro*b;rd=rd*b;if(vX.y<.98){ro/=FAT;rd/=FAT;}}vec2 ln=vC.xy;float top=vB.w-${Y0};
  // straighten the lean, then clip the ray to a box that widens upwards like the flame does
  ro.xz-=ln*ro.y;rd.xz-=ln*rd.y;float k_=length(rd);float pad=.13*length(ln)*${H};float t0=0.,t1=1e4;
  vec4 pl[7];pl[0]=vec4(0,1,0,-top);pl[1]=vec4(0,-1,0,-${Y0});float a=.16+pad+.46*${Y0};pl[2]=vec4(1,-.46,0,-a);pl[3]=vec4(-1,-.46,0,-a);pl[4]=vec4(0,-.46,1,-a);pl[5]=vec4(0,-.46,-1,-a);
@@ -75,12 +79,12 @@ void main(){vec3 ro=(cameraPosition-vA.xyz)/vA.w,rd=normalize(vP-cameraPosition)
 
 #if SHADE>0
   // a thin orange skin over a body bright enough to burn out to yellow-white, as it does in photos and to the eye
-  float hot=smoothstep(.15,.36,h),root=1.-smoothstep(.10,.55,y+nn*.5);
+  float hot=smoothstep(.15,.36,h),root=1.-smoothstep(.10,.55,y+nn*.5),th=step(vX.y,.98);root*=1.-.6*th;
 #ifdef DEEP
   hot*=mix(.5,1.2,core);
 #endif
-  float a_=1.-exp(-e*mix(1.5,3.0,hot)*mix(1.,.5,root)*ds*k_);
-  vec3 c=mix(vec3(1.,.12,.01)*.55,vec3(1.,.47,.13)*uHot,hot*hot);
+  float a_=1.-exp(-e*mix(1.5,3.0,hot)*mix(1.,.5,root)*ds*k_*(1.+2.6*th));
+  vec3 c=mix(mix(vec3(1.,.12,.01)*.55,vec3(1.,.20,.012)*1.5,th),mix(vec3(1.,.47,.13)*uHot,vec3(1.,.60,.11)*uHot*mix(2.4,1.5,uNight),th),hot*hot);
   c=mix(c,vec3(.06,.24,1.)*(1.6+.8*uNight),root*.85*(1.-.5*hot*step(.3,y)));
 #else
   float hot=smoothstep(.16,.50,h),root=1.-smoothstep(.14,.46,y+nn*.5);
@@ -98,10 +102,13 @@ function curls(N=48){const g=new Float32Array(768);for(let i=0;i<256;i++){const 
  const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}
 export const LEVELS=[null,{card:1,st:1,scale:.45,floor:400,thin:.6},{bare:1,st:8,scale:.4,floor:300,thin:.5,hk:0},{st:11,scale:.45,floor:400,thin:.6},{st:16,scale:.6,floor:600,thin:.67},{st:26,scale:.9,floor:900,thin:1},
  {shade:1,st:16,scale:.6,floor:600,thin:.67},{shade:1,fr:1,st:26,scale:.9,floor:900,thin:1},{shade:1,fr:1,st:26,scale:.9,floor:900,thin:1,halo:1,shim:1},{shade:1,fr:1,st:40,scale:1,floor:1080,thin:1,halo:1,shim:1,fine:1},{shade:1,fr:2,deep:1,st:64,scale:1,floor:2160,thin:1,halo:1,shim:1,fine:1}];
+const UP=[0,1,0];
+// from the flame's own frame, where it runs along y, to the world. For a flame that stands upright the two are the same
+const turn=(a,x,y,z)=>{if(a!==UP){x*=2.1;y*=.72;z*=2.1}const k=1/(1+a[1]);return[(1-a[0]*a[0]*k)*x+a[0]*y-a[0]*a[2]*k*z,-a[0]*x+a[1]*y-a[2]*z,-a[0]*a[2]*k*x+a[2]*y+(1-a[2]*a[2]*k)*z]};
 export class Flames{
  constructor(R,low,noise){this.R=R;this.n=low?12:20;this.list=[];this.held={};this.lum=0;this.at=new THREE.Vector3();this.ready=false;this.scale=low?.5:.8;this.floor=low?400:600;this.thin=.67;
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.BoxGeometry(2,1,2,1,3,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;
-  const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');g.instanceCount=0;this.g=g;
+  const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(this.n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};this.A=at('ia');this.B=at('ib');this.C=at('ic');this.X=new THREE.InstancedBufferAttribute(new Float32Array(this.n*3),3);this.X.setUsage(THREE.DynamicDrawUsage);g.setAttribute('ix',this.X);g.instanceCount=0;this.g=g;
   this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,side:THREE.BackSide,defines:{VX:'.01',SHADE:0,FRINGE:0},toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,vertexShader:VERT,fragmentShader:FRAG,
    uniforms:{uV:{value:null},uO:{value:null},uN:{value:curls(48)},uD:{value:null},uIV:{value:new THREE.Matrix4()},uRes:{value:new THREE.Vector2(1,1)},uUseD:{value:0},uSt:{value:low?14:22},uFr:{value:0},uS:{value:null},uHot:{value:4.2},uTime:shared.uTime,uNight:shared.uNight,uGain:{value:1}}});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=6;this.mesh.visible=false;this.mesh.layers.set(FIRE_LAYER);
@@ -125,17 +132,18 @@ export class Flames{
  setBright(b){this.bright=b;const u=this.m.uniforms,hc=this.m.defines.SHADE>0;u.uHot.value=4.2*(hc?b:1);u.uGain.value=hc?.75+.25*b:.4+.6*b}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
  hold(id,o){let p=this.held[id];if(!p||p.off>=0){const r=Math.random()*6.283;p=this.held[id]={a:0,off:-1,seed:Math.random()*7,c:Math.cos(r),q:Math.sin(r),lx:o.tx,lz:o.tz,sp:.92+Math.random()*.16,sz:.88+Math.random()*.24};this.list.push(p);if(this.list.length>this.n)this.list.shift()}
-  p.live=1;p.x=o.x;p.y=o.y;p.z=o.z;p.s=o.s*p.sz;p.tx=o.tx;p.tz=o.tz;p.vx=o.vx||0;p.vz=o.vz||0;return p.a==0}
+  p.live=1;p.ax=o.ax||UP;p.x=o.x;p.y=o.y;p.z=o.z;p.s=o.s*p.sz;p.tx=o.tx;p.tz=o.tz;p.vx=o.vx||0;p.vz=o.vz||0;return p.a==0}
  update(dt,cam,wind){const k=1-Math.exp(-dt*5);let L=0;const P=this.at.set(0,0,0);
   this.list=this.list.filter(p=>{const w=p.sp/Math.sqrt(Math.max(.3,p.s));p.a+=dt*w;if(!p.live&&p.off<0)p.off=0;if(p.off>=0){p.off+=dt*w;const d=Math.exp(-p.off*2);p.x+=p.vx*dt*d;p.z+=p.vz*dt*d}p.live=0;
    // moving air bends the flame over time, not at once
-   p.lx+=(p.tx+(wind[0]-p.vx)*.045/Math.sqrt(p.s)-p.lx)*k;p.lz+=(p.tz+(wind[1]-p.vz)*.045/Math.sqrt(p.s)-p.lz)*k;let f=p.a*FPS;if(f>=NS)f=LOOP+(f-LOOP)%(NS-LOOP);p.f=f;p.l=(this.ready?this.L[Math.floor(f)]:0)*p.s*p.s*(p.off<0?1:Math.max(0,1-p.off*1.35));p.h=this.ready?Math.min(1,Math.max(this.top[Math.floor(f)],this.top[Math.min(NS-1,Math.floor(f)+1)])+.05):0;
-   L+=p.l;P.x+=(p.x+p.lx*2*p.s)*p.l;P.y+=(p.y+p.h*.5*H*p.s)*p.l;P.z+=(p.z+p.lz*2*p.s)*p.l;return p.off<.85});
+   let wx=(wind[0]-p.vx)*.045/Math.sqrt(p.s),wz=(wind[1]-p.vz)*.045/Math.sqrt(p.s);if(p.ax!==UP){const a=p.ax,q=1/(1+a[1]),x=wx,z=wz;wx=(1-a[0]*a[0]*q)*x-a[0]*a[2]*q*z;wz=-a[0]*a[2]*q*x+(1-a[2]*a[2]*q)*z}
+   p.lx+=(p.tx+wx-p.lx)*k;p.lz+=(p.tz+wz-p.lz)*k;let f=p.a*FPS;if(f>=NS)f=LOOP+(f-LOOP)%(NS-LOOP);p.f=f;p.l=(this.ready?this.L[Math.floor(f)]:0)*p.s*p.s*(p.off<0?1:Math.max(0,1-p.off*1.35));p.h=this.ready?Math.min(1,Math.max(this.top[Math.floor(f)],this.top[Math.min(NS-1,Math.floor(f)+1)])+.05):0;
+   L+=p.l;const m=turn(p.ax,p.lx*2*p.s,p.h*.5*H*p.s,p.lz*2*p.s);P.x+=(p.x+m[0])*p.l;P.y+=(p.y+m[1])*p.l;P.z+=(p.z+m[2])*p.l;return p.off<.85});
   this.lum=L;if(L>0)P.multiplyScalar(1/L);const q=this.list.slice().sort((a,b)=>(b.x-cam.x)**2+(b.z-cam.z)**2-(a.x-cam.x)**2-(a.z-cam.z)**2);
-  q.forEach((p,i)=>{this.A.setXYZW(i,p.x,p.y,p.z,p.s);this.B.setXYZW(i,p.f,p.off,p.seed,Math.max(.12,p.h)*H);this.C.setXYZW(i,p.lx,p.lz,p.c,p.q)});
+  q.forEach((p,i)=>{this.A.setXYZW(i,p.x,p.y,p.z,p.s);this.B.setXYZW(i,p.f,p.off,p.seed,Math.max(.12,p.h)*H);this.C.setXYZW(i,p.lx,p.lz,p.c,p.q);this.X.setXYZ(i,...p.ax)});this.X.needsUpdate=true;
   this.g.instanceCount=this.ready?q.length:0;this.mesh.visible=this.g.instanceCount>0;this.A.needsUpdate=this.B.needsUpdate=this.C.needsUpdate=true}
  // the brightest few, for the light and reflections on the cars
- lights(pos,par,max){const F=this.list.filter(p=>p.l>.01).sort((a,b)=>b.l-a.l);let n=0;for(;n<max&&n<F.length&&this.ready;n++){const p=F[n];pos[n].set(p.x,p.y,p.z,p.s);par[n].set(p.f,p.l,p.h,p.off)}return n}
+ lights(pos,par,max){const F=this.list.filter(p=>p.l>.01).sort((a,b)=>b.l-a.l);let n=0;for(;n<max&&n<F.length&&this.ready;n++){const p=F[n],g=p.ax===UP?0:p.h*H*p.s*.5;pos[n].set(p.x+p.ax[0]*g,Math.max(.1,p.y+p.ax[1]*g-g*.8),p.z+p.ax[2]*g,p.s);par[n].set(p.f,p.l,p.h,p.off)}return n}
 }
 class FirePass extends Pass{
  constructor(F){super();this.F=F;this.needsSwap=true;this.enabled=false;const T=()=>new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});this.rt=T();this.hist=[T(),T()];this.w=this.h=4;this.cc=new THREE.Color();this.vp=new THREE.Matrix4();this.inv=new THREE.Matrix4();this.d=new THREE.Vector3();this.last=-9;this.fr=0;
@@ -157,7 +165,7 @@ class FirePass extends Pass{
  dispose(){for(const t of[this.rt,...this.hist])t.dispose();this.q.dispose();this.t.dispose()}
  bind(scene,cam){this.scene=scene;this.cam=cam;return this}
  // the part of the picture the flames cover, so the rest costs nothing
- crop(cam,T){const w=T.width,h=T.height,p=this.b||(this.b=new THREE.Vector4()),m=this.vm||(this.vm=new THREE.Matrix4());m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);let x0=1,x1=-1,y0=1,y1=-1;for(const f of this.F.list){const r=1.15*f.s;for(let i=0;i<8;i++){const t=i>3?f.h*H*f.s:-.15*f.s,l=i>3?f.h*H*f.s:0;p.set(f.x+(i&1?r:-r)+f.lx*l,f.y+t,f.z+(i&2?r:-r)+f.lz*l,1).applyMatrix4(m);if(p.w<.2)return[0,0,w,h];const x=p.x/p.w,y=p.y/p.w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+ crop(cam,T){const w=T.width,h=T.height,p=this.b||(this.b=new THREE.Vector4()),m=this.vm||(this.vm=new THREE.Matrix4());m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);let x0=1,x1=-1,y0=1,y1=-1;for(const f of this.F.list){const r=1.15*f.s;for(let i=0;i<8;i++){const t=i>3?f.h*H*f.s:-.15*f.s,l=i>3?f.h*H*f.s:0;const v=turn(f.ax,(i&1?r:-r)+f.lx*l,t,(i&2?r:-r)+f.lz*l);p.set(f.x+v[0],f.y+v[1],f.z+v[2],1).applyMatrix4(m);if(p.w<.2)return[0,0,w,h];const x=p.x/p.w,y=p.y/p.w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
   const a=Math.max(0,Math.floor((x0*.5+.5)*w)-4),b=Math.max(0,Math.floor((y0*.5+.5)*h)-4),c=Math.min(w,Math.ceil((x1*.5+.5)*w)+4),d=Math.min(h,Math.ceil((y1*.5+.5)*h)+4);return[a,b,Math.max(1,c-a),Math.max(1,d-b)]}
  render(R,wb,rb){const F=this.F,u=F.m.uniforms,cam=this.cam,al=R.getClearAlpha(),m=cam.layers.mask,sh=R.shadowMap.autoUpdate,now=shared.uTime.value;R.getClearColor(this.cc);
   // fewer rays than pixels: they land between the pixels in a new place each frame, and the history below fills in the rest

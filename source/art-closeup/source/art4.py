@@ -15,6 +15,8 @@ ALL=len(sys.argv)>3 and sys.argv[3]=='all'
 if ALL:
     r("{id:'raygun-gothic-rocketship',","{id:'raygun-gothic-rocketship',hq:['alum','steel','ply','cloth','iron'],")
     r("{id:'red-hood',","{id:'red-hood',hq:['knit','fur','rope'],");r("rad:2.8,h:3.4,hit:[[0,0,1.7]]","rad:2.4,h:2.8,hit:[[0,0,1.55]]")
+    r("{id:'black-rock-lighthouse',","{id:'black-rock-lighthouse',hq:['plank','rope','frame'],")
+    r("{id:'shrumen-lumen',","{id:'shrumen-lumen',or:'or',hq:['ply','frame'],")
     r("{id:'church-trap',","{id:'church-trap',hq:['board','music','ply','bark','rope'],")
     r("lamps:[[-1,2.8,0,8,C(3.4,1.8,.65)],[2.4,2.6,0,7,C(3.2,1.5,.55)]","lamps:[[-1.6,2.3,0,9,C(2.1,1.12,.42)],[1.7,1.3,1.8,7,C(.85,.46,.18)]")
     r('lamps:[[2.6,.4,3.4,15,C(1.8,1.05,.45)],[-2.8,.4,2,14,C(1.6,.85,.35)],[0,4,.4,5,C(1.6,.16,.10)]]','lamps:[[1.2,5.6,3.6,11,C(1.25,.86,.50)],[-2.6,5.4,-2.2,11,C(1.1,.76,.44)],[0,4,.4,5,C(1.6,.16,.10)]]')  # steamp lamps: warm floods up in the limbs as in the 2007 night photo
@@ -36,7 +38,7 @@ if ALL:
 if ALL:r("{id:'trojan-horse',","{id:'trojan-horse',hq:['scuff','ply','edge','iron'],")
 r("// ---- materials. Paint","""// ---- the close-up version, for the nearest piece only. hq: the surfaces it is made of, pictures of 1024 pixels in tex/hq (512 on phones): <name>_a colour, <name>_b dents and roughness
 // how each surface behaves: [shine of a clear coat, how much dust lies on it, rain streaks, size of the fine detail]
-const SURF={steel:[0,.34,1,3.1],paint:[1,.45,.25,3.7],tyre:[0,.24,0,0],frame:[0,.34,.3,2.7],iron:[0,.7,.4,2.9],shield:[0,.25,0,0],cloth:[.10,.04,0,0],wicker:[0,.22,0,0],ply:[0,.25,0,0],leather:[0,.18,0,2.3],rope:[0,.12,0,0],penny:[0,.20,.22,0],knit:[0,.05,.05,2.7],fur:[0,.03,0,-1],alum:[0,.16,.18,3.1],board:[0,.17,.14,0],rust:[0,.20,.16,2.9],music:[0,.05,0,-2],scuff:[.10,.24,.35,2.7],edge:[0,.22,0,0],lace:[0,.1,0,0],wrap:[0,.14,0,0],sari:[0,.10,0,0],bark:[0,.22,.5,3.3]};
+const SURF={steel:[0,.34,1,3.1],paint:[1,.45,.25,3.7],tyre:[0,.24,0,0],frame:[0,.34,.3,2.7],iron:[0,.7,.4,2.9],shield:[0,.25,0,0],cloth:[.10,.04,0,0],wicker:[0,.22,0,0],ply:[0,.25,0,0],leather:[0,.18,0,2.3],rope:[0,.12,0,0],penny:[0,.20,.22,0],knit:[0,.05,.05,2.7],fur:[0,.03,0,-1],alum:[0,.16,.18,3.1],board:[0,.17,.14,0],rust:[0,.20,.16,2.9],music:[0,.05,0,-2],corten:[0,.34,.20,2.7],plank:[0,.20,.12,3.3],scuff:[.10,.24,.35,2.7],edge:[0,.22,0,0],lace:[0,.1,0,0],wrap:[0,.14,0,0],sari:[0,.10,0,0],bark:[0,.22,.5,3.3]};
 // ---- materials. Paint""")
 r("this.group=new THREE.Group();this.scene.add(this.group);","this.HL=this.low?42:62;this.HN=this.low?20:34;this.HD=this.low?58:84;this.HS=this.low?512:1024;this.hq=null;this.group=new THREE.Group();this.scene.add(this.group);")
 r(" mat(kind,U){",""" // the pictures of one piece, stacked into two textures and sent to the graphics card one per frame
@@ -77,7 +79,7 @@ r("uniform sampler2D uG,uB;'+HEAD","uniform sampler2D uG,uB;uniform vec2 uCl;'+H
 r("if(P.id=='the-orb')this.ground_();","if(P.id=='looners-balloon')await this.fire(P,G,'models/art/looners_fire.json');if(P.id=='the-orb')this.ground_();")
 r("P.lc.forEach((c,i)=>P.U.uAC.value[i].copy(c).multiplyScalar(J?","P.id!='looners-balloon'&&P.lc.forEach((c,i)=>P.U.uAC.value[i].copy(c).multiplyScalar(J?")
 r("P.fl.material.uniforms.uK.value=2.2+1.4*nt}","P.fl.material.uniforms.uK.value=2.2+1.4*nt;if(P.id=='looners-balloon'){const x=(t*.115)%1,k=Math.min(1,x*40)*Math.min(1,Math.max(0,(.28-x)*25));P.fl.visible=P.fl.visible&&k>.01&&d<200;P.fl.material.uniforms.uK.value*=k}}")
-r("P.near=new THREE.Group();P.far=new THREE.Group();","P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();if(P.hq)P.U={...U,two:1,...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};")
+r("P.near=new THREE.Group();P.far=new THREE.Group();","P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();if(P.hq)P.U={...U,two:1,...(P.or?{or:P.or}:{}),...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};")
 r("G.add(P.near,P.far);await","G.add(P.near,P.far,P.hi);await")
 r("P.near.visible=n;P.far.visible=!n}","P.near.visible=n&&!P.hOn;P.far.visible=!n}\n   {const h=P==hP&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h}}")
 r("  for(const P of this.list){const d=P.dist,n=top.includes(P);","""  let hN=null,hd=1e9;for(const P of this.list)if(P.hq){const d=P.dist-P.rad;if(P.hOk&&d>this.HD)this.dropHq(P);if(d-(P==this.hq?6:0)<hd&&d<this.HL){hd=d-(P==this.hq?6:0);hN=P}}
@@ -85,4 +87,37 @@ r("  for(const P of this.list){const d=P.dist,n=top.includes(P);","""  let hN=nu
   for(const P of this.list){const d=P.dist,n=top.includes(P);""")
 r("const q=P.near.visible,f=P.far.visible,m=[]","const m=[]") if s.count("const q=P.near.visible,f=P.far.visible,m=[]")==1 else None
 r("import {next,prebuild,bite} from './load.js';","import {next,prebuild,bite,again} from './load.js';")
+import re as _re
+r("if(em>.01&&!cl_){vec3 c=em>.77?","if(em>.01&&em<.28&&!cl_){vec3 q=vColor.rgb*vColor.rgb*2.,c=em<.13?q*vec3(1.,.64,.12)*.85:em<.18?q*q*.55+q*.35:em<.22?q0*.5:mix(vec3(1.),clamp(abs(fract(q.r+uTime*.05+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.),.97)*q.g*q.g*3.4;totalEmissiveRadiance+=c*(uNight*2.2+.05);if(em>.22)diffuseColor.rgb=vec3(q.g*.85);diffuseColor.rgb*=mix(1.,.3,uNight);}else if(em>.01&&!cl_){vec3 c=em>.77?")
+r("else if(em>.01&&!cl_){vec3 c=em>.77?","else if(em>.305&&em<.32){totalEmissiveRadiance+=vColor.rgb*vColor.rgb*vec3(1.,.60,.17)*2.*uNight;diffuseColor.rgb*=.07;}else if(em>.32&&em<.35){float k=sin(vAw.x*.16+vAw.z*.13+uTime*.17)*.5+.5;vec3 c=mix(vec3(.045,.07,1.),vec3(.26,.05,1.),k);if(!gl_FrontFacing){diffuseColor.rgb*=.28;totalEmissiveRadiance+=c*(.25+1.1*g1*g1)*(.8+2.4*exp(-vAw.y*.7))*uNight*1.8;}else if(em>.34)totalEmissiveRadiance+=c*(q0.g*1.0+.008)*(.25+.75*exp(-vAw.y*.45))*uNight;}else if(em>.01&&!cl_){vec3 c=em>.77?")
+r("lamps:[[-7,.2,3.6,8,C(1.7,.85,.25)],[1,.2,3.6,8,C(1.7,.75,.22)],[8,.2,3.6,8,C(1.7,.6,.3)]]","lamps:[[-7,.2,3.6,8,C(.95,.44,.14)],[1,.2,3.6,8,C(.95,.40,.13)],[8,.2,3.6,8,C(.95,.36,.15)]]")
+r("pool:[[-7.5,1.6,0,20,46,'v'],[-.5,1.6,0,20,46,'v'],[7.5,1.6,0,20,46,'v'],[-4,1.2,4.5,14,16],[5,1.2,4.5,14,16]]","pool:[[-.5,1.6,0,20,46,'l'],[-7.5,1.6,0,20,46,'l'],[7.5,1.6,0,20,46,'l'],[-4,1.2,4.5,14,16],[5,1.2,4.5,14,16]]")
+r("ex.key='art'+kind+(U.lc||'')","ex.key='art'+kind+(U.lc||'')+(U.or||'')")
+# folded panels: the corner colours say where in its panel a point lies (r, g: along the ridge, b: towards the notch), so folds, edges and the light behind them are worked out here
+r("    if(U.lc)f=f.replace(","""    if(U.or)f=f.replace(HOLE,HOLE+'\\nuniform vec4 uSh[5];').replace('vec3 q=vColor.rgb*vColor.rgb;vec4 dt=',`vec3 bc=vColor.rgb;float su=bc.r+bc.g+bc.b,bolt=1.-step(.25,su),ring=step(.25,su)*(1.-step(.86,su)),dn_=length(vAw-cameraPosition);
+      vec3 px_=dFdx(vAw),py_=dFdy(vAw),gn_=cross(px_,py_);float gd_=max(dot(gn_,gn_),1e-12);vec3 ax_=cross(py_,gn_)/gd_,ay_=cross(gn_,px_)/gd_,bx_=dFdx(bc),by_=dFdy(bc);vec3 gw_=vec3(length(ax_*bx_.r+ay_*by_.r),length(ax_*bx_.g+ay_*by_.g),length(ax_*bx_.b+ay_*by_.b)),di_=bc/max(gw_,vec3(1e-3));float pw_=sqrt(length(gn_))*.9+1e-4;
+      float fold=1.-smoothstep(.004,.013+pw_,di_.b),cre=1.-smoothstep(.0015,.005+pw_,min(di_.r,di_.g));fold*=min(1.,.022/(pw_+.012));cre*=min(1.,.007/(pw_+.004));
+      vec2 cq=vAw.xz-uSh[id].xy;float an_=atan(cq.y,cq.x);vec2 su_=vec2(an_*1.1,vPk.b*2.6)+float(id)*.37;vec4 sg_=texture2D(uG,su_*.55,3.),sf_=texture2D(uG,su_*2.3+.3);float flu=sin(di_.b*420.)*(1.-smoothstep(.0016,.0045,pw_));
+      float dirt=clamp(.14+.28*(sg_.g-.42)+.35*exp(-max(vAw.y,0.)*1.3)+.30*fold+.12*cre,0.,.75);
+      vec3 q=mix(vec3(.80,.765,.685),vec3(.54,.43,.30),dirt)*(1.+.05*flu)*(1.-.50*fold)*(1.-.14*cre)*(.93+.14*sf_.g)*(.62+.38*vPk.a);if(bolt>.5)q=vec3(.55,.54,.50);if(ring>.5)q=vec3(.62,.66,.58);vec4 dt=`)
+      .replace('diffuseColor.rgb=md<.2?','diffuseColor.rgb=true?q:md<.2?').replace('float roughnessFactor=md>.65&&md<.85?.5:.72;','float roughnessFactor=bolt>.5?.2:.80;')
+      .replace('else if(md<.65){e=','else if(ring>.5)e=vec3(.62,1.,.58)*2.6;else if(md<.65||md>.85){float hot=.95+.42*sin(an_*2.3+float(id)*2.+sin(vPk.b*7.)*1.4)*sin(vPk.b*9.+an_*1.3+float(id)),bk=(.12+1.15*pow(clamp(bc.b,0.,1.),.95))*hot*(.55+.45*abs(dot(normal,normalize(vViewPosition))))*(1.-.80*fold)*(1.-.30*cre)*(1.+.10*flu)*(1.-.35*dirt);vec3 cc=uShC[id];if(md>.85){float h=vPk.b,rb=smoothstep(-.25,.25,sin(uTime*.045+fi*.35+1.));vec3 ra=mix(mix(vec3(.03,.22,1.),vec3(.02,.85,.42),smoothstep(.12,.48,h)),vec3(1.,.42,.05),smoothstep(.55,.80,h));ra=mix(ra,cc,smoothstep(.78,1.,h));cc=mix(mix(vec3(.80,.78,1.),mix(vec3(.80,.60,.95),cc,.45),smoothstep(.35,1.,h))*.62,ra,rb);}else cc=mix(cc,uShC[(id+2)%5],.22*smoothstep(.45,1.,vPk.b));if(bolt>.5)bk=1.7;cc=max(mix(vec3(dot(cc,vec3(.3,.5,.2))),cc,1.12),0.);e=cc*bk*1.0;}else if(md<.65){e=')
+      .replace('md>.65&&md<.85?q*vec3(1.4,1.2,1.)*th*.42+vec3(.0):vec3(0.)','q*vec3(1.,.9,.72)*(.3+.7*bc.b)*(1.-.6*fold)*th*.55');
+    if(U.lc)f=f.replace(""")
+# I'm Fine: signs with real holes. 'sign' for the light versions, 'signq' from close by with a picture twice as fine
+r("async extra(k){const v=k=='sign'?this.xS:k=='cut'?this.xC:null;","async extra(k){if(k=='sign'||k=='signq'){const v=k=='sign'?this.xS:this.xQ;if(v.value)return;const S=(k=='sign'?1024:2048)*(this.low?.5:1),b=await again(async()=>{const r=await fetch(k=='sign'?'tex/art_signs.webp':'tex/hq/signs.webp');if(!r.ok)throw Error('signs '+r.status);return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none',resizeWidth:S,resizeHeight:S,resizeQuality:'high'})});if(v.value)return;const t=new THREE.Texture(b);t.flipY=false;t.anisotropy=this.low?4:8;t.colorSpace=THREE.NoColorSpace;t.needsUpdate=true;v.value=t;this.R.initTexture(t);return}\n  const v=k=='cut'?this.xC:null;")
+r("this.xS={value:null};","this.xS={value:null};this.xQ={value:null};")
+r("uSg:this.xS,","uSg:kind=='signq'?this.xQ:this.xS,")
+r("/leaf|birds|glow|cut|hq/.test(kind)","/leaf|birds|glow|cut|hq|sign/.test(kind)")
+r("P['m'+k]||(P['m'+k]=this.mat(k,P.U));o.receiveShadow=true;","P['m'+k]||(P['m'+k]=this.mat(k,k=='signq'?U:P.U));o.receiveShadow=true;")
+r("for(const o of L){const k=o.name.replace(/_\\d+$/,'');o.material=k=='glow'","for(const o of L){const k=o.name.replace(/_\\d+$/,'');if(k=='signq')await this.extra(k);o.material=k=='glow'")
+r("if(this.hq==P)this.hq=null}","if(this.hq==P)this.hq=null;if(P.msignq&&this.xQ.value){this.xQ.value.dispose();this.xQ.value=null}}")
+a_=s.index("   if(kind=='sign')f=f.replace(HOLE");b_=s.index("\n",s.index("metalnessFactor=.12;');",a_))
+s=s[:a_]+"""   if(kind=='sign'||kind=='signq')f=f.replace(HOLE,HOLE+'\\nuniform sampler2D uSg;'+(kind=='signq'?'uniform highp sampler2DArray uQA,uQB;':'')).replace('#include <color_fragment>',`vec4 tg=texture2D(uSg,vAu);if(tg.a<.5)discard;vec3 q=vColor.rgb*vColor.rgb,sg=tg.rgb*tg.rgb;`+(kind=='signq'?`float dn=length(vAw-cameraPosition),nk=1.-smoothstep(6.,15.,dn),bk=gl_FrontFacing?0.:1.,al_=step(vPk.r,.5)*step(vPk.g,.3);vec2 su_=vAu*9.;vec3 sa=texture(uQA,vec3(su_,1.)).rgb,sb=texture(uQB,vec3(su_,1.)).rgb,sc_=texture(uQB,vec3(su_*3.7+.3,1.)).rgb;
+      vec2 hx=vAu*8.9/.011,h1=mod(hx,vec2(1.,1.732))-vec2(.5,.866),h2=mod(hx-vec2(.5,.866),vec2(1.,1.732))-vec2(.5,.866),hq=abs(dot(h1,h1)<dot(h2,h2)?h1:h2);float he=max(hq.x,dot(hq,vec2(.5,.866))),lu=dot(sg,vec3(.33)),hk=al_*(1.-bk)*(1.-smoothstep(1.2,3.2,dn));
+      sg*=mix(1.,.74+.62*sa.g,.55*nk);sg*=1.-smoothstep(.45,.9,lu)*.16*al_;sg*=1.-hk*.13*smoothstep(.40,.47,he);diffuseColor.rgb=mix(sg*1.08,vec3(.27,.265,.245)*(.6+.8*sa.g)*mix(vec3(.75,.55,.42),vec3(1.),al_),bk)*q;`:`diffuseColor.rgb=(gl_FrontFacing?sg*1.08:vec3(.20,.19,.175))*q;`))
+     .replace('#include <roughnessmap_fragment>',kind=='signq'?'float roughnessFactor=clamp(vPk.r+(sb.b-.5)*.5+(sc_.b-.5)*.25*nk+.12*bk,.12,1.);':'float roughnessFactor=.52;').replace('#include <metalnessmap_fragment>',kind=='signq'?'float metalnessFactor=mix(vPk.g,.6*al_+.2,bk);':'float metalnessFactor=.12;');
+   if(kind=='signq')f=f.replace('#include <normal_fragment_maps>',`{vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec2 gx=dFdx(vAu),gy=dFdy(vAu);vec3 a=cross(dpy,normal),b=cross(normal,dpx);vec3 T=a*gx.x+b*gy.x,B=a*gx.y+b*gy.y;float k=max(dot(T,T),dot(B,B));if(k>0.){k=inversesqrt(k)*sign(dot(dpx,a));vec2 nn=(sb.rg-.5)*.9+(sc_.rg-.5)*.5*nk;normal=normalize(normal+(T*nn.x+B*nn.y)*k);}}`);"""+s[b_:]
+r("im-fine',n:","im-fine',hq:['steel','scuff','frame'],n:")
+r("rad:15.5,h:8.2,hit:[[-13.6,-.6,1.9],[-10.4,-.6,1.9],[-7,-.6,1.9],[-3.7,-.6,1.9],[-.3,-.6,1.9],[3,-.6,1.9],[6.3,-.6,1.9],[9.6,-.2,1.6],[13.6,-.6,2.1]]","rad:16.5,h:8,hit:[[-14.5,-.8,1.9],[-11.8,-.8,1.9],[-7.9,-.8,1.9],[-4,-.8,1.9],[-.7,-.8,1.9],[2.1,-.8,1.9],[5,-.8,1.9],[7.5,-.8,1.9],[13.3,-.8,2.2],[-17.2,2.6,.5]]")
 open(sys.argv[2],'w').write(s);print('ok')

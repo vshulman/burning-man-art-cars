@@ -207,4 +207,18 @@ def rust():
     k=np.clip(.53+.09*a+.07*b+.065*e_+.075*c_+.06*f_+.035*s1-.05*g,0,1)[...,None];D=np.array([.075,.031,.018]);M_=np.array([.225,.074,.027]);O=np.array([.42,.155,.045]);col=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1));col=col*(1+.13*d+.09*f_+.05*c_)[...,None]
     dr=np.clip(s2*.75+s1*.45+a*.5-2.1,0,1)[...,None]*.38;col=col*(1-dr)+np.array([.40,.29,.20])*dr;pit=np.clip(noise(1.7,247)+noise(16,248)*.9-1.9,0,1)[...,None]*.75;col=col*(1-pit)+np.array([.035,.018,.012])*pit
     save('rust',np.clip(col,0,1),nor(nd.gaussian_filter(d*.35+c_*.9+b*1.2-pit[...,0]*4,.8,mode='wrap'),.24),np.clip(.80+.05*c_-.06*a,.5,1),84)
+def corten():
+    # weathering steel in the sun: golden brown with orange and grey-brown clouds, pale specks, dark spots, faint runs. One picture is 1.6 m
+    a=noise(80,341);b=noise(24,342);c_=noise(7,343);d=noise(1.0,344);e_=noise(13,345);f_=noise(2.8,346);s1=noise(6,347,(8,1));s2=noise(2.0,348,(26,.8))
+    k=np.clip(.50+.07*a+.10*b+.045*e_+.06*c_+.10*f_+.04*s1+.03*d,0,1)[...,None];D=np.array([.075,.047,.034]);M_=np.array([.225,.135,.072]);O=np.array([.47,.26,.115]);col=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1))
+    w=np.clip(.45*noise(55,349)+.3*noise(10,350)-.25,0,1)[...,None]*.7;col=col*(1-w)+np.array([.23,.19,.15])*w;col=col*(1+.10*d+.09*f_+.05*c_)[...,None]
+    dr=np.clip(s2*.6+s1*.5+a*.6-1.9,0,1)[...,None]*.35;col=col*(1-dr)+np.array([.17,.085,.045])*dr;sp=np.clip(noise(1.9,351)+noise(14,352)*.8-2.2,0,1)[...,None]*.8;col=col*(1-sp)+np.array([.06,.035,.025])*sp
+    save('corten',np.clip(col,0,1),nor(nd.gaussian_filter(d*.3+c_*.7+b*1.0-sp[...,0]*3,.8,mode='wrap'),.20),np.clip(.60+.07*c_+.05*e_+.05*b-.10*w[...,0],.3,1),84)
+def plank():
+    # sun-dried reclaimed wood: brown under a grey skin, grain and fine cracks run up and down. One picture is 1 m
+    w=noise(60,361,(1.6,.7));x=np.arange(N)[None,:]+w*9;g1=np.sin(x*2*np.pi*22/N*1.0+noise(40,362,(2.5,.6))*2.2);g2=noise(3.0,363,(30,.42));g3=noise(1.0,364,(38,.6));g4=noise(7,365,(14,.5));b=noise(50,366,(1.7,.8));f_=noise(1.0,367)
+    k=np.clip(.52+.11*g1+.11*g2+.07*g3+.09*g4+.08*b,0,1)[...,None];D=np.array([.17,.105,.062]);M_=np.array([.385,.265,.165]);O=np.array([.58,.445,.31]);c=np.where(k<.5,D*(1-k*2)+M_*k*2,M_*(2-k*2)+O*(k*2-1))
+    gy=np.clip(.35+.35*noise(30,368,(2.2,.8))+.18*g4,0,.8)[...,None];l=c.mean(2,keepdims=True);c=c*(1-gy)+l*np.array([1.12,1.02,.89])*1.08*gy
+    cr=np.clip(noise(1.1,369,(46,.55))-2.05,0,1)*np.clip(.6+noise(20,370,(2,1)),0,1);cr=nd.gaussian_filter(cr,(2,.5),mode='wrap');c=c*(1-.85*np.clip(cr*2.2,0,1)[...,None])*(1+.05*f_[...,None])
+    save('plank',np.clip(c,0,1),nor(nd.gaussian_filter(g1*.5+g2*.8+g3*.5-cr*9+f_*.15,.7,mode='wrap'),.30),np.clip(.82-.03*g2+.05*b,.5,1),84)
 for f in(sys.argv[1:] or['tank','paint','rubber','iron','frame_','chrome','tyre','shield']):globals()[f]()

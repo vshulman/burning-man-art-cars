@@ -1,4 +1,4 @@
-# Pulse & Bloom, after photographs wound stems on lumpy cushions, a hand-shaped sensor on each, petals of cut film stretched on wire
+# Pulse & Bloom, after the photographs/closeups: wound stems on lumpy cushions, a hand-shaped sensor on each, petals of cut film stretched on wire
 from herolib import *
 rr=random.uniform;random.seed(11);b=H();FT=.3048
 PO=[(0,0)];r2=random.Random(5)

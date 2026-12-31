@@ -1,4 +1,4 @@
-# Trojan Horse, after photographs Corners and proportions as in a_horse.py (read off a side view), everything else new
+# Trojan Horse, after the photographs. Corners and proportions as in a_horse.py (read off a side view), everything else new
 from herolib import *
 b=H();K=59.5;W=lambda x,y,w:V((w,-(x-500)/K,(1185-y)/K))
 src=open('art/source/a_horse.py').read();P=[];C={}

@@ -1,0 +1,3 @@
+ // Maria del Camino: slow machine music in D minor, metal hits on the off beats and a grinding bass
+ metropolis:{bpm:104,ch:[[50,53,57,62],[50,53,58,62],[48,52,55,60],[49,52,57,61]],root:[26,22,24,21],kick:'x...x...x...x.x.',clap:'....x.......x..x',hat:'..x...x...x...x.',open:'......o.......o.',tom:'o.....o...o.....',shk:'x.xxx.xxx.xxx.xx',
+  bass:[[0,0],[1,0],[3,0],[6,12],[8,0],[9,0],[11,3],[14,-2]],bt:'pluck',stab:[6,14],st:'saw',cut:850,arp:[0,R,2,R,R,1,R,3,R,R,2,R,1,R,R,R,0,R,3,R,R,2,R,1,R,R,4,R,3,R,2,R],lt:'reed',lo:0,v:.9,punch:1},

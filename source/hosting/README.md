@@ -38,5 +38,7 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node signs.mjs <out | https url> <picture> [phone]` presses the hanging signs with real clicks: the art tour, then Drive.
 - `node fire.mjs` waits for the Fire button on a finished build and presses it.
 - `node start.mjs <out | https url> <picture prefix> [phone]` takes pictures of the start screen from the first moment it shows.
+- `node back.mjs <out | https url>` drives other cars, then goes back to ones driven earlier. Run it for every version: no error is allowed, and the "cars that wore the ground" list must not be empty.
+- `node after.mjs <out | https url> <picture prefix> [phone]` presses Drive and watches the loading line come and go.
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

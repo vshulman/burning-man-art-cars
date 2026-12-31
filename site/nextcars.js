@@ -56,7 +56,7 @@ export function n2Shape(c,g){const b=c.solo;if(!b)return g;const P=g.attributes.
 // ---------------------------------------------------------------- Cupcake cars: five friends follow the first one like ducklings, each behind the one before, and give each other room
 const CGAP=2.0,CMIN=1.58;
 function cupTick(t,r){const M=r.root.matrixWorld.elements,x=M[12],z=M[14],hx=M[0],hz=M[2];let c=r.cup;
- if(!c){c=r.cup={t,n:[],P:null};for(let i=1;i<6;i++){const o=r.by['cup_'+i];if(o){r.root.add(o);shade(o,1.12,1.12);c.n.push(o)}}}
+ if(!c){c=r.cup={t,n:[],P:null};for(let i=1;i<6;i++){const o=r.by['cup_'+i];if(o){r.root.add(o);o.userData.shade='cupcake';c.n.push(o)}}r.loose=c.n}
  const dt=Math.min(.1,Math.max(1e-4,t-c.t));c.t=t;let P=c.P;
  if(!P||Math.hypot(x-P[0].x,z-P[0].z)>4){P=c.P=[{x,z}];c.n.forEach((o,i)=>{const l=-1.9*(i+1),s=(i%2?-.5:.5);P.push({x:x+hx*l-hz*s,z:z+hz*l+hx*s,h:Math.atan2(-hz,hx),v:0})})}
  P[0].x=x;P[0].z=z;const O=P.map(p=>[p.x,p.z]);

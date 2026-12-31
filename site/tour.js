@@ -14,7 +14,7 @@ const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;retu
 export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:null,left:[],sh:null,shots:[]};let car=null,blk=0,slow=0,best=0,since=0,fired=0,hopping=0;
  const stops=()=>E.world().places.filter(p=>p.k=='art'&&p.d);
  // two pieces with one car at one time of day, then the next car, at the next time of day that still has art to show
- function leg(first){T.known||=new Set();for(const p of stops())if(!T.known.has(p)){T.known.add(p);T.left.push(p)}if(!T.left.length)T.left=stops().filter(p=>p!=T.stop);if(!T.left.length)return false;
+ function leg(first){T.known||=new Set();for(const p of stops())if(!T.known.has(p)){T.known.add(p);if(!T.past.has(p.n))T.left.push(p)}if(!T.left.length)T.left=stops().filter(p=>p!=T.stop);if(!T.left.length)return false;
   const O=['sunset','night','sunrise'],now=E.now();if(!first&&T.set!=null&&abs(now-T.set)>.05)T.fixed=true;let L=T.left;
   if(first)T.when=now>20.6||now<5.9?'night':now<9?'sunrise':'sunset';if(!T.fixed){for(let k=first?0:1;k<4;k++){const w=O[(O.indexOf(T.when)+k)%3],q=T.left.filter(p=>best4(p)==w);if(q.length){if(!first||k){T.when=w;E.time(HOUR[w])}L=q;break}}}T.set=E.now();
   const take=(x,z)=>{let b=null,d=1e9;for(const p of L){const q=hypot(p.x-x,p.z-z);if(T.left.includes(p)&&q<d)d=q,b=p}if(b)T.left=T.left.filter(p=>p!=b);return b};const A=take(S.pos.x,S.pos.z),B=take(A.x,A.z);T.q=B?[A,B]:[A];T.legs++;return true}
@@ -52,7 +52,7 @@ export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:n
  // starts about 25 m out, on open ground, already rolling towards the piece
  function arriveAt(p){const r=ring(p),O=blocks(p),W=E.world().solid,D=r+min(26,10+cruise()*2);let b=null,bc=1e9;for(let i=0;i<24;i++){const a=i/24*TAU+Math.random()*.2,x=p.x+cos(a)*D,z=p.z+sin(a)*D;let c=Math.random()*2;if(!open(x,z,car.hit+16))c+=50;if(!clearOf(x,z,6))c+=30;for(const o of O)if(hypot(x-o[0],z-o[1])<o[2])c+=20;for(const s of W)if(hypot(x-s[0],z-s[1])<s[2]+car.hit+3)c+=20;if(c<bc)bc=c,b=[x,z,a]}
   const t=b[2]+PI-Math.asin(min(1,r/D))*(Math.random()<.5?1:-1);put(b[0],b[1],atan2(-sin(t),cos(t)));plan(0)}
- T.start=out=>{T.on=true;T.left=[];T.known=null;T.stop=T.sh=T.set=null;T.q=[];T.legs=0;T.fixed=false;hopping=0;car=E.car();T.path=[];T.first=1;if(leg(true)&&plan(out))E.ready()};
+ T.seen=()=>stops().filter(p=>!T.left.includes(p)&&!T.q.includes(p)&&p!=T.stop).map(p=>p.n);T.start=(out,seen)=>{T.on=true;T.left=[];T.known=null;T.past=new Set(seen||[]);T.stop=T.sh=T.set=null;T.q=[];T.legs=0;T.fixed=false;hopping=0;car=E.car();T.path=[];T.first=1;if(leg(true)&&plan(out))E.ready()};
  T.stopIt=()=>{T.on=false;T.path=[];T.sh=null};T.skip=()=>hop(true);T.cut=()=>T.sh=null;
  // once a frame, before the car moves
  T.tick=dt=>{if(!T.on)return;if(hopping)T.time=0;if(!T.path.length){if(!leg(true)||!plan(20))return;E.ready();T.sh=null;T.first=1}else if(E.car()!=car&&!hopping){T.q.unshift(T.stop);if(!plan(0))return;T.sh=null}T.time+=dt;const L=T.path;

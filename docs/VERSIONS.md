@@ -60,6 +60,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`0d72873`](https://github.com/vshulman/burning-man-art-cars/tree/0d72873fef47d3ce7adb85418682509133ae4d72) | 2026-12-31 00:15 | Doloresaurus; simpler Big Rig Jig and balloon up close, and squarer puddles |
 | [`8892898`](https://github.com/vshulman/burning-man-art-cars/tree/889289881bcb8ca84aad1234c4fc8338be67d23a) | 2026-12-31 00:50 | Rhino Redemption, and close-up detail on Big Rig Jig and the balloon; before the arrow menu |
 | [`47c92bc`](https://github.com/vshulman/burning-man-art-cars/tree/47c92bcc47d9a79c25b7babaf39aee7b9156c5e4) | 2026-12-31 02:18 | Cupcake Cars, Coyote, The Pier and Homouroboros, with the arrow menu; 26 art pieces |
+| [`9f96603`](https://github.com/vshulman/burning-man-art-cars/tree/9f966039d62bea8b00aac9c4612e0a32fd791bcc) | 2026-12-31 02:45 | 33 art pieces, with Black Rock Bijou to Uchronia; before the freeze fix and the firmer shade under near cars |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

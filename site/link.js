@@ -4,7 +4,8 @@ import {CARS} from './cars.js';
 import {PIECES} from './art.js';
 import {at,CITY_R} from './world.js';
 import {man} from './man.js';
-const Q=new URLSearchParams(location.search),get=(...k)=>{for(const n of k)if(Q.get(n))return Q.get(n).slice(0,60);return''};
+export const back=(()=>{try{const v=JSON.parse(sessionStorage.getItem('artcars-back'));sessionStorage.removeItem('artcars-back');return v&&Date.now()-v.at<90000?v:null}catch(e){return null}})();
+const Q=new URLSearchParams(back?back.q:location.search),get=(...k)=>{for(const n of k)if(Q.get(n))return Q.get(n).slice(0,60);return''};
 const touch=matchMedia('(pointer:coarse)').matches;
 const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 // the whole word first, then a name that starts with it, then one that has it somewhere

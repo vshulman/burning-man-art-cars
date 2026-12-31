@@ -25,7 +25,7 @@ class H(http.server.BaseHTTPRequestHandler):
         q=json.loads(self.rfile.read(int(self.headers['content-length'])));out=[];log.clear()
         try:
             if q.get('fresh'):
-                id=q['fresh'];pg.set_viewport_size({'width':320,'height':200});out.append(pg.evaluate("""async id=>{const m=await import('./art.js?v='+Math.random());const a=__app.art,P=a.list.find(p=>p.id.startsWith(id));a.mat=m.Art.prototype.mat;a.dropHq(P);P.hNo=0;if(P.mhq){P.mhq.dispose();P.mhq=null}P.hU=null;return P.id}""",id))
+                id=q['fresh'];pg.set_viewport_size({'width':320,'height':200});out.append(pg.evaluate("""async id=>{const m=await import('./art.js?v='+Math.random());const a=__app.art,P=a.list.find(p=>p.id.startsWith(id));a.mat=m.Art.prototype.mat;a.dropHq(P);P.hNo=0;if(P.mhq){P.mhq.dispose();P.mhq=null}P.hU=null;P.mlace=null;return P.id}""",id))
             for v in q.get('views',[]):
                 name,v=v.split('=');c=v.split(':');k=next(k for k in D if c[0] in k);d=D[k];f=[float(x) if x else None for x in c[1:]]+[None]*6;g=lambda j,z:z if f[j] is None else f[j]
                 a=f"('{k}',{f[0]},{g(1,20)},{g(2,d[0])},{g(3,d[1])},{g(4,d[2])},{g(5,d[3])})"

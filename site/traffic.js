@@ -14,9 +14,11 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  // where to next. Deep playa is reached through the gap beside the Temple, never across the city
  plan(a,r,w,home){const deep=Math.hypot(r.x,r.z)>CITY_R,gate=()=>({x:R(35,90)*(r.x<0?-1:1),z:-385,via:1});if(deep&&!a.out){a.out=1}a.q=[];if(deep)a.q.push(gate());
   for(let n=0;n<12;n++){const k=Math.random();let g;if(k<.22){const c=R(0,12),p=at(c,R(34,60));g=p}else if(k<.50){const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)<CITY_R),p=l[Math.floor(Math.random()*l.length)];if(!p)continue;const t=R(0,6.28),d=(p.r||6)+R(8,14);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}
-   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.90)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(deep||home)continue;a.q.push(gate());g=at((R(11.1,12.9)+12)%12,R(520,760))}
+   else if(k<.62)g={x:R(22,45)*(Math.random()<.5?-1:1),z:-CITY_R+R(20,50)};else if(k<.84)g=at(R(2.4,9.6),R(CITY_R-55,CITY_R-34));else{if(home)continue;const l=w.places.filter(p=>p.k=='art'&&Math.hypot(p.x,p.z)>CITY_R+30&&(!deep||Math.hypot(p.x-r.x,p.z-r.z)>30)),p=l[Math.floor(Math.random()*l.length)];if(deep){if(!p)continue;a.q=[]}else a.q.push(gate());if(p&&Math.random()<.8){const t=R(0,6.28),d=(p.r||6)+R(9,16);g={x:p.x+Math.cos(t)*d,z:p.z+Math.sin(t)*d}}else g=at((R(11.1,12.9)+12)%12,R(520,760))}
    if(this.free(g.x,g.z,r.c.hit+5,w.solid)){a.q.push({x:g.x,z:g.z});break}a.q=a.q.filter(q=>q.via&&deep).slice(0,1)}
   a.best=1e9;a.stuck=0},
+ // the nearest open place in a straight line, to get out of a tight spot
+ out(a,r,w){let b=1e9,g=null;for(let i=0;i<48;i++){const t=i*.1309,x0=Math.cos(t),z0=Math.sin(t);for(const e of[16,26])for(const m of[.8,.1]){const x=r.x+x0*e,z=r.z+z0*e,u=e+(m<.5?40:0)+4*Math.abs(wrap(Math.atan2(-z0,x0)-r.h));if(u<b&&this.free(x,z,r.c.hit+2,w.solid)&&this.clear(r.x,r.z,x,z,r.c.hit*(m<.5?.8:1)+m,w.solid)){b=u;g={x,z,via:1}}}}if(g){a.q.unshift(g);a.rev=9}},
  // c: {rigs, me (your car), skip (a car driven by the chase), S, world, settle, calm, trail}
  tick(dt,c){const{rigs,me,S,world:w}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
   const du=c.duo,P=du&&rigs[du[0]],H=du&&rigs[du[1]],duo=P&&H&&P!=me&&H!=me&&!c.busy(P)&&!c.busy(H)&&!c.inRow(P,du[0])&&!c.inRow(H,du[1]),gap=duo?Math.hypot(P.x-H.x,P.z-H.z):0;this.hunt=duo&&gap<70?1:0;
@@ -35,8 +37,9 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    else{const g=a.q[0];if(!g){this.plan(a,r,w,gho)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(gho){acc=2.4;go=gap<45?4.6+cl((17-gap)*.3,0,1.9):3}else if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
      if(d<near){a.q.shift();a.best=1e9;a.stuck=0;if(!a.q.length&&!g.via)a.wait=mus?R(40,90):R(12,30);if(gho)a.wait=gap<45?0:6}
      // no closer for a while: go somewhere else
-     if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){a.q=[];this.plan(a,r,w,gho)}}}
-   if(!(a.wait>0)){
+     if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){const wedged=a.px!=null&&Math.hypot(a.px-r.x,a.pz-r.z)<4;a.px=r.x;a.pz=r.z;a.q=[];this.plan(a,r,w,gho);if(wedged)this.out(a,r,w)}}}
+   if(a.rev>0){a.rev-=dt;const e=a.q[0];go=-1.6;want=e?Math.atan2(r.z-e.z,e.x-r.x):r.h;if(!e||Math.abs(wrap(want-r.h))<.35)a.rev=0}
+   if(!(a.wait>0)&&!(a.rev>0)){
     // turn away from what is ahead, whichever way is shorter
     let near=1e9;const dodge=(x,z,m,far)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l>m+far)return 0;const u=ox*cs-oz*sn,s=ox*sn+oz*cs;if(u>0&&Math.abs(s)<m+.8&&l<near){near=l;want=r.h+(s>0?1:-1)*1.1;return l-m}return u>0&&Math.abs(s)<m+.8?l-m:0};
     for(const[x,z,q]of w.solid)dodge(x,z,q+X.hit,9);
@@ -45,9 +48,9 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
      if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5){go=0;a.hold=1}}
     a.held=a.hold?(a.held||0)+dt:Math.max(0,(a.held||0)-dt*.5);a.hold=0}
    a.v+=cl(go-a.v,-3.5*dt,acc*dt);if(a.v<.02&&go==0)a.v=0;
-   const tr=cl(wrap(want-r.h)*1.6,-1,1)*a.v/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
+   const tr=cl(wrap(want-r.h)*1.6,-1,1)*Math.abs(a.v)/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
    const push=(x,z,m)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x=x-ox/l*m;r.z=z-oz/l*m}};
-   if(a.v>0){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}
+   if(a.v){for(const[x,z,q]of w.solid)if(Math.abs(x-r.x)<20&&Math.abs(z-r.z)<20)push(x,z,q+X.hit);push(S.pos.x,S.pos.z,X.hit+me.c.hit);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)push(o.x,o.z,(X.hit+o.c.hit)*.88)}}
    // the same limits as yours: the Esplanade, and the open end past the Temple
    {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
    if(r.root.visible){c.settle(r);if(a.v>0){if(!c.calm){const h=a.v*.0030,t=this.t0+a.ph;r.body.rotation.x=h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4);r.body.rotation.z=h*Math.sin(t*6.7+1);r.root.updateMatrixWorld(true)}

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     def snap(f): open(f'out/{pre}_{f}.png','wb').write(base64.b64decode(pg.evaluate("()=>{__app.tick(.0001);return document.querySelector('#c').toDataURL('image/png')}").split(',')[1]))
     pg.route('**/*',r); pg.goto('http://app.test/?still'); pg.wait_for_function("document.body.classList.contains('ready')"); pg.wait_for_function("__app.farCars&&__app.world.places.filter(p=>p.k=='art').length>5")
     pg.evaluate("__app.setMode('drive')"); art='(__app.art||__app.world.art)'
-    for id,nm in (('big-rig-jig','Big Rig'),('looners-balloon','alloon')):
+    for id,nm in [(q,'') for q in (sys.argv[5].split(',') if len(sys.argv)>5 else ['big-rig-jig','looners-balloon'])]:
         print(pre,id,pg.evaluate("id=>{const A=__app,P=A.art.list.find(p=>p.id==id),g=P.G.position,r=P.rad+7;window.PP=P;A.S.pos.x=g.x+r;A.S.pos.z=g.z+r*.5;A.S.v=0;A.set(17.5,0);A.freecam=null;return[g.x,g.z,P.rad]}",id))
         pg.wait_for_function("()=>{__app.tick(.05);return PP.hOn}",polling=200)
         pg.evaluate("()=>{const A=__app,g=PP.G.position,S=A.S.pos;A.freecam=[11,2.4,-2,4.5,75];}")

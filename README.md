@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-three famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with twenty-six real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -52,6 +52,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | Year | Car | Made by |
 | --- | --- | --- |
 | 2002 | [La Contessa](https://www.core77.com/reactor/burning_man.html) | Simon Cheffins, Greg Jones and about 55 volunteers |
+| 2004 | [Cupcake Cars](https://www.atlasobscura.com/articles/muffin-cars) | Lisa Pongrace, Greg Solberg and the Acme Muffineering crew, Berkeley, California |
 | 2006 | [Neverwas Haul](https://www.obtainiumworks.net/neverwas-haul) | Shannon O’Hare and the Neverwas crew |
 | 2006 | [Abraxas](https://burningman.org/black-rock-city/black-rock-city-2026/2026-mutant-vehicles) | The Abraxas Dragon Team, San Diego |
 | 2008 | [The Golden Mean](https://formandreform.com/golden-mean/) | Kyrsten Mate, Jon Sarriugarte and friends |
@@ -84,11 +85,14 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2005 | Dance Dance Immolation | Interpretive Arson |
 | 2006 | Serpent Mother | Flaming Lotus Girls |
 | 2007 | Big Rig Jig | Mike Ross |
+| 2007 | Homouroboros | Peter Hudson |
 | 2007 | Steampunk Tree House | Sean Orlando and the Five Ton Crane Arts Group |
 | 2009 | Raygun Gothic Rocketship | Sean Orlando, Nathaniel Taylor, David Shulman and crew |
 | 2011 | Trojan Horse | Douglas Bevans and team |
+| 2012 | The Pier and La Llorona | Matthew Schultz and the Pier Group |
 | 2013 | BELIEVE | Laura Kimpton and Jeff Schomberg |
 | 2013 | Church Trap | Rebekah Waites |
+| 2013 | Coyote | Bryan Tedrick |
 | 2014 | Embrace | Matthew Schultz and The Pier Group |
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
@@ -143,7 +147,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 ## Credits
 
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
-- Some close-up surfaces on Big Rig Jig and the balloon are based on CC0 materials from [ambientCG](https://ambientcg.com).
+- Some surfaces on the art, up close, are based on CC0 materials from [ambientCG](https://ambientcg.com).
 - The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.

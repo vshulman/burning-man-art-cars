@@ -1,0 +1,12 @@
+// the drawer on computers: every row, settings, share note, exit
+const os=require('os');
+module.exports=async({pg,log})=>{const J=x=>pg.evaluate(x),W=ms=>pg.waitForTimeout(ms),A=(n,ok,x)=>log(ok?'PASS':'FAIL',n,x??''),p=n=>pg.screenshot({path:os.homedir()+'/out/'+process.argv[2]+n+'.png'}),row=n=>`#pm>button:has(span:text-is("${n}"))`,open_=async()=>{await pg.click('#tm');await W(900)};
+ await J("document.querySelector('#hear')?.remove();__app.setMode('drive');(async()=>{const a=__app;a.quick=1;for(let i=0;i<60;i++)a.tick(.05);a.quick=0;for(let i=0;i<4;i++)a.tick(.05)})()");await W(1500);
+ A('closed',await J("getComputedStyle(document.querySelector('#pm')).visibility=='hidden'&&[...document.querySelectorAll('#pm>button')].every(b=>getComputedStyle(b).visibility=='hidden')"));await open_();
+ A('rows',1,await J("[...document.querySelectorAll('#pm>button')].filter(b=>b.offsetWidth).map(b=>b.innerText.replace('\\n',' ')).join(', ')"));
+ A('no overlap',...(await J("(()=>{const q=[...document.querySelectorAll('#tools button,#sun button,#map,#sw,#pm>button,#hud button,#keys')].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility!='hidden'),o=[];q.forEach((e,i)=>{const a=e.getBoundingClientRect();if(a.left<0||a.right>innerWidth||a.bottom>innerHeight||a.top<0)o.push('off '+(e.id||e.innerText));q.slice(i+1).forEach(f=>{const c=f.getBoundingClientRect();if(!e.contains(f)&&!f.contains(e)&&Math.min(a.right,c.right)-Math.max(a.left,c.left)>3&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>3)o.push((e.id||e.innerText)+' x '+(f.id||f.innerText))})});return[!o.length,o]})()")));
+ for(const n of['Music','Sound','Lights','Max graphics']){const v=()=>pg.locator(row(n)).locator('b').textContent(),a=await v();await pg.click(row(n));await W(250);A(n,a!=await v(),a+' > '+await v())}
+ await pg.click(row('Settings'));await W(600);await p('_set');A('settings',await J("(r=>r.width>50&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight)(document.querySelector('#perf').getBoundingClientRect())"));await pg.click('#pdone');
+ await open_();await pg.click(row('Share'));await W(700);A('share note',await J("(r=>r.left>innerWidth/3)(document.querySelector('#shn').getBoundingClientRect())&&document.querySelector('#shn').classList.contains('on')"),await J("document.querySelector('#shn span').textContent"));await p('_share');
+ await open_();await pg.click(row('Credits'));await W(500);await p('_cr');await pg.keyboard.press('Escape');await W(400);
+ await pg.click('#exit');await W(400);A('exit',await J("__app.state.mode=='show'"));}

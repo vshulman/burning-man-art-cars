@@ -10,7 +10,7 @@ with sync_playwright() as p:
         u=route.request.url.split('?')[0]; f=os.path.join(SITE,u[16:] or 'index.html') if u.startswith('http://app.test/') else T+u.split('three@0.186.1')[1] if 'three@0.186.1' in u else None
         route.fulfill(status=200,body=open(f,'rb').read(),content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream') if f and os.path.exists(f) else route.abort()
     def snap(f): open(f'out/{pre}_{f}.png','wb').write(base64.b64decode(pg.evaluate("()=>{__app.tick(.0001);return document.querySelector('#c').toDataURL('image/png')}").split(',')[1]))
-    pg.route('**/*',r); pg.goto('http://app.test/?still&car=rhino-redemption'); pg.wait_for_function("document.body.classList.contains('ready')"); pg.wait_for_function("__app.farCars&&__app.world.places.filter(p=>p.k=='art').length>5")
+    pg.route('**/*',r); pg.goto('http://app.test/?still&car='+(sys.argv[5] if len(sys.argv)>5 else 'rhino-redemption')+''); pg.wait_for_function("document.body.classList.contains('ready')"); pg.wait_for_function("__app.farCars&&__app.world.places.filter(p=>p.k=='art').length>5")
     print(pre,pg.evaluate("[__app.state.sel,__app.CARS?__app.CARS.length:0,document.title]"))
     tk="()=>{for(let i=0;i<20;i++)__app.tick(.06)}"
     pg.evaluate(tk); pg.wait_for_timeout(4000); [pg.evaluate(tk) for _ in range(5)]; snap('show'); pg.evaluate("__app.set(22,0)"); pg.evaluate(tk); snap('night')

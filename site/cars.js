@@ -164,4 +164,11 @@ export const CARS=[
   k:1.6,view:[9.6,1.3,7.6],ty:1.75,tall:4.0,wb:3.34,R:.49,hit:2.4,top:14,acc:2.3,grip:1.15,chase:12.5,seat:[3.22,2.16,-.27],box:[-.1,1.9,1.15],under:[.16,.10,.05],act:'Fire horn',
   fire:['fire_H'],jet:.25,fk:2.6,flame:[5.2,3.6,0],flameI:3.4,
   rig:{head:[0xfff2dc,26,[5.0,.8,0],[17,-.3,0]],neck:[0xffb070,16,[.1,3.0,0],[0,1.3,0]],a:[0xffa860,5,[-.3,2.7,1.9]],b:[0xffa860,5,[-.3,2.7,-1.9]],c:[0xffc890,2.5,[3.4,2.1,0]],d:[0xff5a20,2,[-2.9,2.0,0]]},
-  glow:{rhiled:2.6,rhilamp:4,red:2.2},beams:['head_L','head_R'],bl:9}];
+  glow:{rhiled:2.6,rhilamp:4,red:2.2},beams:['head_L','head_R'],bl:9},
+ {id:'cupcake-cars',w:4.6,song:'sugar',b:'Six electric cupcakes, each just big enough for one driver in a matching hat.',file:'models/cupcake-cars.json',size:3e6,y:2004,n:'Cupcake Cars',by:'Lisa Pongrace, Greg Solberg and the Acme Muffineering crew, Berkeley, California',
+  d:'Six electric cupcakes, each just big enough for one driver in a matching hat.',
+  f:[['Around the tin','About 4 ft across'],['Real top speed','About 17 mph']],src:['Atlas Obscura','https://www.atlasobscura.com/articles/muffin-cars'],
+  k:.8,view:[4.6,1.0,4.0],ty:.85,tall:1.8,wb:.6,R:.10,hit:1.0,top:7.6,acc:2.4,grip:1.5,chase:7.5,seat:[-.02,1.43,0],cut:{m:'cupface dark cupcloth cupvin cuppile',b:[-.4,.22,1.215,2,0,.26]},box:[0,.5,.45],under:[.10,.08,.07],act:'',trk:[.3,.5],el:1,
+  solo:[-.86,.9,-.9,.9],sus:.15,fire:[],fk:1,flame:[0,3,0],flameI:0,
+  rig:{head:[0xfff0d8,14,[.8,.75,0],[9,-.2,0]],neck:[0xffd0a0,2.5,[.6,1.9,0],[0,.9,0]],a:[0xffc890,1.4,[-1.9,.35,-.5]],b:[0xffc890,1.4,[-3.8,.35,.5]],c:[0xffe0c0,1.2,[-5.7,.35,-.5]],d:[0xffc890,1.2,[0,.3,0]]},
+  glow:{cupwire:3},beams:[],bl:6}];

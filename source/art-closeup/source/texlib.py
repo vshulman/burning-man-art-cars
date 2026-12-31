@@ -1,0 +1,140 @@
+# makes the shared close-up texture library: <name>_a.webp colour, <name>_b.webp normal x, normal y, roughness. All 1024 pixels, repeating
+import numpy as np,os,sys
+from PIL import Image,ImageFilter,ImageDraw
+from scipy import ndimage as nd
+S=os.path.expanduser('~/lib/src/');O=os.path.expanduser('~/lib/hq/');os.makedirs(O,exist_ok=True);N=1024
+rd=lambda f,m='RGB':np.asarray(Image.open(f).convert(m).resize((N,N),3),np.float32)/255
+lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4);srgb=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.clip(c,0,None)**(1/2.4)-.055)
+def save(n,col,nrm,ro,q=82):  # col linear
+    Image.fromarray((np.clip(srgb(col),0,1)*255+.5).astype(np.uint8)).save(O+n+'_a.webp',quality=q,method=6)
+    b=np.dstack([nrm[...,0],nrm[...,1],ro]);Image.fromarray((np.clip(b,0,1)*255+.5).astype(np.uint8)).save(O+n+'_b.webp',quality=q,method=6)
+    print(n,'mean',lin(srgb(col)).mean((0,1)).round(3),'rough',ro.mean().round(2),os.path.getsize(O+n+'_a.webp')//1024,os.path.getsize(O+n+'_b.webp')//1024)
+def acg(a):
+    p=S+a+'/'+a+'_1K-JPG_';return lin(rd(p+'Color.jpg')),rd(p+'NormalGL.jpg'),rd(p+'Roughness.jpg','L')
+def nor(h,k):  # height in pixels -> normal, wrapping
+    gx=(np.roll(h,-1,1)-np.roll(h,1,1))*k;gy=(np.roll(h,1,0)-np.roll(h,-1,0))*k;l=np.sqrt(gx*gx+gy*gy+1);return np.dstack([.5-.5*gx/l,.5-.5*gy/l,.5+.5/l])
+def noise(sc,seed,aniso=(1,1)):
+    r=np.random.default_rng(seed).random((N,N)).astype(np.float32);r=nd.gaussian_filter(r,(sc*aniso[0],sc*aniso[1]),mode='wrap');r-=r.mean();return r/r.std()
+def tank():
+    c,n,r=acg('Metal062C');g=c.mean(2);g=(g/g.mean())**.38;st=noise(5,11,(14,.35));s2=noise(3,12,(30,.5));cl=noise(60,13);y=noise(1.2,14,(9,1))
+    scuff=np.clip((noise(9,15,(2.2,.6))*.6+noise(2,16,(5,.5))*.6-1.15)*1.6,0,1)*np.clip(.5+.5*noise(70,17),0,1)  # pale rubbed patches
+    v=g*(1+.045*st+.03*s2)*np.clip(1+.13*cl,.5,1.4);v=v/v.mean();warm=np.clip(.5+.35*noise(45,18)+.04*st,0,1)[...,None]
+    c=v[...,None]*(np.array([.47,.455,.435])*(1-warm)+np.array([.44,.385,.32])*warm);c=c*(1-scuff[...,None])+.80*scuff[...,None]
+    ro=.27+(r-r.mean())*.35+.05*cl+.04*st+.12*scuff;h=nor(nd.gaussian_filter(noise(40,19)*2.2+noise(12,20)*.25,1),.2);nn=n.copy();nn[...,:2]=.5+(n[...,:2]-.5)*.45+(h[...,:2]-.5)
+    save('steel',np.clip(c,0,1),nn,np.clip(ro,.13,.8))
+def paint():
+    c,n,r=acg('PaintedMetal002');b=c[...,2];b=b/np.median(b);s=(c.max(2)-c.min(2))/(c.max(2)+1e-4);chip=np.clip((.70-s)/.3,0,1);chip=chip*np.clip(1.15-nd.gaussian_filter(chip,14,mode='wrap')*3.2,0,1);v=np.clip(.86*b**.6,.5,1.05);v=v*(1-chip)+.34*chip;v*=1+.035*noise(50,31)+.02*noise(3,32,(8,.6))
+    c=np.dstack([v]*3);save('paint',np.clip(c,0,1)*.92,n,np.clip(.30+.45*chip+(r-np.median(r))*.5,.18,.9))
+def rubber():
+    c,n,r=acg('Rubber004');save('rubber',c/c.mean()*.055,n,np.clip(r/r.mean()*.8,.4,1))
+def iron():
+    c,n,r=acg('Metal026');save('iron',c,n,np.clip(r,.25,1))
+def frame_():
+    c,n,r=acg('Metal021');g=c.mean(2,keepdims=True);c=g*.5+c*.5;save('frame',c/c.mean()*.10,n,np.clip(.55+(r-r.mean())*.8,.3,1))
+def chrome():
+    c,n,r=acg('Metal050B');save('chrome',np.clip(c/c.mean()*.62,0,1),n,np.clip(.10+(r-r.mean())*.8,.05,.6))
+def tyre():
+    # v: across the tyre from the inner bead (0) over the tread (.34 to .66) to the outer bead (1). u: a sixteenth of the way round
+    y,x=np.mgrid[0:N,0:N]/N;h=np.zeros((N,N),np.float32);t=2*np.pi
+    tr=(y>.33)&(y<.67);q=(y-.33)/.34;h[tr]=1.
+    for k,g in enumerate((.17,.39,.61,.83)):  # four grooves that zigzag round the tyre
+        zz=g+.022*(2/np.pi)*np.arcsin(np.sin(t*4*x+k*1.6));d=np.abs(q-zz);h=np.where(tr,np.minimum(h,np.clip((d-.018)/.012,0,1)),h)
+    sh=(np.abs(q-.5)>.40)&tr;lug=np.clip((np.abs((x*8)%1-.5)-.10)/.05,0,1);h=np.where(sh,np.minimum(h,.25+.75*lug),h)
+    sip=np.clip((np.abs((x*16+q*1.3)%1-.5)-.03)/.02,0,1);h=np.where(tr&~sh,np.minimum(h,.55+.45*sip),h)
+    sd=np.minimum(y,1-y)  # side walls: rim rib, two fine rings, small ribs under the shoulder
+    for c_,w,a in((.05,.012,.5),(.115,.004,.25),(.235,.004,.3),(.27,.003,.2)):h+=a*np.exp(-((sd-c_)/w)**2)*(~tr)
+    rib=(sd>.285)&(sd<.325);h=np.where(rib,h+.35*(np.sin(t*48*x)>0),h);h=nd.gaussian_filter(h,1.1,mode='wrap')
+    n=nor(h,5.5);n2=acg('Rubber004')[1];n[...,:2]+=(n2[...,:2]-.5)*.5
+    m=noise(30,1)*.5+noise(7,2)*.3+noise(2,3)*.2;low=np.clip(1-h,0,1)*tr;d=np.clip(.34+.22*m+.5*low+.10*(~tr),0,.95)  # pale dust in every groove
+    worn=np.clip(h*tr-.75,0,.25)*4*np.clip(.6+.3*m,0,1);d=d*(1-.45*worn)
+    c=np.array([.030,.029,.028])*(1-d[...,None])+np.array([.34,.285,.215])*d[...,None]*.85;save('tyre',c,n,np.clip(.78+.16*d,0,1),84)
+def shield():
+    # the pressed pattern of the exhaust guards: rows of small raised slots
+    y,x=np.mgrid[0:N,0:N]/N;K=12;yy=y*K;row=np.floor(yy);xx=x*K+.5*(row%2);u=xx%1-.5;v=yy%1-.5;e=(u/.36)**2+(v/.27)**2;h=np.clip(1.3-e,0,1)*(.35+.65*np.clip(v*2+.5,0,1));hole=np.exp(-((u/.26)**2+((v-.24)/.10)**2)**2)
+    n=nor(nd.gaussian_filter(h,2,mode='wrap'),9);c,_,r=acg('Metal050B');g=(c.mean(2)/c.mean())[...,None]*np.array([.56,.54,.50]);g=g*(1-.93*hole[...,None]);m=np.clip(.5+.25*noise(40,5),0,1);save('shield',np.clip(g*(.8+.25*m[...,None]),0,1),n,np.clip(.24+.5*hole+.12*m,0,1))
+def cloth():
+    # balloon nylon, one picture is 1.3 m: fine ripstop grid, soft creases, pale scuffs of playa dust as in the photographs
+    y,x=np.mgrid[0:N,0:N]/N;t=2*np.pi;g=np.maximum(np.cos(t*x*170),np.cos(t*y*170))**9*.5
+    cr=noise(26,51,(2.6,.8))*1.1+noise(26,52,(.8,2.4))*.9+noise(60,53)*1.5;w=0
+    for k,(a,b_) in enumerate(((3,1),(2,-1),(1,2),(5,2))):p=(a*x+b_*y)+.05*noise(50,60+k);w=w+np.exp(-(((p*1.)%1-.5)/.030)**2)*np.clip(.5+.8*noise(70,70+k),0,1)
+    h=cr*1.5+w*5+.10*g;sc=np.clip((noise(4,54,(3.4,.7))*.55+noise(3,55,(.7,3.2))*.45+noise(60,56)*.75-1.35)*1.0,0,1)*np.clip(.6+.4*noise(1.2,57),0,1);v=(.96+.035*g)*(1+.030*noise(80,58))
+    c=np.dstack([v]*3)*.86*(1-.55*sc[...,None])+np.array([.86,.80,.70])*.55*sc[...,None];save('cloth',c,nor(nd.gaussian_filter(h,.8,mode='wrap'),.26),np.clip(.50+.02*g+.25*sc,0,1))
+def wicker():
+    # basket weave, one picture is .50 m: 14 uprights, 42 rows of cane that pass before and behind by turns
+    y,x=np.mgrid[0:N,0:N]/N;K,M=14,42;row=np.floor(y*M).astype(int);v=(y*M)%1-.5;R=np.random.default_rng(5);wob=.35*noise(40,40);ph=x*K+(row%2);d=np.cos(np.pi*(ph+.06*noise(30,41)));side=np.where(d>0,1,-1)
+    prof=np.sqrt(np.clip(1-(v/.52)**2,0,1));lift=.62+.38*d;st=np.abs(((x*K+.5)%1)-.5);stake=np.sqrt(np.clip(1-(st/.17)**2,0,1))*.95
+    cane=prof*(.42+.62*lift);front=cane>stake*.86;h=np.where(front,cane,stake*.86);h=np.where((prof<.15)&~(stake>.3),.02,h)
+    a=R.normal(0,1,M);b_=R.normal(0,1,(M,K));sg_=np.floor((ph)/2).astype(int)%K;tone=1+.10*a[row]+.09*b_[row,sg_];fib=1+.10*noise(1.3,42,(.5,9))+.05*noise(60,43);c0=np.where(front[...,None],np.array([.40,.265,.145]),np.array([.33,.21,.115]));deep=np.clip(h,0,1)**1.25
+    c=c0*(tone*fib)[...,None]*(.03+1.08*deep[...,None]);dust=np.clip(.28+.18*noise(50,44)+.2*(1-deep),0,.6)[...,None];c=c*(1-dust*.5)+np.array([.36,.29,.20])*dust*.5*(.25+.75*deep[...,None])
+    save('wicker',c,nor(nd.gaussian_filter(h,1.0,mode='wrap')*8,1.0),np.clip(.62+.2*(1-deep),0,1),86)
+def leather():
+    c,n,r=acg('Leather025');g=c.mean(2);g=g/g.mean();save('leather',np.dstack([np.clip(g,.4,1.8)*.5]*3),n,np.clip(.55+(r-r.mean())*.8,.25,1))
+def scuff():
+    # the horse's panels: dark waxed board, satin, with pale dust rubbed into it, hand prints, long scratches. One picture is 2.2 m
+    c,n,r=acg('Wood067');g=c.mean(2);g=np.clip(g/g.mean(),.3,2)**.30;st=noise(4,91,(.4,14))
+    blot=np.clip(noise(38,92)*.55+noise(14,93)*.45+noise(4,94)*.28-.75,0,1.6)/1.6;spl=np.clip(noise(3,95,(1.6,1))*.7+noise(1.2,96)*.7-1.55,0,1)*np.clip(.2+.6*noise(80,97),0,1)
+    im=Image.new('L',(N*3,N*3));d=ImageDraw.Draw(im);R=np.random.default_rng(9)
+    for k in range(90):
+        x,y=R.random(2)*N;a=R.normal(0,.35) if k%3 else R.random()*3.1;l=R.random()**2*240+15;w=R.integers(60,200)
+        for i in(0,1,2):
+            for j in(0,1,2):d.line([(x+i*N,y+j*N),(x+i*N+np.cos(a)*l,y+j*N+np.sin(a)*l)],fill=int(w),width=1)
+    sc=nd.gaussian_filter(np.asarray(im,np.float32)[N:2*N,N:2*N]/255,.7)
+    v=g*(1+.05*st+.12*noise(60,98));pale=np.clip(blot*.55+spl*.55+sc*.6+.05+.03*st*(blot>0),0,.9)[...,None]
+    c=np.array([.105,.097,.084])*v[...,None]*(1-pale)+np.array([.44,.40,.34])*pale;nn=n.copy();nn[...,:2]=.5+(n[...,:2]-.5)*.30+(nor(noise(50,99)*1.6,.2)[...,:2]-.5)
+    save('scuff',c,nn,np.clip(.50+.05*noise(30,90)+.36*pale[...,0]+.02*st,.2,1),84)
+def ply():
+    c,n,r=acg('Wood067');g=c/c.mean((0,1));save('ply',np.clip(g**.38*np.array([.58,.42,.25]),0,1),n,np.clip(.6+(r-r.mean())*.7,.3,1))
+def bark():
+    # the carved, painted skin of the tree: ridges that run along the limb, grit, paler where they stand out. One picture is 1.1 m
+    r1=1-np.abs(noise(7,101,(7,.8)))*.9;r2=1-np.abs(noise(3.2,102,(6,.8)))*.9;gr=noise(1.3,103);bl=noise(34,104);w=noise(16,105,(2.2,1))
+    h=np.clip(r1,-1.5,1)*1.5+np.clip(r2,-1.5,1)*.8+gr*.16+w*1.0;h=nd.gaussian_filter(h,.8,mode='wrap');v=(h-h.mean())/h.std();c=np.clip(1+.17*v+.09*bl+.05*gr,.35,1.7)[...,None];wm=np.clip(.5+.4*bl,0,1)[...,None]
+    save('bark',c*(np.array([.355,.315,.250])*wm+np.array([.325,.300,.255])*(1-wm)),nor(h,1.1),np.clip(.86-.04*v,.6,1),84)
+def lace():
+    # one lotus petal, base at the bottom, tip at the top: crinkled white film with patterns cut out. Black is a hole
+    k=2;im=Image.new('L',(N*k,N*k),255);d=ImageDraw.Draw(im);q=lambda P,f=0:d.polygon([(x*N*k,(1-y)*N*k) for x,y in P],fill=f)
+    def drop(x,y,l,w,a,bend=0.):  # a pointed leaf shape that starts at x,y
+        L,R_=[],[]
+        for i in range(17):
+            u=i/16;h=w*np.sin(np.pi*u**.8)**1.0*.5;aa=a+bend*u;cx=x+np.sin(a+bend*u*.5)*l*u;cy=y+np.cos(a+bend*u*.5)*l*u;L.append((cx-np.cos(aa)*h,cy+np.sin(aa)*h));R_.append((cx+np.cos(aa)*h,cy-np.sin(aa)*h))
+        q(L+R_[::-1])
+    def star(x,y,r):q([(x+np.cos(j*np.pi/4)*r*(1 if j%2==0 else .30),y+np.sin(j*np.pi/4)*r*(1 if j%2==0 else .30)) for j in range(8)])
+    def moon(x,y,r,a):
+        P=[(x+np.cos(a+t)*r,y+np.sin(a+t)*r) for t in np.linspace(-1.3,1.3,14)]+[(x+np.cos(a)*r*.62+np.cos(a+t)*r*.78,y+np.sin(a)*r*.62+np.sin(a+t)*r*.78) for t in np.linspace(1.55,-1.55,14)];q(P)
+    # the column: fans of drops that stack up towards the tip
+    for c,(y,s) in enumerate(((.30,1.25),(.44,1.12),(.57,.95),(.68,.78),(.77,.60),(.845,.42))):
+        for a in(-.95,-.55,-.18,.18,.55,.95):drop(.5+np.sin(a)*.062*s,y+np.cos(a)*.020*s-.012*s,.112*s*(1-.22*abs(a)),.0185*s,a*.62,-a*.75)
+        for a in(-1,1):drop(.5+a*.115*s,y+.012,.085*s,.020*s,a*.25,-a*1.1);drop(.5+a*.022*s,y-.052*s,.044*s,.014*s,a*2.2,0)
+        star(.5,y+.004,.013*s)
+    # crescents and stars on both sides
+    for sg in(-1,1):
+        cx,cy=.5+sg*.235,.40
+        for r_,n in((.032,5),(.060,8),(.088,11)):
+            for j in range(n):a=np.pi*(j+.5)/n*1.5-np.pi*.25;moon(cx+np.cos(a)*r_*sg,cy+np.sin(a)*r_,.0135+.045*r_,np.pi/2 if sg>0 else np.pi/2)
+        drop(cx-sg*.05,cy-.075,.11,.024,-sg*.9,sg*.9);drop(cx-sg*.02,cy-.10,.09,.018,-sg*1.2,sg*.9)
+        for x,y,r_ in((.17,.56,.017),(.24,.605,.012),(.15,.655,.014),(.205,.70,.010),(.30,.53,.010),(.10,.76,.009),(.27,.24,.012),(.19,.20,.009)):star(.5+sg*x,y,r_)
+        for x,y in((.13,.255),(.16,.285),(.20,.30),(.33,.33),(.36,.38),(.37,.44),(.35,.50)):d.ellipse([((.5+sg*x)-.0055)*N*k,(1-y-.0055)*N*k,((.5+sg*x)+.0055)*N*k,(1-y+.0055)*N*k],fill=0)
+    m=np.asarray(im.resize((N,N),3),np.float32)/255
+    cr=noise(22,121,(2.4,.8))+noise(18,122,(.8,2.2))+.6*noise(7,123,(1.6,.7))+.6*noise(6,124,(.7,1.6));cr=np.abs(cr)**.8*np.sign(cr);h=cr*2.0;v=np.clip(.80+.07*cr-.05*noise(60,125),.35,.98)
+    y,x=np.mgrid[0:N,0:N]/N;c=np.dstack([v,v*.965,v*.905]);c=.10+.90*c;rim=1-m;c=c*(1-.45*np.clip(nd.gaussian_filter(rim,3)*1.6,0,1)*m)[...,None]*m[...,None]
+    n=nor(nd.gaussian_filter(h,1.2),.55);save('lace',c,n,np.clip(.50+.05*cr,.3,.75),86)
+def wrap():
+    # stem wound with a strap of rough cloth: seven turns in one picture (once round, .42 m along)
+    y,x=np.mgrid[0:N,0:N]/N;v=((1-y)*7+x+.05*noise(60,131))%1;row=np.floor((1-y)*7+x).astype(int)%7;R=np.random.default_rng(3);prof=np.clip(v/.10,0,1)*(1-.45*v);w=.5+.25*np.sin(2*np.pi*x*64)*np.sin(2*np.pi*y*150)+.12*noise(1.3,132);tw=noise(9,133,(.5,3))
+    h=prof*9+w*1.0+tw*.7;tone=(1+.025*R.normal(0,1,7))[row]*(1+.10*tw)*(.30+.70*np.clip(v/.09,0,1))*(.78+.44*w)*(1-.16*v)
+    save('wrap',np.array([.44,.335,.195])*tone[...,None],nor(nd.gaussian_filter(h,.7,mode='wrap'),.55),np.clip(.84+.04*tw,.6,1),84)
+def sari():
+    # the patterned cloth on the cushions: oranges, golds and brick red that run into each other, pale painted lines, folds
+    a=noise(60,141);b_=noise(38,142);c_=noise(26,143);t=np.sin(a*1.9+b_*.9)+.5*np.sin(c_*2.3+a);P=np.array([[.26,.050,.028],[.50,.125,.030],[.62,.25,.035],[.60,.37,.075],[.46,.34,.17]]);s=np.clip((t+1.5)/3*4,0,3.999);i=s.astype(int);f=np.clip((s-i-.30)/.40,0,1)[...,None];c=P[i]*(1-f)+P[i+1]*f
+    ln=np.exp(-(((s*1.0)%1-.5)/.055)**2)*(noise(30,144)>-.3);c=c*(1-ln[...,None]*.6)+np.array([.78,.62,.24])*ln[...,None]*.6;l2=np.exp(-((np.sin(b_*3+c_*1.6))/.10)**2)*(noise(44,145)>.35);c=c*(1-l2[...,None]*.55)+np.array([.80,.70,.50])*l2[...,None]*.55
+    fo=noise(44,146,(1.3,.8))+.45*noise(18,147,(.8,1.3));w=noise(1.2,148);c=c*(1+.07*fo+.05*w)[...,None];du=np.clip(.22+.16*noise(50,149)+.10*fo,0,.6)[...,None];c=c*(1-du*.55)+np.array([.44,.35,.25])*du*.55
+    save('sari',c,nor(fo*4+w*.35,.36),np.clip(.80+.03*w,.6,1),82)
+def edge():
+    # sawn edge of plywood: thin layers, pale and dark by turns, one picture is .55 m, layers run along x
+    y,x=np.mgrid[0:N,0:N]/N;K=44;l=np.floor(y*K).astype(int)%K;R=np.random.default_rng(7);t=np.where(l%2,.62,1.)*(1+.10*R.normal(0,1,K))[l];v=(y*K)%1;gl=1-.55*np.exp(-(np.minimum(v,1-v)/.07)**2)
+    f=1+.10*noise(1.2,71,(.6,7))+.07*noise(2,72,(1,4))+.06*noise(60,73);du=np.clip(.25+.2*noise(40,74),0,.7)[...,None];c=np.array([.56,.42,.26])*(t*gl*f)[...,None]*(1-du*.5)+np.array([.46,.39,.30])*du*.5
+    save('edge',np.clip(c,0,1),nor(nd.gaussian_filter(t*gl*f*3,.8,mode='wrap'),.6),np.clip(.78+.05*noise(4,75),0,1))
+def rope():
+    # braided rope, one picture is one time round and 6 cm along
+    y,x=np.mgrid[0:N,0:N]/N;a=(x*8+y*8);b_=(x*8-y*8);p=np.abs(np.sin(np.pi*a));q=np.abs(np.sin(np.pi*b_));o=(np.floor(a)+np.floor(b_))%2;h=np.where(o>0,p**.6,q**.6);f=1+.12*noise(1.2,81,(4,.5))
+    save('rope',(np.array([.62,.56,.46])*(.35+.65*h[...,None])*f[...,None]),nor(h*14,.6),np.full((N,N),.82))
+for f in(sys.argv[1:] or['tank','paint','rubber','iron','frame_','chrome','tyre','shield']):globals()[f]()

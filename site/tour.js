@@ -6,7 +6,7 @@ const {hypot,cos,sin,atan2,min,max,abs,PI}=Math,TAU=PI*2,cl=(v,a,b)=>min(b,max(a
 // how far out a piece reaches on the ground, everything you can bump into included
 const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(p.k=='man'?9:p.k=='temple'?12:4),h:12};const s=q.s||1;return{e:max(q.rad,...q.hit.map(h=>(hypot(h[0],h[1])+h[2])*s)),h:q.h}};
 // when each piece looks best. The lit ones at night; those whose night lamps are a guess, or that are about sun and sky, by day
-const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={'tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
+const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
 const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=25,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
 
 const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880)};
@@ -19,7 +19,7 @@ export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:n
   if(first)T.when=now>20.6||now<5.9?'night':now<9?'sunrise':'sunset';if(!T.fixed){for(let k=first?0:1;k<4;k++){const w=O[(O.indexOf(T.when)+k)%3],q=T.left.filter(p=>best4(p)==w);if(q.length){if(!first||k){T.when=w;E.time(HOUR[w])}L=q;break}}}T.set=E.now();
   const take=(x,z)=>{let b=null,d=1e9;for(const p of L){const q=hypot(p.x-x,p.z-z);if(T.left.includes(p)&&q<d)d=q,b=p}if(b)T.left=T.left.filter(p=>p!=b);return b};const A=take(S.pos.x,S.pos.z),B=take(A.x,A.z);T.q=B?[A,B]:[A];T.legs++;return true}
  const gap=()=>max(5.5,car.hit*1.7),ring=p=>{const q=reach(p);return max(min(max(p.r||4,q.e)+car.hit+gap()*.8,(p.r||4)+26),car.wb/.6)};
- const blocks=not=>E.world().places.filter(p=>p.k!='camp'&&p!=not&&hypot(p.x,p.z)<CITY_R+30).map(p=>[p.x,p.z,reach(p).e+car.hit+3]);
+ const blocks=not=>E.world().places.filter(p=>p.k!='camp'&&p!=not).map(p=>[p.x,p.z,reach(p).e+car.hit+3]);
  // straight there, or around whatever stands in between
  function way(a,b,O,n=0){let hit=null,ht=2;const dx=b[0]-a[0],dz=b[1]-a[1],l=hypot(dx,dz)||1;for(const o of O){const u=((o[0]-a[0])*dx+(o[1]-a[1])*dz)/l/l;if(u<=.02||u>=.98)continue;const px=a[0]+dx*u,pz=a[1]+dz*u;if(hypot(px-o[0],pz-o[1])<o[2]&&u<ht)ht=u,hit=[o,px,pz]}
   if(!hit||n>4)return[b];const[o,px,pz]=hit;let s=((px-o[0])*-dz+(pz-o[1])*dx)/l>=0?1:-1;let m=[o[0]-dz/l*s*(o[2]+2),o[1]+dx/l*s*(o[2]+2)];if(!open(m[0],m[1],20)){s=-s;m=[o[0]-dz/l*s*(o[2]+2),o[1]+dx/l*s*(o[2]+2)]}return[...way(a,m,O,n+1),...way(m,b,O,n+1)]}
@@ -45,7 +45,7 @@ export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:n
  const cruise=()=>min(car.top*.85,9),stroll=()=>min(car.top*.85,3.3);
  // onward by a cut: long empty stretches are skipped, as a film would, and so is a car that is in the way
  function hop(stuck){if(hopping||!T.path.length)return;hopping=1;const fresh=(stuck||T.i>T.near)&&!T.q.length;E.hop(()=>{hopping=0;if(!T.on)return;if(fresh)E.swap();car=E.car();if(fresh&&!leg())return;
-   if(fresh||stuck||T.i>T.near)arriveAt(T.q[0]);else{const L=T.path;let k=max(T.i,T.near-11);for(let n=0;n<16;n++,k=min(k+1,L.length-6)){const c=L[k];if(clearOf(c[0],c[1],2))break}const c=L[k],e=L[min(k+2,L.length-1)];put(c[0],c[1],atan2(-(e[1]-c[1]),e[0]-c[0]));T.i=best=k}
+   if((fresh||stuck||T.i>T.near)&&T.q[0])arriveAt(T.q[0]);else{const L=T.path;let k=max(T.i,T.near-11);for(let n=0;n<16;n++,k=min(k+1,L.length-6)){const c=L[k];if(clearOf(c[0],c[1],2))break}const c=L[k],e=L[min(k+2,L.length-1)];put(c[0],c[1],atan2(-(e[1]-c[1]),e[0]-c[0]));T.i=best=k}
    since=0;T.sh=null;T.first=fresh?1:0;E.landed(fresh);if(fresh)E.ready()},fresh)}
  const clearOf=(x,z,m)=>E.cars().every(o=>hypot(o.x-x,o.z-z)>o.hit+car.hit+m);
  function put(x,z,h){S.pos.x=x;S.pos.z=z;S.h=h;const v=stroll();S.vx=cos(h)*v;S.vz=-sin(h)*v;S.v=v;S.st=0}

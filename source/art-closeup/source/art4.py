@@ -1,0 +1,80 @@
+# python3 art4.py in.js out.js : adds the close-up level to art.js. Small replacements, stops without writing if one doesn't fit
+import sys,re
+s=open(sys.argv[1]).read()
+if 'hqPics' in s:sys.exit('already has the close-up level')
+def r(a,b,n=1):
+    global s
+    if s.count(a)!=n:sys.exit(f'does not fit ({s.count(a)}x): {a[:90]}')
+    s=s.replace(a,b)
+# ---- Big Rig Jig: lamps and lights as in the night photograph, its own list of surfaces
+i=s.index("{id:'big-rig-jig'");j=s.index('\n',i);L=s[i:j];k=L.index('lamps:');s=s[:i]+L[:k]+"hq:['steel','paint','tyre','frame','iron','shield'],lamps:[[1.9,.5,2.7,14,C(1.25,.92,.58)],[-1.6,.5,-2.6,14,C(.85,.60,.36)],[.7,10.3,0,7,C(.6,.035,.012)]],pool:[[1.6,1.4,2.8,20,42],[-1.4,1.4,-2.8,18,30]]},"+s[j:]
+# the balloon: cloth that lets light through, by day the sun, at night the burner
+r("{id:'looners-balloon',","{id:'looners-balloon',hq:['cloth','wicker','ply','leather','rope'],cl:[12.2,20],")
+DONE=['big-rig-jig','looners-balloon']  #. The rest only goes in with "all" as third word
+ALL=len(sys.argv)>3 and sys.argv[3]=='all'
+if ALL:
+    r("{id:'pulse-and-bloom',","{id:'pulse-and-bloom',hq:['lace','wrap','sari','cloth','ply','rope'],")
+    r("hit:[[0,0,1.08],[-5.06","hit:[[-1.35,-1.75,.55],[0,0,1.08],[-5.06")
+    r("ex.key='art'+kind;","ex.key='art'+kind+(U.lc||'');")
+    # the petals of the lotuses: patterns cut out of crinkled film
+    r("}`)}\n   // plates cut by laser","""}`);
+    if(U.lc)f=f.replace(HOLE,HOLE+'\\nuniform highp sampler2DArray uQA,uQB;').replace('#include <color_fragment>','#include <color_fragment>').replace('int id=int(vPk.r*255.+.5);',`vec3 lq=vec3(vAu.x,1.-vAu.y,0.),lA=texture(uQA,lq).rgb,lB=texture(uQB,lq).rgb;float ln_=length(vAw-cameraPosition),lm=smoothstep(.02,.10,lA.g);if(lA.g<mix(.045,.0,smoothstep(14.,30.,ln_)))discard;int id=int(vPk.r*255.+.5);`)
+     .replace('md<.2?q*(.55+.9*texture2D(uG,vAu*vec2(.35,.5)).g)','md<.2?q*lA*1.18*(.86+.28*texture2D(uG,vAu*vec2(.35,.5)).g)')
+     .replace('vec3 nonPerturbedNormal=normal;','vec3 nonPerturbedNormal=normal;{vec2 c2=lB.rg-.5;normal=normalize(normal+(viewMatrix*vec4(c2.x,c2.y,c2.x-c2.y,0.)).xyz*.75);}').replace('totalEmissiveRadiance+=e*uNight;','{float mx=max(e.r,max(e.g,e.b))+1e-4;e*=mix(vec3(1.),e/mx,.75)*.72*(.45+.75*lA.g);}totalEmissiveRadiance+=e*uNight;').replace('md>.65&&md<.85?.5:.72','lB.b');}
+   // plates cut by laser""")
+    r("{id:'tree-of-tenere',","{id:'tree-of-tenere',hq:['bark','ply'],")
+    r("diffuseColor.rgb=vColor.rgb*vColor.rgb*vec3(.62,.60,.62)*(gl_FrontFacing?1.:1.25);","float dl=length(vAw-cameraPosition),lk=1.-smoothstep(7.,22.,dl),lv=vAu.y-.5,sv=abs(fract((vAu.x-abs(lv)*.55)*7.)-.5),rib=smoothstep(.045,.012,abs(lv)*(1.2-.6*vAu.x)),ven=smoothstep(.40,.48,sv)*smoothstep(.03,.10,abs(lv))*.6;vec3 lg=texture2D(uG,vAu*vec2(.12,.10)+vPk.r*7.).rgb;diffuseColor.rgb=vColor.rgb*vColor.rgb*(gl_FrontFacing?vec3(.86,.84,.84):vec3(1.10,1.09,1.12))*(1.+(lg.g-.5)*.22*lk);diffuseColor.rgb*=1.+lk*(.42*rib-.17*ven);")
+    r("'float roughnessFactor=.62;')\n      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')","'float roughnessFactor=.52+.25*lg.g;')\n      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;if(lk>0.){vec3 tx=dFdx(-vViewPosition),ty=dFdy(-vViewPosition);float hh=(ven*.0022+rib*.003+lg.g*.0004)*lk;vec3 r1=cross(ty,normal),r2=cross(normal,tx);float de=dot(tx,r1);normal=normalize(abs(de)*normal-sign(de)*(dFdx(hh)*r1+dFdy(hh)*r2));}')")
+if ALL:r("{id:'trojan-horse',","{id:'trojan-horse',hq:['scuff','ply','edge','iron'],")
+r("// ---- materials. Paint","""// ---- the close-up version, for the nearest piece only. hq: the surfaces it is made of, pictures of 1024 pixels in tex/hq (512 on phones): <name>_a colour, <name>_b dents and roughness
+// how each surface behaves: [shine of a clear coat, how much dust lies on it, rain streaks, size of the fine detail]
+const SURF={steel:[0,.34,1,3.1],paint:[1,.45,.25,3.7],tyre:[0,.24,0,0],frame:[0,.34,.3,2.7],iron:[0,.7,.4,2.9],shield:[0,.25,0,0],cloth:[.10,.04,0,0],wicker:[0,.22,0,0],ply:[0,.25,0,0],leather:[0,.18,0,2.3],rope:[0,.12,0,0],scuff:[.10,.24,.35,2.7],edge:[0,.22,0,0],lace:[0,.1,0,0],wrap:[0,.14,0,0],sari:[0,.10,0,0],bark:[0,.22,.5,3.3]};
+// ---- materials. Paint""")
+r("this.group=new THREE.Group();this.scene.add(this.group);","this.HL=this.low?42:62;this.HN=this.low?20:34;this.HD=this.low?58:84;this.HS=this.low?512:1024;this.hq=null;this.group=new THREE.Group();this.scene.add(this.group);")
+r(" mat(kind,U){",""" // the pictures of one piece, stacked into two textures and sent to the graphics card one per frame
+ async hqPics(P){const S=this.HS,n=P.hq.length,R=this.R,gl=R.getContext(),mk=c=>{const t=new THREE.DataArrayTexture(null,S,S,n);t.colorSpace=c;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=this.low?4:8;t.source.dataReady=false;t.needsUpdate=true;R.initTexture(t);return t},T=[mk(THREE.SRGBColorSpace),mk(THREE.NoColorSpace)];
+  const put=(t,f)=>{R.state.activeTexture(gl.TEXTURE0);R.state.bindTexture(gl.TEXTURE_2D_ARRAY,R.properties.get(t).__webglTexture);for(const[k,v]of[[gl.UNPACK_FLIP_Y_WEBGL,false],[gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false],[gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE],[gl.UNPACK_ALIGNMENT,4],[gl.UNPACK_ROW_LENGTH,0]])R.state.pixelStorei(k,v);f();R.state.unbindTexture()};
+  try{for(let j=0;j<2;j++){for(let i=0;i<n;i++){const b=await again(async()=>{const r=await fetch('tex/hq/'+P.hq[i]+(j?'_b':'_a')+'.webp');if(!r.ok)throw Error(P.hq[i]+' '+r.status);return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none',...(S<1024?{resizeWidth:S,resizeHeight:S,resizeQuality:'high'}:{})})});await next();put(T[j],()=>gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,S,S,1,gl.RGBA,gl.UNSIGNED_BYTE,b));b.close()}await next();put(T[j],()=>gl.generateMipmap(gl.TEXTURE_2D_ARRAY))}}catch(e){T.forEach(t=>t.dispose());throw e}return T}
+ // the nearest piece only: its close-up version comes when you are near and goes again when you leave
+ wantHq(P){if(this.hqBusy)return;this.hqBusy=P;this.jobs=this.jobs.then(async()=>{const off=()=>P.dist>this.HD+P.rad;try{if(off())return;const U=P.hU||(P.hU={...P.U,uQA:{value:null},uQB:{value:null},uKd:{value:Array.from({length:8},(_,i)=>new THREE.Vector4(...(SURF[P.hq[i]]||[0,.5,0,0])))}}),T=await this.hqPics(P);U.uQA.value=T[0];U.uQB.value=T[1];P.hT=T;
+   const g=await this.parse(await this.model('models/art/'+P.id+'_hq.json')),L=g.scene.children.slice();for(const o of L){const k=o.name.replace(/_\\d+$/,'');o.material=k=='glow'&&P.hq[0]=='lace'?P.mlace||(P.mlace=this.mat('glow',{...U,lc:1})):k=='hq'?P.mhq||(P.mhq=this.mat('hq',U)):P['m'+k]||(P['m'+k]=this.mat(k,P.U));o.receiveShadow=true;o.castShadow=!!P.cast;P.hi.add(o)}P.hi.visible=false;P.G.updateMatrixWorld(true);await prebuild(this.R,this.scene,this.views()[0],P.hi);
+   // sends the shapes over without drawing them: a frame with nothing of them to draw
+   for(const o of L){const f=o.frustumCulled;o.frustumCulled=false;o.geometry.setDrawRange(0,0);P.hi.visible=true;await next();await next();P.hi.visible=false;o.geometry.setDrawRange(0,Infinity);o.frustumCulled=f}P.hOk=1;this.hq=P}
+   catch(e){console.error(P.id,'close-up',e);this.dropHq(P);P.hNo=performance.now()+20000}finally{this.hqBusy=null}})}
+ dropHq(P){P.hOk=0;P.hOn=false;P.hi.visible=false;for(const o of P.hi.children.slice()){o.geometry.dispose();o.removeFromParent()}if(P.hT){P.hT.forEach(t=>t.dispose());P.hT=null}if(this.hq==P)this.hq=null}
+ mat(kind,U){""")
+k=re.search(r"side:/(leaf\|birds\|glow\|cut[a-z|]*)/\.test\(kind\)",s)
+if not k:sys.exit('does not fit: side')
+r(k[0],"side:/"+k[1]+"|hq/.test(kind)||U.two")
+r("   if(kind=='stain')f=","""   // the close-up version: real surfaces, soft shading kept apart from the paint so that only sky light is held back in corners
+   if(kind=='hq')f=f.replace(HOLE,HOLE+'\\nuniform highp sampler2DArray uQA,uQB;uniform vec4 uKd[8];').replace('#include <color_fragment>',`int ly=int(vPk.b*15.+.5)-1;float em=vPk.a,dn=length(vAw-cameraPosition),ao=vColor.a*(gl_FrontFacing?1.:.35),far_=smoothstep(14.,34.,dn);vec4 kd=ly<0?vec4(0.,.3,0.,0.):uKd[ly];vec2 gx=dFdx(vAu),gy=dFdy(vAu);
+     vec3 ta=vec3(1.),tb=vec3(.5,.5,0.);if(ly>=0){vec3 q=vec3(vAu,float(ly));ta=textureGrad(uQA,q,gx,gy).rgb;tb=textureGrad(uQB,q,gx,gy).rgb;if(kd.w>0.&&dn<16.){float k=(1.-smoothstep(5.,16.,dn));q.xy=q.xy*kd.w+.37;vec3 t2=textureGrad(uQB,q,gx*kd.w,gy*kd.w).rgb,c2=textureGrad(uQA,q,gx*kd.w,gy*kd.w).rgb;tb.rg+=(t2.rg-.5)*.45*k;tb.b+=(t2.b-.45)*.22*k;float l=dot(c2,vec3(.33)),m=dot(textureLod(uQA,vec3(.5,.5,float(ly)),9.).rgb,vec3(.33));ta*=mix(1.,clamp(l/m,.6,1.4),.35*k);}}
+     vec3 wn_=normalize(vAn)*(gl_FrontFacing?1.:-1.);float g1=texture2D(uG,vAw.xz*.21+vAw.y*vec2(.13,.17)).g,g2=texture2D(uG,vAw.zy*vec2(.9,.055)+vAw.x*vec2(.8,.02)).g,up=smoothstep(.05,.95,wn_.y);
+     vec3 q0=vColor.rgb*vColor.rgb*2.*ta;q0*=1.+(g1-.5)*.35*kd.z+(g2-.5)*.55*kd.z*(1.-up*.6);{float g3=texture2D(uG,vAw.xz*.047+vAw.y*vec2(.061,.039)).g;q0*=1.-.42*kd.z*smoothstep(.5,.72,g3);}
+     float du=kd.y*(up*(.25+.75*smoothstep(.25,.75,g1))*.75+.10*g1+.35*exp(-max(vAw.y,0.)*.9)*(.4+g2))*(ly<0?.6:1.);du=clamp(du*(em>.01?.3:1.),0.,.85);
+     diffuseColor.rgb=mix(q0,vec3(.40,.325,.235)*(.75+.4*g2),du);`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp((ly<0?vPk.r+(g1-.5)*.05:tb.b+(vPk.r-.5)*2.)+du*.5+(g1-.5)*.12*kd.z,.04,1.);')
+    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPk.g*(1.-du)*(1.-.6*smoothstep(.62,.85,tb.b));')
+    .replace('#include <normal_fragment_maps>',`if(ly>=0){vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec3 a=cross(dpy,normal),b=cross(normal,dpx);vec3 T=a*gx.x+b*gy.x,B=a*gx.y+b*gy.y;float k=max(dot(T,T),dot(B,B));if(k>0.){k=inversesqrt(k)*sign(dot(dpx,a));vec2 nn=(tb.rg-.5)*2.*(1.-.7*far_)*(1.-du*.6);normal=normalize(normal+(T*nn.x+B*nn.y)*k);}}`)
+    .replace('#include <emissivemap_fragment>',`CLOTH if(em>.01&&!cl_){vec3 c=em>.77?vec3(.10,1.,.80)*1.6:em>.6?vec3(1.,.86,.62)*7.:em>.47?vec3(1.,.022,.010)*9.:em>.41?vec3(1.,.075,.045)*1.4:vec3(1.,.27,.02)*7.;totalEmissiveRadiance+=c*(uNight*2.2+(em>.41&&em<.47||em>.77?0.:.05));diffuseColor.rgb*=mix(1.,.3,uNight);}`);
+   if(kind=='stain')f=""")
+r("min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\\n'+LAMP);","min(reflectedLight.directSpecular,vec3(12.));// a glint smaller than a pixel must not blind the light glow\\n'+LAMP+(kind!='hq'?'':`{float nv=saturate(dot(normal,normalize(vViewPosition))),sa=clamp(pow(nv+ao,exp2(-16.*material.roughness-1.))-1.+ao,0.,1.),a1=ao;\n#ifdef USE_ENVMAP\nif(kd.x>0.){vec3 n0=normalize(mix(normalize(vNormal)*(gl_FrontFacing?1.:-1.),normal,.35));float f_=.04+.96*pow(1.-saturate(dot(n0,normalize(vViewPosition))),5.);reflectedLight.indirectSpecular+=getIBLRadiance(normalize(vViewPosition),n0,.10+.5*du)*f_*kd.x*(1.-du);}\n#endif\nreflectedLight.indirectDiffuse*=a1;reflectedLight.indirectSpecular*=mix(sa,a1,.5);reflectedLight.directDiffuse*=.35+.65*smoothstep(0.,.5,ao);reflectedLight.directSpecular*=smoothstep(0.,.35,ao);}`));")
+# thin cloth, shared by all three levels
+r("totalEmissiveRadiance+=vec3(1.,.55,.22)*gnt*uNight*.9;if(em>.01){","totalEmissiveRadiance+=vec3(1.,.55,.22)*gnt*uNight*.9;bool cl_=abs(em-.15)<.03&&uCl.y>1.5;if(cl_)${CLOTH('vColor.rgb*vColor.rgb')}else if(em>.01){")
+s=s.replace('CLOTH if(em>.01&&!cl_)',"bool cl_=abs(em-.15)<.03&&uCl.y>1.5;if(cl_)${CLOTH('q0')} if(em>.01&&!cl_)")
+r("// ---- materials. Paint","const CLOTH=q=>`{vec3 q_=${q};float b=clamp((vAw.y-uCl.x)/uCl.y,0.,1.),t=fract(uTime*.115),fl=smoothstep(0.,.02,t)*smoothstep(.30,.24,t)*(.85+.15*sin(uTime*31.)*sin(uTime*17.));totalEmissiveRadiance+=q_*vec3(1.,.62,.30)*exp(-b*2.1)*(.45+4.6*fl)*uNight;diffuseColor.rgb*=mix(1.,.6,uNight);\\n#if NUM_DIR_LIGHTS>0\\n{vec3 sd=directionalLights[0].direction;float th=dot(-normal,sd);totalEmissiveRadiance+=q_*(q_+.06)*directionalLights[0].color*(smoothstep(-.25,1.,th)*.36*(1.-uNight));}\\n#endif\\n}`;\n// ---- materials. Paint")
+r("uShC:this.uShC,...U}","uShC:this.uShC,uCl:{value:new THREE.Vector2(0,1)},...U}")
+r("uniform sampler2D uG,uB;'+HEAD","uniform sampler2D uG,uB;uniform vec2 uCl;'+HEAD")
+# the burner's flame
+r("if(P.id=='the-orb')this.ground_();","if(P.id=='looners-balloon')await this.fire(P,G,'models/art/looners_fire.json');if(P.id=='the-orb')this.ground_();")
+r("P.lc.forEach((c,i)=>P.U.uAC.value[i].copy(c).multiplyScalar(J?","P.id!='looners-balloon'&&P.lc.forEach((c,i)=>P.U.uAC.value[i].copy(c).multiplyScalar(J?")
+r("P.fl.material.uniforms.uK.value=2.2+1.4*nt}","P.fl.material.uniforms.uK.value=2.2+1.4*nt;if(P.id=='looners-balloon'){const x=(t*.115)%1,k=Math.min(1,x*40)*Math.min(1,Math.max(0,(.28-x)*25));P.fl.visible=P.fl.visible&&k>.01&&d<200;P.fl.material.uniforms.uK.value*=k}}")
+r("P.near=new THREE.Group();P.far=new THREE.Group();","P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();if(P.hq)P.U={...U,two:1,...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};")
+r("G.add(P.near,P.far);await","G.add(P.near,P.far,P.hi);await")
+r("P.near.visible=n;P.far.visible=!n}","P.near.visible=n&&!P.hOn;P.far.visible=!n}\n   {const h=P==hP&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h}}")
+r("  for(const P of this.list){const d=P.dist,n=top.includes(P);","""  let hN=null,hd=1e9;for(const P of this.list)if(P.hq){const d=P.dist-P.rad;if(P.hOk&&d>this.HD)this.dropHq(P);if(d-(P==this.hq?6:0)<hd&&d<this.HL){hd=d-(P==this.hq?6:0);hN=P}}
+  if(hN&&!hN.hOk&&hN.isNear&&!(hN.hNo>performance.now())){if(this.hq&&this.hq!=hN)this.dropHq(this.hq);this.wantHq(hN)}const hP=this.hq&&this.hq.hOk&&this.hq.dist-this.hq.rad<this.HN+(this.hq.hOn?3:0)?this.hq:null;
+  for(const P of this.list){const d=P.dist,n=top.includes(P);""")
+r("const q=P.near.visible,f=P.far.visible,m=[]","const m=[]") if s.count("const q=P.near.visible,f=P.far.visible,m=[]")==1 else None
+r("import {next,prebuild,bite} from './load.js';","import {next,prebuild,bite,again} from './load.js';")
+open(sys.argv[2],'w').write(s);print('ok')

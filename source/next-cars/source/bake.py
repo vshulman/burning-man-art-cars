@@ -8,7 +8,10 @@ if multi: # spread separate props so they do not occlude each other
     for i,r in enumerate([o for o in sc.objects if o.parent is None and o.type=='EMPTY']): r.location=(i*60,0,0)
 bpy.ops.mesh.primitive_plane_add(size=4000); g=bpy.context.object
 sc.render.bake.target='VERTEX_COLORS'
+done=set()
 for o in obs:
+    if o.data.name in done: continue
+    done.add(o.data.name)
     if any(k in o.name for k in('neon','light','bulb','jar','lamp','cone','glow','_red','sign','dots','neo','axn','axw','mosaic')) and 'black' not in o.name: continue
     a=o.data.color_attributes.new('ao','BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a; o.data.color_attributes.render_color_index=o.data.color_attributes.active_color_index
     for x in bpy.context.selected_objects: x.select_set(False)
@@ -19,8 +22,8 @@ for o in obs:
     s=np.zeros(len(o.data.vertices)); k=np.zeros(len(o.data.vertices)); np.add.at(s,vi,c[:,0]); np.add.at(k,vi,1); v=(s/np.maximum(k,1))[vi]
     v=.10+.90*np.clip(v*1.12,0,1)**.9
     if 'bplperf' in o.name: v=np.full_like(v,.80)   # big flat sheets: only their corners are measured, and those sit under the frame
-    elif any(q in o.name for q in('buleye','bulled','bulflood','leds','walled','wallamp','walamb','rhiled','marled')): v=np.ones_like(v)
-    elif any(q in o.name for q in('walbody','walblue','walalu','rhi','mar')): v=.42+.58*v
+    elif any(q in o.name for q in('buleye','bulled','bulflood','leds','walled','wallamp','walamb','rhiled','marled','marlamp','marred','cupwire','serpoly','serlens','sereye','serslit','sergem')): v=np.ones_like(v)
+    elif any(q in o.name for q in('walbody','walblue','walalu','rhi','mar','cup','ser')): v=.42+.58*v
     elif 'bulhide' in o.name or 'bulcol' in o.name: v=.40+.60*v
     elif 'abeye' in o.name or 'abflood' in o.name: v=np.ones_like(v)
     elif any(k in o.name for k in('abskin','abtab','abcop','abwing')): v=.40+.60*v

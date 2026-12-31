@@ -19,3 +19,8 @@ Screens up to 820 wide or 560 high (phone.css, phone.js). Computers are unchange
 - The guide on phones is only an arrow and the distance. Tap it to stop, or "Stop guiding" on the art page. The speed sign rests beside the map.
 - Tests: test/ph.js (layout overlaps, every row), test/ex.js, test/sg.js at 390x844, 844x390, 320x568, 768x1024. preview-phone-menu-2.jpg is current; preview-phone.jpg and preview-phone-menu.jpg show older layouts.
 - install.py finds its spots by text; try it on a copy of the newest showcase/site first (the build thread was changing app.js that day).
+
+## Drawer for every screen. the owner picked the handle at the edge (17:33 Pacific); handed to the build thread
+The phone menu also on computers, "Stop driving" is "Exit" there, Share and Find art inside the menu. Two looks, the owner picks: a handle on the right edge halfway down (drawer/menu-edge.jpg), or "< Menu" under the weather (drawer/menu-label.jpg).
+Install on a site that already has Find art (1798675569-3617 or later): `python3 drawer/install.py <site folder>`, with `--label` for the second look. It swaps the phone.css part of index.html, copies phone.js, and fixes where the share note stands. The old install.py is not needed again.
+Camera, Track and HDR rows show on phones only; computers keep those icons. Tests: test/pc2.js (computers), test/ph.js, test/un.js (iPhone bars), test/pc.js (pictures).

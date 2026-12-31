@@ -7,17 +7,17 @@ const {hypot,cos,sin,atan2,min,max,abs,PI}=Math,TAU=PI*2,cl=(v,a,b)=>min(b,max(a
 const reach=p=>{const q=PIECES.find(q=>q.x==p.x&&q.z==p.z);if(!q)return{e:p.r||(p.k=='man'?9:p.k=='temple'?12:4),h:12};const s=q.s||1;return{e:max(q.rad,...q.hit.map(h=>(hypot(h[0],h[1])+h[2])*s)),h:q.h}};
 // when each piece looks best. The lit ones at night; those whose night lamps are a guess, or that are about sun and sky, by day
 const HOUR={sunset:19.55,night:21.8,sunrise:6.75},BEST={uchronia:'night',homouroboros:'night',bijou:'night','pier-2':'night',love:'night',naga:'night','baba-yaga':'night','tree-of-tenere':'night','serpent-mother':'night','pulse-and-bloom':'night','pulse-bloom':'night',hybycozo:'night','shrumen-lumen':'night','black-rock-lighthouse':'night','space-whale':'sunrise','big-rig-jig':'sunrise','church-trap':'sunrise','im-fine':'sunrise','rose-wonders':'sunrise','looners-balloon':'sunrise'};
-const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=25,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
+const best4=p=>BEST[PIECES.find(q=>q.x==p.x&&q.z==p.z)?.id]||'sunset',LINGER=20,ARC=15; // seconds it stands beside a piece, metres it rolls along the circle before it stops
 
 const open=(x,z,m)=>{const r=hypot(x,z);let c=atan2(x,-z)/PI*6;if(c<0)c+=12;return r<(c>1.9&&c<10.1?CITY_R-m:880)};
 // E: {S, car() -> the car's entry in cars.js, world(), cars() -> the others, calm, hop(fn) covers a jump, arrive(), touch}
 export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:null,left:[],sh:null,shots:[]};let car=null,blk=0,slow=0,best=0,since=0,fired=0,hopping=0;
  const stops=()=>E.world().places.filter(p=>p.k=='art'&&p.d);
- // two pieces with one car at one time of day, then the next car, at the next time of day that still has art to show
+ // two or three pieces with one car at one time of day, then the next car, at the next time of day that still has art to show
  function leg(first){T.known||=new Set();for(const p of stops())if(!T.known.has(p)){T.known.add(p);if(!T.past.has(p.n))T.left.push(p)}if(!T.left.length)T.left=stops().filter(p=>p!=T.stop);if(!T.left.length)return false;
   const O=['sunset','night','sunrise'],now=E.now();if(!first&&T.set!=null&&abs(now-T.set)>.05)T.fixed=true;let L=T.left;
   if(first)T.when=now>20.6||now<5.9?'night':now<9?'sunrise':'sunset';if(!T.fixed){for(let k=first?0:1;k<4;k++){const w=O[(O.indexOf(T.when)+k)%3],q=T.left.filter(p=>best4(p)==w);if(q.length){if(!first||k){T.when=w;E.time(HOUR[w])}L=q;break}}}T.set=E.now();
-  const take=(x,z)=>{let b=null,d=1e9;for(const p of L){const q=hypot(p.x-x,p.z-z);if(T.left.includes(p)&&q<d)d=q,b=p}if(b)T.left=T.left.filter(p=>p!=b);return b};const A=take(S.pos.x,S.pos.z),B=take(A.x,A.z);T.q=B?[A,B]:[A];T.legs++;return true}
+  const take=(x,z)=>{let b=null,d=1e9;for(const p of L){const q=hypot(p.x-x,p.z-z);if(T.left.includes(p)&&q<d)d=q,b=p}if(b)T.left=T.left.filter(p=>p!=b);return b};const A=take(S.pos.x,S.pos.z),B=take(A.x,A.z),C=B&&Math.random()<.5?take(B.x,B.z):null;T.q=[A,B,C].filter(Boolean);T.legs++;return true}
  const gap=()=>max(5.5,car.hit*1.7),ring=p=>{const q=reach(p);return max(min(max(p.r||4,q.e)+car.hit+gap()*.8,(p.r||4)+26),car.wb/.6)};
  const blocks=not=>E.world().places.filter(p=>p.k!='camp'&&p!=not).map(p=>[p.x,p.z,reach(p).e+car.hit+3]);
  // straight there, or around whatever stands in between
@@ -53,7 +53,7 @@ export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:n
  function arriveAt(p){const r=ring(p),O=blocks(p),W=E.world().solid,D=r+min(26,10+cruise()*2);let b=null,bc=1e9;for(let i=0;i<24;i++){const a=i/24*TAU+Math.random()*.2,x=p.x+cos(a)*D,z=p.z+sin(a)*D;let c=Math.random()*2;if(!open(x,z,car.hit+16))c+=50;if(!clearOf(x,z,6))c+=30;for(const o of O)if(hypot(x-o[0],z-o[1])<o[2])c+=20;for(const s of W)if(hypot(x-s[0],z-s[1])<s[2]+car.hit+3)c+=20;if(c<bc)bc=c,b=[x,z,a]}
   const t=b[2]+PI-Math.asin(min(1,r/D))*(Math.random()<.5?1:-1);put(b[0],b[1],atan2(-sin(t),cos(t)));plan(0)}
  T.seen=()=>stops().filter(p=>!T.left.includes(p)&&!T.q.includes(p)&&p!=T.stop).map(p=>p.n);T.start=(out,seen)=>{T.on=true;T.left=[];T.known=null;T.past=new Set(seen||[]);T.stop=T.sh=T.set=null;T.q=[];T.legs=0;T.fixed=false;hopping=0;car=E.car();T.path=[];T.first=1;if(leg(true)&&plan(out))E.ready()};
- T.stopIt=()=>{T.on=false;T.path=[];T.sh=null};T.skip=()=>hop(true);T.cut=()=>T.sh=null;
+ T.stopIt=()=>{T.on=false;T.path=[];T.sh=null};T.skip=()=>hop(true);
  // once a frame, before the car moves
  T.tick=dt=>{if(!T.on)return;if(hopping)T.time=0;if(!T.path.length){if(!leg(true)||!plan(20))return;E.ready();T.sh=null;T.first=1}else if(E.car()!=car&&!hopping){T.q.unshift(T.stop);if(!plan(0))return;T.sh=null}T.time+=dt;const L=T.path;
   let bd=1e9,bi=T.i;for(let i=T.i;i<min(T.i+9,L.length);i++){const d=hypot(L[i][0]-S.pos.x,L[i][1]-S.pos.z);if(d<bd)bd=d,bi=i}T.i=bi;
@@ -68,64 +68,40 @@ export function makeTour(E){const S=E.S,T={on:false,path:[],i:0,stop:null,next:n
  // for the driving itself: {st: steering angle, a: how hard to speed up}
  T.wheel=f=>{const L=T.path,n=L.length;if(!n)return{st:0,a:-f};const la=ahead(f),k=min(n-1,T.i+Math.round(la/2)),c=L[k];let dx=c[0]-S.pos.x,dz=c[1]-S.pos.z;if(T.side){const l=hypot(dx,dz)||1,x=dx/l,z=dz/l;dx+=z*T.side;dz-=x*T.side}
   const e=wrap(atan2(-dz,dx)-S.h),l=max(3,hypot(dx,dz)),st=Math.atan(2*sin(cl(e,-1.5,1.5))/l*car.wb),to=max(0,(T.near-T.i)*2-6);let v=min(cruise(),Math.sqrt(stroll()**2+2*1.1*to));if(T.i>T.near)v=stroll();{const left=(n-3-T.i)*2+.3;v=T.parked?0:min(v,Math.sqrt(max(0,1.8*left)))};v*=1-.45*min(1,abs(e));v=min(v,T.lim);return{st,a:cl((v-f)*1.6,-4,min(2.6,car.acc))}};
- // ---- the camera
- const solid=(x,z,m)=>E.world().solid.some(s=>abs(s[0]-x)<s[2]+m&&hypot(s[0]-x,s[1]-z)<s[2]+m);
- // can the car be seen from there, past the art and the other cars?
- const sees=(x,z,y=2)=>{const dx=S.pos.x-x,dz=S.pos.z-z,l=hypot(dx,dz)||1,off=(o,r)=>{const u=((o.x-x)*dx+(o.z-z)*dz)/l;return u<0||u>l-car.hit||abs((o.x-x)*dz-(o.z-z)*dx)/l>r};for(const o of E.cars())if((y<9||hypot(o.x-x,o.z-z)<o.hit+16)&&(!off(o,o.hit*.8)||hypot(o.x-x,o.z-z)<o.hit+1.5))return false;for(const s of E.world().solid)if(s[2]>.7&&!off({x:s[0],z:s[1]},s[2]*.8))return false;return true};
- // too close to the car itself, or inside it
- const inside=p=>{const x=p[0]-S.pos.x,z=p[2]-S.pos.z,c=cos(S.h),n=sin(S.h);return p[1]<(car.tall||4)+1&&abs(x*c-z*n)<car.w*.5+1.2&&abs(x*n+z*c)<max(car.hit,car.box[2])+1.2};
- // nothing big between the lens and the piece
- const bare=p=>{const a=T.stop,dx=a.x-p[0],dz=a.z-p[2],l=hypot(dx,dz)||1,off=(x,z,r)=>{const u=((x-p[0])*dx+(z-p[2])*dz)/l;return u<0||u>l-T.rad||abs((x-p[0])*dz-(z-p[2])*dx)/l>r};return hides(p)<.2&&E.cars().every(o=>off(o.x,o.z,o.hit*.8)&&hypot(o.x-p[0],o.z-p[2])>o.hit+1.5)&&E.world().solid.every(s=>s[2]<=.7||hypot(s[0]-a.x,s[1]-a.z)<T.r||off(s[0],s[1],s[2]*.8))};
- const fine=(p,of)=>!inside(p)&&open(p[0],p[2],7)&&!solid(p[0],p[2],1.3)&&(of==2?bare(p):sees(p[0],p[2],p[1]));
- // nobody right in front of the lens when a shot begins
- const clear=p=>p[1]>4||!E.folk().some(a=>abs(a.x-p[0])<5&&hypot(a.x-p[0],a.z-p[2])<5);
- // the direction and lens that hold all these points
- function frame(p,pts,asp,lo,hi,m,keep){let mx=0,mz=0;for(const q of pts){const l=hypot(q[0]-p[0],q[2]-p[2])||1;mx+=(q[0]-p[0])/l;mz+=(q[2]-p[2])/l}const y0=atan2(mz,mx);let a=9,b=-9,c=9,d=-9;for(const q of pts){const l=hypot(q[0]-p[0],q[2]-p[2]),y=wrap(atan2(q[2]-p[2],q[0]-p[0])-y0),e=atan2(q[1]-p[1],l);a=min(a,y);b=max(b,y);c=min(c,e);d=max(d,e)}
-  // a little more room below, where the words are
-  c-=(d-c)*.16;const hv=max((d-c)/2,Math.atan(Math.tan(min(1.4,(b-a)/2))/asp))*m;const f=cl(hv*2*180/PI,lo,hi),o={y:y0+(a+b)/2,e:(c+d)/2,f};if(keep&&hv*2*180/PI>hi){const q=frame(p,keep,asp,1,170,1),V=f*PI/360,H=Math.atan(Math.tan(V)*asp),x=max(0,H-Math.atan(Math.tan(q.f*PI/360)*asp)*1.02),y=max(0,V-q.v);o.y=q.y+cl(wrap(o.y-q.y),-x,x);o.e=q.e+cl(o.e-q.e,-y,y)}o.v=(d-c)/2;return o}
- const carPts=()=>{const l=car.w*.5,c=cos(S.h)*l,s=-sin(S.h)*l,t=car.tall||4;return[[S.pos.x+c,0,S.pos.z+s],[S.pos.x-c,0,S.pos.z-s],[S.pos.x+c,t,S.pos.z+s],[S.pos.x-c,t,S.pos.z-s]]};
- const artPts=p=>{const a=T.stop,l=hypot(a.x-p[0],a.z-p[2])||1,x=(a.z-p[2])/l*T.rad,z=-(a.x-p[0])/l*T.rad;return[[a.x+x,T.h*.3,a.z+z],[a.x-x,T.h*.3,a.z-z],[a.x,T.h,a.z],[a.x,0,a.z]]};
- // each shot: where the camera stands at age a (seconds), what it holds (1 car, 2 art, 3 both), lens limits, room around it
- const K=()=>car.chase,rel=(s,g,d,y)=>{const h=s.h+s.sd*g;return[S.pos.x-cos(h)*d*K(),max(.45,y*K()+.3),S.pos.z+sin(h)*d*K()]};
- const outw=()=>{const a=T.stop,x=S.pos.x-a.x,z=S.pos.z-a.z,l=hypot(x,z)||1;return[x/l,z/l]};
- const side=()=>T.port?.38:1;
- const GO={follow:{at:(s,a)=>rel(s,.42+a*.03,1.7,.34),of:1,lo:30,hi:52,m:1.35},side:{at:(s,a)=>rel(s,1.5+a*.02,1.75,.15),of:1,lo:20,hi:34,m:1.5},lead:{at:(s,a)=>rel(s,2.55+a*.025,1.15,.09),of:1,lo:26,hi:46,m:1.35},
-  pass:{fix:s=>{const c=T.path[min(T.path.length-1,T.i+Math.round((abs(S.v)*3.6+K()*.7)/2))],x=-sin(s.h),z=-cos(s.h);return[c[0]+x*s.sd*K()*.5,.5+Math.random()*1.1,c[1]+z*s.sd*K()*.5]},of:1,lo:16,hi:52,m:1.5,most:9},
-  crane:{at:(s,a)=>rel(s,.5+a*.05,1.9,.62-a*.03),of:1,lo:30,hi:50,m:1.7},reveal:{at:(s,a)=>rel(s,.30,1.35,.34+a*.012),of:3,lo:34,hi:62,m:1.12},wheel:{at:(s,a)=>rel(s,2.1+a*.03,.66,.035),of:0}};
- const AT={over:{at:(s,a)=>{const o=outw(),k=K();return[S.pos.x+o[0]*k*1.0-cos(s.h)*k*(.85-a*.03)*side(),(car.ty||2)*.8+1.8+a*.12,S.pos.z+o[1]*k*1.0+sin(s.h)*k*(.85-a*.03)*side()]},of:3,lo:30,hi:64,m:1.1},
-  hero:{at:(s,a)=>{const o=outw(),k=K();return[S.pos.x+o[0]*k*.75+cos(s.h)*k*(1.05+a*.02)*side(),.75,S.pos.z+o[1]*k*.75-sin(s.h)*k*(1.05+a*.02)*side()]},of:3,lo:30,hi:66,m:1.1},
-  wide:{fix:s=>{const a=T.stop,g=atan2(S.pos.z-a.z,S.pos.x-a.x)+T.dir*min(.9,stroll()*2.6/T.r)*(T.port?.6:1),d=T.r*(T.port?1.35:1)+max(K()*1.1,T.h*.9,T.rad*.8);s.g=g;return[a.x+cos(g)*d,1.2+Math.random()*1.2+max(0,(car.tall||4)-4)*.5,a.z+sin(g)*d]},drift:.22,of:3,lo:24,hi:58,m:1.12},
-  high:{at:(s,a)=>{const c=T.stop;const n=atan2(S.pos.z-c.z,S.pos.x-c.x);if(s.g==null)s.g=n-T.dir*.35;const g=T.port?n-T.dir*(.16-a*.03):s.g+T.dir*a*stroll()/T.r*.6,d=T.r+K()*1.05;return[c.x+cos(g)*d,max(min(13,T.h*.4+(car.tall||4)*.4+2.5),T.port?(car.tall||4)+2:0)+a*.15,c.z+sin(g)*d]},of:3,lo:30,hi:58,m:1.1}};
- // both in one picture, side by side: from further along the circle, the car coming round towards the lens
- AT.round={at:(s,a)=>{const c=T.stop,n=atan2(S.pos.z-c.z,S.pos.x-c.x),g=n+T.dir*((T.port?.42:1.15)-a*.02),d=T.port?max(T.r*1.6+K()*.8,T.h*1.2):max(T.r*1.05+K()*.45,T.h*1.25,T.rad*1.5);return[c.x+cos(g)*d,1.5+a*.12,c.z+sin(g)*d]},of:3,lo:26,hi:64,m:1.1};
- // the piece itself, the camera walking slowly round it: from a little way off, and from close by, looking up
- const about=(s,a,d,y,w)=>{const c=T.stop;if(s.g==null)s.g=atan2(S.pos.z-c.z,S.pos.x-c.x)+s.sd*(.75+Math.random()*.5);const g=s.g+s.sd*a*w;return[c.x+cos(g)*d,y,c.z+sin(g)*d]};
- AT.orbit={at:(s,a)=>about(s,a,max(T.h*1.5,T.rad*(T.port?3.2:2.3),9),min(5,1.6+T.h*.16)+a*.08,.05),of:2,lo:22,hi:56,m:1.15};
- AT.near={at:(s,a)=>about(s,a,max(T.h*.95,T.rad*(T.port?2.4:1.7),6),1.3+a*.05,.06),of:2,lo:28,hi:64,m:1.08};
+ // ---- the camera: one calm eye in the air, no cuts. It follows the car from above and at a distance, always from the far side, so that the piece the car is heading for is in the picture
+ // beyond it, and sweeps slowly from one side to the other,
+ // glides over to the piece when the car gets there, circles it, and glides back to the car when that drives on
+ const V={on:false},CIRCLE=.165,SWEEP=.17; // radians a second round a piece, and how fast it sweeps from side to side
+ // towards b without a jolt: v is the speed it has, t about how long it takes, top the most speed
+ const ease=(o,k,b,t,dt,top=1e9)=>{const v='v'+k,w=2/t,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=cl(o[k]-b,-top*t,top*t),q=(o[v]+w*c)*dt;const to=o[k]-c;o[v]=(o[v]-w*q)*e;o[k]=to+(c+q)*e};
+ const smooth=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+ // things that stand up in the air: [x, z, radius, height]. Near them the camera goes higher, and it rises until it can look over them
+ const tall=()=>{const o=[];for(const p of E.world().places)if(p.k!='camp'){const q=reach(p);o.push([p.x,p.z,q.e,p.k=='man'?24:p.k=='temple'?22:q.h,p])}for(const c of E.cars())o.push([c.x,c.z,c.hit,c.tall||8,c]);o.push([S.pos.x,S.pos.z,car.hit,car.tall||4,car]);return o};
  T.at=()=>T.i>T.near-7;
- // how much of the piece the car hides from there, 0 to 1. A low car in front of something tall hides little
- const hides=p=>{const a=T.stop,da=hypot(a.x-p[0],a.z-p[2]),ds=hypot(S.pos.x-p[0],S.pos.z-p[2]);if(ds>da)return 0;const g=atan2(a.z-p[2],a.x-p[0]),w=atan2(T.rad*.75,da);let lo=9,hi=-9;for(const q of carPts()){const y=wrap(atan2(q[2]-p[2],q[0]-p[0])-g);lo=min(lo,y);hi=max(hi,y)}const o=max(0,min(hi,w)-max(lo,-w))/(2*w),t=cl(((car.tall||4)-p[1])/ds/max(.02,(T.h-p[1])/da),0,1);return o*t};
- // is the car (its middle, and most of its length) inside the picture with this direction and lens?
- const holds=(p,f,asp,loose)=>{const H=Math.atan(Math.tan(f.f*PI/360)*asp),o=q=>abs(wrap(atan2(q[2]-p[2],q[0]-p[0])-f.y)),c=carPts();const V=f.f*PI/360,e=atan2((car.tall||4)*.45-p[1],hypot(S.pos.x-p[0],S.pos.z-p[2]));return o([S.pos.x,0,S.pos.z])<H*(loose?.97:.85)&&abs(e-f.e)<V*.92&&(loose||max(o(c[0]),o(c[1]))<H*1.03)};
- const aim=(p,d,asp)=>frame(p,[...(d.of&1?carPts():[]),...(d.of&2?artPts(p):[])],asp,d.lo,(d.hi||58)+(T.port?14:0),d.m,d.of==3?artPts(p):null);
- // seen from there, does the picture hold the car now and a little later?
- const fits=(s,d)=>!(d.of&1)||d.fix&&d.of==1||holds(s.p||d.at(s,0),aim(s.p||d.at(s,0),d,T.asp),T.asp);
- function pick(){const at=T.at(),tab=at?AT:GO,last=T.shots.slice(-(at?2:3));let N=Object.keys(tab);if(!at&&T.time>3&&(T.near-T.i)*2<90)N.push('reveal');if(at)N=N.filter(k=>k!='orbit'&&k!='near');
-  // the first picture always follows the car. Standing at the piece, every other one is of the piece alone
-  if(T.first){T.first=0;if(!at)N=['follow']}else N=N.filter(k=>k!='follow');const alone=at&&T.parked&&T.takes++%2==0;if(alone)N=['orbit','near'];
-  N=N.map(k=>[k,Math.random()+(last.includes(k)?2:0)+(at&&T.time&&T.i<T.near+3&&(k=='wide'||k=='high')?-.4:0)]).sort((a,b)=>a[1]-b[1]);let s=null;
-  for(const turn of[0,1,2,3])for(const k of turn==2?(alone?['wide','high','round','hero','over']:['crane']):turn>2?['follow','crane','lead','side','wheel']:N.map(q=>q[0]))for(const sd of car.sf?[car.sf,-car.sf]:Math.random()<.5?[1,-1]:[-1,1]){const d=tab[k]||GO[k];s={k,d,sd,pk:T.parked,a:0,h:S.h,at,bad:0,turn,len:E.calm?14:at&&T.parked?R(7.5,9):R(6,8.5)};if(d.fix)s.p=d.fix(s);const p0=s.p||d.at(s,0);if(fine(p0,d.of)&&fits(s,d)&&(turn||clear(p0)&&!(at&&d.of==3&&(hides(p0)>.4||hides(s.p||d.at(s,3))>.4)))&&(s.p||fine(d.at(s,5),d.of))){T.sh=s;T.shots.push(k);T.shots=T.shots.slice(-8);return s}}
-  T.sh=s={k:'high',d:GO.crane,sd:1,pk:T.parked,a:0,h:S.h,at,bad:0,len:5,last:1};T.shots.push(s.k);return s}
- // writes the pose it wants into P: p where, t what it looks at, fov
- T.camera=(dt,P,asp,yaw)=>{T.port=asp<1.05;T.asp=asp;let s=T.sh,cut=false;if(!car)return;if(!s||s.a>s.len||!(s.last&&s.a<2.5)&&(s.bad>.7&&s.a>1.6||s.bad>8||s.hid>2&&!s.turn||s.lost>.5&&s.a>1.2||(T.at()!=s.at&&s.a>3.2)||(T.parked&&!s.pk&&s.a>4)||(s.d.most&&s.a>2&&hypot(s.p[0]-S.pos.x,s.p[2]-S.pos.z)>K()*3.2))){s=pick();cut=true}s.a+=dt;s.h+=wrap(S.h-s.h)*(1-Math.exp(-dt*1.6));
-  let p=s.p||s.d.at(s,s.a);if(s.p&&s.d.drift)p=[s.p[0]-sin(s.g)*T.dir*s.a*s.d.drift,s.p[1]+s.a*.05,s.p[2]+cos(s.g)*T.dir*s.a*s.d.drift];
-  s.bad=fine(p,s.d.of)?0:inside(p)||s.a>.3&&solid(p[0],p[2],.5)?9:s.bad+dt;P.roll=0;P.ox=0;P.oy=s.at?.06:.02;if(s.at&&s.d.of==3)s.hid=hides(p)>.45?(s.hid||0)+dt:0;const port=asp<1.05;let f;
-  if(!s.d.of){const e=atan2((car.ty||2)*.72-p[1],hypot(S.pos.x-p[0],S.pos.z-p[2]));f={y:atan2(S.pos.z-p[2],S.pos.x-p[0]),e,f:port?72:58}}
-  else f=aim(p,s.d,asp);
-  if(cut||!s.f)s.f=f;else{const k=1-Math.exp(-dt*(s.p&&!s.d.drift?6:2.4));s.f={y:s.f.y+wrap(f.y-s.f.y)*k,e:mix(s.f.e,f.e,k),f:mix(s.f.f,f.f,k*.6)}}
-  if(s.d.of&1)s.lost=holds(p,s.f,asp,1)?0:(s.lost||0)+dt;const g=s.f,D=20;P.p.set(p[0],p[1],p[2]);P.t.set(p[0]+cos(g.y)*cos(g.e)*D,p[1]+sin(g.e)*D,p[2]+sin(g.y)*cos(g.e)*D);P.fov=g.f;
-  // drag to look around: the camera swings about the car
-  if(abs(yaw)>.002){const c=cos(yaw),n=sin(yaw);for(const v of[P.p,P.t]){const x=v.x-S.pos.x,z=v.z-S.pos.z;v.x=S.pos.x+x*c+z*n;v.z=S.pos.z-x*n+z*c}}return cut};
+ T.cut=()=>{V.p=V.p>PI?V.p-PI:V.p+PI};
+ T.camera=(dt,P,asp,yaw)=>{if(!car||!T.stop)return false;const port=T.port=asp<1.05,fov=port?56:44,hh=Math.atan(Math.tan(fov*PI/360)*asp),half=min(fov*PI/360,hh),wide=min(.5,hh*.8),slow=E.calm?.5:1,at=T.at()&&T.path.length>0;
+  const away=()=>-atan2(S.pos.z-T.stop.z,S.pos.x-T.stop.x),fresh=!T.sh||!V.on;if(fresh){Object.assign(V,{on:true,m:at?1:0,vm:0,h:away(),vh:0,p:(Math.random()<.5?0:PI)+.3,o:null,vo:0,va:0,up:0,vup:0,lift:0,vlift:0,art:T.stop,spin:0,age:0});V.a=V.h+wide*sin(V.p)}
+  V.age+=dt;if(at&&V.m<.02||fresh)V.art=T.stop;const c=V.art||T.stop,held=at&&c==T.stop;
+  ease(V,'m',held?1:0,held?2.6:2.2,dt);const m=smooth(V.m);
+  {if(!held){const to=V.h+wrap(away()-V.h);ease(V,'h',to,1.6,dt,.5)}}
+  // where it stands around what it looks at, as an angle in the world
+  if(held&&V.m>.25){if(!V.spin){V.spin=V.va<0?-1:1;const q=T.q[0];if(q){const w=-atan2(c.z-q.z,c.x-q.x),l=s=>abs(wrap(V.a+s*CIRCLE*LINGER-w));V.spin=l(1)<l(-1)?1:-1}} // the way round that ends looking towards the next piece
+   V.va+=cl(V.spin*CIRCLE*slow-V.va,-.12*dt,.12*dt);V.a+=V.va*dt;V.back=true}
+  else{if(V.back){V.back=false;V.spin=0;V.h=away();V.vh=0;V.p=wrap(V.a-V.h)<0?PI*1.5:PI/2}
+   V.p=(V.p+dt*SWEEP*slow*(held?0:1))%TAU;const to=V.a+wrap(V.h+wide*sin(V.p)-V.a);const a0=V.a,v0=V.va;ease(V,'a',to,3.2,dt,.36);V.va=cl(V.va,v0-.22*dt,v0+.22*dt);V.a=a0+V.va*dt}
+  // how far: the whole car with plenty of ground around it, or the whole piece
+  const h=reach(c||{x:0,z:0}).h,rad=max((c&&c.r)||4,3),Rc=car.w*.5+(car.tall||4)*.2,Ra=max(rad*1.02,h*.56),dc=cl(Rc*(port?1.45:1.9)/sin(half),20,66),da=cl(Ra*(port?1.12:1.3)/sin(half),15,85);
+  const d=mix(dc,da,m),fx=mix(S.pos.x,c?c.x:0,m),fz=mix(S.pos.z,c?c.z:0,m),fy=mix((car.tall||4)*.42,h*.44,m);
+  let e=mix((port?.42:.35)+.05*sin(V.age*.09),(port?.33:.25)+.06*sin(V.age*.13),m),a=-V.a+yaw;const Q=tall(),spot=e=>[fx+cos(a)*d*cos(e),fy+d*sin(e),fz+sin(a)*d*cos(e)];
+  // over the top of whatever stands in between
+  const looks=p=>{const dx=fx-p[0],dz=fz-p[2],l=hypot(dx,dz)||1;return Q.every(o=>{if(o[4]==c&&m>.35||o[4]==car&&m<.65)return true;const u=((o[0]-p[0])*dx+(o[1]-p[2])*dz)/l/l;if(u<=0||u>=1)return true;const off=abs((o[0]-p[0])*dz-(o[1]-p[2])*dx)/l;if(o[4]==car)return off>o[2]+rad*.45||p[1]+(fy*.6-p[1])*u>o[3]*.95;return off>o[2]*.8||p[1]+(fy-p[1])*u>o[3]*.92})};
+  let up=0;for(;up<.72;up+=.08)if(looks(spot(e+up)))break;ease(V,'up',up>=.72?.3:up,2,dt);e+=V.up;let p=spot(e);
+  let lift=0;for(const o of Q){const g=hypot(o[0]-p[0],o[1]-p[2])-o[2];if(g<14)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3)/11)))}ease(V,'lift',lift,.9,dt);if(fresh)V.lift=lift;p[1]=max(2.5,p[1]+V.lift);
+  T.sh={k:m>.5?'art':'car',at,m,a:V.age};
+  P.roll=0;P.ox=0;P.oy=.05*m+.02;P.p.set(p[0],p[1],p[2]);
+  // on the way it looks past the car: turned towards the piece as far as the car stays well inside the picture, with the car low in it and the horizon above
+  const df=hypot(fx-p[0],fz-p[2]),b=atan2(fz-p[2],fx-p[0]),q=wrap(atan2(T.stop.z-p[2],T.stop.x-p[0])-b),to=cl(q*.5,-.55*hh,.55*hh)*smooth((2.6-abs(q))/1.4);if(V.o==null)V.o=to;ease(V,'o',to,1.2,dt);
+  const n=b+V.o*(1-m),u=atan2(fy-p[1],df)+(1-m)*(port?.25:.23)*fov*PI/180;P.t.set(p[0]+cos(n)*df,p[1]+Math.tan(u)*df,p[2]+sin(n)*df);P.fov=fov;return fresh};
  // the wheel is handed back: where the ordinary camera can stand without art in between, and whether to cut there instead of flying through it.
  // angs: angles from straight behind to try, d: its distance, c: where the camera is now
  T.release=(angs,d,c)=>{const W=E.world().solid.filter(s=>s[2]>.3&&hypot(s[0]-S.pos.x,s[1]-S.pos.z)<d+s[2]+60),free=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l=hypot(dx,dz)||1;return W.every(s=>{const u=cl(((s[0]-ax)*dx+(s[1]-az)*dz)/l/l,0,1);return hypot(ax+dx*u-s[0],az+dz*u-s[1])>s[2]+.8})};

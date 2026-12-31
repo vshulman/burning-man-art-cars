@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Twenty-four famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with thirty-four real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -99,6 +99,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2014 | HYBYCOZO | Yelena Filipchuk and Serge Beaulieu |
 | 2014 | Pulse & Bloom | Shilo Shiv Suleman, Saba Ghole, Rohan Dixit and team |
 | 2015 | LOVE | Alexander Milov |
+| 2016 | Lord Snort | Bryan Tedrick |
 | 2016 | Mechan 9 | Tyler Fuqua |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |
 | 2016 | The Black Rock Lighthouse Service | Jonny and Max Poynton |

@@ -1,0 +1,34 @@
+ // ---- the camera: one calm eye in the air, no cuts. It follows the car from above and at a distance, always from the far side, so that the piece the car is heading for is in the picture
+ // beyond it, and sweeps slowly from one side to the other,
+ // glides over to the piece when the car gets there, circles it, and glides back to the car when that drives on
+ const V={on:false},CIRCLE=.165,SWEEP=.17; // radians a second round a piece, and how fast it sweeps from side to side
+ // towards b without a jolt: v is the speed it has, t about how long it takes, top the most speed
+ const ease=(o,k,b,t,dt,top=1e9)=>{const v='v'+k,w=2/t,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=cl(o[k]-b,-top*t,top*t),q=(o[v]+w*c)*dt;const to=o[k]-c;o[v]=(o[v]-w*q)*e;o[k]=to+(c+q)*e};
+ const smooth=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+ // things that stand up in the air: [x, z, radius, height]. Near them the camera goes higher, and it rises until it can look over them
+ const tall=()=>{const o=[];for(const p of E.world().places)if(p.k!='camp'){const q=reach(p);o.push([p.x,p.z,q.e,p.k=='man'?24:p.k=='temple'?22:q.h,p])}for(const c of E.cars())o.push([c.x,c.z,c.hit,c.tall||8,c]);o.push([S.pos.x,S.pos.z,car.hit,car.tall||4,car]);return o};
+ T.at=()=>T.i>T.near-7;
+ T.cut=()=>{V.p=V.p>PI?V.p-PI:V.p+PI};
+ T.camera=(dt,P,asp,yaw)=>{if(!car||!T.stop)return false;const port=T.port=asp<1.05,fov=port?56:44,hh=Math.atan(Math.tan(fov*PI/360)*asp),half=min(fov*PI/360,hh),wide=min(.5,hh*.8),slow=E.calm?.5:1,at=T.at()&&T.path.length>0;
+  const away=()=>-atan2(S.pos.z-T.stop.z,S.pos.x-T.stop.x),fresh=!T.sh||!V.on;if(fresh){Object.assign(V,{on:true,m:at?1:0,vm:0,h:away(),vh:0,p:(Math.random()<.5?0:PI)+.3,o:null,vo:0,va:0,up:0,vup:0,lift:0,vlift:0,art:T.stop,spin:0,age:0});V.a=V.h+wide*sin(V.p)}
+  V.age+=dt;if(at&&V.m<.02||fresh)V.art=T.stop;const c=V.art||T.stop,held=at&&c==T.stop;
+  ease(V,'m',held?1:0,held?2.6:2.2,dt);const m=smooth(V.m);
+  {if(!held){const to=V.h+wrap(away()-V.h);ease(V,'h',to,1.6,dt,.5)}}
+  // where it stands around what it looks at, as an angle in the world
+  if(held&&V.m>.25){if(!V.spin){V.spin=V.va<0?-1:1;const q=T.q[0];if(q){const w=-atan2(c.z-q.z,c.x-q.x),l=s=>abs(wrap(V.a+s*CIRCLE*LINGER-w));V.spin=l(1)<l(-1)?1:-1}} // the way round that ends looking towards the next piece
+   V.va+=cl(V.spin*CIRCLE*slow-V.va,-.12*dt,.12*dt);V.a+=V.va*dt;V.back=true}
+  else{if(V.back){V.back=false;V.spin=0;V.h=away();V.vh=0;V.p=wrap(V.a-V.h)<0?PI*1.5:PI/2}
+   V.p=(V.p+dt*SWEEP*slow*(held?0:1))%TAU;const to=V.a+wrap(V.h+wide*sin(V.p)-V.a);const a0=V.a,v0=V.va;ease(V,'a',to,3.2,dt,.36);V.va=cl(V.va,v0-.22*dt,v0+.22*dt);V.a=a0+V.va*dt}
+  // how far: the whole car with plenty of ground around it, or the whole piece
+  const h=reach(c||{x:0,z:0}).h,rad=max((c&&c.r)||4,3),Rc=car.w*.5+(car.tall||4)*.2,Ra=max(rad*1.02,h*.56),dc=cl(Rc*(port?1.45:1.9)/sin(half),20,66),da=cl(Ra*(port?1.12:1.3)/sin(half),15,85);
+  const d=mix(dc,da,m),fx=mix(S.pos.x,c?c.x:0,m),fz=mix(S.pos.z,c?c.z:0,m),fy=mix((car.tall||4)*.42,h*.44,m);
+  let e=mix((port?.42:.35)+.05*sin(V.age*.09),(port?.33:.25)+.06*sin(V.age*.13),m),a=-V.a+yaw;const Q=tall(),spot=e=>[fx+cos(a)*d*cos(e),fy+d*sin(e),fz+sin(a)*d*cos(e)];
+  // over the top of whatever stands in between
+  const looks=p=>{const dx=fx-p[0],dz=fz-p[2],l=hypot(dx,dz)||1;return Q.every(o=>{if(o[4]==c&&m>.35||o[4]==car&&m<.65)return true;const u=((o[0]-p[0])*dx+(o[1]-p[2])*dz)/l/l;if(u<=0||u>=1)return true;const off=abs((o[0]-p[0])*dz-(o[1]-p[2])*dx)/l;if(o[4]==car)return off>o[2]+rad*.45||p[1]+(fy*.6-p[1])*u>o[3]*.95;return off>o[2]*.8||p[1]+(fy-p[1])*u>o[3]*.92})};
+  let up=0;for(;up<.72;up+=.08)if(looks(spot(e+up)))break;ease(V,'up',up>=.72?.3:up,2,dt);e+=V.up;let p=spot(e);
+  let lift=0;for(const o of Q){const g=hypot(o[0]-p[0],o[1]-p[2])-o[2];if(g<14)lift=max(lift,(o[3]+3-p[1])*(1-smooth((g-3)/11)))}ease(V,'lift',lift,.9,dt);if(fresh)V.lift=lift;p[1]=max(2.5,p[1]+V.lift);
+  T.sh={k:m>.5?'art':'car',at,m,a:V.age};
+  P.roll=0;P.ox=0;P.oy=.05*m+.02;P.p.set(p[0],p[1],p[2]);
+  // on the way it looks past the car: turned towards the piece as far as the car stays well inside the picture, with the car low in it and the horizon above
+  const df=hypot(fx-p[0],fz-p[2]),b=atan2(fz-p[2],fx-p[0]),q=wrap(atan2(T.stop.z-p[2],T.stop.x-p[0])-b),to=cl(q*.5,-.55*hh,.55*hh)*smooth((2.6-abs(q))/1.4);if(V.o==null)V.o=to;ease(V,'o',to,1.2,dt);
+  const n=b+V.o*(1-m),u=atan2(fy-p[1],df)+(1-m)*(port?.25:.23)*fov*PI/180;P.t.set(p[0]+cos(n)*df,p[1]+Math.tan(u)*df,p[2]+sin(n)*df);P.fov=fov;return fresh};

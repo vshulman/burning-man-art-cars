@@ -461,7 +461,7 @@ addEventListener('pagehide',()=>{if(hdrTry==1)keep('artcars-hdr-try')});
 let map=null;const mapCars=()=>traffic.cars.filter(c=>!c.me);
 // a few quiet words about an art piece as you pass it: name, maker, year, one line. Each shows once per visit to it
 // ---- the art tour: the car drives itself around the art and the camera films it
-let tourN=-1,tourD=[];const tour=makeTour({S,calm,touch,car:()=>C,world:()=>world,cars:()=>{const A=everyCar(),o=[];for(const k in A)if(A[k]!=rig)o.push({x:A[k].x,z:A[k].z,hit:A[k].c.hit});return o},
+let tourN=-1,tourD=[];const tour=makeTour({S,calm,touch,car:()=>C,world:()=>world,cars:()=>{const A=everyCar(),o=[];for(const k in A)if(A[k]!=rig)o.push({x:A[k].x,z:A[k].z,hit:A[k].c.hit,tall:A[k].c.tall});return o},
  folk:()=>life&&!life.off&&life.a||[],
  // a short dip to black covers a jump ahead
  hop(fn,long){const b=$('#dip');b.classList.add('on');setTimeout(()=>{if(state.mode=='drive'&&tour.on)fn();setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('on'))),long?260:0)},380)},

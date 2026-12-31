@@ -1,0 +1,1 @@
+ {id:'lord-snort',n:'Lord Snort',y:2016,by:'Bryan Tedrick',d:"Ten tons of galloping boar, balanced on a single steel shaft. A good push and it turned full circle.",x:302,z:-373,r:.62,rad:7,h:6.8,hq:['steel','iron'],hit:[[0,0,1.5],[-2.4,1.0,1],[-2.4,-1.0,1],[-.8,0,1.2]],lamps:[],pool:[]},

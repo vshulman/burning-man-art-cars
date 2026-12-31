@@ -5,7 +5,7 @@ module.exports=async({pg,log,phone})=>{const J=x=>pg.evaluate(x),C=q=>phone?pg.t
  // on phones Find art is a row of the menu
  const open_=async()=>{if(await J("!!document.querySelector('#dirb').offsetWidth"))return C('#dirb');await C('#tm');await pg.waitForTimeout(500);await C('#pm>button:has(span:text-is("Find art"))')};
  await open_();A('opens',await J("document.querySelector('#dir').open"));await pg.waitForFunction("document.querySelector('#dir img').complete");await pg.waitForTimeout(600);await pic('_2page');
- A('cards',await J("document.querySelectorAll('#dir li').length==32&&document.querySelectorAll('#dir small:not(:empty)').length==0"));A('no sideways overflow',await J("(d=>d.scrollWidth<=d.clientWidth)(document.querySelector('#dir'))"));
+ A('cards',await J("document.querySelectorAll('#dir li').length==33&&document.querySelectorAll('#dir small:not(:empty)').length==0"));A('no sideways overflow',await J("(d=>d.scrollWidth<=d.clientWidth)(document.querySelector('#dir'))"));
  A('buttons fit',await J("[...document.querySelectorAll('#dir button')].every(b=>b.scrollWidth<=b.clientWidth)"));
  await pg.keyboard.press('Escape');A('escape closes, stays on main',await J("!document.querySelector('#dir').open&&__app.state.mode=='show'"));
  // guide, from the main screen
@@ -13,7 +13,7 @@ module.exports=async({pg,log,phone})=>{const J=x=>pg.evaluate(x),C=q=>phone?pg.t
  await C('#map');await J('step(.3)');await pic('_4map');await C('#map');
  // the arrow agrees with the picture: where the piece stands on screen
  const ag=await J(`(()=>{const a=__app,o=[];for(const h of[0,1,2,3,4,5]){a.S.h=h;a.cc.h=h;a.quick=1;for(let i=0;i<60;i++)a.tick(.05);a.quick=0;a.tick(.05);a.tick(.12);const v=new a.THREE.Vector3(a.guide.to.x,1,a.guide.to.z).applyMatrix4(a.cam.matrixWorldInverse),w=Math.atan2(v.x,-v.z),r=+/rotate\\(([-\\d.]+)deg/.exec(document.querySelector('#guide svg').style.transform)[1]*Math.PI/180;o.push(Math.abs(Math.atan2(Math.sin(w-r),Math.cos(w-r))))}return Math.max(...o)})()`);A('arrow direction off by at most, rad',ag<.1,ag);
- await open_();A('distances while driving',await J("document.querySelectorAll('#dir small:not(:empty)').length==32&&document.querySelectorAll('#dir li.on').length==1"));await pic('_5pagedrive');await pg.keyboard.press('Escape');await pg.waitForTimeout(400);A('still driving after escape',await J("__app.state.mode=='drive'&&document.activeElement.id=='c'"));
+ await open_();A('distances while driving',await J("document.querySelectorAll('#dir small:not(:empty)').length==33&&document.querySelectorAll('#dir li.on').length==1"));await pic('_5pagedrive');await pg.keyboard.press('Escape');await pg.waitForTimeout(400);A('still driving after escape',await J("__app.state.mode=='drive'&&document.activeElement.id=='c'"));
  // arriving
  await J("(p=>{__app.S.pos.set(p.x-p.rad-__app.rig.c.hit-6,0,p.z);step(.3)})(__app.guide.to)");A('arrives',await J("!__app.guide.to&&document.querySelector('#guide').innerText.includes('here')"));await pic('_6here');
  await J("__app.guide.start({x:0,z:0,rad:1,n:'x'});__app.S.pos.set(60,0,60)");await C('#guide button');A('cancel',await J("!__app.guide.to&&!document.querySelector('#guide').matches('.on')"));

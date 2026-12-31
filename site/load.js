@@ -58,6 +58,8 @@ const SEEN=new WeakSet(),FINE=new WeakSet(),ASKED=new WeakSet(),WANT=new Set();e
    if(!known&&gate.view){let ok=false;if(has)for(const p of has.values())if(p.isReady()){ok=true;break}if(!ok){if(!ASKED.has(m)){ASKED.add(m);gate.ask.push(o)}return}}
    if(!known){if(gate.busy||performance.now()<gate.free||WANT.size&&!WANT.has(m))return;gate.busy=gate.rush?1:4;gate.cost=0;gate.n++;gate.last=performance.now()}
    old.call(R,cam,sc,geo,m,o,grp);const p=P.get(m).currentProgram;if(p)SEEN.add(p);FINE.add(m);WANT.delete(m)}},
+ // has everything that shows in g been drawn at least once? Behind the camera nothing is drawn, so this waits until someone looks
+ drawn(g){let y=true;g.traverseVisible(o=>{if(y&&o.isMesh)for(const m of[].concat(o.material))if(!FINE.has(m))y=false});return y},
  // raw: how long the last frame took
  tick(raw,now){const o=this.ask.shift();if(o)prebuild(this.R,this.scene,this.view(),o,1);if(!this.busy)return;this.cost=Math.max(this.cost,raw-22);if(!--this.busy)this.free=this.rush?0:now+Math.max(0,Math.min(700,this.cost*(this.hurry?1.2:3.5)))},
  // resolves when all of these have been drawn once
@@ -78,7 +80,8 @@ function depths(R,scene,cam,o){const out=[],fog=scene.fog;scene.fog=null;try{o.t
  const k=d?d.uuid+side:[side,!!m.map&&m.map.channel,m.alphaTest>0,!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!(o.geometry.morphAttributes.position)].join();if(DEPTH.has(k))continue;
  if(d){d.side=side;d.map=m.map;d.alphaTest=m.alphaTest}else{d=new THREE.MeshDepthMaterial({side,map:m.map,alphaTest:m.alphaTest})}DEPTH.set(k,d);const m0=o.material,k0=o.children;o.material=d;o.children=[];try{for(const x of R.compile(o,cam,scene))out.push(x)}finally{o.material=m0;o.children=k0}}})}finally{scene.fog=fog}return out}
 // pace.max: how many of these may be under way at once while the game runs (phones), 0 for no limit. The rest wait here, the newest goes first
-const JOBS=[];let busy=0;const pump=()=>{while(busy<pace.max&&JOBS.length){const[a,r]=JOBS.pop();busy++;build(...a).then(()=>{busy--;r();pump()})}};
+const JOBS=[];let busy=0;// pace.first: a set of things that go before all others, with everything in them
+export const urgent=o=>{for(;o;o=o.parent)if(pace.first.has(o))return true;return false};const pump=()=>{while(busy<pace.max&&JOBS.length){const i=pace.first?JOBS.findIndex(j=>urgent(j[0][3])):-1,[a,r]=i<0?JOBS.pop():JOBS.splice(i,1)[0];busy++;build(...a).then(()=>{busy--;r();pump()})}};
 export const prebuild=(...a)=>pace.fast||!pace.max?build(...a):new Promise(r=>{JOBS.push([a,r]);pump()});
 function build(R,scene,[cam,target],o,solo){const old=R.getRenderTarget(),v=o.visible,kids=o.children;if(solo)o.children=[];R.setRenderTarget(target);o.visible=true;try{const P=new Set();for(const m of[...R.compile(o,cam,scene),...target?depths(R,scene,cam,o):[]])for(const p of R.properties.get(m).programs?.values()||[])P.add(p);let neu=0;for(const p of P)if(!BUILT.has(p)){BUILT.add(p);neu=1}const end=performance.now()+9000;return new Promise(r0=>{const r=smooth&&!pace.fast?()=>meet(R,[...P].filter(p=>p.isReady())).then(r0):r0,look=()=>{for(const p of P)if(!p.isReady())return performance.now()>end?r():setTimeout(look,15);r()};setTimeout(look,neu&&!pace.fast?pace.max?60:300:0)})}catch(e){console.error(e);return Promise.resolve()}finally{o.visible=v;if(solo)o.children=kids;R.setRenderTarget(old)}}
 // the same for all the parts of one thing, one material a frame

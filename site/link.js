@@ -27,6 +27,8 @@ function moved(x,z,h){let b=null,d=1e9;for(const p of PIECES){const q=Math.hypot
 export function where(s){const m=/^(-?\d{1,4}),(-?\d{1,4})(?:,(-?\d{1,3})(?:,(\d{3}))?)?$/.exec(s.trim());if(m){let x=+m[1],z=+m[2],h=(+m[3]||0)*Math.PI/180;if(+m[4]!=SZ)({x,z,h}=moved(x,z,h));const k=Math.min(1,880*PS/(Math.hypot(x,z)||1));return{x:x*k,z:z*k,h}}const c=clock(s);if(c){if(c.h<1||c.h>12||!c.only)return null;const p=at(c.h+c.m,CITY_R-34);return{x:p.x,z:p.z,r:0}}return PLACES[find(s,PLACES.map(p=>p.a))]||null}
 const pl=get('place','location','at'),row=flat(pl)=='lineup';
 export const link={car,time:hour(get('time')),air:air<0?null:air,place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
+// the start when the address names no scene: beside Pulse & Bloom, the Man behind it, at late dusk. A phone looks straight ahead, a computer from the side, so they stand turned differently
+if(!location.hash&&!['car','place','location','at','time','weather','air'].some(k=>Q.has(k))){link.time=20.62;link.place=link.home=where(touch?'80,-62,217':'80,-62,239')}
 // where to park car c so that the camera, which looks at its best side, has the place behind it. When driving starts at once the car stands so that the driving camera sees the place: from behind and off to one side on a computer, from behind on a touch screen.
 // solid: things to keep clear of [x,z,radius], cars: the other cars {x,z,c}
 // the words for the scene on screen, the other way round

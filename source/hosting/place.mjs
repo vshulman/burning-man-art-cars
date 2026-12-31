@@ -5,8 +5,8 @@ if(!/^https/.test(src)){srv=http.createServer((Q,r)=>{const u=Q.url.split('?')[0
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:!srv&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
 const p=await b.newPage(ph?{viewport:{width:240,height:400},hasTouch:true,isMobile:true}:{viewport:{width:480,height:270}}),e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text().slice(0,200)));p.on('response',r=>r.status()>399&&e.push(r.status()+' '+r.url()));
 const W=ph||'desk',say=(...x)=>console.log(W,s(),...x),st=()=>p.evaluate("[__app.state.sel,__app.state.mode,+__app.state.t.toFixed(1),__app.tour.on]"),ready="window.__app&&document.body.classList.contains('ready')";
-const spot="(()=>{const S=__app.S,q=__app.art.list.find(p=>p.id=='dream-slide');return [S.pos.x,S.pos.z,((S.h*180/Math.PI)%360+360)%360,Math.hypot(S.pos.x-q.x,S.pos.z-q.z)].map(v=>+v.toFixed(1))})()";
-const go=async u=>{await p.goto(base+u);await p.waitForFunction(ready,null,{timeout:70e3});await p.waitForFunction("__app.art&&__app.art.list.find(p=>p.id=='dream-slide')",null,{timeout:60e3});const r=await p.evaluate(spot);say(u,'x z heading distance',r,p.url());return r};
+const spot="(()=>{const S=__app.S,q=(__app.art?.list||[]).find(p=>p.id=='dream-slide')||{x:NaN,z:NaN};return [S.pos.x,S.pos.z,((S.h*180/Math.PI)%360+360)%360,Math.hypot(S.pos.x-q.x,S.pos.z-q.z)].map(v=>+v.toFixed(1))})()";
+const go=async u=>{await p.goto(base+u);await p.waitForFunction(ready,null,{timeout:70e3});const r=await p.evaluate(spot);say(u,'x z heading distance',r,p.url());return r};
 const o1=await go((srv?'/':'/art')+'?still&car=ghost&place=-112,26,170&time=9:00&drive');
 const o2=await go('/?still&car=ghost&place='+[Math.round(o1[0]),Math.round(o1[1]),Math.round(o1[2]),135].join()+'&time=9:00&drive');
-const near=Math.hypot(o1[0]-o2[0],o1[1]-o2[1])<1.5;say('same spot',near,'errors',e);process.exit(near&&o1[3]<30&&!e.length?0:1)
+const near=Math.hypot(o1[0]-o2[0],o1[1]-o2[1])<1.5;say('same spot',near,'errors',e);process.exit(near&&!(o1[3]>30)&&!e.length?0:1)

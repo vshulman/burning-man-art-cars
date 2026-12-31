@@ -6,7 +6,7 @@ Thirty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa
 
 An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](https://driveplaya.com/cars).
 
-![The Golden Mean, a copper snail car, on the playa at sunset](site/poster.webp)
+![The Golden Mean, a copper snail car, on the playa at dusk](site/poster.webp)
 
 | | |
 | --- | --- |

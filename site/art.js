@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {haze,shared} from './sky.js';import {drawFace} from './glow.js';
 import {dusty,rootU} from './root.js';
 import {Runway} from './runway.js';
-import {next,prebuild,prebuildAll,bite,again,smooth,early,lane,pace} from './load.js';import {pop,enter} from './sky.js';
+import {gate,next,prebuild,prebuildAll,bite,again,smooth,early,lane,pace} from './load.js';import {pop,enter} from './sky.js';
 const C=(...a)=>new THREE.Color(...a),V=(...a)=>new THREE.Vector3(...a);
 // n: name, y: year, by: who made it, d: the line shown when driving past
 // x, z: where it stands, r: how it is turned (0 faces the lineup), rad: how far out it reaches, h: height
@@ -439,9 +439,11 @@ void main(){vec3 gx=dFdx(vP),gy=dFdy(vP);`+(sun?`vec3 s=normalize(vS);float lit=
  // soft dark patches where the pieces touch the ground, and the round shadow of the Orb where the sun's own shadow picture doesn't reach
  ground_(){const g=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);this.sh=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor,blendEquation:THREE.AddEquation,uniforms:{uK:{value:0},uF:{value:V()},uSunDir:shared.uSunDir,uBx:{value:new THREE.Vector2()}},vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv*2.-1.;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
    fragmentShader:`varying vec2 vU;varying vec3 vW;uniform float uK;uniform vec3 uF,uSunDir;uniform vec2 uBx;void main(){float a=1.-smoothstep(.94,1.,length(vU));vec2 s=normalize(uSunDir.xz),q=vW.xz-uF.xz;float ins=step(abs(dot(q,vec2(s.y,-s.x))),uBx.x)*step(abs(dot(q,s))*uSunDir.y,uBx.y);gl_FragColor=vec4(mix(vec3(1.),vec3(.34,.38,.46),a*uK*(1.-ins)),1.);}`}));this.sh.frustumCulled=false;this.sh.renderOrder=1;this.sh.visible=false;this.scene.add(this.sh)}
- async load(from){await this.pics();const v=this.views()[0][0],f=v.getWorldDirection(new THREE.Vector3()),far=a=>{const x=a.x-from.x,z=a.z-from.z,d=Math.hypot(x,z),X=a.x-v.position.x,Z=a.z-v.position.z;return pop=='fade'&&d<450&&(X*f.x+Z*f.z)/(Math.hypot(X,Z)||1)<.6*Math.hypot(f.x,f.z)?d+300:d};
+ async load(from,home){await this.pics();const v=this.views()[0][0],f=v.getWorldDirection(new THREE.Vector3()),far=a=>{const x=a.x-from.x,z=a.z-from.z,d=Math.hypot(x,z),X=a.x-v.position.x,Z=a.z-v.position.z;return pop=='fade'&&d<450&&(X*f.x+Z*f.z)/(Math.hypot(X,Z)||1)<.6*Math.hypot(f.x,f.z)?d+300:d};
   // what the opening picture shows comes first, then the rest, nearest first
   const L=PIECES.slice().sort((a,b)=>far(a)-far(b));
+  // the ride starts next to one piece, behind the back of the opening camera: that one goes before all others, then the piece the opening picture shows
+  if(home){const d=P=>Math.hypot(P.x-home.x,P.z-home.z),P=L.reduce((a,b)=>d(b)<d(a)?b:a);if(d(P)<60){L.splice(L.indexOf(P),1);L.unshift(P);this.first=L.slice(0,2);pace.first=new Set()}}
   if(early){const run=async(_,i)=>{while(i>2&&!pace.rush&&L.length)await next();const l=lane(true);try{for(let P;P=L.shift();){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await l.go()}}finally{l.end()}};await Promise.all(Array.from({length:pace.idle?6:1},run));return}
   for(const P of L){try{await this.one(P)}catch(e){console.error(P.id,e)}await next();await next()}}
  // reads one file and hangs its meshes in the piece, out of sight until their shaders and shapes are ready
@@ -458,12 +460,12 @@ void main(){vec3 gx=dFdx(vP),gy=dFdy(vP);`+(sun?`vec3 s=normalize(vS);float lit=
  async one(P){const G=new THREE.Group(),sz=P.s||1;G.position.set(P.x,0,P.z);G.rotation.y=P.r;G.scale.setScalar(sz);const cs=Math.cos(P.r)*sz,sn=Math.sin(P.r)*sz,wx=P.wx=(x,z)=>[P.x+x*cs+z*sn,P.z-x*sn+z*cs];const U=lampU();P.U=U;P.lc=P.lamps.map(l=>l[4].clone());
   P.lamps.forEach((l,i)=>{const[x,z]=wx(l[0],l[2]);U.uAL.value[i].set(x,l[1]*sz,z,l[3]);U.uAC.value[i].copy(l[4]);if(l[5]){const[a,b]=wx(l[0]+l[5][0],l[2]+l[5][2]);U.uAE.value[i].set(a-x,l[5][1]*sz,b-z)}});
   if(P.id=='shrumen-lumen')SHR.forEach((q,i)=>{const[x,z]=wx(q[0],q[1]);this.uSh.value[i].set(x,z,0,0)});
-  P.G=G;P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();P.hi.visible=false;if(P.hq)P.U={...U,two:1,...(P.or?{or:P.or}:{}),...(P.mz?{mz:1,uMz:{value:new THREE.Vector4(P.x,P.z,Math.cos(P.r),Math.sin(P.r))}}:{}),...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};P.isNear=false;P.has=0;G.add(P.near,P.far,P.hi);await this.part(P,P.far,(P.m||P.id)+'_far');if(P.id=='sonic-runway')this.run=new Runway(this,P);
+  P.G=G;if(this.first?.includes(P))pace.first.add(G);P.near=new THREE.Group();P.far=new THREE.Group();P.hi=new THREE.Group();P.hi.visible=false;if(P.hq)P.U={...U,two:1,...(P.or?{or:P.or}:{}),...(P.mz?{mz:1,uMz:{value:new THREE.Vector4(P.x,P.z,Math.cos(P.r),Math.sin(P.r))}}:{}),...(P.cl?{uCl:{value:new THREE.Vector2(...P.cl)}}:{})};P.isNear=false;P.has=0;G.add(P.near,P.far,P.hi);await this.part(P,P.far,(P.m||P.id)+'_far');if(P.id=='sonic-runway')this.run=new Runway(this,P);
   if(P.id=='serpent-mother')await this.fire(P,G);if(P.fire)await this.fire(P,G,P.fire);if(P.id=='dance-dance-immolation')await this.fire(P,G,'models/art/ddi_fire.json');if(P.id=='looners-balloon')await this.fire(P,G,'models/art/looners_fire.json');if(P.id=='the-orb')this.ground_();if(P.id=='hybycozo')this.cast(P);if(P.id=='black-rock-lighthouse')this.beam(P);if(P.id=='paraluna')this.disc(P);if(P.mz)this.sea(P);
   await this.prepare?.(P.far,1);P.far.visible=true;P.near.visible=false;if(pop=='fade')enter(P.far,1.6,k=>P.pl&&P.pl.forEach(e=>{e[0][5]=(e[3]??=e[0][5])*k}));this.group.add(G);G.updateMatrixWorld(true);
   for(const h of P.hit){const[x,z]=wx(h[0],h[1]);this.world.solid.push([x,z,h[2]*sz])}
   const PC={g:[.08,1.1,.22],n:[.9,.93,1.05],c:[.10,.95,1.1],w:[1.6,.92,.4],v:[.55,.18,1.5],b:[.15,.22,1.6],f:[1.7,.62,.16],l:[.10,.34,1.5],r:[1.5,.05,.03],b2:[1.7,.75,.28],w:[1,.8,.7],e:[1.25,.62,.72],s:[1.3,.66,.22]};P.pl=[];for(const l of P.pool){const[x,z]=wx(l[0],l[2]);const c=PC[l[5]]?C(...PC[l[5]]):P.lc[0].clone();const e=[x,l[1]*sz,z,l[3],c,l[4]];P.pl.push([e,c.clone(),l[5]]);this.world.lights.push(e)}
-  this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P);this.onPiece&&this.onPiece(P)}
+  this.world.places&&this.world.places.push({k:'art',x:P.x,z:P.z,n:P.n||undefined,by:P.by,y:P.y,d:P.d,r:P.rad});this.list.push(P);this.onPiece&&this.onPiece(P);if(this.first?.[0]==P)this.want(P)}
  // the detailed version comes and goes. One at a time, so that a drive never waits for two
  want(P){if(P.has)return;P.has=1;this.jobs=this.jobs.then(async()=>{if(P.dist>this.DROP+P.rad&&!this.due(P)){P.has=0;return}try{await this.part(P,P.near,P.m||P.id);P.has=2}catch(e){console.error(P.id,e);P.near.clear();setTimeout(()=>P.has=0,20000)}})}
  drop(P){P.has=0;P.isNear=false;P.near.visible=false;P.far.visible=true;P.near.mv=null;P.near.traverse(o=>o.isMesh&&o.geometry.dispose());P.near.clear()}
@@ -541,7 +543,7 @@ this.sK.value=Math.min(1,box.sun)*Math.min(1,Math.max(0,shared.uSunDir.value.y-.
    if(this.coming&&!this.hqBusy&&!(hN&&!hN.hOk)){const n=this.list.filter(P=>P.hOk).length;if(n<(this.low?1:2)){const P=this.coming.find(P=>P.hq&&P.has==2&&!P.hOk&&!(P.hNo>performance.now()));if(P)this.wantHq(P)}}}
   if(hN&&!hN.hOk&&hN.isNear&&!(hN.hNo>performance.now())){if(this.hq&&this.hq!=hN)this.dropHq(this.hq);this.wantHq(hN)}const hP=this.hq&&this.hq.hOk&&this.hq.dist-this.hq.rad<this.HN+(this.hq.hOn?3:0)?this.hq:null;
   for(const P of this.list){const d=P.dist,n=top.includes(P);if(n!=P.isNear){P.isNear=n;P.near.visible=n&&!P.hOn;P.far.visible=!n}
-   {const h=(P==hP||!!this.tour&&P==this.tour[0]&&!!P.hOk)&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h}}
+   {const h=(P==hP||!!this.tour&&P==this.tour[0]&&!!P.hOk)&&n;if(h!=!!P.hOn){P.hOn=h;P.hi.visible=h;P.near.visible=n&&!h;P.hWt=gate.on&&h}if(P.hWt&&P.hOn){P.hWt=!gate.drawn(P.hi);P.near.visible=n&&P.hWt}}
    const fd=Math.hypot(foc.x-P.x,foc.z-P.z),cast=fd<box.w+14+P.rad+P.h||(()=>{const d=box.d,l=Math.hypot(d.x,d.z)||1,a=P.x-foc.x,b=P.z-foc.z,u=(a*d.x+b*d.z)/l,v=Math.abs(b*d.x-a*d.z)/l,R=box.w*1.45+P.rad;return v<R&&u>0&&u<250&&(u-R)*Math.max(.002,d.y/l)<P.h})();if(cast!=P.cast||n!=P.cn){P.cast=cast;P.cn=n;P.G.traverse(o=>{if(o.isMesh&&o.name!='flames'&&o.name!='fx')o.castShadow=cast})}
    if(fd-P.rad<bd){bd=fd-P.rad;best=P}
    if(P.id=='tree-of-tenere'&&nt>.01){// the lamps under the tree follow what its leaves are showing

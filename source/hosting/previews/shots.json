@@ -417,5 +417,9 @@
   "cx": -0.24,
   "cy": 0.02,
   "y": 1.0
+ },
+ {
+  "car": "walter",
+  "bg": "el-pulpo-mecanico"
  }
 ]

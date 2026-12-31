@@ -1,0 +1,14 @@
+// node dino.mjs <out | https url> <picture> [phone]: opens the page at night in a small window and waits until Doloresaurus is out; then looks at him
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [,,src,pic,ph]=process.argv;let base=src,srv;const T=Date.now(),s=()=>((Date.now()-T)/1e3).toFixed(0)+'s',ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
+if(!/^https/.test(src)){srv=http.createServer((Q,r)=>{const u=Q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);await new Promise(r=>setTimeout(r,200));base='http://localhost:'+srv.address().port}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:!srv&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await b.newPage(ph?{viewport:{width:240,height:400},hasTouch:true,isMobile:true}:{viewport:{width:480,height:270}}),e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text().slice(0,200)));p.on('response',r=>r.status()>399&&e.push(r.status()+' '+r.url()));
+const W=ph||'desk',say=(...x)=>console.log(W,s(),...x),until=async(f,ms,gap=300)=>{const t=Date.now();while(Date.now()-t<ms){if(await p.evaluate(f))return true;await new Promise(r=>setTimeout(r,gap))}return false};let good=0;
+await p.goto(base+'/?still&car=ghost');say('ready',await until("document.body.classList.contains('ready')",60e3));
+await p.evaluate("__app.setMode('drive');__app.set(22,0)");good=await until("(()=>{__app.tick(.08);return !!(__app.dino&&__app.dino.mesh.visible)})()",85e3,2000);say('out at night',good);
+if(good){const at=()=>p.evaluate("[__app.dino.pos.x,__app.dino.pos.z].map(n=>+n.toFixed(1))"),a=await at();
+ await p.evaluate("(()=>{const A=__app,S=A.S,d=A.dino.pos;S.pos.x=d.x-9;S.pos.z=d.z+5;S.h=Math.atan2(5,9);S.v=0;A.freecam=[-7,2.6,-4,1.4,55];for(let i=0;i<25;i++)A.tick(.08)})()");
+ const png=await p.evaluate("(()=>{__app.tick(.0001);return document.querySelector('#c').toDataURL('image/png')})()");fs.writeFileSync(pic,Buffer.from(png.split(',')[1],'base64'));say('walked',a,'to',await at(),'on the map',await p.evaluate("__app.world.places.filter(p=>p.k=='dino').length"));
+ await p.evaluate("(()=>{const A=__app;A.set(13,0);A.S.pos.x+=120;for(let i=0;i<30;i++)A.tick(.1)})()");const day=await p.evaluate("__app.dino.mesh.visible");say('still there by day',day);good=!day}
+say('errors',e);process.exit(good&&!e.length?0:1)

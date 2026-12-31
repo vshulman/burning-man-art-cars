@@ -26,3 +26,8 @@ Apps that show link previews run no scripts, so each car has its own static page
 - Add a car to the live rule only once its `c/` page answers, and take it out before you remove the page.
 - Test with `node cartest.mjs <out>` before, and `node cartest.mjs https://driveplaya.com` after.
 - The pictures are in `previews/`, and its README explains how to make one for a new car.
+
+## More tests
+- `node spot.mjs <out | https url> <picture> <path?query> [bars]` opens one link and takes a picture.
+- `node menu.mjs <out | https url> <picture prefix> [phone]` tries Find art and the phone menu.
+- `node dino.mjs <out | https url> <picture> [phone]` checks that Doloresaurus comes out at night and is gone by day.

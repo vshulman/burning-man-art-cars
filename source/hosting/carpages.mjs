@@ -4,7 +4,7 @@
 // Pictures: previews/<id>.jpg, 1200x630. BAAAHS uses the main preview.jpg. A car without a picture gets no page, so its links show the plain preview.
 import fs from 'fs';import path from 'path';import crypto from 'crypto';import {fileURLToPath,pathToFileURL} from 'url';
 const here=path.dirname(fileURLToPath(import.meta.url));
-const SHORT={axolotl:'¡AXOLOTL!'};// names that read badly inside the title
+const SHORT={axolotl:'¡AXOLOTL!',walter:'Walter'};// names that read badly inside the title
 // other words people use in ?car= links; link.js understands them too
 const ALSO={snail:'golden-mean',pacman:'retroman',cuttlefish:'sepia-lux',sheep:'baaahs',lucy:'lucy-escargo',pulpo:'el-pulpo-mecanico',galaxyer:'mayan-warrior-galaxyer',lighthouse:'burnstream-lighthouse'};
 export async function carPages(out,site,url='https://driveplaya.com'){

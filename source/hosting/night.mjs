@@ -1,0 +1,12 @@
+// node night.mjs <out | https url> <picture> [phone]: at night, switches through many cars so old ones leave memory; every frame must finish (model: source/nf.py)
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [,,src,pic,ph]=process.argv;let base=src,srv;const T=Date.now(),s=()=>((Date.now()-T)/1e3).toFixed(0)+'s',ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
+if(!/^https/.test(src)){srv=http.createServer((Q,r)=>{const u=Q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);await new Promise(r=>setTimeout(r,200));base='http://localhost:'+srv.address().port}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:!srv&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await b.newPage(ph?{viewport:{width:240,height:400},hasTouch:true,isMobile:true}:{viewport:{width:480,height:270}}),e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text().slice(0,200)));p.on('response',r=>r.status()>399&&e.push(r.status()+' '+r.url()));
+const W=ph||'desk',say=(...x)=>console.log(W,s(),...x);
+await p.goto(base+'/?still&time=night&car=golden-mean');await p.waitForFunction("window.__app&&document.body.classList.contains('ready')&&__app.life",null,{timeout:60e3});
+await p.evaluate("(()=>{const A=__app;A.setMode('drive');A.quick=0;for(let i=0;i<8;i++)A.tick(.05)})()");await p.waitForFunction("!!__app.dino",null,{timeout:40e3,polling:300});
+let bad=0,all=0,first='';for(const k of[6,9,12,15,18,21,2]){await p.evaluate(`__app.select(${k})`);await p.waitForFunction(`!!__app.rigs[${k}]`,null,{timeout:30e3,polling:200});
+for(let w=0;w<2;w++){await p.waitForTimeout(500);const d=await p.evaluate("(()=>{const A=__app;let b=0,m='';A.quick=0;for(let i=0;i<2;i++)try{A.tick(.05)}catch(e){b++;m=String(e).slice(0,90)}return[b,m,Object.keys(A.rigs).length]})()");all+=2;bad+=d[0];first=first||d[1];if(w)say('car',k,'cars in memory',d[2],'failed so far',bad)}}
+await p.screenshot({path:pic,timeout:30000}).catch(()=>{});say('failed',bad,'of',all,first,'errors',e);process.exit(bad||e.length?1:0)

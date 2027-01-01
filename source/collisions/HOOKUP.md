@@ -1,5 +1,5 @@
 # Collisions: cars take up their real length and width
-Asked by the owner 2026-12-31 as low priority ("weird collisions with objects"). Live since 2026-12-31.
+Asked by the owner 2026-12-31 as low priority ("weird collisions with objects"). Not OK'd for live yet.
 ## Install
 `python3 install.py <site>` once, on live-next/21-before-size or try-out/site (or later), before or after patch-size.py: same result. It is for versions where the 747 is NOT a car. It stops without writing anything if a line can't be placed. Changes only traffic.js, app.js, doloresaurus.js, night.js. No new files, no downloads, no drawing changes.
 ## What it does
@@ -19,3 +19,10 @@ On live-next/21 and the try-out:
 - Time: traffic about 3.3 ms a frame against 2.7 before, in a busy test container; less on a real machine.
 - The real parked 747 (next-cars/park-747, installed after this, before patch-size.py), against its model (parked-747-cells.json, made by measure-parked-747.js): node test.js park747drive|park747cars|park747crowd. Robot Heart from 12 sides: 0.3 m at most. Twelve cars sent at it twice: 0.3 m at most, all keep moving. Dinosaur: never in it. People: 0.2% of the time within a step of the main wheels' front edge; six extra small circles bring it to 0.1%.
 Not tried on a real phone or Mac. No drawn picture of the dinosaur beside a car.
+## Add-on of 2026-12-31: part-cars.py (live since 2026-12-31)
+`python3 part-cars.py <site>` once, on a site that already has install.py (live-next/26 or later), before or after patch-size.py: same result. Changes only traffic.js. install.py itself is unchanged.
+- Cause of the long contacts: two parked cars that touch were never looked at, and a car backing off kept giving way to the car it was touching, so it crept.
+- Now: when both are parked one drives off; a car leaving a touch doesn't stop for the other one; if it is boxed in by a parked car, that one leaves too; and a shove from another car can't push a car into something solid.
+- node test.js contact (PAIR=id,id), 240 forced contacts for each pair: with 26, BAAAHS and Titanic's End: 62 lasted over 10 s (all 60 with both parked). With the add-on 0 of 480 over two pairs, longest 9.4 s.
+- Traffic, five runs of 250 s: 0 to 1 s of contact. Parked 747: as before, 0.3 m at most. Frame time: no clear difference.
+- The 29 s contact itself couldn't be repeated, so this is the likely cause, not a proven one.

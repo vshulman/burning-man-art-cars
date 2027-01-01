@@ -33,7 +33,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  // the nearest open place in a straight line, to get out of a tight spot
  out(a,r,w){let b=1e9,g=null;for(let i=0;i<48;i++){const t=i*.1309,x0=Math.cos(t),z0=Math.sin(t);for(const e of[16,26])for(const m of[.8,.1]){const x=r.x+x0*e,z=r.z+z0*e,u=e+(m<.5?40:0)+4*Math.abs(wrap(Math.atan2(-z0,x0)-r.h));if(u<b&&this.free(x,z,r.c.hit+2,around(w,r.c))&&this.clear(r.x,r.z,x,z,r.c.hit*(m<.5?.8:1)+m,around(w,r.c))){b=u;g={x,z,via:1}}}}if(g){a.q.unshift(g);a.rev=9}},
  // c: {rigs, me (your car), skip (a car driven by the chase), S, world, settle, calm, trail}
- tick(dt,c){const{rigs,me,S,world:w}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
+ tick(dt,c){const{rigs,me,S,world:w,world:world_}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
   const du=c.duo,P=du&&rigs[du[0]],H=du&&rigs[du[1]],duo=P&&H&&P!=me&&H!=me&&!c.busy(P)&&!c.busy(H)&&!c.inRow(P,du[0])&&!c.inRow(H,du[1]),gap=duo?Math.hypot(P.x-H.x,P.z-H.z):0;this.hunt=duo&&gap<70?1:0;
   for(const k in rigs){const r=rigs[k],X=r.c,mus=!!SOUND[X.id];if(r==me){cars.push({i:+k,id:X.id,x:S.pos.x,z:S.pos.z,h:S.h,v:S.v,moving:Math.abs(S.v)>.5,music:mus,me:true});delete this.A[k];continue}
    if(k==c.skip||c.busy(r)){delete this.A[k];cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:0,moving:k==c.skip,music:mus,me:false});continue}
@@ -58,13 +58,15 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
     for(const[x,z,q]of around(w,r.c))dodge(x,z,q+X.hit,9);if(w.near)for(const b of w.near(r.x,r.z))dodge(b.x,b.z,.6+X.hit,5);
     for(const j in rigs){const o=rigs[j];if(o==r||duo&&(pac&&o==H||gho&&o==P)&&gap>9)continue;if(Math.hypot((o==me?S.pos.x:o.x)-r.x,(o==me?S.pos.z:o.z)-r.z)>30)continue;const m=body(o.c).r+X.hit;let l=0;for(const[x,z]of spots(o.c,o==me?S.pos.x:o.x,o==me?S.pos.z:o.z,o==me?S.h:o.h)){const q=dodge(x,z,m,9);if(q&&(!l||q<l))l=q}
      // give way to you, and to the car with the lower number
-     if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5){go=0;a.hold=1}}
+     if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5&&(o==me||!(a.off>0))){go=0;a.hold=1}}
     a.held=a.hold?(a.held||0)+dt:Math.max(0,(a.held||0)-dt*.5);a.hold=0}
    a.v+=cl(go-a.v,-3.5*dt,acc*dt);if(a.v<.02&&go==0)a.v=0;
    const tr=cl(wrap(want-r.h)*1.6,-1,1)*Math.abs(a.v)/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
    const A=body(X),far=b=>b.r+Math.max(Math.abs(b.o[0]),Math.abs(b.o[b.o.length-1])),push=(x,z,m,o)=>{const ox=x-r.x-Math.cos(r.h)*o,oz=z-r.z+Math.sin(r.h)*o,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x-=ox/l*(m-l);r.z-=oz/l*(m-l);return 1}},away=(c,x,z,h)=>{const B=body(c);if(Math.hypot(x-r.x,z-r.z)<far(A)+far(B)){let t=0;for(const o of A.o)for(const[u,w]of spots(c,x,z,h))if(push(u,w,A.r+B.r,o))t=1;if(t)rub=[x,z]}};let rub=0;
    if(a.v||!(a.wait>0)){for(const[x,z,q]of around(w,r.c))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);away(me.c,S.pos.x,S.pos.z,S.h);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)away(o.c,o.x,o.z,o.h)}}
-   if(!rub)a.rub=Math.max(0,(a.rub||0)-dt);else if((a.rub=(a.rub||0)+dt)>2&&!(a.rev>0)&&!pac&&!gho){const ox=r.x-rub[0],oz=r.z-rub[1],l=Math.hypot(ox,oz)||1;a.rub=0;a.q.unshift({x:r.x+ox/l*26,z:r.z+oz/l*26,via:1});a.q.length=Math.min(a.q.length,3);a.rev=6;a.best=1e9;a.stuck=0}
+   if(rub&&a.v)for(const[x,z,q]of around(w,r.c))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);
+   a.off=Math.max(0,(a.off||0)-dt);if(a.wait>0&&this.t0>12)for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&+j<+k&&Math.hypot(o.x-r.x,o.z-r.z)<30&&room(X,r,o.c,o)<-.1){rub=[o.x,o.z];break}}
+   if(!rub)a.rub=Math.max(0,(a.rub||0)-dt*.3);else if((a.rub=(a.rub||0)+dt)>1.5&&!(a.rev>0)&&!pac&&!gho){const ox=r.x-rub[0],oz=r.z-rub[1],l=Math.hypot(ox,oz)||1;a.rub=0;a.wait=0;if(a.off>0)for(const j in rigs){const o=rigs[j],u=this.A[j];if(o!=me&&u&&u.wait>0&&o.x==rub[0]&&o.z==rub[1]){u.wait=0;u.q=[]}}let b=-1e9,g=null;const w0=Math.atan2(oz,ox);for(let i=-4;i<=4;i++){const w=w0+i*.35,x=r.x+Math.cos(w)*22,z=r.z+Math.sin(w)*22;let u=-Math.abs(i)*(a.off>0?0:1)+(this.clear(r.x,r.z,x,z,A.r+.3,around(world_,X))?6:0)-Math.abs(wrap(Math.atan2(r.z-z,x-r.x)-r.h))*(a.off>0?2:.6);if(a.off>0&&a.og===i)u-=8;for(const j in rigs){const o=rigs[j];if(o==r)continue;const p=o==me?S.pos:o;if(Math.hypot(p.x-x,p.z-z)<A.r+body(o.c).r+6)u-=4}if(u>b){b=u;g={x,z,via:1};a.og=i}}a.off=8;a.q.unshift(g);a.q.length=Math.min(a.q.length,3);a.rev=6;a.best=1e9;a.stuck=0}
    // the same limits as yours: the Esplanade, and the open end past the Temple
    {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900*PS;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
    {const h=a.v*.0030,t=this.t0+a.ph,ac=dt>0?cl((a.v-(a.pv??a.v))/dt,-4,3):0;a.pv=a.v;a.dp=(a.dp||0)+(ac-(a.dp||0))*Math.min(1,dt*3.5);const on=c.calm?0:1;a.rx=on*(h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4));a.rz=on*(h*Math.sin(t*6.7+1)+a.dp*.0085)}

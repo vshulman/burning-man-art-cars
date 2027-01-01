@@ -1,4 +1,4 @@
-// Banks of portable toilets, two rows back to back, where the city's published plan of 2026 has them on the open playa.
+// Banks of portable toilets, two rows back to back, scenery. The places are our own, picked to be clear of the art, the lamps and the start.
 // One bank is one mesh: a detailed one close by, a light one farther off, each drawn for all banks at once.
 import * as THREE from 'three';
 import {haze,shared,enter} from './sky.js';
@@ -7,8 +7,13 @@ import {again,prebuild,next} from './load.js';
 // x, z: place on the playa as it is now (not the old size), r: how the row is turned, n: toilets in a row, c: main colour, o: colour of the odd ones
 const GREEN='#02373a',BLUE='#0b3d80',GREY='#4b4e50',SAND='#a2753a';
 export const BANKS=[
- {id:'3:00',x:325,z:-20,r:1.602,n:18,c:GREEN,o:BLUE},{id:'man',x:93,z:-92.2,r:.782,n:18,c:GREEN,o:BLUE},{id:'9:00',x:-325,z:-20,r:1.524,n:18,c:BLUE,o:GREEN},{id:'temple',x:139.4,z:-673.5,r:.797,n:18,c:BLUE,o:SAND},
- {id:'deep-1',x:-146,z:-1080,r:.131,n:10,c:GREY,o:BLUE},{id:'deep-2',x:286,z:-1051,r:2.878,n:10,c:GREEN,o:GREY},{id:'deep-3',x:-773,z:-871,r:2.295,n:10,c:GREY,o:GREEN}];
+ {id:'man',x:64,z:32,r:2.84,n:16,c:GREEN,o:BLUE},
+ {id:'inner-1',x:245,z:156,r:0.8,n:16,c:BLUE,o:GREEN},
+ {id:'inner-2',x:-249,z:119,r:2.31,n:16,c:GREEN,o:BLUE},
+ {id:'inner-3',x:-179,z:-215,r:0.69,n:12,c:GREY,o:BLUE},
+ {id:'temple',x:-126,z:-579,r:2.51,n:16,c:BLUE,o:SAND},
+ {id:'deep-1',x:579,z:-670,r:1.19,n:12,c:GREEN,o:GREY},
+ {id:'deep-2',x:-227,z:-939,r:1.36,n:12,c:GREY,o:GREEN}];
 const PITCH=1.185,NEAR=48,half=n=>n*PITCH/2,poles=n=>[[-half(n)-.45,.95],[half(n)+.45,-.95]],TOP=6.35;
 const put=(b,x,z)=>{const c=Math.cos(b.r),s=Math.sin(b.r);return[b.x+x*c+z*s,b.z-x*s+z*c]};
 // bikes left in front of the doors, for world.js
@@ -89,7 +94,7 @@ export class Portos{
   // the lamps as seen from across the playa
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(px,3));this.pts=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,uniforms:{uNight:shared.uNight,uPx:world.points},vertexShader:'uniform float uNight,uPx;varying float vK;varying vec2 vS;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;float d=-q.z,s=clamp(uPx*1500./d,15.*uPx,64.*uPx);gl_PointSize=s;vS=vec2(s*.5,uPx*clamp(170./d,1.9,3.6));vK=uNight*exp(-d*.0009);}',fragmentShader:'varying float vK;varying vec2 vS;void main(){float r=length(gl_PointCoord-.5)*2.,a=max(0.,1.-r),c=r*vS.x/vS.y;gl_FragColor=vec4((vec3(.03,.16,1.2)*pow(a,2.4)*.7+vec3(.45,1.7,8.)*exp(-c*c))*vK,1.);}'}));this.pts.frustumCulled=false;this.pts.visible=false;this.pts.name='fx'}
  async load(R,scene,views,low,root){const s=low?'_s':'',L=u=>new Promise((ok,no)=>new THREE.TextureLoader().load(u,ok,undefined,no)),[a,b]=await Promise.all(['a','b'].map(k=>again(n=>L('tex/portos_'+k+s+'.webp'+(n?'?again='+n:'')))));a.colorSpace=THREE.SRGBColorSpace;b.colorSpace=THREE.NoColorSpace;for(const t of[a,b])t.anisotropy=low?2:6;
-  this.sets=[];const M=new THREE.Matrix4(),jobs=[];for(const n of[18,10]){await next();const list=BANKS.filter(q=>q.n==n),mat=skin(n,a,b),S={list,n};for(const fine of[0,1]){const g=bank(n,fine);await next();const I=(k)=>{const t=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);g.setAttribute(k,t);return t},T=I('aT'),O=I('aO'),m=new THREE.InstancedMesh(g,mat,list.length);m.name='portos';m.castShadow=m.receiveShadow=true;m.count=list.length;list.forEach((q,i)=>this.set(m,T,O,i,q,M));m.computeBoundingSphere();S[fine?'near':'far']=m;jobs.push(m)}
+  this.sets=[];const M=new THREE.Matrix4(),jobs=[];for(const n of[16,12]){await next();const list=BANKS.filter(q=>q.n==n),mat=skin(n,a,b),S={list,n};for(const fine of[0,1]){const g=bank(n,fine);await next();const I=(k)=>{const t=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);g.setAttribute(k,t);return t},T=I('aT'),O=I('aO'),m=new THREE.InstancedMesh(g,mat,list.length);m.name='portos';m.castShadow=m.receiveShadow=true;m.count=list.length;list.forEach((q,i)=>this.set(m,T,O,i,q,M));m.computeBoundingSphere();S[fine?'near':'far']=m;jobs.push(m)}
    S.far.castShadow=false;this.sets.push(S);if(root){const G=new THREE.Group();G.add(new THREE.Mesh(S.far.geometry,mat));root.still('portos-'+n,G,list.map(q=>({p:q,r:q.r})));root.caster(S.far)}
    }
   await Promise.all([...jobs,this.pts].flatMap(m=>views().map(v=>prebuild(R,scene,v,m))));for(const S of this.sets){S.near.count=0;scene.add(S.far,S.near);enter(S.far)}scene.add(this.pts);this.ready=true;this.k=''}

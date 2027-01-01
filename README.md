@@ -178,7 +178,6 @@ These licenses cover the work in this repository. The designs of the real cars b
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.
 - The sharpened picture on phones is based on AMD's FidelityFX Super Resolution 1, under the MIT License. The notice is at the top of [site/sharp.js](site/sharp.js).
-- The banks of portable toilets stand roughly where Burning Man Project's [published map data](https://github.com/burningmantech/innovate-GIS-data) puts them; several were moved to fit the game. That data has [its own terms](https://innovate.burningman.org/terms-of-service-for-burning-man-apis-and-datasets/), which don't allow commercial use, so the positions in `site/portos.js` aren't covered by the MIT License. This app is not affiliated, endorsed, or verified by Burning Man Project.
 - The Barlow and Barlow Condensed fonts, by Jeremy Tribby, are under the SIL Open Font License and load from Google Fonts.
 - The other cars and the art were modeled by looking at photos. The photos belong to their photographers and aren't in this repository.
 

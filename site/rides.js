@@ -15,9 +15,10 @@ export function jolt(a,dt){const k=RIDE.jolt*ss(a.v,.4,2.4);if(!k){a.by=a.bp=a.w
  a.by=(a.by||0)+((r+f)/2*k-(a.by||0))*e;a.bp=(a.bp||0)+((f-r)/1.04*k-(a.bp||0))*e;
  // nobody rides dead straight
  const t=shared.uTime.value;a.wob=(sin(t*2.3+a.seed*50)*.011+sin(t*5.1+a.seed*90)*.006)*k}
+jolt.n2=n2; // bounce.js puts its bumps where the wisps fly
 export class Rides{
  // kd: which way the sun or moon stands. u: the uniforms of the page's dust puffs (light, ground light map), n3: the 3D noise
- constructor(tracks,u,n3,kd,low){this.t=tracks;this.low=low;this.w=new Map();this.q=[];this.due=0;const M=this.M=low?140:640;this.i=0;this.now=0;this.end=-1;
+ constructor(tracks,u,n3,kd,low){this.t=tracks;this.low=low;this.w=new Map();this.hs=new Map();this.hq=[];this.q=[];this.due=0;const M=this.M=low?140:640;this.i=0;this.now=0;this.end=-1;
   const g=new THREE.InstancedBufferGeometry(),p=new THREE.PlaneGeometry(2,2);g.index=p.index;g.setAttribute('position',p.attributes.position);
   this.A=new THREE.InstancedBufferAttribute(new Float32Array(M*4).fill(-99),4).setUsage(THREE.DynamicDrawUsage);this.B=new THREE.InstancedBufferAttribute(new Float32Array(M*4),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=M;
   // iA: x, z, when, how strong. iB: speed x, speed z, size, a number of its own. The card works out the rest of each wisp's life
@@ -41,14 +42,14 @@ void main(){vec3 rd=normalize(vP-cameraPosition),oc=cameraPosition-vC.xyz;float 
   for(const a of[this.A,this.B])if(this.clear)a.clearUpdateRanges();this.clear=0;
   if(life&&!life.off&&dt>0&&dry>.3){const T=this.low?45:95,D=this.low?22:48;
    for(const a of life.a){if(a.k!='ride')continue;const d=hypot(a.x-cam.x,a.z-cam.z);let w=this.w.get(a);if(a.fade<.6||a.hid||d>T||a.v<.3){if(w)w.on=0;continue}
-    const c=cos(a.h),s=-sin(a.h),X=a.x+c*REAR,Z=a.z+s*REAR,FX=a.x+c*FRONT,FZ=a.z+s*FRONT;if(!w)this.w.set(a,w={on:0,o:0});if(!w.on||hypot(X-w.x,Z-w.z)>3){w.on=1;w.x=X;w.z=Z;w.fx=FX;w.fz=FZ;continue}
-    const m=hypot(X-w.x,Z-w.z);if(m<.22)continue;
+    const c=cos(a.h),s=-sin(a.h),X=a.x+c*REAR,Z=a.z+s*REAR,FX=a.x+c*FRONT,FZ=a.z+s*FRONT;if(!w)this.w.set(a,w={on:0,o:0});if(a.hit&&d<D&&RIDE.dust)for(const o of[1,2])if(a.hit&o)this.wisp(o>1?X:FX,o>1?Z:FZ,c*a.v*.35+(random()-.5)*.5,s*a.v*.35+(random()-.5)*.5,RIDE.dust*(.22+.5*a.hk)*a.fade,.20+.14*a.hk);if(!w.on||hypot(X-w.x,Z-w.z)>3){w.on=1;w.x=X;w.z=Z;w.fx=FX;w.fz=FZ;continue}
+    const m=hypot(X-w.x,Z-w.z);if(m<.22)continue;if(d<D)for(let u=w.on==1?1:7;u<7.3;u+=.3){const h=jolt.holeAt?.(a.x+c*u,a.z+s*u);if(h&&!(this.now-this.hs.get(h[3])<12)){this.hs.set(h[3],this.now);if(this.hs.size>900)this.hs.clear();this.hq.push(h)}}w.on=2;
     // a line fades in and out with how loose the dust is there, so it is never a drawn stripe
     if(RIDE.tracks)this.q.push(a.b,w.x,w.z,X,Z,w.fx,w.fz,FX,FZ,.72+.28*n2(X*.31,Z*.31));
     if(RIDE.dust&&d<D){const go=ss(a.v,1,4.6),jt=lump(X,Z),tn=min(1,Math.abs(a.tr||0)*.7);w.o+=m*(1.0+1.5*go+1.6*tn)*(1-.45*ss(d,D*.4,D));
      if(w.o>1||jt>.5&&!w.j){w.o=w.o>1?w.o%1:w.o;const near=1-ss(d,D*.7,D),k=RIDE.dust*(.18+.23*go+.18*tn+.34*jt)*near*(.6+.8*random())*a.fade;this.wisp(X-c*.05,Z-s*.05+(random()-.5)*.06,c*a.v*.30+(random()-.5)*.35,s*a.v*.30+(random()-.5)*.35,k,.20+.16*go+.12*jt+.10*random())}w.j=jt>.5}
     w.x=X;w.z=Z;w.fx=FX;w.fz=FZ}}
   // the lines go into the map of tracks a few times a second, or along with a car's
-  if((this.due-=dt)<0||this.t.k){this.due=this.low?.45:.12;const q=this.q,A={},B={},t=this.t,w=this.low?.11:.095;for(let i=0;i<q.length;i+=10){A.x=q[i+1];A.z=q[i+2];B.x=q[i+3];B.z=q[i+4];t.seg('br'+q[i],A,B,w,q[i+9]);A.x=q[i+5];A.z=q[i+6];B.x=q[i+7];B.z=q[i+8];t.seg('bf'+q[i],A,B,w*.85,q[i+9]*.8)}q.length=0}
+  if((this.due-=dt)<0||this.t.k){this.due=this.low?.45:.12;const q=this.q,A={},B={},t=this.t;for(const h of this.hq){t.dent(h[0],h[1],h[2],h[3]);h[4]=(h[4]||0)+1}this.hq=this.hq.filter(h=>h[4]<(this.low?2:4));const w=this.low?.11:.095;for(let i=0;i<q.length;i+=10){A.x=q[i+1];A.z=q[i+2];B.x=q[i+3];B.z=q[i+4];t.seg('br'+q[i],A,B,w,q[i+9]);A.x=q[i+5];A.z=q[i+6];B.x=q[i+7];B.z=q[i+8];t.seg('bf'+q[i],A,B,w*.85,q[i+9]*.8)}q.length=0}
   this.mesh.visible=this.now<this.end;this.clear=1}
 }

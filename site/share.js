@@ -9,7 +9,7 @@ export function whereIs(x,z){const d=(q)=>Math.hypot(q.x-x,q.z-z);if(Math.hypot(
  let b=null,m=30;for(const p of PIECES)if(p.n&&d(p)-p.rad<m){m=d(p)-p.rad;b=p}if(b)return'by '+low1(b.n);
  const c=(Math.atan2(x,-z)/Math.PI*6+12)%12,R=Math.hypot(x,z);return c>1.9&&c<10.1&&R>CITY_R-55?'on the Esplanade':R>CITY_R+60?'in deep playa':'on the playa'}
 export const whenIs=t=>t<5.9?'before sunrise':t<7.5?'sunrise':t<11?'morning':t<14.5?'midday':t<18.8?'afternoon':t<20.15?'sunset':t<20.9?'dusk':'night';
-export const SKY=['','',', dust storm',', after rain'];
+export const SKY=['','',', dust storm',', after rain',', rolling dust'];
 // now(): the scene on screen, as toLink wants it. touch: a phone or tablet, which has a share sheet of its own
 export function makeShare({CARS,now,touch}){const b=$('#share'),full=el('span','fn'),sn=el('span','sn'),note=el('div'),say=el('span'),shl=el('input');let T=0;
  b.textContent='Share ';b.append(full,sn);note.id='shn';say.setAttribute('role','status');shl.id='shl';shl.readOnly=true;shl.hidden=true;shl.setAttribute('aria-label','Link');note.append(say,shl);document.body.append(note);

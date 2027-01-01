@@ -1,0 +1,4 @@
+import {shared} from './sky.js';import {RIDE} from './rides.js';import {jolt} from './bounce.js';import fs from 'fs';
+const O={};for(const fps of[60,25])for(const way of[1,2,3]){RIDE.way=way;const a={x:0,z:3.3,h:0,v:4.4,seed:.3,b:3},L=[];let hits=0,hk=[];for(let i=0;i<fps*60;i++){shared.uTime.value+=1/fps;a.x+=4.4/fps;jolt(a,1/fps);const f=a.by+a.bp*.52,r=a.by-a.bp*.52;L.push([f*1e3,r*1e3,(a.by-.22*a.bp+a.sag)*1e3,a.nod*57.3,a.st*57.3,a.hit]);if(a.hit&1)hits++,hk.push(a.hk)}O[fps+'_'+way]=L;console.log(fps,way,'front knocks/s',(hits/60).toFixed(2),'mean',(hk.reduce((a,b)=>a+b,0)/hk.length).toFixed(2))}
+fs.writeFileSync('o.json',JSON.stringify(O));
+for(const way of[0,1,2,3]){RIDE.way=way;const A=Array.from({length:38},(_,i)=>({x:i*3,z:i,h:.3,v:4.5,seed:i/38,b:i}));for(let w=0;w<2;w++){const t=performance.now();for(let i=0;i<2000;i++)for(const a of A){a.x+=.075;jolt(a,1/60)}if(w)console.log('38 bikes, way',way,((performance.now()-t)/2000).toFixed(3),'ms')}}

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import{Lying}from'./lying.js';
 import {haze,shared} from './sky.js';
-import {jolt} from './rides.js';
+import {jolt} from './bounce.js';
 import {Fans,FAN_WHO} from './fans.js';
 const TAU=Math.PI*2,V3=THREE.Vector3,clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ss=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -120,7 +120,7 @@ vFd=L(${ST*2+1}).w;vE*=uNight*vFd;vF=(g1.rgb*.6+g2.rgb*.4)*K.w*uNight;vL=vec4(po
 `;
 const BIKE=HEADV+`void pose(){int b=int(aB.x+.5),c=int(aB.y+.5);vec4 A=L(0),K=L(1),k1=L(2),g1=L(3),g2=L(4),X=L(5);vec3 p=position,n=normal;float an=b==3?K.y:b>0?K.x:0.;
  if(b>0){vec2 o=b==1?vec2(${glsl(RW)},${glsl(WR)}):b==2?vec2(${glsl(FW_)},${glsl(WR)}):vec2(${glsl(BB[0])},${glsl(BB[1])});float cs=cos(an),sn=sin(an);p.xy=o+mat2(cs,sn,-sn,cs)*(p.xy-o);n.xy=mat2(cs,sn,-sn,cs)*n.xy;}
- float cp=cos(k1.w),sp=sin(k1.w);p.xy=mat2(cp,sp,-sp,cp)*p.xy;n.xy=mat2(cp,sp,-sp,cp)*n.xy;float cl=cos(X.x),sl=sin(X.x);p.yz=mat2(cl,sl,-sl,cl)*p.yz;n.yz=mat2(cl,sl,-sl,cl)*n.yz;float ch=cos(A.w),sh=sin(A.w);mat3 M=mat3(ch,0.,-sh,0.,1.,0.,sh,0.,ch);gP=A.xyz+M*p;gN=normalize(M*n);
+ float st=L(6).x;if(st!=0.&&(b==2||b==0&&(p.x>.345+(.75-p.y)*.25||p.y>.97&&p.x>.0))){float ax=.39-.25*(p.y-.60),dx=p.x-ax;p.x=ax+dx*cos(st)+p.z*sin(st);p.z=p.z*cos(st)-dx*sin(st);}float cp=cos(k1.w),sp=sin(k1.w);p.xy=mat2(cp,sp,-sp,cp)*p.xy;n.xy=mat2(cp,sp,-sp,cp)*n.xy;float cl=cos(X.x),sl=sin(X.x);p.yz=mat2(cl,sl,-sl,cl)*p.yz;n.yz=mat2(cl,sl,-sl,cl)*n.yz;float ch=cos(A.w),sh=sin(A.w);mat3 M=mat3(ch,0.,-sh,0.,1.,0.,sh,0.,ch);gP=A.xyz+M*p;gN=normalize(M*n);
  float tube=aB.w,dim=1.;if(tube>0.){float w=fat(gP,tube);dim=mix(1.,tube/w,.55);if(c!=5&&c!=6)w=min(w,tube*3.);gP+=gN*w;}
  if(!has(K.z,aB.z))gP=vec3(0.,-50.,0.);
  vC=c==1?k1.rgb:c==2?vec3(.42,.41,.40):c==5?mix(g1.rgb,vec3(.7),.6):c==6?mix(g2.rgb,vec3(.7),.6):vec3(.030,.028,.027);float s=c==5?position.x+position.y*.6:position.y*.8-position.x*.4;if(b==1||b==2)s=atan(position.y-${glsl(WR)},position.x-(b==1?${glsl(RW)}:${glsl(FW_)}))*.32;
@@ -323,11 +323,11 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
    c=a.clip;let sp=1;if(kind=='walk')sp=clamp(a.v/(c.speed*lg),.4,1.55);else if(kind=='dance'){const b=1/(this.iv||.5);sp=a.rate*.8;let bd=.3;for(const k of[.25,.5,1]){const q=b*k/c.bounce,o=Math.abs(q-.8);if(o<bd){bd=o;sp=q}}}
    a.cf=(a.cf+dt*FP*sp)%c.n;const f=Math.floor(a.cf);r0=c.at+f;r1=c.at+(f+1)%c.n;w=a.cf-f}
   if(a.wear){this.suits.wear(a,c,r0-c.at,r1-c.at,w,dt,this,e);return}a.lr=w>.5?r1:r0;if(a.ct>0&&a.pr!=null){a.ct-=dt;const k=clamp(a.ct/.35,0,1);r0=a.lr;r1=a.pr;w=k*k*(3-2*k)}else a.pr=null;
-  const at=a.pi*F.fr;a.r0=at+r0;a.r1=at+r1;a.w=w;F.add({pi:a.pi,x:a.x,y:a.k=='ride'?a.by:0,z:a.z,h:a.h,lean:a.k=='ride'?a.lean+(a.wob||0):0,s:a.k=='ride'?1:a.s,seed:a.seed,r0:a.r0,r1:a.r1,w,fade:a.fade,lit:a.lit,g:a.g,m1:a.m1,g2:a.g2,m2:a.m2,tint:a.tint,glow:(a.fan?.03:a.k=='spin'?.8:.12+a.seed*.07)*a.fade},a.R);
+  const at=a.pi*F.fr;a.r0=at+r0;a.r1=at+r1;a.w=w;F.add({pi:a.pi,x:a.x,y:a.k=='ride'?a.by:0,z:a.z,h:a.h,lean:a.k=='ride'?a.lean+(a.wob||0):0,j:a.k=='ride'?a:null,s:a.k=='ride'?1:a.s,seed:a.seed,r0:a.r0,r1:a.r1,w,fade:a.fade,lit:a.lit,g:a.g,m1:a.m1,g2:a.g2,m2:a.m2,tint:a.tint,glow:(a.fan?.03:a.k=='spin'?.8:.12+a.seed*.07)*a.fade},a.R);
   if(a.totem){const h=F.hand(a.pi,a.lr,0),co=Math.cos(a.h),q=Math.sin(a.h),b=(A,B)=>{const P=this.P;P.set(a.i,ST*2,A.x,A.y,A.z,1);P.set(a.i,ST*2+1,B.x,B.y,B.z,a.fade)};J[13].set(a.x+(h[0]*co+h[2]*q)*a.s,h[1]*a.s,a.z+(-h[0]*q+h[2]*co)*a.s);J[16].copy(J[13]);J[16].y=Math.max(.05,J[13].y-1);J[17].copy(J[13]);J[17].y+=1.4;b(J[16],J[17]);a.set(a.bits|STAFF);put('pf',a.i)}}
  // ---- bodies
  pose(a,dt,e){const P=this.P,r=a.i,s=a.s,c=Math.cos(a.h),q=Math.sin(a.h),t=uT.value,rd=a.k=='ride';let ln=0;
-  if(rd){a.spin+=a.v*dt/WR;const cad=a.v>.4?a.v/2.15:0;if(!(a.coast>0)){a.crank+=cad*dt/ .36*.9;if(chance(dt*.12))a.coast=.8+rnd()*1.6}else a.coast-=dt;ln=a.lean=lerp(a.lean,clamp(-(a.tr||0)*a.v*.075,-.38,.38),Math.min(1,dt*5));this.bk[a.b].v=a.v;jolt(a,dt);ln=a.lean+a.wob;this.bikeAt(a.b,a.x,a.z,a.h,ln,a.spin,a.crank,a.fade,a.fade);const o=a.b*this.B.w*4;this.B.a[o+1]=a.by;this.B.a[o+11]=a.bp}
+  if(rd){a.spin+=a.v*dt/WR;const cad=a.v>.4?a.v/2.15:0;if(!(a.coast>0)){a.crank+=cad*dt/ .36*.9;if(chance(dt*.12))a.coast=.8+rnd()*1.6}else a.coast-=dt;ln=a.lean=lerp(a.lean,clamp(-(a.tr||0)*a.v*.075,-.38,.38),Math.min(1,dt*5));this.bk[a.b].v=a.v;jolt(a,dt);ln=a.lean+a.wob;this.bikeAt(a.b,a.x,a.z,a.h,ln,a.spin,a.crank,a.fade,a.fade);const o=a.b*this.B.w*4;this.B.a[o+1]=a.by;this.B.a[o+11]=a.bp;this.B.a[o+24]=a.st||0}
   const cl=Math.cos(ln),sl=Math.sin(ln),W=(o,x,y,z)=>{const y2=y*cl-z*sl+(rd?a.by:0),z2=y*sl+z*cl;return o.set(a.x+x*c+z2*q,y2,a.z-x*q+z2*c)};
   const bone=(b,A,B,yaw=0,rad=1)=>{P.set(r,b*2,A.x,A.y,A.z,rad);P.set(r,b*2+1,B.x,B.y,B.z,yaw)};const lim=(j,A,Bp,l1,l2,p)=>{bend(j,A,Bp,l1,l2,p[0]*c+p[2]*q,p[1],-p[0]*q+p[2]*c)};
   const hip=J[0],wst=J[1],nck=J[2],top=J[3];let hx=0,hy=.972*s,hz=0,lx=.02,lz=0,tw=0;

@@ -1,0 +1,18 @@
+// node film.js <version> <jobs json> : drives the car and saves every frame
+const {chromium}=require('/w/node_modules/playwright'),fs=require('fs'),path=require('path'),http=require('http');const MT={'.js':'text/javascript','.json':'application/json','.html':'text/html','.webp':'image/webp','.css':'text/css'};const v=process.argv[2];
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=u.startsWith('/three/')?'/w/node_modules'+u:'/w/v/'+v+(u=='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}let b=fs.readFileSync(f);if(f.endsWith('index.html'))b=b.toString().replaceAll('https://cdn.jsdelivr.net/npm/three@0.186.1/','/three/');if(f.endsWith('/app.js'))b=b+'\nwindow.__ev=s=>eval(s);';r.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream'});r.end(b)}).listen(0);
+(async()=>{const b=await chromium.launch({headless:false,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=vulkan','--enable-features=Vulkan','--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--mute-audio']});
+for(const S of [
+ {n:'sepia',car:'sepia-lux',t:21.8,x:60,z:-200,p:[[8.2,1.0,8.6],[6.4,.95,9.0]],ty:1.5,tx:-.5,f:46},
+ {n:'heart',car:'robot-heart',t:21.8,x:60,z:-200,p:[[13,1.1,-8],[9,1.1,-11]],ty:1.9,tx:.5,f:46},
+ {n:'day',car:'neverwas-haul',t:17.6,x:60,z:-200,p:[[12,1.2,-8],[9,1.2,-11]],ty:1.7,tx:0,f:50}]){
+ S.old=v=='old';for(let tr=0;tr<3;tr++){const p=await b.newPage({viewport:{width:1620,height:912}});p.setDefaultTimeout(120000);let bad='';p.on('pageerror',e=>{bad=String(e);console.log('ERR',v,bad.slice(0,200))});
+ try{await p.addInitScript(()=>{let s=12345;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}});await p.goto(`http://localhost:${srv.address().port}/?still&car=${S.car}`,{waitUntil:'commit'});await p.waitForFunction("window.__ev&&document.body.classList.contains('ready')");
+ await p.addStyleTag({content:'.ui,.shade,#aud,#menu,button,body>*:not(canvas):not(:has(canvas)){opacity:0!important;visibility:hidden!important}'});
+ await p.evaluate(S=>{const A=__app;A.set(S.t,0);A.setMode('drive');A.blendDone&&A.blendDone();A.snd.on=false;__ev('state').sheen=1;__ev('dpr=1;dprCap=1;resize()');if(S.old){let b=0;const L=__ev('art').list;for(let x=-420;x<=420;x+=20)for(let z=-420;z<=300;z+=20){const d=Math.min(Math.hypot(x,z),...L.map(P=>Math.hypot(P.x-x,P.z-z)));if(d>b){b=d;S.x=x;S.z=z}}window.__P=[S.x,S.z]}A.S.pos.x=S.x;A.S.pos.z=S.z;A.S.h=.8;A.S.v=3.2;__ev('foc').copy(A.S.pos);A.freecam=[...S.p[0],S.ty,S.f]},S);
+ for(let i=0;i<50;i++){await p.evaluate(()=>{for(let i=0;i<4;i++)__app.tick(1/30)});await new Promise(r=>setTimeout(r,200))}
+ await p.evaluate(S=>{const A=__app;if(window.__P)[S.x,S.z]=__P;A.S.pos.x=S.x;A.S.pos.z=S.z;A.S.h=.8;A.S.v=3.2;for(let i=0;i<20;i++){A.S.v=3.2;A.tick(1/30)}},S);
+ fs.mkdirSync(`/w/f/${v}-${S.n}`,{recursive:true});
+ for(let i=0;i<165;i++){const d=await p.evaluate(([S,i])=>{const e=i/164,A=__app,m=(a,b)=>a+(b-a)*e;A.S.v=3.2;A.freecam=[m(S.p[0][0],S.p[1][0]),m(S.p[0][1],S.p[1][1]),m(S.p[0][2],S.p[1][2]),S.ty,S.f];A.tick(1/30);return __ev('R').domElement.toDataURL('image/jpeg',.93)},[S,i]);fs.writeFileSync(`/w/f/${v}-${S.n}/${String(i).padStart(3,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'))}
+ console.log('FILMED',v,S.n);await p.close();break}catch(e){console.log('RETRY',v,S.n,String(e).slice(0,150));await p.close().catch(()=>{})}}}
+await b.close();process.exit(0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)})

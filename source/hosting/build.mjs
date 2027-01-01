@@ -25,10 +25,10 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
  const at={},big={},names=['','art/'].flatMap(d=>fs.existsSync(path.join(src,'models',d))?fs.readdirSync(path.join(src,'models',d)).filter(f=>f.endsWith('.json')).map(f=>d+f):[]);
  for(const f of names){const b=pack(path.join(src,'models',f));if(!b){at['models/'+f]=put(path.basename(f),fs.readFileSync(path.join(src,'models',f)));continue}// plain numbers, no model
   at['models/'+f]=put(path.basename(f).replace('.json','.bin'),b);big['models/'+f]=b.length;if(b.length>25*1048576)throw Error(f+' is over the host\'s 25 MiB limit')}
- const pics=/\.(jpe?g|png|webp|avif|svg)$/;for(const[dir,k]of[['tex','tex/'],['tex/cars','tex/cars/'],['tex/people','tex/people/'],['tex/hq','tex/hq/'],['art-cards','art-cards/'],['.','']])if(fs.existsSync(path.join(src,dir)))for(const f of fs.readdirSync(path.join(src,dir)))if(pics.test(f))at[k+f]=put(f,fs.readFileSync(path.join(src,dir,f)));
+ const pics=/\.(jpe?g|png|webp|avif|svg|mp3)$/;for(const[dir,k]of[['tex','tex/'],['tex/cars','tex/cars/'],['tex/people','tex/people/'],['tex/hq','tex/hq/'],['art-cards','art-cards/'],['music','music/'],['.','']])if(fs.existsSync(path.join(src,dir)))for(const f of fs.readdirSync(path.join(src,dir)))if(pics.test(f))at[k+f]=put(f,fs.readFileSync(path.join(src,dir,f)));
 
  // names inside the code. Every name must be found, and none may be left over
- const used=new Set();const swap=t=>t.replace(/(['"`(])(?!_)((?:(?:models|tex|art-cards)\/(?:\w+\/)?)?[\w-]+\.(?:json|jpe?g|png|webp|avif|svg))(?=['"`)])/g,(m,q,p)=>{if(!at[p])throw Error('the page asks for '+p+', which is not in the site folder');used.add(p);return q+at[p]});
+ const used=new Set();const swap=t=>t.replace(/(['"`(])(?!_)((?:(?:models|tex|art-cards|music)\/(?:\w+\/)?)?[\w-]+\.(?:json|jpe?g|png|webp|avif|svg|mp3))(?=['"`)])/g,(m,q,p)=>{if(!at[p])throw Error('the page asks for '+p+', which is not in the site folder');used.add(p);return q+at[p]});
  // names put together while the page runs, such as 'tex/cars/'+n+'.webp': they are looked up in a table. Everything the pattern can match goes in it
  const table={};const made=t=>t.replace(/'((?:models|tex|art-cards)\/[\w\/-]*)'\+((?:[\w.[\]]+|\([^()]*\))(?:\+(?:[\w.[\]]+|\([^()]*\)))*)\+'(\w*\.(?:json|webp))'/g,(m,a,e,z)=>{const hit=Object.keys(at).filter(p=>p.startsWith(a)&&p.endsWith(z)&&!p.slice(a.length).includes('/'));if(!hit.length)throw Error('no file fits '+m);for(const p of hit){table[p]=at[p];used.add(p)}return`hostedName(${m})`});
  const three=path.join(here,'node_modules/three');const esbuild=await import('esbuild');
@@ -43,7 +43,7 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
    if(/\bON=false;export const CAMPS=/.test(t))t=t.replace(/\/\[\?&\]camps=1\/\.test\(location\.search\)\?ALL:\[\]/,'[]');// paused camps are not uploaded
    t=swap(made(t));if(t.includes('hostedName('))t="import {hostedName} from 'hosted-names';\n"+t;return{contents:t,loader:'js',resolveDir:path.resolve(src)}})}}]});
  let code=r.outputFiles[0].text;if(Object.keys(table).length){if(code.split('__HOSTED_TABLE__').length!=2)throw Error('name table not in the script');code=code.replace('__HOSTED_TABLE__',()=>JSON.stringify(table))}
- for(const p of[...code.matchAll(/["'`]((?:models|tex|art-cards)\/[^"'`]*)["'`]/g)].map(m=>m[1]))if((/\.\w+$/.test(p)?!(p in table)||code.includes(`fetch("${p}")`):!Object.keys(table).some(k=>k.startsWith(p)))&&!/^models\/camp-/.test(p))throw Error('the script still asks for '+p);
+ for(const p of[...code.matchAll(/["'`]((?:models|tex|art-cards|music)\/[^"'`]*)["'`]/g)].map(m=>m[1]))if((/\.\w+$/.test(p)?!(p in table)||code.includes(`fetch("${p}")`):!Object.keys(table).some(k=>k.startsWith(p)))&&!/^models\/camp-/.test(p))throw Error('the script still asks for '+p);
  const js=put('app.js',Buffer.from(code));
 
  // If the main script does not arrive (an upload is spreading, or a cut connection), ask again under a new address: the browser may keep a 404

@@ -26,5 +26,17 @@ crowd-fix/install.py <site> (only lying.js, once): a bug that is live today and 
 
 Installs in any order with moon-phases/ and dust/bank/ on 36-before-size (syntax check only for all three together).
 
+## drift/ : moving clouds
+`python3 drift/install.py <site>`, once, after `install.py <site> 1`. Changes sky.js and app.js, no new files. Goes in with moon-phases/ and dust/bank/ (syntax check).
+- The clouds go round the sky once an hour (0.1 degree a second, CLDV in app.js), the thin high ones at about half that speed. They turn around the point overhead, so straight up it looks like slow turning.
+- Every visit has another layout (400 of them, by chance; 20 looked at as maps, 5 in the game). `?clouds=7` in the address gives a fixed one, for pictures and tests.
+- When a cloud passes the sun, light and shadows follow, without working out the sky again.
+- Cost, RTX PRO 4500, 2880 x 1800: sky 0.20 ms with and without, whole frame 1.6 to 1.8 ms with and without. No real phone or Mac.
+- Check with crowd-fix in, option 1: 8 of 8 passed (drive, back, take me there, tour, both sizes).
 
-
+## rims/ : gold edges
+`python3 rims/install.py <site>`, once, after `install.py <site> 1`, before or after drift/. Changes sky.js and one line of app.js. Installs on 37-before-size in both orders.
+- Thin gold line where a cloud ends, strongest on the side to the sun and within about 15 degrees of it, orange further off, gone at about 45 degrees. Only in some places, and it moves with the clouds. Wisps near the sun glow, thick middles are darker. Only with a low sun: noon and night are as before, 18:24 almost.
+- A cloud in front of the sun also takes away part of the glow around it.
+- Cost, RTX A4000, 2880 x 1800: sky 0.45 ms against 0.41 ms, of a frame of about 4 ms. Measured before the last change of colors, which adds no work. No real phone or Mac.
+- Check with drift and crowd-fix in, on version 35: 8 of 8 passed (drive, back, take me there, tour, both sizes).

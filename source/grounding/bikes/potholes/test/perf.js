@@ -1,0 +1,7 @@
+// whole frame and the bikes' own sums, each way in turn, with the riders packed around the car
+module.exports=async({pg,ev,log,ph})=>{await ev(`setMode('drive');${ph?'':'setMax(true);'}resize()`);for(let i=0;i<500&&!(await ev('tick(1/30);return !!(life&&life.folk)'));i++)await new Promise(r=>setTimeout(r,120));
+ log('people'); for(const t of[17,22]){log(await ev(`__app.set(${t},0);dirty=1;for(let i=0;i<40;i++)tick(1/30);
+  const rr=life.a.filter(a=>a.k=='ride');const place=()=>rr.forEach((a,i)=>{a.lead=null;a.fol=null;a.x=S.pos.x+Math.cos(S.h)*(6+(i%7)*3);a.z=S.pos.z-Math.sin(S.h)*(6+(i%7)*3)+(i/7-2.5)*2.5;a.h=.6;a.v=4.2;a.cr=4.6;a.fade=1;a.face=null});
+  const gl=R.getContext(),px=new Uint8Array(4),O=[[],[],[],[]],P=[[],[],[],[]],po=life.pose.bind(life);let cp=0;life.pose=(...x)=>{const a=performance.now();const r=po(...x);cp+=performance.now()-a;return r};
+  for(let k=0;k<24;k++){const w=[0,1,1,0][k%4];place();BIKES.way=w;for(let i=0;i<45;i++){for(const a of rr){a.tx=a.x+200;a.tz=a.z-120;a.out=0}cp=0;const a=performance.now();tick(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-a;if(i>15){O[w].push(d);P[w].push(cp)}}await new Promise(r=>setTimeout(r,0))}
+  life.pose=po;const md=a=>{if(!a.length)return 0;a.sort((x,y)=>x-y);return[a[a.length>>1],a[Math.floor(a.length*.9)]].map(v=>+v.toFixed(2))};return JSON.stringify({t:${t},riders:rr.length,dpr,frame:O.map(md),posing:P.map(md)})`))}}

@@ -1,0 +1,6 @@
+/* garage groups */
+#gar header{position:relative;z-index:3}#gar .kn{position:sticky;top:-14px;box-shadow:0 -60px var(--deep);z-index:2;display:flex;gap:6px;max-width:1240px;margin:0 auto 4px;padding:10px 0;background:var(--deep);overflow-x:auto;scrollbar-width:none}#gar .kn::-webkit-scrollbar{display:none}
+.kn button{flex:none;height:40px;padding:0 14px;border-radius:99px;background:#fbf1e214;font:700 18px/1 'Barlow Condensed',sans-serif;white-space:nowrap}.kn button:hover{background:#fbf1e226}.kn button[aria-current]{background:var(--ink);color:var(--deep)}
+#gar .cars h3{grid-column:1/-1;margin:22px 0 0;padding:0 10px;font:700 28px/1.1 'Barlow Condensed',sans-serif;scroll-margin-top:78px}#gar .cars h3:first-child{margin-top:4px}#gar .cw{scroll-margin:90px 0 20px}
+@media(max-width:820px){#gar .kn{margin:0 -16px 2px;padding:10px 16px}}
+@media(max-width:820px),(max-aspect-ratio:21/20){.kn button{height:44px}#gar .cars h3{font-size:25px;margin-top:14px;scroll-margin-top:82px}}

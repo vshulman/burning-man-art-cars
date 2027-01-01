@@ -95,6 +95,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`9ae4d72`](https://github.com/vshulman/burning-man-art-cars/tree/9ae4d7224fbfff994850fa21efaa4613ce4dccf8) | 2027-01-01 13:12 | The Sleeping Fox and smoother loading; before the cars get dusty and muddy |
 | [`3027de0`](https://github.com/vshulman/burning-man-art-cars/tree/3027de0a3c2ae945f28884fe229445699355405a) | 2027-01-01 15:04 | Dust and mud on the cars; before the footprints and trodden paths |
 | [`798ef4b`](https://github.com/vshulman/burning-man-art-cars/tree/798ef4beff8978591b81ef1bb2b3da089f68e0bb) | 2027-01-01 15:59 | Footprints and trodden paths; before the Rainbow Truck, Apotheneum, VERTICA and Moth |
+| [`93ebae1`](https://github.com/vshulman/burning-man-art-cars/tree/93ebae14355411271a6370930aba031ac2401e6f) | 2027-01-01 19:17 | Rainbow Truck, Apotheneum, VERTICA and Moth; before the rough ground and the grouped garage |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

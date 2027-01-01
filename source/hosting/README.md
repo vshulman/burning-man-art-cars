@@ -42,5 +42,7 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node after.mjs <out | https url> <picture prefix> [phone]` presses Drive and watches the loading line come and go.
 - `node quality.mjs <out | https url> <picture prefix> [phone]` picks Low, High and Auto on the picture quality switch, then opens the menu with the gear.
 - `node steady.mjs <out | https url>`: turns the camera by finger while the page's scroll flips, as iPhone Safari does. The camera must not go back and forth. Versions before 15b fail here.
+- `node porto.mjs <out> <picture prefix> [name] [time] [heading] [x,z]`: pictures of the portos in the built site. `day 12:00 270 84,-113` faces the row near the Man.
+- File names in the code must be written `'tex/name_'+k+'.webp'`. build.mjs refuses a name in backquotes with `${k}` in it (happened with portos.js).
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

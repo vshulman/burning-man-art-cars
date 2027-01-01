@@ -28,7 +28,7 @@ export function where(s){const m=/^(-?\d{1,4}),(-?\d{1,4})(?:,(-?\d{1,3})(?:,(\d
 const pl=get('place','location','at'),row=flat(pl)=='lineup';
 export const link={car,time:hour(get('time')),air:air<0?null:air,place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
 // the start when the address names no scene: beside Pulse & Bloom, the Man behind it, at late dusk. A phone looks straight ahead, a computer from the side, so they stand turned differently
-if(!location.hash&&!['car','place','location','at','time','weather','air'].some(k=>Q.has(k))){link.time=20.62;link.place=link.home=where(touch?'80,-62,217':'80,-62,239')}
+if(!location.hash&&!['car','place','location','at','time','weather','air'].some(k=>Q.has(k))){link.time=20.62;link.place=link.home=where(touch?'128,-28,183,135':'122,-52,186,135')}
 // where to park car c so that the camera, which looks at its best side, has the place behind it. When driving starts at once the car stands so that the driving camera sees the place: from behind and off to one side on a computer, from behind on a touch screen.
 // solid: things to keep clear of [x,z,radius], cars: the other cars {x,z,c}
 // the words for the scene on screen, the other way round

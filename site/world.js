@@ -101,7 +101,7 @@ export function build(gltf,low,manG,camps={taken:()=>false,bikes:[]}){
  inst('lamp',lamps,4);for(const l of lamps){solid.push([l.p.x,l.p.z,.45]);lights.push([l.p.x,2.9,l.p.z,17,new THREE.Color(1.5,.82,.34),17])}
  // bikes leaning around the art, and near the parking spot
  const bikes=[...camps.bikes];for(const p of PIECES){for(let i=0;i<9;i++){const t=rnd()*TAU,r=p.rad+1.4+rnd()*1.7;if(p.m=='sonic-mic')continue;if(p.len){/* beside a gate, clear of the way through */const a=(Math.floor(rnd()*8)-3.5)*9.83+2+rnd()*5,b=(rnd()<.5?-1:1)*(2.7+rnd()*1.3),c=Math.cos(p.r),s=Math.sin(p.r);bikes.push({p:new THREE.Vector3(p.x+b*c+a*s,0,p.z-b*s+a*c),r:rnd()*TAU,k:cloth()});continue}bikes.push({p:new THREE.Vector3(p.x+Math.cos(t)*r,0,p.z+Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}}
- for(let i=0;i<34;i++){const t=rnd()*TAU,r=10+rnd()*7;bikes.push({p:new THREE.Vector3(Math.cos(t)*r,0,Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}const nb=G.children.length;inst('bike',bikes.slice(low?40:90),4);const plain=G.children.slice(nb);
+ for(let i=0;i<34;i++){const t=rnd()*TAU,r=10+rnd()*7;bikes.push({p:new THREE.Vector3(Math.cos(t)*r,0,Math.sin(t)*r),r:rnd()*TAU,k:cloth()})}if(camps.more)bikes.push(...camps.more);const nb=G.children.length;inst('bike',bikes.slice(low?40:90),4);const plain=G.children.slice(nb);
  // the city: an arc from 2:00 to 10:00, with streets at the half hours
  const mods={camp_shade:[],camp_dome:[],camp_rv:[],camp_front:[],camp_tents:[]},streets=c=>Math.abs(c*2-Math.round(c*2))*r2;let r2=0;
  const rows=low?[0,34,80,150]:[0,30,58,88,124,168,220,290];

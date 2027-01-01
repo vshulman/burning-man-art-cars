@@ -1,0 +1,9 @@
+// node t.mjs <out> <ms after ready> <phone?>  serves a build, fakes /note, prints notes and timing
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium,devices}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const [,,src,mode='']=process.argv,T0=Date.now();const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/note'){let b='';q.on('data',c=>b+=c).on('end',()=>{console.log(((Date.now()-T0)/1e3).toFixed(1)+'s',b);r.writeHead(204);r.end()});return}const f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);await new Promise(r=>srv.on('listening',r));
+const base='http://localhost:'+srv.address().port;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext(mode=='phone'?{...devices['iPhone 14']}:{viewport:{width:320,height:200}});const p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));
+const rdy=()=>p.waitForFunction("document.body.classList.contains('ready')",null,{timeout:100e3,polling:200});
+await p.goto(base+'/?notes=1&car=golden-mean');await rdy();console.log('ready',await p.evaluate('performance.now()/1000'));await p.waitForTimeout(5000);
+
+await p.evaluate("__app.R.getContext().getExtension('WEBGL_lose_context').loseContext()");await p.waitForTimeout(6000);await rdy();console.log('back again');await p.waitForTimeout(7000);
+await p.goto('about:blank').catch(()=>{});await p.waitForTimeout(800);console.log('errors',e);await b.close();srv.close();process.exit()

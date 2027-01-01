@@ -8,3 +8,6 @@ Live since 2026-12-31 in the mix called Mixed, the default. Install once on a co
 - Motion: 120 frames driving at low sun, software drawing. Flicker for the amount of detail: same as before close by, about a tenth higher in the middle distance.
 - Second version (after the coordinator's look): cracks split in stages and end on older ones, no pale rims, stains and crumbs, stronger wind streaks, warmer. tex-first.py is the first one.
 - Checked on 30-before-size with Mixed, software drawing, computer and phone size: start, day, low sun, driving, menu, art tour start, car switch there and back twice. No page errors (test/std.js, test/menu.js).
+
+## Varied across the playa
+Live since 2026-12-31. `python3 source/around-art.py <site>`, once, after install.py. Changes only world.js. A small map made in code: a little dustier near popular pieces, the Man and the Temple, uneven and off to one side, with slow changes elsewhere. `DUSTY` in world.js holds the strengths and the list of pieces. The map sits in the unused fourth channel of the dust texture, because the ground already uses up to 15 textures and many phones and Macs stop at 16.

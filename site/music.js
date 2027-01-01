@@ -221,12 +221,32 @@ class Deck{
  stop(){if(!this.key||this.off)return;this.off=this.c.currentTime+.7;this.vol.gain.setTargetAtTime(0,this.c.currentTime,.13)}
  free(now){if(this.off&&now>this.off){this.off=0;this.key=this.s=null;this.kicks.length=0}return!this.key}
 }
+// Sound cars far across the playa. All that carries this far is the drum and the bass line, so that is all it makes: a few plain notes a second,
+// with no echo and no room. Which cars you catch changes by itself, and the wind makes them come and go. FAR is how loud they are altogether.
+const FAR=.26;
+class Distance{
+ constructor(M,n){const c=this.c=M.c;this.M=M;this.v=[];for(let i=0;i<n;i++){const g=M.G(0,M.out),p=c.createStereoPanner?c.createStereoPanner():M.G(1,g);if(c.createStereoPanner)p.connect(g);this.v.push({g,p,f:M.F('lowpass',200,.6,p),key:null,until:0,w:i*2.1})}}
+ // list: [{key,song,d,pan}]. Called a few times a second
+ hear(list,track){const now=this.c.currentTime;this.track=track;const ok=x=>SONGS[x.song]&&!this.M.deck(x.key)&&x.d<900;
+  this.v.forEach((v,i)=>{let x=v.key!=null&&list.find(x=>x.key===v.key);
+   if(v.key!=null&&(!x||!ok(x)||now>v.until)){v.g.gain.setTargetAtTime(0,now,.8);v.key=null;v.until=now+3+Math.random()*(i?14:5);return}
+   if(v.key==null){if(now<v.until)return;// the big systems carry furthest, and a near one usually wins
+    const P=list.filter(x=>ok(x)&&!this.v.some(o=>o.key===x.key)).map(x=>[x,size(x.song)**3/Math.pow(Math.max(40,x.d),1.4)]);let r=Math.random()*P.reduce((a,p)=>a+p[1],0);x=P.find(p=>(r-=p[1])<=0)?.[0];if(!x)return;
+    v.key=x.key;v.name=x.song;v.until=now+16+Math.random()*22;v.step=16*Math.floor(Math.random()*8);v.next=now+.15}
+   const near=Math.min(1,Math.max(.34,90/(x.d+30))),wind=.72+.28*Math.sin(now*.31+v.w)*Math.sin(now*.13+v.w*2);
+   v.g.gain.setTargetAtTime(FAR*near*wind*Math.sqrt(size(x.song)),now,1.1);v.f.frequency.setTargetAtTime(170+190*near,now,.6);if(v.p.pan)v.p.pan.setTargetAtTime(x.pan*.7,now,.5)})}
+ quiet(){const now=this.c.currentTime;for(const v of this.v)if(v.key!=null){v.key=null;v.until=now+2;v.g.gain.setTargetAtTime(0,now,.4)}}
+ note(t,len,type,f,a,to,f1){const c=this.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+.08);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(.002,t+len);o.connect(g);g.connect(to);o.start(t);o.stop(t+len+.02)}
+ tick(now){for(const v of this.v){if(v.key==null)continue;if(v.next<now-.2)v.next=now+.05;const s=song(v.name,this.track),six=15/tempo(v.name,this.track);
+   while(v.next<now+.26){const q=v.step&15,rt=s.root[(v.step>>5)%4],t=v.next;if(hit(s.kick??F4,q)==1)this.note(t,.30,'sine',135,1,v.f,46);
+    for(const[p,o]of s.bass)if(p==q){const m=rt+o,f=N(m+(m<30?12:0));this.note(t,six*2.1,'triangle',f,.62,v.f);this.note(t,six*1.8,'sawtooth',f*2,.26,v.f)}v.step++;v.next+=six}}}
+}
 export class Music{
  // max: how many cars can be heard at once. One fewer than the decks, so a car can fade out while another fades in
  constructor(c,out,max=2){this.c=c;this.out=out;this.max=max;this.G=(v,to)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g};this.F=(t,f,q,to)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
   const n=c.sampleRate*1.7|0,ir=this.ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
   const nb=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  this.clocks={};this.track='own';this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this))}
+  this.clocks={};this.track='own';this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this));this.far=new Distance(this,max>1?2:1)}
  // where a song is: at audio time t it was at step p. Songs start as the chords come in
  clock(name,track,p,t){let C=this.clocks[name];if(C&&p==null&&C.track==track)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:256}return this.clocks[name]={p,t,bpm:tempo(name,track),track}}
  // who plays now. list: [{key,song,d,pan,own}], d is the distance, own marks the visitor's car, which always leads. track: one of TRACKS
@@ -235,7 +255,7 @@ export class Music{
   const own=list.find(x=>x.own),was=list.find(x=>x.key===this.lead),L=own||(was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0]);this.lead=L?L.key:null;
   const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
   for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,track)}x.place(p.d,p.pan,p===L,own?.24:.42)}}
- tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.track)}
+ tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,this.track);this.far.tick(now)}
  deck(key){return this.decks.find(x=>x.key===key&&!x.off)}
  // when the last kick of this car sounded, and how many seconds ago
  kick(key){return this.deck(key)?.kicks[0]}

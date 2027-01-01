@@ -119,6 +119,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2017 | Tree of Ténéré | Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift |
 | 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
 | 2018 | Baba Yaga’s House | Jessi Sprocket Janusee |
+| 2018 | Big Imagination's 747 | Big Imagination |
 | 2018 | Paraluna | Christopher Schardt |
 | 2018 | The Orb | Bjarke Ingels and Jakob Lange |
 | 2019 | Head Maze | Matthew Schultz and The Pier Group |

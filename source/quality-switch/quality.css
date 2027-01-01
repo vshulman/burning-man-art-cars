@@ -15,6 +15,13 @@
 #sun #ic #ql{--w:58px;position:absolute;top:64px;right:0;width:232px;margin:0;opacity:0;visibility:hidden;translate:0 -6px;transition:opacity .25s,translate .25s,visibility .25s}#sun #ic #ql.open{opacity:1;visibility:visible;translate:0 0}#sun #ic #ql button{font-size:14px}body:has(#ql.open) #qn{visibility:hidden}}
 /* low screens: left of the sunrise icon, clear of the cog */
 @media(max-height:560px){#sun #ic{top:0;right:calc(100% + 6px)}#sun #ic #ql{top:42px;right:-6px}}
+/* phones: areas big enough for a thumb, all at least 44 points; most of it is invisible room around the icons and names */
+@media(max-width:820px),(max-height:560px){#sun{width:176px}#sun>div:not(#ic) button{position:relative;width:25%}#sun>div:not(#ic) button::before,#sun #ic #qb::before{content:'';position:absolute;inset:-12px 0 0}#sun>#air:not(#ic) button::before{inset:0 0 -12px}#sun #time{position:relative;z-index:1;height:40px;margin:-6px 0}#sun>div:not(#ic) button:last-child::before{right:-14px}#sun>div:not(#ic) button:first-child::before{left:-6px}
+#sun #ic{top:calc(100% + 12px)}#sun #ic #qb{position:relative}#sun #ic #qb::before{inset:0 -14px -12px}
+#sun #ic #ql{--W:min(272px,100vw - 72px);--w:calc(var(--W)/4);top:48px;right:36px;width:var(--W);height:78px}#sun #ic #ql button{height:78px;padding-top:45px}#ql::before{top:30px}#ql>i{top:23px}#ql button::before{top:27px}#ql button.near::before{top:28px}
+/* the car's name lies right above the slider: a tap that lands a little high must not switch cars or open the garage */
+#sw{transition:opacity .25s}body:has(#ql.open) #sw{opacity:.35}body:has(#ql.open) :is(#sw,#sw button){pointer-events:none!important}}
+@media(max-height:560px){#sun #ic{top:0}#sun #ic #qb::before{inset:-12px -6px 0 -14px}#sun #ic #ql{top:36px;right:-6px}}
 @media(max-width:820px),(max-height:560px){.tm #sun #ic #ql.open{opacity:0;visibility:hidden}}
 /* the message: one quiet line across the top, between Exit and the quality slider. Phones: two small lines under the car's name */
 #qn{position:fixed;left:calc(130px + var(--sl));right:calc(580px + var(--sr));top:calc(27px + var(--st));text-align:center;font:500 14px/20px Barlow,sans-serif;color:var(--ink);text-shadow:0 0 3px #140b07b0,0 1px 6px #140b0799;text-wrap:balance;pointer-events:none;z-index:4;opacity:0;transition:opacity 1.2s}#qn.on{opacity:.82}#qn.on.fly{opacity:0;transition:opacity .9s}

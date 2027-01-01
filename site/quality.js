@@ -19,7 +19,7 @@ export function makeQuality({pick,near,lowered,phone,calm,back,home}){
  const open=ms=>{box.classList.add('open');qb.setAttribute('aria-expanded',true);clearTimeout(shutT);if(ms)shutT=setTimeout(shut,ms)},shut=()=>{clearTimeout(shutT);box.classList.remove('open');qb.setAttribute('aria-expanded',false)};
  // own: the visitor chose it, so it is remembered. Without own it counts for this visit, and gives way to Auto if the device can't keep up
  function set(v,own){if(!NAME[v])return;soft=!own&&v!='auto';if(own)store(L,KEY,v=='auto'?null:v);if(own)hush();if(v!=now){now=v;pick(v)}show(v)}
- const choose=v=>{set(v,true);open(2200)};
+ const choose=v=>{set(v,true);open(phone?3500:2200)};
  // the knob follows the pointer, the picture changes when it is let go
  const at=e=>{const r=box.getBoundingClientRect();return LV[Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)))]};
  box.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();drag=true;try{box.setPointerCapture(e.pointerId)}catch(x){}open();show(at(e))});
@@ -29,7 +29,7 @@ export function makeQuality({pick,near,lowered,phone,calm,back,home}){
  box.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.code];if(d){const i=Math.max(0,Math.min(3,LV.indexOf(now)+d));choose(LV[i]);B[i].focus();e.preventDefault()}if(d||e.code=='Space')e.stopPropagation()});
  box.addEventListener('focusin',()=>box.matches(':has(:focus-visible)')&&open());box.addEventListener('focusout',()=>drag||open(400));
  // phones: the icon opens the slider. Computers always show it, with the name of the chosen level; the other names come with the pointer
- qb.onclick=()=>box.classList.contains('open')?shut():open(6000);
+ qb.onclick=()=>box.classList.contains('open')?shut():open(8000);
  // ---- the message
  let note=null,low=0,slow=0,avg=16,asked=false;
  function hush(){asked=true;store(S,SEEN,1);if(note)fly()}

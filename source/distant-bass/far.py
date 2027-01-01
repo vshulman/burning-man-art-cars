@@ -1,0 +1,4 @@
+import sys
+from shot5 import run
+ph=sys.argv[1]=='phone'
+run([('_'+sys.argv[1],"""(async()=>{const A=__app,w=ms=>new Promise(r=>setTimeout(r,ms));A.snd.start();A.comp.render=()=>{};for(let k=0;k<50&&!A.farCars;k++)await w(500);A.setMode('drive');await w(300);A.comp.render=()=>{};const T0=performance.now(),M=A.snd.music,own=String(A.state.sel),leads={},far={};let pk=0;A.keys.up=1;for(let n=0;n<9999&&performance.now()-T0<12000;n++){A.tick(1/60);leads[M.lead]=1;for(const v of M.far.v){if(v.key!=null)far[v.name]=1;pk=Math.max(pk,v.g.gain.value)}if(n%4==0)await w(16)}A.keys.up=0;const o={state:A.snd.c.state,own,leads:Object.keys(leads),voices:M.far.v.length,far:Object.keys(far),pk:+pk.toFixed(3)};A.setMode('row');for(let n=0;n<20;n++){A.tick(1/60);await w(10)}o.row=M.far.v.map(v=>v.key);return o})()""")],*(320,200),mobile=ph,q='?low')

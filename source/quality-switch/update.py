@@ -8,6 +8,10 @@ o='aria-label="Camera, music and screen">';k=h.find(o);e=h.find('<button id="vie
 new=re.search(r"'aria-label=\"Camera, music and screen\">(<div id=\"qy\">.*?</div>)'\)",R(H+'install.py'))
 if k<0 or e<0 or not new or 'id="qb"' not in h[k:e]:sys.exit('not found, nothing written')
 h=h[:k+len(o)]+new.group(1)+h[e:]
+# other packages (the bronze cog) added their styles at the end of this block: keep whatever follows our own last line
+m=re.search(r'<style id="qcss">(.*?)</style>',h,re.S);last='@media(prefers-reduced-motion:reduce){#ql,#ql>i{transition:none}}'
+if m and m.group(1).count(last)!=1:sys.exit('own styles: end not found, nothing written')
+if m:c=c.rstrip('\n')+'\n'+m.group(1).split(last)[1].lstrip('\n')
 h=re.sub(r'<style id="qcss">.*?</style>','',h,flags=re.S)
 h=re.sub(r'/\* picture quality: an icon.*?@media\(prefers-reduced-motion:reduce\)\{#ql,#ql>i\{transition:none\}[^\n]*\}\n','',h,flags=re.S)
 if '#ql' in h or '#qn' in h:sys.exit('an old style is left over, nothing written')

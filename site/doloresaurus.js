@@ -95,6 +95,9 @@ function build(low){const A={p:[],n:[],c:[],b:[],e:[],i:[]};let nv=0;const seg=l
 // its own light on itself: where the strips are, by part. The plates face it with their inner side, so the outside stays dark, as in the photos
 const LAMPS=[[B.head,1.86,1.80,0,.30,0],[B.head,1.95,1.72,0,.34,1],[B.nB,1.15,1.80,0,.35,0],[B.body,.62,1.62,0,.75,0],[B.body,.10,1.86,0,.55,0],[B.body,-.45,1.78,0,.75,0],[B.t2,-1.0,1.70,0,.5,0],[B.t4,-1.68,1.50,0,.42,0],[B.ftR,-.28,.16,LZ-.12,.42,0],[B.ftL,-.28,.16,-LZ+.12,.42,0],[B.shR,.02,.80,LZ-.13,.40,0],[B.shL,.02,.80,-LZ+.13,.40,0]],NL=LAMPS.length;
 const TEAL=new THREE.Color(.04,.80,.95),WARM=new THREE.Color(1,.80,.52);
+const SPINE=[-2.2,-1.1,0,1,1.9];
+// how far a place is from the outside of a car
+const off=(p,q)=>{const c=cos(q.h),s=-sin(q.h),b=q.box||[0,q.hit,q.hit*.6],x=p.x-q.x,z=p.z-q.z;return hypot(max(0,abs(x*c+z*s-b[0])-b[1]),max(0,abs(-x*s+z*c)-b[2]))};
 export class Doloresaurus{
  // o: {low, haze, dusty}
  constructor(o){this.o=o;this.U={uB:{value:Array.from({length:NB*3},()=>new THREE.Vector4(1,0,0,0))},uLP:{value:Array.from({length:NL},()=>new V())},uLK:{value:LAMPS.map(l=>(l[5]?WARM:TEAL).clone().multiplyScalar(l[4]))},uPx:{value:.001},uOn:{value:1},uStr:{value:1.35},uIn:{value:1.2},uBeat:{value:0}};
@@ -115,19 +118,21 @@ export class Doloresaurus{
   const near=e.song&&hypot(e.song.x-p.x,e.song.z-p.z),dance=e.song&&near<24&&(this.st=='dance'||this.cool2==null||(this.cool2-=dt)<0);
   if(this.st!='dance'&&dance&&near<17){this.st='dance';this.t=0;this.dur=R(35,70);this.away=R(8,11)}
   else if(this.st=='walk'&&calmYou){this.st='look';this.t=0;this.dur=R(24,34)}
-  if(this.st=='look'){if(dy>e.hit+19||abs(e.v)>8||this.t>this.dur){this.st='walk';this.cool=dy>e.hit+19?6:35;this.goal=null}else{face=atan2(-(e.z-p.z),e.x-p.x);const d=dy-e.hit-2.6;if(d>.6&&this.t>1.2&&abs(e.v)<2.5){want=cl(d*.5,.35,1);wx=e.x;wz=e.z}}}
-  if(this.st=='dance'){if(!e.song||near>30||this.t>this.dur){this.st='walk';this.cool2=60;this.goal=null}else{const d=near-this.away,a=atan2(-(e.song.z-p.z),e.song.x-p.x);face=a+.95*sin(this.t*.23)+.35*sin(this.t*.61);if(d>1.5){want=cl(d*.4,.4,1.1);wx=e.song.x;wz=e.song.z}}}
+  if(this.st=='look'){if(dy>e.hit+19||abs(e.v)>8||this.t>this.dur){this.st='walk';this.cool=dy>e.hit+19?6:35;this.goal=null}else{face=atan2(-(e.z-p.z),e.x-p.x);const d=(e.me?off(p,e.me):dy-e.hit)-3.2;if(d>.6&&this.t>1.2&&abs(e.v)<2.5){want=cl(d*.5,.35,1);wx=e.x;wz=e.z}}}
+  if(this.st=='dance'){if(!e.song||near>30||this.t>this.dur){this.st='walk';this.cool2=60;this.goal=null}else{const d=min(near-this.away,off(p,e.song)-3.4),a=atan2(-(e.song.z-p.z),e.song.x-p.x);face=a+.95*sin(this.t*.23)+.35*sin(this.t*.61);if(d>1.5){want=cl(d*.4,.4,1.1);wx=e.song.x;wz=e.song.z}}}
   if(this.st=='walk'){if(!this.goal||hypot(this.goal[0]-p.x,this.goal[1]-p.z)<2.5||this.t>90){if(this.goal&&this.wait==null&&this.t<90)this.wait=R(2,6);if((this.wait??0)>0){this.wait-=dt;face=this.h}else{this.wait=null;this.plan(e)}}
    if(this.goal&&!(this.wait>0)){want=1.12;wx=this.goal[0];wz=this.goal[1]}}
   let to=this.h;if(want)to=atan2(-(wz-p.z),wx-p.x);
   // around whatever stands in the way
-  if(want){const c=cos(this.h),s=-sin(this.h);let bd=6;const dodge=(x,z,r)=>{const ox=x-p.x,oz=z-p.z,l=hypot(ox,oz)-r;if(l>bd||l<-3)return;const f=ox*c+oz*s,q=-ox*s+oz*c;if(f>-.5&&abs(q)<r+1.3){bd=l;to=this.h-(q>0?-1:1)*1.0*cl(1.6-l*.15,.6,1.5)}};for(const q of e.solid)if(abs(q[0]-p.x)<40&&abs(q[1]-p.z)<40)dodge(q[0],q[1],q[2]);if(this.st=='walk')for(const q of e.cars)dodge(q.x,q.z,q.hit)}
+  if(want){const c=cos(this.h),s=-sin(this.h);let bd=6;const dodge=(x,z,r)=>{const ox=x-p.x,oz=z-p.z,l=hypot(ox,oz)-r;if(l>bd||l<-3)return;const f=ox*c+oz*s,q=-ox*s+oz*c;if(f>-.5&&abs(q)<r+1.3){bd=l;to=this.h-(q>0?-1:1)*1.0*cl(1.6-l*.15,.6,1.5)}};for(const q of e.solid)if(abs(q[0]-p.x)<40&&abs(q[1]-p.z)<40)dodge(q[0],q[1],q[2]);if(this.st=='walk')for(const q of e.cars){const b=q.box||[0,0,q.hit],n=Math.ceil(max(0,b[1]-b[2])/b[2]);for(let i=-n;i<=n;i++){const o=b[0]+(n?i/n*(b[1]-b[2]):0);dodge(q.x+cos(q.h)*o,q.z-sin(q.h)*o,b[2]+.4)}}}
   if(face!=null&&(!want||this.st!='walk'&&abs(wrap(to-this.h))<.9))to=want?to:face;
   // a car coming at it: step aside, quickly
   let run=0;for(const q of e.cars){if(abs(q.v)<1.2)continue;const sg=Math.sign(q.v),c=cos(q.h)*sg,s=-sin(q.h)*sg,ox=p.x-q.x,oz=p.z-q.z,f=ox*c+oz*s,l=-ox*s+oz*c;if(f>-1&&f<4+abs(q.v)*2.2&&abs(l)<q.hit*.75+1.4){run=1;const g=l>=0?1:-1;to=atan2(-(c*g),-s*g);if(abs(wrap(to-this.h))<1.7){want=2.4}else{want=-1.7;to=wrap(to+PI)}}}
   this.run=run;const er=wrap(to-this.h),tv=want*(want>0?cl(1.25-abs(er)*.8,.12,1):1);this.v+=cl(tv-this.v,-1.9*dt,(run?3:1.0)*dt);const rate=cl(er*1.5,-.95,.95)*(run?1.8:1);this.tr+=(rate-this.tr)*min(1,dt*3.2);if(!want&&abs(er)<.10)this.tr*=max(0,1-dt*6);this.h=wrap(this.h+this.tr*dt);p.x+=cos(this.h)*this.v*dt;p.z-=sin(this.h)*this.v*dt;
-  for(const[x,z,r]of e.solid){const l=hypot(p.x-x,p.z-z),m=r+.9;if(l<m&&l>.01){p.x=x+(p.x-x)/l*m;p.z=z+(p.z-z)/l*m}}
-  for(const q of e.cars){const c=cos(q.h),s=-sin(q.h),b=q.box||[0,q.hit,q.hit*.6],ox=p.x-q.x,oz=p.z-q.z,u=ox*c+oz*s-b[0],w=-ox*s+oz*c,mu=b[1]+.9,mw=b[2]+.8;if(abs(u)<mu&&abs(w)<mw){if(mw-abs(w)<mu-abs(u)){const g=(w>=0?mw-abs(w):abs(w)-mw)*min(1,dt*9);p.x-=s*g;p.z+=c*g}else{const g=(u>=0?mu-abs(u):abs(u)-mu)*min(1,dt*9);p.x+=c*g;p.z+=s*g}}}
+  // its whole length keeps out of things: out(x,z) gives how deep a point is in something and which way is out
+  const keep=out=>{for(const o of SPINE){const c=cos(this.h),s=-sin(this.h),q=out(p.x+c*o,p.z+s*o);if(!q)continue;const k=q[0]*min(1,dt*9);p.x+=q[1]*k;p.z+=q[2]*k;if(o)this.h=wrap(this.h-cl((c*q[2]-s*q[1])*Math.sign(o)*k*.3,-.9*dt,.9*dt))}};
+  for(const[x,z,r]of e.solid)if(abs(p.x-x)<r+4&&abs(p.z-z)<r+4)keep((X,Z)=>{const l=hypot(X-x,Z-z),m=r+.5;return l<m&&l>.01?[m-l,(X-x)/l,(Z-z)/l]:null});
+  for(const q of e.cars){const c=cos(q.h),s=-sin(q.h),b=q.box||[0,q.hit,q.hit*.6];if(hypot(p.x-q.x,p.z-q.z)>b[1]+abs(b[0])+b[2]+4)continue;keep((X,Z)=>{const ox=X-q.x,oz=Z-q.z,u=ox*c+oz*s-b[0],w=-ox*s+oz*c,a=b[1]+.5-abs(u),d=b[2]+.5-abs(w);if(a<=0||d<=0)return null;const g=(d<a?w:u)>=0?1:-1;return d<a?[d,-s*g,c*g]:[a,c*g,s*g]})}
   const l=hypot(p.x,p.z),lim=e.limit(p.x,p.z)-4;if(l>lim){p.x*=lim/l;p.z*=lim/l}return dy}
  // the next place to stroll to: a sound car that stands still, something near you, or an art piece
  plan(e){this.t=0;const p=this.pos,ok=(x,z)=>hypot(x,z)<e.limit(x,z)-9&&!e.solid.some(s=>hypot(s[0]-x,s[1]-z)<s[2]+3);for(let n=0;n<14;n++){const k=random();let x,z;if(k<.35){const c=e.cars.filter(q=>q.music&&abs(q.v)<.5&&hypot(q.x-p.x,q.z-p.z)<130);if(!c.length)continue;const q=c[floor(random()*c.length)],a=random()*TAU;x=q.x+cos(a)*(q.hit+6);z=q.z+sin(a)*(q.hit+6)}else if(k<.72){const a=random()*TAU,d=R(14,34);x=e.x+cos(a)*d;z=e.z+sin(a)*d}else{const a=this.h+R(-1.3,1.3),d=R(20,50);x=p.x+cos(a)*d;z=p.z-sin(a)*d}if(ok(x,z)){this.goal=[x,z];return}}this.goal=null;this.wait=2}

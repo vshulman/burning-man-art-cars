@@ -83,6 +83,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`18e262f`](https://github.com/vshulman/burning-man-art-cars/tree/18e262fff191dbf633b5001c707f1106efd34614) | 2026-12-31 22:57 | Late dusk start beside Pulse & Bloom; before the phone stutter fix |
 | [`b24e2d7`](https://github.com/vshulman/burning-man-art-cars/tree/b24e2d796cd024211b283c13ce0754ff5aec1914) | 2026-12-31 23:19 | Phone stutter fix and people's shadows; on iPhones the page can sit too low in Safari |
 | [`5e9570c`](https://github.com/vshulman/burning-man-art-cars/tree/5e9570c1c9d39fb6702689b8f640a3f24db55770) | 2027-01-01 00:20 | Game stays behind iPhone Safari's bars; before the portos and the new start spot |
+| [`33732bd`](https://github.com/vshulman/burning-man-art-cars/tree/33732bd15e22a6c8ccd82b8e2d112e3faa349ec6) | 2027-01-01 01:49 | Portable toilets, anonymous performance notes and the new start spot; before the parked 747 |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

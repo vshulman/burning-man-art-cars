@@ -44,5 +44,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node steady.mjs <out | https url>`: turns the camera by finger while the page's scroll flips, as iPhone Safari does. The camera must not go back and forth. Versions before 15b fail here.
 - `node porto.mjs <out> <picture prefix> [name] [time] [heading] [x,z]`: pictures of the portos in the built site. `day 12:00 270 84,-113` faces the row near the Man.
 - File names in the code must be written `'tex/name_'+k+'.webp'`. build.mjs refuses a name in backquotes with `${k}` in it (happened with portos.js).
+- `node dust.mjs <out> <picture> [time]`: drives straight for a few seconds and takes a picture of the dust trail (45 s).
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

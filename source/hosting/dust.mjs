@@ -1,0 +1,8 @@
+// node dust.mjs <out> <picture> [time]: drives straight for a few seconds and takes a picture of the car's dust trail. No errors allowed
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const [,,src,pic,time='12:00']=process.argv,ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2'},T=Date.now();
+const srv=http.createServer((Q,r)=>{const u=Q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);await new Promise(r=>setTimeout(r,200));
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:480,height:270}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()=='error'&&er.push(m.text().slice(0,300)));
+await p.goto(`http://localhost:${srv.address().port}/?still&car=golden-mean&place=-150,40,90,135&time=${time}&drive&test`);await p.waitForFunction(()=>document.body.classList.contains('ready'),null,{timeout:60000});
+const v=[];for(let i=0;i<8;i++)v.push(await p.evaluate(()=>{__app.keys.up=1;for(let i=0;i<6;i++)__app.tick(.08);return +__app.S.v.toFixed(1)}));
+await p.evaluate(()=>{__app.freecam=null});await p.screenshot({path:pic});console.log('speed',v.join(' '),Math.round((Date.now()-T)/1e3)+'s errors',er);await b.close();srv.close();process.exit(er.length?1:0)

@@ -10,6 +10,11 @@ export const DUSTS=[
  {n:'Skim',h:.46,m:1.15,thin:1,g:0,life:2.6},
  {n:'Grit',h:.5,m:.42,thin:.3,g:1.6,life:1.3},
  {n:'Full',h:1,m:.95,thin:0,g:.8,life:2.3}];
+// Your own trail while you drive: r source width, h height, w how fast it spreads sideways, m amount (1: as before).
+// After dark all four go back to 1, so the night trail stays as it was
+export const TRAIL={r:.85,h:.8,w:.25,m:1.45},tr=k=>TRAIL[k]+(1-TRAIL[k])*dark();
+// 0 by day, 1 once the sun is well down
+const dark=()=>{const d=Math.min(1,Math.max(0,(.03-shared.uSunDir.value.y)/.16));return d*d*(3-2*d)};
 const G=60,NS=14,V4=THREE.Vector4,vs='varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 export class KickUp{
  constructor(R,{low=false,lite=0,n=0,noise,noise2,amb,keyC,gl,gc,ug,ugC}){this.R=R;this.low=low;this.st=4;this.q=1;this.C=new THREE.Vector2();this.live=0;this.S=[];this.time=0;
@@ -17,26 +22,26 @@ export class KickUp{
   this.cam=new THREE.Camera();this.cam.matrixWorldAutoUpdate=false;this.sc=new THREE.Scene();this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.sc.add(this.quad);
   const v=()=>({value:Array.from({length:NS},()=>new V4())});
   // t0: dust, dust x height, velocity x, velocity z. t1: two drifting offsets that carry the billows along with the air
-  this.sim=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uG,uE,t0:{value:null},t1:{value:null},uC:{value:new THREE.Vector2()},uO:{value:new THREE.Vector2()},uDt:{value:0},uW:{value:new THREE.Vector2()},uP:{value:new V4()},uR:{value:new THREE.Vector2()},uNz:{value:noise2},uT:{value:0},sA:v(),sB:v(),sC:v(),nS:{value:0}},vertexShader:'out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`precision highp float;in vec2 vU;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D t0,t1,uNz;uniform vec2 uC,uO,uW,uR;uniform vec4 uP;uniform float uDt,uT;uniform vec4 sA[${NS}],sB[${NS}],sC[${NS}];uniform int nS;uniform float uG,uE;
+  this.sim=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uG,uE,t0:{value:null},t1:{value:null},uC:{value:new THREE.Vector2()},uO:{value:new THREE.Vector2()},uDt:{value:0},uW:{value:new THREE.Vector2()},uP:{value:new V4()},uK:{value:new THREE.Vector2(1,1)},uR:{value:new THREE.Vector2()},uNz:{value:noise2},uT:{value:0},sA:v(),sB:v(),sC:v(),nS:{value:0}},vertexShader:'out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`precision highp float;in vec2 vU;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D t0,t1,uNz;uniform vec2 uC,uO,uW,uR;uniform vec4 uP;uniform float uDt,uT;uniform vec4 sA[${NS}],sB[${NS}],sC[${NS}];uniform int nS;uniform float uG,uE;uniform vec2 uK;
 #define G uG
 #define E uE
 
-   vec4 at(vec2 p){vec2 u=(p-uO)/G+.5;vec2 e=smoothstep(vec2(.5),vec2(.47),abs(u-.5));return textureLod(t0,u,0.)*e.x*e.y;}
+   vec4 at(vec2 p){vec2 u=(p-uO)/G+.5;vec2 e=smoothstep(vec2(.5),vec2(.47),abs(u-.5));vec4 v=textureLod(t0,u,0.);return dot(abs(v),vec4(1.))<1e3?v*e.x*e.y:vec4(0.);}
    void main(){vec2 P=uC+(vU-.5)*G;vec4 s=at(P);float H=s.y/max(s.x,1e-3);vec2 w=s.zw+uW*smoothstep(.0,1.2,H);vec2 Q=P-w*uDt;float c=G*E;
-    s=at(Q);vec4 l=at(Q-vec2(c,0.)),r=at(Q+vec2(c,0.)),d=at(Q-vec2(0.,c)),u=at(Q+vec2(0.,c));vec4 av=(l+r+d+u)*.25;s=mix(s,av,vec4(vec2(min(.5,uDt*2.4)),vec2(min(.5,uDt*3.))));
+    s=at(Q);vec4 l=at(Q-vec2(c,0.)),r=at(Q+vec2(c,0.)),d=at(Q-vec2(0.,c)),u=at(Q+vec2(0.,c));vec4 av=(l+r+d+u)*.25;s=mix(s,av,vec4(vec2(min(.5,uDt*2.4*uK.y)),vec2(min(.5,uDt*3.))));
     H=s.y/max(s.x,1e-3);
     // a pile of dust pushes itself outwards, and the shear between moving and still air rolls it up
-    s.zw-=vec2(r.x-l.x,u.x-d.x)/(2.*c)*uDt*2.2*uP.x;float cl=((r.w-l.w)-(u.z-d.z))/(2.*c);vec2 ed=texture(uNz,P*.045+vec2(uT*.013,-uT*.011)).rr-.5;s.zw+=vec2(-s.w,s.z)*clamp(cl,-3.,3.)*uDt*.5+(vec2(ed.x,texture(uNz,P.yx*.05+.37).r-.5))*uDt*(.8+length(s.zw)*4.2)*step(.004,s.x);
+    s.zw-=vec2(r.x-l.x,u.x-d.x)/(2.*c)*uDt*2.2*uP.x*uK.y;float cl=((r.w-l.w)-(u.z-d.z))/(2.*c);vec2 ed=texture(uNz,P*.045+vec2(uT*.013,-uT*.011)).rr-.5;s.zw+=vec2(-s.w,s.z)*clamp(cl,-3.,3.)*uDt*.5+(vec2(ed.x,texture(uNz,P.yx*.05+.37).r-.5))*uDt*uK.y*(.8+length(s.zw)*4.2)*step(.004,s.x);
     s.zw*=exp(-uDt*1.55);float sp=length(s.zw);
-    s.y+=s.x*uDt*uP.x*(.27+.20*sp)*exp(-H/(1.5*uP.x));s.xy*=exp(-uDt/uP.y*(1.+1.2*exp(-H*3.)))*(1.-smoothstep(.0,1.,1.-s.x*400.));
+    s.y+=s.x*uDt*uP.x*uK.x*(.27+.20*sp)*exp(-H/(1.5*uP.x*uK.x));s.xy*=exp(-uDt/uP.y*(1.+1.2*exp(-H*3.)))*(1.-smoothstep(.0,1.,1.-s.x*400.));
     for(int i=0;i<nS;i++){vec2 a=sA[i].xy,b=sA[i].zw-a;float t=clamp(dot(P-a,b)/max(dot(b,b),1e-4),0.,1.);vec2 q=P-a-b*t;float R=sB[i].x,D=length(q),g=exp(-D*D/(R*R));
      if(sC[i].w>1.5){float k=.5+texture(uNz,P*.4+sB[i].w).r;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw+=(sC[i].xy*.6+q/max(D,.05)*smoothstep(0.,R*.5,D)*(sC[i].w-1.))*g*.9;}
      else if(sC[i].w>.5){// a bass hit: the front lifts in tongues, uneven along the ground, and is shoved away from the speakers
       vec2 n=sC[i].xy;float o=dot(P-a-b*t,n),k=texture(uNz,P*.21+sB[i].w).r,k2=texture(uNz,P*.067+sB[i].w*1.7).r;float f=g*smoothstep(-.25*R,.35*R,o+.2*R)*smoothstep(.30,.80,k*.6+k2*.5);s.x+=sB[i].y*f;s.y+=sB[i].y*f*sB[i].z;s.zw+=(n*.8+normalize(q+n*.3)*.35)*sC[i].z*g*(.45+.9*k);
       float near=exp(-D*D/(R*R*5.));s.y+=s.x*near*.30*uP.x;s.zw+=n*near*sC[i].z*.24;}
      else{float k=texture(uNz,P*.13+sB[i].w*.002).r*.7+texture(uNz,P*.31+uT*.7).r*.6;k=(.12+1.7*k*k)*(1.-smoothstep(.15,1.,s.x));s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw=mix(s.zw,sC[i].xy,g*sC[i].z);}}
-    s.x=min(s.x,2.2);s.y=clamp(s.y,0.,s.x*2.6);vec2 uq=(Q-uO)/G+.5;vec4 f=textureLod(t1,uq,0.)-(s.zw+uW*smoothstep(0.,1.2,H)).xyxy*uDt;f.xy*=uR.x;f.zw*=uR.y;o0=s;o1=f;}`});
+    s.x=min(s.x,2.2);s.y=clamp(s.y,0.,s.x*2.6);vec2 uq=(Q-uO)/G+.5;vec4 f=textureLod(t1,uq,0.)-(s.zw+uW*smoothstep(0.,1.2,H)).xyxy*uDt;f.xy*=uR.x;f.zw*=uR.y;o0=dot(abs(s),vec4(1.))<1e3?s:vec4(0.);o1=dot(abs(f),vec4(1.))<1e4?f:vec4(0.);}`});
   this.w=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uG,uE,t0:{value:null},t1:{value:null},uC:{value:this.C},tDepth:{value:null},uInv:{value:new THREE.Matrix4()},uCamW:{value:new THREE.Matrix4()},uP:this.sim.uniforms.uP,uF:{value:new THREE.Vector2()},uN:{value:noise},uAmb:amb,uKey:keyC,uSunDir:shared.uSunDir,uKd:{value:new THREE.Vector3(0,1,0)},tSh:{value:null},uShM:{value:new THREE.Matrix4()},uShOn:{value:0},uGL:gl,uGC:gc,uUg:ug,uUgC:ugC,uNk:{value:new V4()},uNkC:{value:new THREE.Color(0,0,0)},uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky,uStorm:shared.uStorm,uT:{value:0},uTn:{value:new THREE.Vector3(1,1,1)}},vertexShader:vs,
    fragmentShader:`precision highp sampler3D;precision highp sampler2DShadow;varying vec2 vU;uniform sampler2D t0,t1,tDepth,uGL;uniform sampler3D uN;uniform sampler2DShadow tSh;uniform mat4 uInv,uCamW,uShM;uniform vec2 uC,uF;uniform vec4 uP,uGC,uUg,uNk;uniform vec3 uAmb,uKey,uKd,uUgC,uNkC;uniform float uShOn,uStorm,uT;uniform vec3 uTn;${FOG}uniform float uG,uE;
 #define G uG
@@ -70,7 +75,7 @@ const int N=${low?11:16};
  set(i){this.st=i;if(!i){this.live=0;this.S.length=0;this.grain.visible=false}}
  _s(){return this.S.length<NS?(this.S.push([new V4(),new V4(),new V4()]),this.S[this.S.length-1]):null}
  // one wheel rolling from (x0,z0) to (x1,z1). amt 0..1 how hard it digs, vx/vz the car's velocity, k car size
- wheel(x0,z0,x1,z1,vx,vz,amt,k,dt,other){const D=DUSTS[this.st];if(!D.m||!this.q||amt<=0)return;const s=this._s();if(!s)return;const l=Math.hypot(x1-x0,z1-z0),r=.34+.16*k;s[0].set(x0,z0,x1,z1);s[1].set(r,D.m*(amt/(1+.9*amt))*1.0*Math.min(1,l/(r*1.6)+dt*1.5),(.22+.55*amt)*(.35+.65*D.h),Math.random()*9);s[2].set(vx*.22,vz*.22,Math.min(1,l/r),0);this.live=D.life*3;if(other)this.pass=1;else this.roll=Math.max(this.roll||0,1);
+ wheel(x0,z0,x1,z1,vx,vz,amt,k,dt,other){const D=DUSTS[this.st];if(!D.m||!this.q||amt<=0)return;const s=this._s();if(!s)return;const l=Math.hypot(x1-x0,z1-z0),r=(.34+.16*k)*(other?1:tr('r'));s[0].set(x0,z0,x1,z1);s[1].set(r,(other?1:tr('m'))*D.m*(amt/(1+.9*amt))*1.0*Math.min(1,l/(r*1.6)+dt*1.5),(.22+.55*amt)*(.35+.65*D.h)*(other?1:tr('h')),Math.random()*9);s[2].set(vx*.22,vz*.22,Math.min(1,l/r),0);this.live=D.life*3;if(other)this.pass=1;else this.roll=Math.max(this.roll||0,1);
   const v=Math.hypot(vx,vz);if(D.g&&v>.5&&!this.lite){let n=dt*D.g*amt*(this.low?260:900);while(n>Math.random()){n--;const u=Math.random(),b=(.1+Math.random()*.5);this._g(x0+(x1-x0)*u+(Math.random()-.5)*.25*k,.03,z0+(z1-z0)*u+(Math.random()-.5)*.25*k,vx*(.55-b)+(Math.random()-.5)*1.6,(.7+Math.random()*Math.random()*3.4)*(.35+amt*.75),vz*(.55-b)+(Math.random()-.5)*1.6)}}}
  // a far car seen as one source: from (x0,z0) to (x1,z1), r metres wide
  plume(x0,z0,x1,z1,vx,vz,amt,r,dt,gain=1){const D=DUSTS[this.st];if(!D.m||!this.q||amt<=0)return;const s=this._s();if(!s)return;const l=Math.hypot(x1-x0,z1-z0);s[0].set(x0,z0,x1,z1);s[1].set(r,gain*D.m*(amt/(1+.9*amt))*Math.min(1,l/(r*1.6)+dt*1.5),(.22+.55*amt)*(.35+.65*D.h),Math.abs(x0*1.7+z0*2.3)%9);s[2].set(vx*.22,vz*.22,Math.min(1,l/r),0);this.live=D.life*3;this.pass=1}
@@ -85,7 +90,7 @@ const int N=${low?11:16};
  // once per frame: x,z is the middle of the patch of ground that can hold dust
  update(dt,x,z,wx,wz){this.time+=dt;const D=DUSTS[this.st];if(this.hi>=0){for(const[a,n]of[[this.ga,3],[this.gb,4]]){a.clearUpdateRanges();a.addUpdateRange(this.lo*n,(this.hi-this.lo+1)*n);a.needsUpdate=true}this.lo=1e9;this.hi=-1}this.grain.visible=this.time<this.gEnd&&this.st>0&&this.q>0;this.grain.material.uniforms.uNow.value=this.time;
   if(!this.on||dt<=0){this.S.length=0;return}this.live-=dt;const c=this.G/this.N,u=this.sim.uniforms,ph=this.time/2.4;u.uO.value.copy(this.C);this.C.set(Math.round(x/c)*c,Math.round(z/c)*c);u.uC.value.copy(this.C);u.uDt.value=dt;u.uT.value=this.time;u.uW.value.set(wx,wz);// under the speakers dust drops between beats so each kick reads as its own puff; behind a moving car it hangs
-  this.roll=Math.max(0,(this.roll||0)-dt*.5);this.pass=Math.max(0,(this.pass||0)-dt*.5);u.uP.value.set(D.h,D.life*(this.lk||1)*(.21+.79*Math.min(1,Math.max(this.roll,this.pass*.55))),D.thin,0);
+  this.roll=Math.max(0,(this.roll||0)-dt*.5);this.pass=Math.max(0,(this.pass||0)-dt*.5);u.uP.value.set(D.h,D.life*(this.lk||1)*(.21+.79*Math.min(1,Math.max(this.roll,this.pass*.55))),D.thin,0);{const k=this.lite?0:Math.min(1,this.roll*1.25);u.uK.value.set(1+(tr('h')-1)*k,1+(tr('w')-1)*k)}
   const f=q=>q-Math.floor(q),p0=f(ph),p1=f(ph+.5),o0=f((this.time-dt)/2.4),o1=f((this.time-dt)/2.4+.5);u.uR.value.set(p0<o0?0:1,p1<o1?0:1);this.w.uniforms.uF.value.x=1-Math.abs(p0*2-1);
   u.nS.value=this.S.length;this.S.forEach((s,i)=>{u.sA.value[i].copy(s[0]);u.sB.value[i].copy(s[1]);u.sC.value[i].copy(s[2])});this.S.length=0;u.t0.value=this.a.textures[0];u.t1.value=this.a.textures[1];this._draw(this.sim,this.b);[this.a,this.b]=[this.b,this.a]}
  size(w,h){const k=this.low?.28:.36;this.out.setSize(Math.max(2,Math.round(w*k)),Math.max(2,Math.round(h*k)));this.pxh=h}

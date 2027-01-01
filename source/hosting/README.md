@@ -41,5 +41,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node back.mjs <out | https url>` drives other cars, then goes back to ones driven earlier. Run it for every version: no error is allowed, and the "cars that wore the ground" list must not be empty.
 - `node after.mjs <out | https url> <picture prefix> [phone]` presses Drive and watches the loading line come and go.
 - `node quality.mjs <out | https url> <picture prefix> [phone]` picks Low, High and Auto on the picture quality switch, then opens the menu with the gear.
+- `node steady.mjs <out | https url>`: turns the camera by finger while the page's scroll flips, as iPhone Safari does. The camera must not go back and forth. Versions before 15b fail here.
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

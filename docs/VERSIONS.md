@@ -81,6 +81,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`44116cc`](https://github.com/vshulman/burning-man-art-cars/tree/44116ccd2141717fa51de9289e77502f425a3a08) | 2026-12-31 21:13 | Working version with the arrow by the art title and worn ground; before the picture quality switch |
 | [`acd2027`](https://github.com/vshulman/burning-man-art-cars/tree/acd20276a4e8d15b3c9b9e18321716a32f7f8fff) | 2026-12-31 21:35 | Picture quality switch, loading line and bronze gear; starts before sunset |
 | [`18e262f`](https://github.com/vshulman/burning-man-art-cars/tree/18e262fff191dbf633b5001c707f1106efd34614) | 2026-12-31 22:57 | Late dusk start beside Pulse & Bloom; before the phone stutter fix |
+| [`b24e2d7`](https://github.com/vshulman/burning-man-art-cars/tree/b24e2d796cd024211b283c13ce0754ff5aec1914) | 2026-12-31 23:19 | Phone stutter fix and people's shadows; on iPhones the page can sit too low in Safari |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import{model,next,again,bite}from'./load.js';
 import{REST,dark,rest,seed}from'./lying.js';
+import{Fans,FAN_U,FAN_MAX,FAN_SLOT}from'./fans.js';
 const TAU=Math.PI*2,NB=20,W=1020,FPS=20,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x;
 const PAR=[-1,0,1,2,3,4, 3,6,7,8,0,10,11, 3,13,14,15,0,17,18];const L_={cla:6,up:7,lo:8,ha:9,th:10,ca:11,fo:12},R_={cla:13,up:14,lo:15,ha:16,th:17,ca:18,fo:19};
 const LIVE=6;                                    // poses worked out every frame: fire spinners and the balloon walker
@@ -49,27 +50,31 @@ export class Folk{
   if(!lay)lay=new Uint8Array(N);
   const S=(n,a,k,z)=>g.setAttribute(n,new THREE.BufferAttribute(a,k,z));const fp=new Float32Array(pos.length);for(let i=0;i<fp.length;i++)fp[i]=pos[i]/8000;S('position',fp,3);S('normal',nor,4,true);S('uv',uv,2,true);S('aI',ix,4);S('aW',w,4,true);S('aE',ext,2);S('aY',lay,1,true);g.setIndex(new THREE.BufferAttribute(tri,1));
   const max=this.o.max;g._a=[];for(let i=0;i<6;i++){const a=new THREE.InstancedBufferAttribute(new Float32Array(max*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('i'+i,a);g._a.push(a)}g.instanceCount=0;
-  const m=new THREE.Mesh(g,this.look(T,l,pi)),box=new THREE.Sphere(new V(),1e6);g.boundingSphere=box;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=true;m.visible=false;m.userData.tris=tri.length/3;m.customDepthMaterial=this.depth(l,T);return m}
- vs(l){return`attribute vec4 aI,aW,i0,i1,i2,i3,i4,i5;attribute vec2 aE;attribute float aY;uniform highp sampler2D tM,tV;uniform float uPx,uNight,uTime,uPulse;varying vec3 vE,vF,vT;varying vec4 vX;varying float vFd;vec3 gP,gN;${this.o.wire}
+  const m=new THREE.Mesh(g,this.look(T,l,pi)),box=new THREE.Sphere(new V(),1e6);g.boundingSphere=box;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=true;m.visible=false;m.userData.tris=tri.length/3;m.customDepthMaterial=this.depth(l,T,pi);return m}
+ vs(l){return`attribute vec4 aI,aW,i0,i1,i2,i3,i4,i5;attribute vec2 aE;attribute float aY;uniform highp sampler2D tM,tV;uniform float uPx,uNight,uTime,uPulse;varying vec3 vE,vF,vT;varying vec4 vX;varying float vFd;vec3 gP,gN;flat varying int vFn;varying vec3 vFw;uniform vec3 uHo[2],uHf[2],uHn[2];uniform vec2 uHk[2];${this.o.wire}
+vec3 cP,cN;void grip(){cP=position;cN=normal.xyz;vFn=int(i1.x+.5)-${this.base+FAN_SLOT};if(vFn>=${FAN_MAX})vFn=-1;if(vFn<0)return;int b=int(aI.x+.5);if(b!=9&&b!=16||aW.x<.4)return;int k=b==9?0:1;vec3 d=position-uHo[k];float x=dot(d,uHf[k])-uHk[k].x,y=dot(d,uHn[k])-uHk[k].y,R=uHk[k].x/2.9;if(x<=0.)return;float a=min(x/R,3.1),q=max(R-y,.25*R);cP+=uHf[k]*(sin(a)*q-x)+uHn[k]*(R-q*cos(a)-y);float nf=dot(cN,uHf[k]),nn=dot(cN,uHn[k]);cN+=uHf[k]*(nf*cos(a)-nn*sin(a)-nf)+uHn[k]*(nf*sin(a)+nn*cos(a)-nn);}
 mat4 bn(float r,float b){int R=int(r+.5);if(R>=${this.base}){int v=(R-${this.base})*${NB*3}+int(b+.5)*3;return transpose(mat4(texelFetch(tV,ivec2(v,0),0),texelFetch(tV,ivec2(v+1,0),0),texelFetch(tV,ivec2(v+2,0),0),vec4(0.,0.,0.,1.)));}int x=(R%${this.tw})*${NB*3}+int(b+.5)*3,y=R/${this.tw};vec4 A=texelFetch(tM,ivec2(x,y),0),B=texelFetch(tM,ivec2(x+1,y),0),C=texelFetch(tM,ivec2(x+2,y),0);return transpose(mat4(A,B,C,vec4(0.,0.,0.,1.)));}
 void pose(){mat4 M=bn(i1.x,aI.x)*aW.x+bn(i1.x,aI.y)*aW.y;${l<2?'M+=bn(i1.x,aI.z)*aW.z+bn(i1.x,aI.w)*aW.w;':'M/=max(.01,aW.x+aW.y);'}${l<2?`if(i1.z>.01){mat4 K=bn(i1.y,aI.x)*aW.x+bn(i1.y,aI.y)*aW.y;K+=bn(i1.y,aI.z)*aW.z+bn(i1.y,aI.w)*aW.w;M=M*(1.-i1.z)+K*i1.z;}`:''}
- vec3 p=(M*vec4(position,1.)).xyz,n=mat3(M)*normal.xyz;int fl=int(aE.y+.5);bool fur=(fl&1)==1,led=(fl&2)==2;
+ grip();vec3 p=(M*vec4(cP,1.)).xyz,n=mat3(M)*cN;int fl=int(aE.y+.5);bool fur=(fl&1)==1,led=(fl&2)==2;
  if(fur)p+=normalize(n)*${l==2?'.016':'.034*aY'}+vec3(0.,-.010*aY*aY,0.);
- p*=i2.y;float c0=cos(i2.x),s0=sin(i2.x);p.yz=mat2(c0,s0,-s0,c0)*p.yz;n.yz=mat2(c0,s0,-s0,c0)*n.yz;float ch=cos(i0.w),sh=sin(i0.w);mat3 R=mat3(ch,0.,-sh,0.,1.,0.,sh,0.,ch);gP=i0.xyz+R*p;gN=normalize(R*n);
+ p*=i2.y;float c0=cos(i2.x),s0=sin(i2.x);p.yz=mat2(c0,s0,-s0,c0)*p.yz;n.yz=mat2(c0,s0,-s0,c0)*n.yz;float ch=cos(i0.w),sh=sin(i0.w);mat3 R=mat3(ch,0.,-sh,0.,1.,0.,sh,0.,ch);gP=i0.xyz+R*p;gN=normalize(R*n);vFw=gP;
  float dim=1.;if(led){float r=.0042,w=max(r,uPx*distance(gP,cameraPosition)*.55);dim=mix(1.,r/w,.5);gP+=gN*(w-r);}
  vE=vec3(0.);if(led)vE=wire(i3.rgb,i3.w,aE.x/4000.,i2.z,i4.rgb)*dim*(i2.w>.5?1.:0.);if(fur&&i2.w>.5){vec3 q=i4.w>5.?hue(gP.y*.45-uTime*.10+i2.z):i3.rgb;vE=q*q*(.05+.13*pow(.5+.5*sin(gP.y*9.+position.z*14.-uTime*1.7+i2.z*30.),2.))*(1.+uPulse*.8);}vFd=i1.w;vE*=uNight*vFd;vF=mix(i5.w<0.?i3.rgb*.12+i4.rgb*.88:i3.rgb*.6+i4.rgb*.4,vec3(.75,.68,.6),i5.w<0.?.08:.30)*i5.w*uNight;vT=i5.rgb;vX=vec4(aY,fur?1.:0.,led?1.:0.,i2.z);}
 `}
- look(T,l,pi){const m=new THREE.MeshStandardMaterial({map:T[0],normalMap:l<2?T[1]:null,roughness:.85,metalness:0,side:l<2?THREE.DoubleSide:THREE.FrontSide}),u=this.o.u,src=this.vs(l);const ex=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...u});
+ look(T,l,pi){const m=new THREE.MeshStandardMaterial({map:T[0],normalMap:l<2?T[1]:null,roughness:.85,metalness:0,side:l<2?THREE.DoubleSide:THREE.FrontSide}),u=this.o.u,src=this.vs(l);const ex=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...u,...this.hold(pi),...FAN_U});
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <beginnormal_vertex>','pose();vec3 objectNormal=gN;').replace('#include <begin_vertex>','vec3 transformed=gP;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vE,vF,vT;varying vec4 vX;varying float vFd;vec4 nT;float gF;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`)
+varying vec3 vE,vF,vT;varying vec4 vX;varying float vFd;flat varying int vFn;varying vec3 vFw;uniform vec4 uFn[${FAN_MAX*2}];vec4 nT;float gF;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`)
    .replace('#include <map_fragment>',`if(vFd<.995&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=vFd)discard;
  vec4 tx=texture2D(map,vMapUv);gF=1.;if(vX.y>.5){vec2 q=vMapUv*560.;float e=length(fwidth(q)),r=hh(floor(q)),k=length(fract(q)-.5);float keep=mix(1.,step(vX.x*1.02,r*.75+.30)*step(k,.62-.42*vX.x),smoothstep(1.6,.5,e));${l==2?'keep=1.;':''}if(vX.x>.01&&(e<1.6?keep<.5:vX.x>.6))discard;gF=mix(.34+.78*vX.x,.8,smoothstep(.5,1.8,e))*(.78+.44*r);}
  else if(tx.a<.42)discard;diffuseColor.rgb*=tx.rgb*gF;`)
    .replace('#include <roughnessmap_fragment>',l<2?`nT=texture2D(normalMap,vNormalMapUv);float roughnessFactor=vX.y>.5?.95:nT.z;diffuseColor.rgb*=mix(vec3(1.),vT,nT.w);`:'float roughnessFactor=.88;')
    .replace('#include <normal_fragment_maps>',l<2?`{vec3 mapN;mapN.xy=(nT.xy*2.-1.)*1.15;mapN.z=sqrt(max(0.,1.-dot(mapN.xy,mapN.xy)));if(vX.y<.5)normal=normalize(tbn*mapN);}`:'')
-   .replace('#include <emissivemap_fragment>',`{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);totalEmissiveRadiance+=vE*3.1*(vX.y>.5?gF*(.35+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.5)):1.)+vF*((diffuseColor.rgb*1.35+.075)*(vF.r<0.?-(.50+.62*wn.y):.62-.38*wn.y)+(vF.r<0.?-.10:.30)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.));if(vX.y>.5)totalEmissiveRadiance+=diffuseColor.rgb*abs(vF)*.9*vX.x;}`)};ex.key='folk'+l+(this.o.low?'p':'');return this.o.haze(m,ex)}
- depth(l,T){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),src=this.vs(l);m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...this.o.u,uPx:{value:0}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <begin_vertex>','if(i5.w<0.)gP=vec3(0.,-90.,0.);else pose();vec3 transformed=gP;')};m.customProgramCacheKey=()=>'folkD'+l;return m}
+   .replace('#include <emissivemap_fragment>',`{vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);totalEmissiveRadiance+=vE*3.1*(vX.y>.5?gF*(.35+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.5)):1.)+vF*((diffuseColor.rgb*1.35+.075)*(vF.r<0.?-(.50+.62*wn.y):.62-.38*wn.y)+(vF.r<0.?-.10:.30)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.));if(vX.y>.5)totalEmissiveRadiance+=diffuseColor.rgb*abs(vF)*.9*vX.x;
+ if(vFn>=0){vec3 E=vec3(0.);for(int i=0;i<2;i++){vec4 f=uFn[vFn*2+i];vec3 d=f.xyz-vFw;float q=dot(d,d);d/=sqrt(q);float nl=dot(wn,d);E+=f.w*(max(0.,nl)+.02)/(q+.05);}totalEmissiveRadiance+=diffuseColor.rgb*E*vec3(1.,.27,.04)*1.05;}}`)};ex.key='folk'+l+(this.o.low?'p':'');return this.o.haze(m,ex)}
+ // where the fingers of this body are
+ hold(pi){const G=(this.gr||(this.gr=Fans.grips(this)))[pi],v=k=>({value:G.map(k)});return{uHo:v(g=>g.o),uHf:v(g=>g.f),uHn:v(g=>g.n),uHk:v(g=>new THREE.Vector2(g.len*.5,g.y0))}}
+ depth(l,T,pi){const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),src=this.vs(l);m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:this.tex},tV:{value:this.lt},...this.o.u,uPx:{value:0},...this.hold(pi)});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+src).replace('#include <begin_vertex>','if(i5.w<0.)gP=vec3(0.,-90.,0.);else pose();vec3 transformed=gP;')};m.customProgramCacheKey=()=>'folkD'+l;return m}
  // ---- each frame: begin(), add() for everyone in view, end()
  begin(){this._d.length=0;for(const p of this.mesh)for(const m of p)m._n=0}
  // a: {pi, x,y,z,h, lean, s, seed, r0,r1,w, fade, lit, g, m1, g2, m2, tint, glow}

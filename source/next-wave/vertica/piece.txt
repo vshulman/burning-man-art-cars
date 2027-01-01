@@ -1,0 +1,1 @@
+ {id:'vertica',sun:1,n:'VERTICA',y:2025,by:'Clayton Blake',d:"A 40-foot needle of mirror steel with a grid of windows. Low sun sets it on fire from far across the playa. At night it glows from inside.",x:-250,z:-290,r:-.256,rad:2.2,h:12.4,hit:[[0,0,1.45]],lamps:[[0,3,0,1,C(0,0,0)]],pool:[[0,1.6,0,15,10,'r']]},

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {haze,shared} from './sky.js';
 import {wetGround} from './mud.js';
-import {man,manWood} from './man.js';
+import {man,manWood,manTubes,manBoards,manHalo} from './man.js';
 import {farShadow,dusty} from './root.js';
 import {PIECES} from './art.js';
 import {PS} from './size.js';
@@ -132,20 +132,20 @@ const Y_=new THREE.Vector3(),bx=new THREE.Vector3(),bz=new THREE.Vector3(),bM=ne
 // turn a flat beam to face the camera
 export function aim(m,d,pos,cam,w,l){bz.subVectors(cam,pos);bx.crossVectors(d,bz).normalize();bz.crossVectors(bx,d);bM.makeBasis(bx,d,bz);m.quaternion.setFromRotationMatrix(bM);m.position.copy(pos);m.scale.set(w,l,1)}
 export function build(gltf,low,manG,camps={taken:()=>false,bikes:[]}){
- const own={};gltf.scene.traverse(o=>{if(o.isMesh)own[o.material.name]=o.material});manG.scene.updateMatrixWorld(true);if(man.glow)own.manwood=manWood(own.wood);
+ const own={};gltf.scene.traverse(o=>{if(o.isMesh)own[o.material.name]=o.material});manG.scene.updateMatrixWorld(true);if(man.glow)own.manwood=manWood(own.wood);if(man.tubes){own.manwood=manBoards(own.wood);own.mantube=manTubes(own.neon)}
  const kinds=[],casters=[],G=new THREE.Group(),lights=[],solid=[],mats={},em=[];gltf.scene.updateMatrixWorld(true);
  const fix=(m,bk='')=>{const id=m.name+bk;if(mats[id])return mats[id];if(bk)m=m.clone();m.vertexColors=!/neon|light/.test(m.name);if(m.map)m.map.anisotropy=4;if(/neon|light/.test(m.name)){m.emissive.set(m.name=='neon'?0xffffff:0xffb066);m.color.set(.5,.5,.5);em.push(m);m.vertexColors=false;
    const ex=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vIC;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING_COLOR\nvIC=instanceColor;\n#else\nvIC=vec3(1.);\n#endif');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vIC;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vIC;')};ex.key='em';haze(m,ex)}else{const d=s=>dusty(s);d.key='dy';haze(m,d)}if(m.name=='canvas'||m.name=='cloth')m.side=THREE.DoubleSide;if(bk){const o=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{o(s,r);s.vertexShader=s.vertexShader.replace(/void main\(\)\s*\{/,'attribute float aF;varying float vBf;\nvoid main(){vBf=aF;');s.fragmentShader=s.fragmentShader.replace(/void main\(\)\s*\{/,'varying float vBf;\nvoid main(){if(vBf<.995&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=vBf)discard;')};m.customProgramCacheKey=()=>k+'bk'}return mats[id]=m};
  // bikes: aF is how much of each one is there (bikes.js)
  const part=(g,n)=>{const b=new THREE.BufferGeometry();b.index=g.index;Object.assign(b.attributes,g.attributes);b.groups=g.groups;b.boundingBox=g.boundingBox;b.boundingSphere=g.boundingSphere;b.setAttribute('aF',new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1),1));return b};
  const inst=(name,list,sectors=1)=>{const root=(name=='man'?manG:gltf).scene.getObjectByName(name);const inv=root.matrixWorld.clone().invert();kinds.push([name,root,list]);const S=Array.from({length:sectors},()=>[]);for(const e of list)S[Math.floor(((Math.atan2(e.p.z,e.p.x)/TAU+1)%1)*sectors)].push(e);
-  root.traverse(o=>{if(!o.isMesh)return;const L=inv.clone().multiply(o.matrixWorld),m=name=='man'&&man.glow&&o.material.name=='wood'?own.manwood:fix(own[o.material.name]||o.material,name=='bike'?'~':'');for(const s of S){if(!s.length)continue;const im=new THREE.InstancedMesh(name=='bike'?part(o.geometry,s.length):o.geometry,m,s.length);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+  root.traverse(o=>{if(!o.isMesh)return;const L=inv.clone().multiply(o.matrixWorld),m=name=='man'&&(man.glow||man.tubes)&&o.material.name=='wood'?own.manwood:name=='man'&&man.tubes&&o.material.name=='neon'?own.mantube:fix(own[o.material.name]||o.material,name=='bike'?'~':'');for(const s of S){if(!s.length)continue;const im=new THREE.InstancedMesh(name=='bike'?part(o.geometry,s.length):o.geometry,m,s.length);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
    s.forEach((e,i)=>{q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP,e.r||0);M.compose(e.p,q,sc.setScalar(e.s||1)).multiply(L);im.setMatrixAt(i,M);const c=m.name=='neon'?(e.c||hues[0]):m.name=='cloth'?(e.k||hues[7]):null;if(c)im.setColorAt(i,c);else if(m.name=='light')im.setColorAt(i,hues[7])});
    im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;G.add(im);o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(L);casters.push({im,bike:name=='bike',h:bb.max.y*1.25,r:Math.hypot(Math.max(-bb.min.x,bb.max.x),Math.max(-bb.min.z,bb.max.z))*1.25,p:s.map(e=>[e.p.x,e.p.z])})}})};
  // only things whose shadow can land near the cars are drawn into the shadow maps. d: direction to the sun or moon
  const cast=(x,z,d,h)=>{const l=Math.hypot(d.x,d.z)||1,sx=d.x/l,sz=d.z/l,tn=Math.max(.002,d.y/l),R=h*1.45;for(const c of casters)c.im.castShadow=c.p.some(q=>{const a=q[0]-x,b=q[1]-z,u=a*sx+b*sz,v=Math.abs(b*sx-a*sz);return a*a+b*b<(30+c.r)**2||v<R+c.r&&u>-R-c.r&&u<270+c.r&&(u-R-c.r)*tn<c.h})};
  const pick=()=>hues[Math.floor(rnd()*hues.length)],cloth=()=>new THREE.Color().setHSL(rnd(),.15+rnd()*.5,.25+rnd()*.35);
- inst('man',[{p:new THREE.Vector3(),r:0,c:man.neon}]);solid.push([0,0,man.hit]);lights.push(...man.lights);
+ inst('man',[{p:new THREE.Vector3(),r:0,c:man.neon}]);if(man.tubes)G.add(manHalo());solid.push([0,0,man.hit]);lights.push(...man.lights);
  const T=at(12,CITY_R);const places=[{k:'man',x:0,z:0,n:'The Man'}];
  // lamplighter spires along the promenades
  const lamps=[];for(const[ck,a,b]of[[6,26,112],[12,26,CITY_R-24],[3,26,CITY_R-8],[9,26,CITY_R-8]])for(let r=a;r<b;r+=26)for(const s of[-1,1]){const d=at(ck,1),n=new THREE.Vector3(-d.z,0,d.x);const p=d.clone().multiplyScalar(r).addScaledVector(n,s*7.5);lamps.push({p,r:Math.atan2(-d.z,d.x)+Math.PI/2})}

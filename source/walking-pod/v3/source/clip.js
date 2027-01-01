@@ -1,0 +1,16 @@
+// test shots of one car in a copy of the page. node ts.js <car id> <outfolder> [m] name:time:x,y,z,ty,fov[:js run first] ...   or name:drive:seconds
+const {chromium}=require(process.env.PW||'playwright'),fs=require('fs'),path=require('path');const H=process.env.HOME,SITE=process.env.SITE||H+'/site',T=H+'/three/node_modules/three';
+let [id,out,...J]=process.argv.slice(2);const mob=J[0]=='m';if(mob)J.shift();fs.mkdirSync(out,{recursive:true});
+const n=c=>`for(let i=0;i<${c};i++)A.tick(.04);`,hide="document.head.insertAdjacentHTML('beforeend','<style>body *{visibility:hidden!important}body canvas.main3d{visibility:visible!important}</style>');[...document.querySelectorAll('canvas')].sort((a,b)=>b.clientWidth-a.clientWidth)[0].classList.add('main3d')";
+const MT={'.js':'text/javascript','.html':'text/html','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm'};
+(async()=>{const t0=Date.now(),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext({deviceScaleFactor:+(process.env.DPR||1),viewport:mob?{width:390,height:780}:{width:960,height:760},hasTouch:mob,isMobile:mob}),p=await c.newPage(),seen={};
+p.on('console',m=>{const s=m.text();if(/error|warning/.test(m.type())&&!/GPU stall|GL Driver/.test(s)&&!seen[s.slice(0,60)]){seen[s.slice(0,60)]=1;console.log('LOG',m.type(),s.slice(0,1500))}});p.on('pageerror',e=>console.log('ERR',String(e).slice(0,600)));
+await p.route('**/*',r=>{const u=r.request().url().split('?')[0];let f;if(u.startsWith('http://app.test/'))f=path.join(SITE,u.slice(16)||'index.html');else if(u.includes('three@0.186.1'))f=T+u.split('three@0.186.1')[1];else return r.abort();if(!fs.existsSync(f)){console.log('404',u);return r.fulfill({status:404})}r.fulfill({status:200,body:fs.readFileSync(f),contentType:MT[path.extname(f)]||'application/octet-stream'})});
+await p.goto('http://app.test/?still&gate=0#'+id);await p.waitForFunction("document.body.classList.contains('ready')||document.body.classList.contains('failed')",null,{timeout:90000});
+await p.waitForFunction(`window.__app&&__app.rig&&__app.rig.c.id=='${id}'`,null,{timeout:60000}).catch(()=>console.log('car not on show'));console.log('ready',(Date.now()-t0)/1e3);
+const[a0,a1]=J[0].split('-').map(Number),F=24;const L=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
+await p.evaluate(`(()=>{const A=__app;A.set(18.45);document.querySelector('#go').click();A.blendDone();A.S.h=4.1;A.freecam=[7,1.6,2.6,1.5,34];${hide};A.keys.up=1;for(let i=0;i<40;i++)A.tick(.04)})()`);
+for(let f=0;f<a1;f++){let c;if(f<96){const t=sm(f/95);c=[L(7.4,5.4,t),L(1.9,1.5,t),L(-2.2,3.2,t),L(1.55,1.45,t),36]}else{const t=sm((f-96)/95);c=[L(2.9,3.1,t),L(1.0,1.5,t),L(2.5,.3,t),L(.85,1.5,t),34]}
+if(f<a0){await p.evaluate(`(()=>{const A=__app;A.freecam=[${c}];A.quick=1;A.tick(1/24);A.quick=0})()`);continue}
+const u=await p.evaluate(`(()=>{const A=__app;A.freecam=[${c}];A.tick(1/24);return A.R.domElement.toDataURL('image/jpeg',.95)})()`);fs.writeFileSync(out+'/'+String(f).padStart(4,'0')+'.jpg',Buffer.from(u.split(',')[1],'base64'));if(f%24==0)console.log(f,(Date.now()-t0)/1e3)}
+await b.close()})().catch(e=>{console.log('FAIL',String(e).slice(0,500));process.exit(1)});

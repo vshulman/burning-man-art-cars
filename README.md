@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Thirty-one famous Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 245 MB and takes about 530 MB on disk.
+You need Python and a recent browser. The download is about 255 MB and takes about 555 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -84,6 +84,7 @@ The real cars are the work of these artists and crews. Each link goes to a page 
 | 2025 | [RetroMan](https://www.retroman.build/gallery/) | Zachary Priddy and Arta Razavi, Walnut Creek |
 | 2026 | [Don’t Panic](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | Sergey Nahodi and Dreamery Crew, San Diego |
 | 2026 | [The Bull](https://history.burningman.org/brc-history/event-archives/2026-event-archive/2026-mutant-vehicles/) | The Bull Crew, Kerrville, Texas |
+| unknown | Rainbow Truck | Maker unknown. Do you know this truck? [Tell us](https://github.com/vshulman/burning-man-art-cars/issues/new) |
 
 The year is the car's first year on the playa where we could find it, and otherwise the year of the earliest dated photos. If you made one of the cars or art pieces here and something is wrong, or you would rather not be included, see [Is this your art?](CONTRIBUTING.md#is-this-your-art).
 
@@ -130,7 +131,10 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2024 | Dream Slide | William Nemitoff |
 | 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
 | 2024 | Naga and the Captainess | Cjay Roughgarden, Stephanie Shipman and Jacquelyn Scott |
+| 2025 | Apotheneum | Anthony Fieldman, Mark Slee and team |
+| 2025 | Moth | Vitalii Kusaiko |
 | 2025 | Rose Wonders | Thomas Dambo |
+| 2025 | VERTICA | Clayton Blake |
 
 One more piece isn't real: The Sleeping Fox, which stands where the Temple would be, was dreamed up for this game.
 

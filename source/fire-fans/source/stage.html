@@ -1,0 +1,21 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import * as THREE from 'three';import {shared,haze} from '/site/sky.js';
+const q=new URLSearchParams(location.search),w=+q.get('w')||700,h=+q.get('h')||700,N=+(q.get('n')??1);
+const R=new THREE.WebGLRenderer({antialias:false});R.setSize(w,h);document.body.append(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,w/h,.05,2000);
+const rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4});
+const sky=N>.5?[[.004,.006,.014],[.02,.014,.014]]:[[.16,.17,.30],[.95,.42,.16]];
+S.background=null;const dome=new THREE.Mesh(new THREE.SphereGeometry(900,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:new THREE.Vector3(...sky[0])},b:{value:new THREE.Vector3(...sky[1])}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform vec3 a,b;void main(){float y=max(0.,normalize(v).y);gl_FragColor=vec4(mix(b,a,1.-exp(-y*5.)),1.);}'}));S.add(dome);
+const g=new THREE.Mesh(new THREE.CircleGeometry(600,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8a7458,roughness:1,emissive:0x401804,emissiveIntensity:N>.5?.10:.1}));S.add(g);S.add(new THREE.HemisphereLight(N>.5?0x223048:0xb090a0,N>.5?0x0a0806:0x604030,N>.5?.25:.55));
+const L1=new THREE.PointLight(0xff7020,0,0,2),L2=L1.clone();S.add(L1,L2);
+shared.uNight.value=N;shared.uSunDir.value.set(0,N>.5?-.3:-.03,-1);shared.tSky.value=new THREE.DataTexture(new Uint8Array([20,16,18,255]),1,1);shared.tSky.value.needsUpdate=true;shared.uFog.value.set(0,0,14,0);
+const{Life,FOLK_U,LEDTXT}=await import('/site/night.js'),{loadFolk}=await import('/site/people.js');
+const l=new Life({R,low:!!q.get('low'),solid:[],parked:[],limit:()=>1e4,spots:[]});S.add(l.group);
+l.folk=await loadFolk({R,low:!!q.get('low'),u:FOLK_U,wire:LEDTXT,haze,max:40});S.add(l.folk.group);l.folk.group.visible=true;
+const F=l.a.filter(a=>a.fan);l.a=F;l.ball.visible=false;if(l.line.visible!=null)l.line.visible=false;const post=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({toneMapped:false,depthTest:false,uniforms:{t:{value:rt.texture},toneMappingExposure:{value:N>.5?1.5:1.1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D t;\n'+THREE.ShaderChunk.tonemapping_pars_fragment+'void main(){vec3 c=texture2D(t,v).rgb,b=vec3(0.);for(int i=0;i<40;i++){float a=float(i)*2.4,r=.055*sqrt(float(i)/40.);b+=max(vec3(0.),texture2D(t,v+r*vec2(cos(a),sin(a))).rgb-1.);}c+=b/40.*.10;c=AgXToneMapping(c);c=pow(c,vec3(1.15));gl_FragColor=sRGBTransferOETF(vec4(c,1.));}'}));
+const P=new THREE.Scene();P.add(post);const o2=new THREE.Camera(),e={cam:cam.position,cp:new THREE.Matrix4(),foc:{x:0,z:0},mode:'drive',cars:[],x:0,z:0,h:0,v:0,px:.001,wet:0,kick:null,song:null};
+l.inView=()=>false;l.steer=()=>{};
+window.S_={l,F,cam,shared,at:null,view:null,who:null,
+ tick(dt){shared.uTime.value+=dt;F.forEach((a,i)=>{const p=this.at[i]||[60,60,0];a.x=p[0];a.z=p[1];a.h=p[2]+(p[3]||0)*shared.uTime.value;a.fade=1;a.v=0;a.out=0;if(this.who)a.pi=this.who[i];a.tint=a.tint||[1,1,1];a.cf=a.cf||0;a.lit=0;a.rate=1});e.px=2*Math.tan(cam.fov*Math.PI/360)/h;e.cp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);l.update(dt,e);const u=l.fans,U=window.FU;const a=F[0].gx!=null?[F[0].gx,F[0].gy,F[0].gz]:[0,1,0];L1.position.set(...a);L1.intensity=0;if(F[1].gx!=null){L2.position.set(F[1].gx,F[1].gy,F[1].gz);L2.intensity=0}},
+ draw(v){cam.position.set(v[0],v[1],v[2]);cam.fov=v[6];cam.updateProjectionMatrix();cam.lookAt(v[3],v[4],v[5]);cam.updateMatrixWorld();R.setRenderTarget(rt);R.render(S,cam);R.setRenderTarget(null);R.render(P,o2)}};window.ok=1;
+</script>

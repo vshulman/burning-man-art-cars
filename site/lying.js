@@ -22,7 +22,12 @@ const P_=[
  {n:'knees up, one arm over',y:.106,t:[90,90,86,82],f:[UP(.34,.12),UP(.37,.11)],h:[SIDE(-.30,.52),BELLY(-.12)]},
  {n:'sitting, leaning back',y:.100,t:[30,32,30,46],f:[UP(.50,.15),UP(.44,.17)],h:[[-.52,.055,.27,[-1,.1,.5]],[-.50,.055,.30,[-1,.1,.5]]]},
  {n:'sitting, arms round the knees',y:.100,t:[8,-16,4,32],f:[UP(.44,.10),UP(.42,.11)],h:[[.37,.36,.02,[0,-.5,1]],[.40,.33,-.02,[0,-.5,1]]]},
- {n:'propped on the elbows',y:.104,t:[72,56,42,48],f:[LONG(.08),UP(.42,.16)],h:[[-.12,.055,.20,[-1,-.6,.2]],[-.12,.055,.22,[-1,-.6,.2]]]}];
+ {n:'propped on the elbows',y:.104,t:[72,56,42,48],f:[LONG(.08),UP(.42,.16)],h:[[-.12,.055,.20,[-1,-.6,.2]],[-.12,.055,.22,[-1,-.6,.2]]]},
+ // on a seat: the hip is at seat height, the last number of a foot is how far below that the floor is
+ {n:'on a bench, hands on the knees',y:.10,t:[6,0,-6,-2],f:[[.44,.07,.13,'flat',,.35],[.38,.07,.15,'flat',,.35]],h:[[.33,.15,.15,[-.8,-.1,1]],[.30,.15,.13,[-.8,-.1,1]]]},
+ {n:'on a bench, one hand up',y:.10,t:[14,12,4,0],f:[[.48,.07,.10,'flat',,.35],[.36,.07,.17,'flat',,.35]],h:[[.34,.46,.16,[-.2,-1,.6]],[.26,.15,.14,[-.8,-.1,1]]]},
+ {n:'on a high seat',y:.10,t:[4,-4,-4,4],f:[[.38,.07,.12,'flat',,.48],[.34,.07,.14,'flat',,.48]],h:[[.28,.15,.12,[-.8,-.1,1]],[.10,.05,.30,[-.8,.1,.8]]]},
+ {n:'on the edge, legs hanging',y:.10,t:[6,2,-4,2],f:[[.50,.07,.10,'flat',,.46],[.44,.07,.12,'flat',,.44]],h:[[.02,.04,.28,[-.9,.1,.7]],[.04,.04,.27,[-.9,.1,.7]]]}];
 export const REST=P_.length*2;
 // pose k of one body, b: 0 breathed out, 1 breathed in with the head a little to the side
 export function rest(F,RE,k,b,qs,at,jp,L_,R_){const p=P_[k],zr=(a,y=0)=>new Q().setFromAxisAngle(Z,a*D).multiply(new Q().setFromAxisAngle(Y,y)),flat=p.t[1]>60,br=b*(flat?1.4:.9),T=[p.t[0],(p.t[0]+p.t[1])/2,p.t[1]-br,p.t[1]-br,p.t[2]-br*.4,p.t[3]];
@@ -31,7 +36,7 @@ export function rest(F,RE,k,b,qs,at,jp,L_,R_){const p=P_[k],zr=(a,y=0)=>new Q().
  for(const[s,m]of S){const h=p.h[m<0?0:1],f=p.f[m<0?0:1],belly=h[1]>.2&&flat,to=new V(h[0],h[1]+(belly?.016*b:0),h[2]*m),pole=new V(h[3][0],h[3][1],h[3][2]*m);
   // an arm turns from where it hangs on this tilted chest, so that the shoulder never winds up
   bend(RE,qs,jp,s.up,s.lo,s.ha,to,pole,qs[s.cla]);qs[s.ha].copy(qs[s.lo]);
-  const kn=f[4]?new V(f[4][0],f[4][1],f[4][2]*m):new V(.25,1,(-.02+.07*b*(m>0?1:.3))*m);F.limb(RE,qs,jp,s,s.th,s.ca,s.fo,new V(f[0],f[1]*RE[s.fo].y/.07,f[2]*m),kn);
+  const kn=f[4]?new V(f[4][0],f[4][1],f[4][2]*m):new V(.25,1,(-.02+.07*b*(m>0?1:.3))*m);F.limb(RE,qs,jp,s,s.th,s.ca,s.fo,new V(f[0],f[1]*RE[s.fo].y/.07-(f[5]||0),f[2]*m),kn);
   if(f[3]=='flat')qs[s.fo].setFromAxisAngle(Y,-.16*m);else if(f[3]=='up')qs[s.fo].setFromAxisAngle(X,m*(.55+.08*b)).multiply(new Q().setFromAxisAngle(Z,72*D));else qs[s.fo].copy(qs[s.ca])}}
 function bend(RE,qs,jp,a,b,c,to,pole,base){const S=jp[a],l1=RE[a].distanceTo(RE[b]),l2=RE[b].distanceTo(RE[c]),d=new V().subVectors(to,S);let L=Math.min(d.length(),(l1+l2)*.995);d.normalize();const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x)),p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),k=S.clone().addScaledVector(d,x).addScaledVector(p,h),e=S.clone().addScaledVector(d,L);
  const turn=(i,A,B,R1,R2,q0)=>{const u=new V().subVectors(R2,R1).normalize().applyQuaternion(q0),v=new V().subVectors(B,A).normalize();qs[i].setFromUnitVectors(u,v).multiply(q0)};turn(a,S,k,RE[a],RE[b],base);turn(b,k,e,RE[b],RE[c],qs[a]);jp[b].copy(k);jp[c].copy(e)}
@@ -63,7 +68,9 @@ export function seed(F){const g=new THREE.BufferGeometry();attrs(g,3);g.setIndex
 // near bodies come with more triangles than far ones. The bodies of a shape are sorted round the wheel, so that a few draws in one set-up do it. a.lo: 0 not drawn from here, 1 near, 2 far
 function runs(e,L,n1,n2){const c=new Int32Array(NS),o=new Int32Array(NS);let X,n=0;e.geometry.setDrawRange(0,0);
  e.sort=()=>{n=0;let k=0;for(let j=0;j<L.length;j++){const l=L[j].lo;if(!l)continue;const q=l==1?n1:n2,at=(l==1?0:L.length*n1)+j*q;if(l==k&&n){c[n-1]=at+q-o[n-1]/4}else{o[n]=at*4;c[n++]=q;k=l}}e.visible=n>0};
- e.onAfterRender=R=>{const gl=R.getContext();if(X===undefined)X=gl.getExtension('WEBGL_multi_draw');if(X)X.multiDrawElementsWEBGL(gl.TRIANGLES,c,0,gl.UNSIGNED_INT,o,0,n);else for(let i=0;i<n;i++)gl.drawElements(gl.TRIANGLES,c[i],gl.UNSIGNED_INT,o[i])}}
+ // the gate in load.js can hold a mesh back for a few frames while its shader is being built. three calls onAfterRender all the same, and then nothing is set up to draw with
+ let seen=0;e.onBeforeRender=R=>{seen=R.info.render.calls};
+ e.onAfterRender=R=>{if(R.info.render.calls==seen)return;const gl=R.getContext();if(X===undefined)X=gl.getExtension('WEBGL_multi_draw');if(X)X.multiDrawElementsWEBGL(gl.TRIANGLES,c,0,gl.UNSIGNED_INT,o,0,n);else for(let i=0;i<n;i++)gl.drawElements(gl.TRIANGLES,c[i],gl.UNSIGNED_INT,o[i])}}
 async function stills(F,P,list){const fb=await model('models/people-rest.json'),dv=new DataView(fb),hn=dv.getUint32(0,true),T=JSON.parse(new TextDecoder().decode(new Uint8Array(fb,4,hn))).p,at=4+hn,out=[],by=F.H.people.map(()=>[]),b=F.b,D=F.D;list.forEach(a=>by[a.pi].push(a));for(const l of by)l.sort((a,b)=>Math.atan2(a.x-P.x,a.z-P.z)-Math.atan2(b.x-P.x,b.z-P.z));const cl=v=>Math.max(-127,Math.min(127,Math.round(v)));
  for(let pi=0;pi<by.length;pi++)for(let c=0;c<by[pi].length;c+=NS){const L=by[pi].slice(c,c+NS),t=T[pi],l=F.H.people[pi].lod[1],A=(C,o,n)=>new C(b.slice(D+o,D+o+n*C.BYTES_PER_ELEMENT)),pos=A(Int16Array,l.pos,l.n*3),nor=A(Int8Array,l.nor,l.n*4),uv=A(Uint16Array,l.uv,l.n*2),ix=A(Uint8Array,l.ix,l.n*4),we=A(Uint8Array,l.w,l.n*4),ext=A(Uint16Array,l.ext,l.n*2),vi=new Uint16Array(fb.slice(at+t.v,at+t.v+t.n*2)),ni=(t.t+t.t2)*3,ti=new Uint16Array(fb.slice(at+t.i,at+t.i+ni*2));
   const n=t.n*L.length,g=new THREE.BufferGeometry(),o=attrs(g,n),I=new Uint32Array(ni*L.length),M=F.mat,R0=new Float32Array(12),R1=new Float32Array(12);g.setIndex(new THREE.BufferAttribute(I,1));

@@ -457,5 +457,9 @@
  {
   "car": "titanics-end",
   "bg": "golden-mean"
+ },
+ {
+  "car": "rainbow-truck",
+  "t": 1
  }
 ]

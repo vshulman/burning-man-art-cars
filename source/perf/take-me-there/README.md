@@ -26,3 +26,14 @@ What it does: the chosen piece goes ahead of everything that still loads, its cl
 Install after hold.py and before patch-size.py: `python3 hold2.py <site>`, undo with `undo` (every byte back).
 Rented card, one run each, 31 / with hold2: Mazu 4 s after Drive, phone settings 6.1 / 2.1 s, computer 8.5 / 5.3 s; Mazu 15 s after Drive, phone settings 5.2 / 3.3 s; Space Whale, phone settings 2.7 / 2.2 s; 747, phone settings 1.9 / 2.0 s. All complete when the picture opened. Second jump, Exit and art tour during the wait, driving afterwards: no errors.
 Live since 2026-12-31. Also tried by day on a real iPhone 14.
+
+# hold3.py, 2027-01-01: never opens on an empty spot.
+Fits 36-before-size (needs hold2.py in it, as all versions since 33). `python3 hold3.py <site>` before patch-size.py, `undo` gives every byte back. Changes app.js and art.js.
+- After the usual limit it stays dark only while nothing of the chosen piece can be seen, at most 30 s in all. A piece that can't be downloaded ends the wait at the usual limit.
+- Jump before the list of art exists (a slow computer, right after Drive): the piece used to keep its old place in the queue, now it goes first.
+- pace.first is never left undefined after a jump (a later piece of the opening picture could fail on it; seen in the code, never seen happening).
+Measured on a rented A40, processor slowed 6 times, "Take me there" to the 747, two runs each (hold3-test/late.js):
+  right after Drive: before opens after 13.7 and 13.8 s, plane 14.7 and 6.0 s later; after: opens after 27.1 and 28.7 s with the plane there.
+  after a jump to Mazu: before 9.8 and 9.4 s, plane 8.9 and 8.1 s later; after: 18.6 and 16.2 s with the plane there.
+Not slowed: 747 and Mazu, computer and phone settings: dark time the same within about a second. Exit, a second jump and the art tour during the wait, driving afterwards, a missing file: fine, no errors.
+In software drawing (1.5 frames a second) the plane needs 65 s, so the 30 s limit still opens on an empty spot there. Not run: back.py, a real phone or Mac.

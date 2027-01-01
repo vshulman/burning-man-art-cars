@@ -8,7 +8,7 @@ import {again,prebuild,next} from './load.js';
 const GREEN='#02373a',BLUE='#0b3d80',GREY='#4b4e50',SAND='#a2753a';
 export const BANKS=[
  {id:'man',x:64,z:32,r:2.84,n:16,c:GREEN,o:BLUE},
- {id:'inner-1',x:245,z:156,r:0.8,n:16,c:BLUE,o:GREEN},
+ {id:'inner-1',x:322,z:72,r:2.84,n:16,c:BLUE,o:GREEN},
  {id:'inner-2',x:-249,z:119,r:2.31,n:16,c:GREEN,o:BLUE},
  {id:'inner-3',x:-179,z:-215,r:0.69,n:12,c:GREY,o:BLUE},
  {id:'temple',x:-126,z:-579,r:2.51,n:16,c:BLUE,o:SAND},

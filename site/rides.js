@@ -2,6 +2,7 @@
 // night.js moves the riders. This reads where they are, so there is nothing to keep in step.
 import * as THREE from 'three';
 import {shared,FOG} from './sky.js';
+import {looseU,looseGLSL} from './loose.js';
 const {hypot,cos,sin,floor,min,max,random}=Math,ss=(x,a,b)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const h2=(i,j)=>{const s=sin(i*127.1+j*311.7)*43758.5453;return s-floor(s)},n2=(x,y)=>{const i=floor(x),j=floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);const a=h2(i,j),b=h2(i,j+1);return a+(h2(i+1,j)-a)*f+(b+(h2(i+1,j+1)-b)*f-a-(h2(i+1,j)-a)*f)*g};
 export const RIDE={jolt:1,tracks:1,dust:1}; // each part has its own switch
@@ -20,11 +21,11 @@ export class Rides{
   const g=new THREE.InstancedBufferGeometry(),p=new THREE.PlaneGeometry(2,2);g.index=p.index;g.setAttribute('position',p.attributes.position);
   this.A=new THREE.InstancedBufferAttribute(new Float32Array(M*4).fill(-99),4).setUsage(THREE.DynamicDrawUsage);this.B=new THREE.InstancedBufferAttribute(new Float32Array(M*4),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=M;
   // iA: x, z, when, how strong. iB: speed x, speed z, size, a number of its own. The card works out the rest of each wisp's life
-  this.mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{uNow:{value:0},uAir:{value:new THREE.Vector2()},uN:{value:n3},uAmb:u.uAmb,uKey:u.uKey,uGL:u.uGL,uGC:u.uGC,uKd:kd,uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky},
-   vertexShader:`attribute vec4 iA,iB;uniform float uNow;uniform vec2 uAir;varying vec3 vP;varying vec4 vC;varying vec2 vK;
+  this.mesh=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{...looseU,uNow:{value:0},uAir:{value:new THREE.Vector2()},uN:{value:n3},uAmb:u.uAmb,uKey:u.uKey,uGL:u.uGL,uGC:u.uGC,uKd:kd,uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky},
+   vertexShader:looseGLSL+`attribute vec4 iA,iB;uniform float uNow;uniform vec2 uAir;varying vec3 vP;varying vec4 vC;varying vec2 vK;
 void main(){float t=uNow-iA.z,L=1.5+1.1*iB.w,a=t/L;if(iA.w<=0.||a<0.||a>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
- float e=(1.-exp(-2.6*t))/2.6,R=iB.z*(.42+1.25*sqrt(a));vec3 c=vec3(iA.x+iB.x*e,0.,iA.y+iB.y*e);c.y=R*.18+.10*e*(1.+iB.w);c.xz+=uAir*t*.35*a;
- vC=vec4(c,R);vK=vec2(iA.w*smoothstep(0.,.07,a)*pow(1.-a,1.7),iB.w);vec3 d=normalize(cameraPosition-c),s=normalize(cross(vec3(0.,1.,0.),d)),u=cross(d,s);
+ float e=(1.-exp(-2.6*t))/2.6,ld=dustAt(iA.xy)*mix(1.,uLk.w,looseAt(iA.xy)),R=iB.z*(.42+1.25*sqrt(a))*(.7+.3*min(ld,2.));vec3 c=vec3(iA.x+iB.x*e,0.,iA.y+iB.y*e);c.y=R*.18+.10*e*(1.+iB.w);c.xz+=uAir*t*.35*a;
+ vC=vec4(c,R);vK=vec2(ld*iA.w*smoothstep(0.,.07,a)*pow(1.-a,1.7),iB.w);vec3 d=normalize(cameraPosition-c),s=normalize(cross(vec3(0.,1.,0.),d)),u=cross(d,s);
  vP=c+(s*position.x+u*position.y)*R*1.03+d*min(R*.5,.2);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
    // one look through a soft ball of dust that stops at the ground, so there is no edge where the two meet
    fragmentShader:`precision highp sampler3D;uniform sampler3D uN;uniform sampler2D uGL;uniform vec4 uGC;uniform vec3 uAmb,uKey,uKd;uniform float uNow;varying vec3 vP;varying vec4 vC;varying vec2 vK;${FOG}

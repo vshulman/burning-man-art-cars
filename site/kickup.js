@@ -3,6 +3,7 @@
 // one low-resolution walk through that layer, so the cost stays the same however much dust there is. Grains are ballistic points.
 import * as THREE from 'three';
 import {shared,FOG} from './sky.js';
+import {looseU,looseGLSL} from './loose.js';
 // h: how high it billows, m: how much, thin: streaky sheet instead of billows, g: grains, life: how long it hangs (s)
 export const DUSTS=[
  {n:'Off',m:0,g:0},
@@ -25,7 +26,7 @@ export class KickUp{
   this.cam=new THREE.Camera();this.cam.matrixWorldAutoUpdate=false;this.sc=new THREE.Scene();this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.sc.add(this.quad);
   const v=()=>({value:Array.from({length:NS},()=>new V4())});
   // t0: dust, dust x height, velocity x, velocity z. t1: two drifting offsets that carry the billows along with the air
-  this.sim=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{uG,uE,t0:{value:null},t1:{value:null},t2:{value:null},uV:{value:new V4()},uV2:{value:new THREE.Vector2()},uC:{value:new THREE.Vector2()},uO:{value:new THREE.Vector2()},uDt:{value:0},uW:{value:new THREE.Vector2()},uP:{value:new V4()},uK:{value:new THREE.Vector2(1,1)},uR:{value:new THREE.Vector2()},uNz:{value:noise2},uT:{value:0},sA:v(),sB:v(),sC:v(),nS:{value:0}},vertexShader:'out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+  this.sim=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{...looseU,uG,uE,t0:{value:null},t1:{value:null},t2:{value:null},uV:{value:new V4()},uV2:{value:new THREE.Vector2()},uC:{value:new THREE.Vector2()},uO:{value:new THREE.Vector2()},uDt:{value:0},uW:{value:new THREE.Vector2()},uP:{value:new V4()},uK:{value:new THREE.Vector2(1,1)},uR:{value:new THREE.Vector2()},uNz:{value:noise2},uT:{value:0},sA:v(),sB:v(),sC:v(),nS:{value:0}},vertexShader:'out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:V+`precision highp float;in vec2 vU;
 #ifdef VEIL
 layout(location=2) out vec4 o2;uniform sampler2D t2;uniform vec4 uV;uniform vec2 uV2;
@@ -34,6 +35,7 @@ layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D 
 #define G uG
 #define E uE
 
+`+looseGLSL+`
    vec4 at(vec2 p){vec2 u=(p-uO)/G+.5;vec2 e=smoothstep(vec2(.5),vec2(.47),abs(u-.5));vec4 v=textureLod(t0,u,0.);return dot(abs(v),vec4(1.))<1e3?v*e.x*e.y:vec4(0.);}
 #ifdef VEIL
    vec2 hz(vec2 p){vec2 u=(p-uO)/G+.5,e=smoothstep(vec2(.5),vec2(.47),abs(u-.5)),v=textureLod(t2,u,0.).xy;return abs(v.x)+abs(v.y)<1e3?v*e.x*e.y:vec2(0.);}
@@ -45,12 +47,12 @@ layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform sampler2D 
     s.zw-=vec2(r.x-l.x,u.x-d.x)/(2.*c)*uDt*2.2*uP.x*uK.y;float cl=((r.w-l.w)-(u.z-d.z))/(2.*c);vec2 ed=texture(uNz,P*.045+vec2(uT*.013,-uT*.011)).rr-.5;s.zw+=vec2(-s.w,s.z)*clamp(cl,-3.,3.)*uDt*.5+(vec2(ed.x,texture(uNz,P.yx*.05+.37).r-.5))*uDt*uK.y*(.8+length(s.zw)*4.2)*step(.004,s.x);
     s.zw*=exp(-uDt*1.55);float sp=length(s.zw);
     s.y+=s.x*uDt*uP.x*uK.x*(.27+.20*sp)*exp(-H/(1.5*uP.x*uK.x));s.xy*=exp(-uDt/uP.y*(1.+1.2*exp(-H*3.)))*(1.-smoothstep(.0,1.,1.-s.x*400.));
-    for(int i=0;i<nS;i++){vec2 a=sA[i].xy,b=sA[i].zw-a;float t=clamp(dot(P-a,b)/max(dot(b,b),1e-4),0.,1.);vec2 q=P-a-b*t;float R=sB[i].x,D=length(q),g=exp(-D*D/(R*R));
-     if(sC[i].w>1.5){float k=.5+texture(uNz,P*.4+sB[i].w).r;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw+=(sC[i].xy*.6+q/max(D,.05)*smoothstep(0.,R*.5,D)*(sC[i].w-1.))*g*.9;}
+    float ld=-1.;for(int i=0;i<nS;i++){vec2 a=sA[i].xy,b=sA[i].zw-a;float t=clamp(dot(P-a,b)/max(dot(b,b),1e-4),0.,1.);vec2 q=P-a-b*t;float R=sB[i].x,D=length(q),g=exp(-D*D/(R*R)),lk=1.;if(g>.002&&(sC[i].w<.5||sC[i].w>1.5)){if(ld<0.)ld=dustAt(P);lk=sC[i].w>1.5?max(ld,uLk.z):ld;}// a bass hit keeps its own strength
+     if(sC[i].w>1.5){float k=(.5+texture(uNz,P*.4+sB[i].w).r)*lk;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw+=(sC[i].xy*.6+q/max(D,.05)*smoothstep(0.,R*.5,D)*(sC[i].w-1.))*g*.9;}
      else if(sC[i].w>.5){// a bass hit: the front lifts in tongues, uneven along the ground, and is shoved away from the speakers
       vec2 n=sC[i].xy;float o=dot(P-a-b*t,n),k=texture(uNz,P*.21+sB[i].w).r,k2=texture(uNz,P*.067+sB[i].w*1.7).r;float f=g*smoothstep(-.25*R,.35*R,o+.2*R)*smoothstep(.30,.80,k*.6+k2*.5);s.x+=sB[i].y*f;s.y+=sB[i].y*f*sB[i].z;s.zw+=(n*.8+normalize(q+n*.3)*.35)*sC[i].z*g*(.45+.9*k);
       float near=exp(-D*D/(R*R*5.));s.y+=s.x*near*.30*uP.x;s.zw+=n*near*sC[i].z*.24;}
-     else{float k=texture(uNz,P*.13+sB[i].w*.002).r*.7+texture(uNz,P*.31+uT*.7).r*.6;k=(.12+1.7*k*k)*(1.-smoothstep(.15,1.,s.x));s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z;s.zw=mix(s.zw,sC[i].xy,g*sC[i].z);}}
+     else{float k=texture(uNz,P*.13+sB[i].w*.002).r*.7+texture(uNz,P*.31+uT*.7).r*.6;k=(.12+1.7*k*k)*(1.-smoothstep(.15,1.,s.x))*lk;s.x+=sB[i].y*g*k;s.y+=sB[i].y*g*k*sB[i].z*(.45+.55*min(1.,lk));s.zw=mix(s.zw,sC[i].xy,g*sC[i].z);}}
     s.x=min(s.x,2.2);s.y=clamp(s.y,0.,s.x*2.6);vec2 uq=(Q-uO)/G+.5;vec4 f=textureLod(t1,uq,0.)-(s.zw+uW*smoothstep(0.,1.2,H)).xyxy*uDt;f.xy*=uR.x;f.zw*=uR.y;o0=dot(abs(s),vec4(1.))<1e3?s:vec4(0.);o1=dot(abs(f),vec4(1.))<1e4?f:vec4(0.);
 #ifdef VEIL
     if(uV2.x<=0.){o2=vec4(0.);return;}// after dark only: a car that stops keeps its dust in the air
@@ -101,8 +103,8 @@ uniform sampler2D t2;uniform float uVe;uniform vec2 uVw;
   this.out=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});
   // grains: thrown once, then the graphics card works out the whole flight
   const M=this.M=lite?1:low?1500:5000;this.gi=0;const g=this.gg=new THREE.BufferGeometry();this.ga=new THREE.BufferAttribute(new Float32Array(M*3),3).setUsage(THREE.DynamicDrawUsage);this.gb=new THREE.BufferAttribute(new Float32Array(M*4).fill(-99),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',this.ga);g.setAttribute('vt',this.gb);
-  this.grain=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{uNow:{value:0},uPx:{value:1},uAmb:amb,uKey:keyC,uGL:gl,uGC:gc,uKd:this.w.uniforms.uKd,uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky},
-   vertexShader:`attribute vec4 vt;uniform float uNow,uPx;uniform vec3 uAmb,uKey,uKd;uniform vec4 uGC;uniform sampler2D uGL;varying vec4 vC;void main(){float t=uNow-vt.w,k=2.1;vec3 p=position;float e=(1.-exp(-k*t))/k;p+=vt.xyz*e;p.y-=9.8*(t-e)/k;float on=step(0.,t)*step(t,2.2)*step(0.,p.y+.01);vec4 v=viewMatrix*vec4(p,1.);float h=fract(sin(dot(position.xz,vec2(12.98,78.23)))*43758.5);float s=(.014+.026*h*h*h)*uPx/max(.2,-v.z);gl_PointSize=clamp(s,1.4,max(1.4,.0045*uPx));
+  this.grain=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{...looseU,uNow:{value:0},uPx:{value:1},uAmb:amb,uKey:keyC,uGL:gl,uGC:gc,uKd:this.w.uniforms.uKd,uFog:shared.uFog,uGlow:shared.uGlow,tSky:shared.tSky},
+   vertexShader:looseGLSL+`attribute vec4 vt;uniform float uNow,uPx;uniform vec3 uAmb,uKey,uKd;uniform vec4 uGC;uniform sampler2D uGL;varying vec4 vC;void main(){float t=uNow-vt.w,k=2.1;vec3 p=position;float e=(1.-exp(-k*t))/k;p+=vt.xyz*e;p.y-=9.8*(t-e)/k;float on=step(0.,t)*step(t,2.2)*step(0.,p.y+.01);vec4 v=viewMatrix*vec4(p,1.);float h=fract(sin(dot(position.xz,vec2(12.98,78.23)))*43758.5);if(on>.5&&position.y>.01){float l=dustAt(position.xz);if(position.y<.025)l=max(l,uLk.z);on*=step(fract(h*57.31),l);}float s=(.014+.026*h*h*h)*uPx/max(.2,-v.z);gl_PointSize=clamp(s,1.4,max(1.4,.0045*uPx));
     vec2 g=(p.xz-uGC.xy)*uGC.z;vec3 li=max(abs(g.x),abs(g.y))<.5?textureLod(uGL,g+.5,0.).rgb*uGC.w*1.2:vec3(0.);vC=vec4(mix(vec3(.50,.40,.31),vec3(1.0,.89,.75),smoothstep(.08,.45,uKd.y))*(uAmb*.8+uKey*(.55+.7*h)+li),on*min(1.,s/1.4+.18));gl_Position=on>.5?projectionMatrix*v:vec4(2.,2.,2.,1.);}`,
    fragmentShader:'varying vec4 vC;void main(){vec2 q=gl_PointCoord-.5;float a=smoothstep(.25,.12,dot(q,q))*vC.a;if(a<.02)discard;gl_FragColor=vec4(vC.rgb,a);}'}));this.grain.frustumCulled=false;this.grain.renderOrder=4;this.grain.visible=false;this.gEnd=-9;this.lo=1e9;this.hi=-1}
  get on(){return this.st>0&&this.q>0&&(this.live>0||this.vl>0)}
@@ -129,8 +131,9 @@ uniform sampler2D t2;uniform float uVe;uniform vec2 uVw;
   u.nS.value=this.S.length;this.S.forEach((s,i)=>{u.sA.value[i].copy(s[0]);u.sB.value[i].copy(s[1]);u.sC.value[i].copy(s[2])});this.S.length=0;u.t0.value=this.a.textures[0];u.t1.value=this.a.textures[1];if(!this.lite){const m=hang();this.vw.x+=wx*dt;this.vw.y+=wz*dt;u.t2.value=this.a.textures[2];u.uV.value.set(m*Math.min(1,Math.max(0,this.roll*5-3.5)),HANG.l*(.5+.5*Math.min(1,this.roll*1.25)),HANG.up,HANG.top);u.uV2.value.set(m,HANG.out)}this._draw(this.sim,this.b);[this.a,this.b]=[this.b,this.a]}
  size(w,h){const k=this.low?.28:.36;this.out.setSize(Math.max(2,Math.round(w*k)),Math.max(2,Math.round(h*k)));this.pxh=h}
  // after the scene is drawn, before the grade: reads the scene's depth so dust wraps around wheels and people instead of cutting through them
- render(cam,depth,key,lamp,under){if(under){const u=under.uniforms,c=this.cam;u.tDepth.value=depth;u.uInv.value.copy(cam.projectionMatrixInverse);u.uCamW.value.copy(cam.matrixWorld);c.matrixWorld.copy(cam.matrixWorld);this._draw(under,this.out);c.matrixWorld.identity()}const L=[this,...this.more,...(this.wide?[this.wide]:[])].filter(k=>k.on);if(!L.length)return!!under;for(const k of L)k.far=k==this?0:k==this.wide?1e9:Math.hypot(k.C.x-cam.position.x,k.C.y-cam.position.z);
+ render(cam,depth,key,lamp,under){if(under){const u=under.uniforms,c=this.cam;u.tDepth.value=depth;u.uInv.value.copy(cam.projectionMatrixInverse);u.uCamW.value.copy(cam.matrixWorld);c.matrixWorld.copy(cam.matrixWorld);if(!under.bank)this._draw(under,this.out);c.matrixWorld.identity()}let L=[this,...this.more,...(this.wide?[this.wide]:[])].filter(k=>k.on);if(!L.length&&!(under&&under.bank))return!!under;for(const k of L)k.far=k==this?0:k==this.wide?1e9:Math.hypot(k.C.x-cam.position.x,k.C.y-cam.position.z);
   // farthest first, each laid over what is behind it
+  if(under&&under.bank){const B=under.bank,c=this.cam,F=L.filter(k=>k==this?B.near(cam):B.hides(k.C.x,k.C.y,cam)).sort((a,b)=>b.far-a.far);F.forEach((k,i)=>k._ray(cam,depth,key,lamp,this.out,i>0));L=L.filter(k=>!F.includes(k));under.transparent=F.length>0;under.blending=F.length?THREE.CustomBlending:THREE.NoBlending;under.blendSrc=THREE.OneFactor;under.blendDst=THREE.OneMinusSrcAlphaFactor;c.matrixWorld.copy(cam.matrixWorld);this._draw(under,this.out);c.matrixWorld.identity()}
   L.sort((a,b)=>b.far-a.far).forEach((k,i)=>k._ray(cam,depth,key,lamp,this.out,!!under||i>0));return true}
  _ray(cam,depth,key,lamp,out,over){const w=this.w;w.transparent=over;w.blending=over?THREE.CustomBlending:THREE.NoBlending;w.blendSrc=THREE.OneFactor;w.blendDst=THREE.OneMinusSrcAlphaFactor;const u=this.w.uniforms;u.t0.value=this.a.textures[0];u.t1.value=this.a.textures[1];if(!this.lite){u.t2.value=this.a.textures[2];u.uVe.value=this.vl>0?1-dark():0;u.uVw.value.copy(this.vw)}u.tDepth.value=depth;{const e=lamp.matrixWorld.elements;u.uNk.value.set(e[12],e[13],e[14],lamp.intensity*.055)}u.uNkC.value.copy(lamp.color);u.uInv.value.copy(cam.projectionMatrixInverse);u.uCamW.value.copy(cam.matrixWorld);u.uT.value=this.time;u.uKd.value.copy(key.userData);const sh=key.castShadow&&key.shadow.intensity>0&&key.shadow.map&&key.shadow.map.depthTexture;u.uShOn.value=sh?1:0;if(sh){u.tSh.value=sh;u.uShM.value.copy(key.shadow.matrix)}
   const c=this.cam;c.matrixWorld.copy(cam.matrixWorld);this._draw(this.w,out);c.matrixWorld.identity()}

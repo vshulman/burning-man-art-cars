@@ -38,7 +38,7 @@ float basin(vec2 p){float a=texture2D(uNz,vec2(p.x*.921+p.y*.391,p.y*.921-p.x*.3
   reflectedLight.indirectSpecular+=uWet*mix(sh*Fm,sk*Fw,gPud);}`);
  s.uniforms.uTime=shared.uTime;s.fragmentShader=f}
 // heavier, broken cloud left over from the storm. Call once, right after new Sky(R)
-export function wetSky(sky){for(const m of[sky.mat,sky.envScene.children[0].material]){m.uniforms.uWet=wetU.uWet;m.fragmentShader=m.fragmentShader.replace('uniform float uNight,uTime,','uniform float uWet,uNight,uTime,').replace('smoothstep(.56,.80,','smoothstep(.56-.13*uWet,.80-.07*uWet,').replace('de*.72','de*(.72+.18*uWet)');m.needsUpdate=true}}
+export function wetSky(sky){for(const m of[sky.mat,sky.envScene.children[0].material]){m.uniforms.uWet=wetU.uWet;m.fragmentShader=m.fragmentShader.replace('uniform float uNight,uTime,','uniform float uWet,uNight,uTime,').replace('float wetK=0.','float wetK=uWet');m.needsUpdate=true}}
 export class Mud{
  // dust: the dust Puffs, whose light the mud shares. nz: the ground's noise texture, so wheels know where the water is
  constructor(nz,dust,low){this.to=0;this.wet=0;this.t=0;this.nz=nz.image;this.n=low?140:360;this.i=0;

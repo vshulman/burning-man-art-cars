@@ -222,4 +222,11 @@ export const CARS=[
   view:[11.5,3.2,29.5],ty:4.5,tall:11.5,wb:11.3,R:.42,hit:5,top:6,acc:1.0,grip:1.4,chase:27,seat:[5.4,5.55,0],box:[0,9.2,2.0],under:[.20,.12,.42],act:'',plain:1,sus:.4,trk:[1.1,4.94],
   fire:[],fk:1,flame:[0,6,0],flameI:0,
   rig:{head:[0xfff0d8,16,[7.6,1.2,0],[20,-.3,0]],neck:[0x5a50ff,60,[0,5.0,2.2],[0,0,8.5]],a:[0xff60d0,2,[-6.2,2.2,4.6]],b:[0xff60d0,2,[6.2,2.2,4.6]],c:[0x3030ff,9,[0,4.4,.2]],d:[0x4060ff,4,[-4.4,6.6,0]]},
-  glow:{titpanel:1.05,tittube:1.6,titled:2.6,titwhite:1.6,titblk:1.6,titsail:1.6,titice:1.6,titdeck:1.6,titsteel:1.6,titred:1.6,titlamp:7,titsign:4},beams:[],bl:9}];
+  glow:{titpanel:1.05,tittube:1.6,titled:2.6,titwhite:1.6,titblk:1.6,titsail:1.6,titice:1.6,titdeck:1.6,titsteel:1.6,titred:1.6,titlamp:7,titsign:4},beams:[],bl:9},
+ {id:'rainbow-truck',w:9.2,dz:10,pz:1.45,song:'prism',b:'A yellow flatbed under two cloth rainbows, with a cloud at each end.',file:'models/rainbow-truck.json',size:3e6,y:'',n:'Rainbow Truck',by:'Maker unknown',
+  d:'A yellow flatbed under two cloth rainbows, with a cloud at each end.',
+  f:[['Under the cloth','A small flatbed truck'],['Lights','Lines behind the bands, dots around the clouds']],
+  k:1.7,view:[9.4,1.1,8.6],ty:2.25,tall:5.3,wb:3.5,R:.388,hit:2.5,top:13,acc:2.1,grip:1.15,chase:13.5,seat:[1.50,1.83,-.42],cut:{m:'glass',b:[1.9,3.0,1.45,2.10,-1,.80]},box:[-.1,1.5,1.0],under:[.13,.11,.11],act:'',
+  fire:[],fk:1,flame:[0,6,0],flameI:0,
+  rig:{head:[0xfff0d8,22,[3.0,.8,0],[16,-.3,0]],neck:[0xffe4c8,.35,[.3,1.9,0],[-.5,1.2,0]],a:[0xffe2d4,1.6,[0,2.6,3.2]],b:[0xffe2d4,1.6,[0,2.6,-3.2]],c:[0xffdcb0,1.2,[3.4,.9,0]],d:[0xffdcb0,1.2,[-3.7,.9,0]]},
+  glow:{rbwcloth:2.2,rbwcloud:1.5,rbwled:2.4,rbwlamp:2.2,rbwamb:1.0,red:1.2},beams:['head_L','head_R'],bl:9}];

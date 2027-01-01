@@ -1,7 +1,7 @@
 // Fire, dust and the engine sound.
 import * as THREE from 'three';
 import {shared,FOG} from './sky.js';
-import {Music} from './music.js';
+import {Music} from './music.js';import {bankK} from './bank.js';
 export class Puffs{
  constructor(n,tex,fire,noise,low){this.n=n;this.i=0;this.fire=fire;this.p=Array.from({length:n},()=>({a:9,l:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,s:1,g:1,r:0,o:1}));
   const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.attributes.position=q.attributes.position;g.attributes.uv=q.attributes.uv;
@@ -36,17 +36,17 @@ const DCOL='vec3 dcol(vec3 v,float a){float p=max(0.,dot(normalize(v),uSunDir));
 export class Drift{
  constructor(n,noise,dust){const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1,6,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;g.attributes.uv=q.attributes.uv;const a=new Float32Array((n+26)*4);for(let i=0;i<a.length;i++)a[i]=Math.random();for(let i=n;i<n+26;i++){a[i*4]=(i-n)/26;a[i*4+3]=2}
   const ia=new THREE.InstancedBufferAttribute(a,4);g.setAttribute('ia',ia);g.instanceCount=n+26;const u=dust.m.uniforms;
-  const U=this.u={uKeep:{value:0},uSt:{value:0},uNz:{value:noise},uAmb:u.uAmb,uKey:u.uKey,uSunDir:shared.uSunDir,uWind:shared.uWind,uTime:shared.uTime,tSky:shared.tSky,uFog:shared.uFog,uGlow:shared.uGlow,uStorm:shared.uStorm};
+  const U=this.u={uBk:bankK,uKeep:{value:0},uSt:{value:0},uNz:{value:noise},uAmb:u.uAmb,uKey:u.uKey,uSunDir:shared.uSunDir,uWind:shared.uWind,uTime:shared.uTime,tSky:shared.tSky,uFog:shared.uFog,uGlow:shared.uGlow,uStorm:shared.uStorm};
   this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:U,
    vertexShader:`attribute vec4 ia;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;uniform vec3 uWind;uniform float uTime,uSt,uKeep;void main(){vU=uv;vI=ia;vec3 b;vec2 S;float L=760.;
     if(ia.w>1.5){float h=ia.x;vec2 c=vec2(-170.+90.*sin(uTime*.021),-150.+110.*cos(uTime*.017));{vec2 e=c-cameraPosition.xz;float l=length(e);if(l<uKeep)c=cameraPosition.xz+e/max(l,.01)*uKeep;}float r=1.+h*h*9.;float w=uTime*(2.6-h*1.2)+h*21.;b=vec3(c.x+cos(w)*r*.55+h*h*14.,h*46.,c.y+sin(w)*r*.55);S=vec2(5.+h*17.,9.);vA=.55*(1.-h*.75);}
     else{if(uSt>1.5){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 p=ia.xy*L+vec2(.94,.34)*uWind.x*(4.5+4.*ia.z);p=mod(p-cameraPosition.xz+L*.5,L)-L*.5;float d=length(p);b=vec3(cameraPosition.x+p.x,-.15,cameraPosition.z+p.y);S=vec2(34.+46.*ia.z,(6.+17.*ia.w*ia.w)*(.75+.25*sin(uTime*.3+ia.x*30.)));vA=smoothstep(22.,70.,d)*smoothstep(L*.5,L*.36,d)*(.5+.5*ia.y);}
     vec3 to=cameraPosition-b;vec3 rt=normalize(vec3(to.z,0.,-to.x));vec3 w=b+rt*position.x*S.x+vec3(0.,position.y*S.y,0.);vV=w-cameraPosition;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-   fragmentShader:FOG+`uniform float uStorm;uniform sampler2D uNz;uniform vec3 uAmb,uKey,uSunDir,uWind;uniform float uTime;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;${DCOL}void main(){float t=uTime;vec2 s=vI.xy*7.;float a=texture2D(uNz,vec2(vU.x*.55-t*.03,vU.y*.22+t*.012)+s).r,b=texture2D(uNz,vec2(vU.x*1.5-t*.07,vU.y*.5-t*.01)+s*1.7).r;
+   fragmentShader:FOG+`uniform float uStorm,uBk;uniform sampler2D uNz;uniform vec3 uAmb,uKey,uSunDir,uWind;uniform float uTime;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;${DCOL}void main(){float t=uTime;vec2 s=vI.xy*7.;float a=texture2D(uNz,vec2(vU.x*.55-t*.03,vU.y*.22+t*.012)+s).r,b=texture2D(uNz,vec2(vU.x*1.5-t*.07,vU.y*.5-t*.01)+s*1.7).r;
     float e=smoothstep(0.,.28,vU.x)*smoothstep(1.,.72,vU.x);float m=vI.w>1.5?smoothstep(0.,.5,vU.x)*smoothstep(1.,.5,vU.x)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.5,vU.y)*(.4+b):smoothstep(.34,.92,a*.72+b*.42)*e*pow(max(0.,1.-vU.y),1.4);float o=m*vA*uWind.z*1.9;if(o<.003)discard;
     if(vI.w<1.5){// how far the eye still sees past the sheet before it meets the ground: nothing at the foot, so nothing to cut off
      float h=max(0.,cameraPosition.y+vV.y),gap=h*length(vV)/max(-vV.y,.02*length(vV));float k=1.-exp(-gap/(9.+14.*b));o=.70*(1.-exp(-o*2.1))*k*k;}
-    else o=min(o,.62);o*=1.-.6*uStorm;gl_FragColor=vec4(dcol(vV,a),o);}`});
+    else o=min(o,.62);o*=(1.-.6*uStorm)*(1.-uBk);gl_FragColor=vec4(dcol(vV,a),o);}`});
   this.mesh=new THREE.Mesh(g,this.m);this.mesh.frustumCulled=false;this.mesh.renderOrder=3;
   this.set(1)}
  set(i){this.st=i;this.u.uSt.value=i}

@@ -50,7 +50,7 @@ export class Sky{
     float n=uNight*smoothstep(.0,.22,d.y);
     if(n>.01&&uDisc>.5){vec3 a=abs(d);vec3 q=d*170.;vec3 i=floor(q);vec3 f=fract(q)-.5;float r=h21(i.xy+i.z*17.13);vec3 o=vec3(h21(i.yz+3.1),h21(i.zx+5.7),h21(i.xy+9.2))-.5;float s=smoothstep(.16,.0,length(f-o*.6))*step(.965,r);
      float b=pow(h21(i.zy+1.7),7.)*1.1+.05;s*=b*(.8+.2*sin(uTime*(2.+5.*o.x)+r*90.));vec3 sc=mix(vec3(1.,.82,.66),vec3(.68,.8,1.),h21(i.xz));c+=sc*s*n*2.6;
-     vec3 ax=normalize(vec3(.55,.42,.72));float band=dot(d,ax);vec2 mu=vec2(atan(d.z,d.x)*2.,band*3.4);float mw=exp(-band*band*22.)*(.35+1.1*fbm(mu*3.))*smoothstep(.95,.35,fbm(mu*5.+3.)*1.5*exp(-band*band*60.)+.15);c+=vec3(.0062,.0058,.0072)*2.4*mw*n;}
+     vec3 ax=normalize(vec3(.55,.42,.72));float band=dot(d,ax);vec3 mt_=normalize(vec3(0.,1.,0.)-ax*ax.y),mo_=cross(ax,mt_);vec2 mu=vec2(atan(dot(d,mo_),dot(d,mt_))*2.,band*3.4);float mw=exp(-band*band*22.)*(.35+1.1*fbm(mu*3.))*smoothstep(.95,.35,fbm(mu*5.+3.)*1.5*exp(-band*band*60.)+.15);c+=vec3(.0062,.0058,.0072)*2.4*mw*n;}
     // scattered high cloud, lit from below when the sun is low
     if(uCloud>0.&&d.y>.012){vec2 p=d.xz/(d.y+.09);p+=vec2(uTime*.0016,0.);float cover=fbm(p*.42+11.);float q=fbm(p*2.3+vec2(3.,9.)+cover);float de=smoothstep(.56,.80,q*.62+cover*.52)*smoothstep(.012,.10,d.y)*uCloud;
      float q2=fbm((p+uSunDir.xz*.05)*2.3+vec2(3.,9.)+cover);float lit=clamp(.55+(q-q2)*4.,0.,1.5);float mu=max(0.,dot(d,uSunDir));

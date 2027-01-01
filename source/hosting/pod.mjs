@@ -1,0 +1,10 @@
+// node pod.mjs <out | https url> <picture prefix>: the Walking Pod walks by day and stands at night; takes pictures. No errors allowed
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const [,,src,pic]=process.argv;let base=src,srv;const ty={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2'};
+if(!/^https/.test(src)){srv=http.createServer((Q,r)=>{const u=Q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);await new Promise(r=>setTimeout(r,200));base='http://localhost:'+srv.address().port}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:640,height:360}}),er=[],tex=new Set;p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()=='error'&&er.push(m.text().slice(0,200)));p.on('response',r=>{if(r.status()>=400)er.push(r.status()+' '+r.url());if(/wpda|walking-pod/.test(r.url()))tex.add(r.status()+' '+r.url().split('/').pop())});
+await p.goto(`${base}/?still&car=walking-pod&time=17:00&drive&test`);await p.waitForFunction(()=>document.body.classList.contains('ready'),null,{timeout:80000});
+await p.evaluate(()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',key:'w',bubbles:true})));
+const T0=Date.now();await p.evaluate('for(let i=0;i<120;i++)__app.tick(.05);document.body.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyW",key:"w",bubbles:true}));__app.tick=()=>{}');console.log('120 steps',Date.now()-T0,'ms',await p.evaluate(()=>{const r=__app.rigs,q=r instanceof Map?r.get('walking-pod'):r['walking-pod'];return q?.pos?.toArray?.()||__app.S?.pos?.toArray?.()||Object.keys(__app.S||{}).slice(0,40)}));await p.screenshot({path:pic+'-walk.png',timeout:90000});
+console.log([...tex],'errors',er);await b.close();srv?.close()

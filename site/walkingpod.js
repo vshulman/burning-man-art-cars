@@ -1,12 +1,8 @@
 // Walking Pod: twelve legs of Theo Jansen's design, worked out joint by joint every frame, so that a foot on the ground stays where it stands.
 import * as THREE from 'three';
-export const WPD=/^wpd/,WPD_GLOW={
- // dull gold sheet with pale runs where the rain and dust came down, darker where the inside shows through
- wpdwin:`float n1=texture2D(uNz,vEP.zy*.16+vEP.xx*.11).r,n3=texture2D(uNz,vEP.yz*.55+vEP.x*.3).r,wb=texture2D(uNz,vec2(vEU.x*.4,vEU.y*.5)).r*.10,n2=texture2D(uNz,vec2(vEU.x*1.3+wb,vEU.y*.16)).r*.55+texture2D(uNz,vec2(vEU.x*4.1+wb,vEU.y*.30+.4)).r*.45;float run=smoothstep(.54,.70,n2)*smoothstep(.42,.66,n1*.5+n3*.5);
-  diffuseColor.rgb*=mix(vec3(.30,.29,.30),vec3(1.12,1.08,1.),smoothstep(.36,.62,n1*.6+n3*.4));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.47,.39),run*.7);e=vec3(0.);`,
- wpdleg:`float n1=texture2D(uNz,vEU*.55).r,n2=texture2D(uNz,vEU*vec2(2.6,.8)+.3).r;float w=smoothstep(.55,.70,n1*.55+n2*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.40,.35),w*.55);e=vec3(0.);`,
- wpdlens:`float r=length(vEP.yz-vec2(2.12,0.));e=vec3(1.,.93,.74)*emissiveK*(.5+2.*exp(-r*r*900.));`};
-export const WPD_EMIT={wpdlens:1},WPD_DUST={wpdskin:.30,wpdleg:.55,wpdwin:.38,wpdtrim:.35,wpdblack:.55,wpdlens:.12};
+export const WPD=/^wpd/,WPD_GLOW={ // sheets, frames and legs are painted in tex/cars/wpda_*
+ wpdlens:`float r=length(vEP.yz-vec2(1.797,0.));e=vec3(1.,.93,.74)*emissiveK*(.5+2.*exp(-r*r*900.));`};
+export const WPD_EMIT={wpdlens:1},WPD_DUST={wpdskin:.16,wpdleg:.30,wpdwin:.10,wpdlens:.12};
 export function wpdMat(m,nm){m.side=THREE.DoubleSide;if(nm=='wpdlens'){m.emissive.set(1,1,1);m.vertexColors=false}}
 // ---- the leg. Lengths are Jansen's; SC metres to a unit. Same numbers as jan.py, which drew the model
 const SC=.0122,HIP=.36,ZA=91.83*SC,LY=[.585,.975,1.365],BP=[-38,-7.8],o_=[0,0];
@@ -36,15 +32,51 @@ function solve(pod){const L=LEG.map(l=>leg(l.ph+l.sx*pod.a[l.side>0?0:1])),S=LEG
  pod.feet=LEG.map((l,i)=>{const h=at(l,L[i].H);return[h[0],h[1],-l.y]});pod.min=Math.min(...pod.feet.map(f=>f[1]));return pod}
 // how far a side moves for a small turn of its crank: the average of the feet that stand
 function gain(pod,s){const e=.01,a=pod.a[s];let n=0,d=0;LEG.forEach((l,i)=>{if((l.side>0?0:1)!=s)return;const f=pod.feet[i],w=Math.max(0,1-(f[1]-pod.min)/.035);if(!w)return;const g=at(l,leg(l.ph+l.sx*(a+e)).H);n+=w;d+=w*(f[0]-g[0])/e});return n?Math.max(.12,d/n):.4}
+// ---- footprints. Each foot is a steel edge 18 cm wide and 4.5 cm long; the page's track map has 6 cm to a dot, too coarse for it.
+// So the ground around the pod gets a fine map of its own. Prints that fall out of it go on as marks in the track map.
+const FS=30,FN=640;
+class Feet{
+ constructor(T){const n=T.n>2048?2048:1024;this.T=T;this.n=n;this.L=[];this.add_=[];this.c=null;this.old=0;
+  this.rt=new THREE.WebGLRenderTarget(n,n,{format:THREE.RedFormat,type:THREE.UnsignedByteType,depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,anisotropy:4});
+  const g=this.g=new THREE.InstancedBufferGeometry(),at=()=>new THREE.InstancedBufferAttribute(new Float32Array(FN*4),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('a',this.a=at());g.setAttribute('b',this.b=at());
+  this.u={uC:{value:new THREE.Vector3(0,0,1/FS)}};
+  const m=new THREE.ShaderMaterial({uniforms:this.u,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,vertexShader:`attribute vec4 a,b;uniform vec3 uC;varying vec2 q;varying vec3 k;void main(){q=position.xy*vec2(.21,.24);k=b.xyz;gl_Position=vec4((a.xy+a.zw*q.x+vec2(-a.w,a.z)*q.y-uC.xy)*uC.z*2.,0.,1.);}`,
+   // q: metres from the middle of the foot, along the walk and across it. k: how deep, which one, how wet the ground was
+   fragmentShader:`varying vec2 q;varying vec3 k;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+k.y*57.)*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
+    float bx(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+    void main(){float n1=vn(q*34.),n2=vn(q*80.),w=k.z;vec2 p=q+(vec2(vn(q*26.+9.),vn(q*26.+31.))-.5)*mix(.020,.012,w);
+     float d=bx(p,vec2(.026+.010*w,.086))-.012,fl=smoothstep(.014,-.012,d),bk=smoothstep(.03,-.07,q.x);
+     float rim=smoothstep(.000,.028,d)*smoothstep(.088+.018*w,.030,d)*(.45+.85*n1)*(.65+.75*bk);
+     // leaving, the edge drags a shallow scrape forward
+     float sc=smoothstep(.088,.060,abs(p.y))*smoothstep(.02,.05,q.x)*smoothstep(.17,.06,q.x+.05*n1)*(1.-.5*w);
+     float h=.502+k.x*(rim*mix(.32,.50,w)*(1.-sc*.7)-sc*.10*(1.-fl)-fl*mix(.36+.05*(n2-.5),.34+.26*(vn(q*19.+5.)-.5)+1.6*q.x+.06*(n2-.5),w));
+     gl_FragColor=vec4(h,0.,0.,smoothstep(.112,.060,d));}`});
+  const o=new THREE.Mesh(g,m);o.frustumCulled=false;this.s=new THREE.Scene();this.s.add(o);this.k=new THREE.Camera()}
+ print(x,z,c,s,d,wet){const e=[x,z,c,s,d*(.88+Math.random()*.2),Math.random(),wet];this.L.push(e);this.add_.push(e)}
+ mark(e){const[x,z,c,s,d]=e;if(d<.08)return;this.T.seg('pod',{x:x-c*.07,z:z-s*.07},{x:x+c*.07,z:z+s*.07},.095,d);delete this.T.e.pod}
+ // (x,z) the pod, (c,s) the way it faces
+ tick(dt,x,z,c,s,gu){const L=this.L,tau=this.T.tau;if(tau>0&&L.length){const f=Math.exp(-dt/tau);for(const e of L)e[4]*=f;this.old+=dt}
+  const C=this.c,cx=x-c*5,cz=z-s*5;let all=!C||Math.hypot(cx-C[0],cz-C[1])>2.5||this.old>1.2||L.length>FN;
+  if(!all&&!this.add_.length)return;
+  if(all){const q=FS/this.n;this.c=[Math.round(cx/q)*q,Math.round(cz/q)*q];this.old=0;const[X,Z]=this.c;let over=L.length-FN+40;this.L=L.filter((e,i)=>{if(L.length>FN&&i<over||Math.max(Math.abs(e[0]-X),Math.abs(e[1]-Z))>FS*.455){this.mark(e);return false}return e[4]>.03})}
+  const D=all?this.L:this.add_,A=this.a.array,B=this.b.array;this.add_=[];D.forEach((e,i)=>{A.set(e.slice(0,4),i*4);B.set([e[4],e[5],e[6],0],i*4)});this.a.needsUpdate=this.b.needsUpdate=true;this.g.instanceCount=D.length;
+  this.u.uC.value.set(this.c[0],this.c[1],1/FS);const R=this.T.R,o=R.getRenderTarget(),ac=R.autoClear,sa=R.shadowMap.autoUpdate;R.autoClear=false;R.shadowMap.autoUpdate=false;R.setRenderTarget(this.rt);
+  if(all){const cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha();R.setClearColor(new THREE.Color().setRGB(.50196,0,0,THREE.LinearSRGBColorSpace),1);R.clear();R.setClearColor(cc,ca)}
+  if(D.length)R.render(this.s,this.k);R.setRenderTarget(o);R.autoClear=ac;R.shadowMap.autoUpdate=sa;
+  gu.uFoot.value=this.rt.texture;gu.uFe.value=1/this.n;gu.uFt.value.set(this.c[0],this.c[1],1/FS,this.L.length?1:0)}
+}
+const feet=T=>T.feet||(T.feet=new Feet(T));
 const w=new THREE.Vector3(),pr=new THREE.Vector3();
 // call once a frame for the pod's rig, after the cars have moved. E: {tracks, kd, mud, cam, calm}
-export function wpdTick(dt,r,E){const pod=r.pod||init(r),R=r.root,h=R.rotation.y,x=R.position.x,z=R.position.z,l=pod.last;pod.last=[x,z,h];if(!R.visible)return;let mv=false;
+export function wpdTick(dt,r,E){const pod=r.pod||init(r),R=r.root,h=R.rotation.y,x=R.position.x,z=R.position.z,l=pod.last,F=feet(E.tracks);pod.last=[x,z,h];F.tick(dt,x,z,Math.cos(h),-Math.sin(h),E.gu);if(!R.visible)return;let mv=false;
  if(l){let dh=h-l[2];dh=Math.atan2(Math.sin(dh),Math.cos(dh));const c=Math.cos(h),s=-Math.sin(h),f=(x-l[0])*c+(z-l[1])*s;if(Math.abs(f)<3&&Math.abs(dh)<1){[f-dh*.975,f+dh*.975].forEach((d,i)=>{if(Math.abs(d)<1e-5)return;mv=true;const k=Math.max(1,Math.ceil(Math.abs(d)/.05));pod.a[i]+=Math.max(-.9,Math.min(.9,d/gain(pod,i)))});if(mv)solve(pod)}}
  // the body rides on whatever feet are down
  pod.y+=(-pod.min-pod.y)*Math.min(1,dt*30);r.body.position.y=r.body.position.y*.3+pod.y;r.body.rotation.x*=.35;r.body.rotation.z*=.35;r.body.updateMatrixWorld(true);
  if(R.position.distanceTo(E.cam.position)>95)return;
- pod.feet.forEach((f,i)=>{const d=f[1]-pod.min<.022;if(d&&!pod.down[i]&&mv){w.set(f[0],0,f[2]).applyMatrix4(R.matrixWorld);const c=Math.cos(h),s=-Math.sin(h);
-   // a boot-sized print: the foot is a flat box 18 cm wide
-   E.tracks.seg('pod',{x:w.x-c*.07,z:w.z-s*.07},{x:w.x+c*.07,z:w.z+s*.07},.095,1);delete E.tracks.e.pod;if(!E.calm)E.kd.hit(w.x,w.z,c*.4,s*.4,.035*E.mud.dry,.35)}pod.down[i]=d})}
+ const c=Math.cos(h),s=-Math.sin(h),wet=E.mud.wet;
+ // it weighs tonnes: wherever it stands, the feet on the ground have sunk in
+ if(!pod.sunk){pod.sunk=true;pod.down.fill(false)}
+ pod.feet.forEach((f,i)=>{const d=f[1]-pod.min<.022;if(d&&!pod.down[i]){w.set(f[0]+LEG[i].sx*-.004,0,f[2]).applyMatrix4(R.matrixWorld);
+   F.print(w.x,w.z,c,s,1,wet);if(mv){if(!E.calm)E.kd.hit(w.x,w.z,c*.4,s*.4,.035*E.mud.dry,.35);if(wet>.3)E.mud.fling(w,c*.6,s*.6,1.8,.22,.7)}}pod.down[i]=d})}
 // the prints it left walking to its place in the line
-export function wpdTrail(tracks,q){const c=Math.cos(q.h),s=-Math.sin(q.h);for(let k=0;k<46;k++)for(let i=0;i<12;i++){const l=LEG[i],a=(k+((l.ph/6.283)%1))*.78+l.sx*.35,x=q.x-c*a-s*l.y*-1,z=q.z-s*a+c*l.y*-1;tracks.seg('pod',{x:x-c*.07,z:z-s*.07},{x:x+c*.07,z:z+s*.07},.095,.85);delete tracks.e.pod}}
+export function wpdTrail(tracks,q){const c=Math.cos(q.h),s=-Math.sin(q.h),F=feet(tracks);for(let k=22;k>=0;k--)for(let i=0;i<12;i++){const l=LEG[i],a=(k+((l.ph/6.283)%1))*1.6+.3+l.sx*.35;F.print(q.x-c*a+s*l.y,q.z-s*a-c*l.y,c,s,.9,0)}}

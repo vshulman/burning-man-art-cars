@@ -17,7 +17,7 @@ function clock(s){const m=/^(\d\d?)(?:[:.](\d\d))?\s*([ap]m?)?$/i.exec(s.trim())
 // time of day in hours. The page's day runs from 5:36 in the morning to 10 at night; deeper night looks like ten
 const HOURS={sunrise:6.42,dawn:6.1,morning:8,noon:13,midday:13,day:13,afternoon:16,sunset:19.84,dusk:20.3,night:21.8,midnight:22};
 function hour(s){const n=HOURS[flat(s)];if(n)return n;const c=clock(s);if(!c||c.h>24||c.p&&(c.h>12||!c.h))return null;let h=c.p?c.h%12+(c.p=='p'?12:0):c.h;h+=c.m;return h<4?22:Math.min(22,Math.max(5.6,h))}
-const AIRS=[['calm','clear','still'],['wind','windy','light wind'],['dust','dust storm','storm','whiteout'],['rain','after rain','mud','wet'],['bank','rolling dust','dust bank','dust wall','plumes']],air=find(get('weather','air'),AIRS);
+const AIRS=[['calm','clear','still'],['wind','windy','light wind'],['bank','dust','dust storm','storm','whiteout','rolling dust','dust bank','dust wall','plumes'],['rain','after rain','mud','wet']],air=find(get('weather','air'),AIRS);
 // a place: a piece of art, the Man, the Temple, the Esplanade, deep playa, or a clock position such as 3:00 (where that street meets the Esplanade). r: its size
 const T=at(12,CITY_R),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:38},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660*PS),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
 // the last number of a spot in a link is the size of the playa it was made on, in hundredths. Links without it are from size 1: the spot moves along with the piece it was near, or else with the ground
@@ -27,7 +27,7 @@ function moved(x,z,h){let b=null,d=1e9;for(const p of PIECES){const q=Math.hypot
 export function where(s){const m=/^(-?\d{1,4}),(-?\d{1,4})(?:,(-?\d{1,3})(?:,(\d{3}))?)?$/.exec(s.trim());if(m){let x=+m[1],z=+m[2],h=(+m[3]||0)*Math.PI/180;if(+m[4]!=SZ)({x,z,h}=moved(x,z,h));const k=Math.min(1,880*PS/(Math.hypot(x,z)||1));return{x:x*k,z:z*k,h}}const c=clock(s);if(c){if(c.h<1||c.h>12||!c.only)return null;const p=at(c.h+c.m,CITY_R-34);return{x:p.x,z:p.z,r:0}}return PLACES[find(s,PLACES.map(p=>p.a))]||null}
 const pl=get('place','location','at'),row=flat(pl)=='lineup';
 const moon=['none','crescent','half','full'].find(k=>k==flat(get('moon')))||null;
-export const link={car,moon,time:hour(get('time')),air:air<0?null:air,place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
+export const link={car,moon,time:hour(get('time')),air:air<0?null:air,storm:air==2&&/^(dust|dust ?storm|storm|whiteout)$/.test(flat(get('weather','air'))),place:row?null:where(pl),row,drive:Q.has('drive')&&!/^(0|no|false)$/.test(Q.get('drive'))};
 // the start when the address names no scene: beside Pulse & Bloom, the Man behind it, at late dusk. A phone looks straight ahead, a computer from the side, so they stand turned differently
 if(!location.hash&&!['car','place','location','at','time','weather','air'].some(k=>Q.has(k))){link.time=20.62;link.place=link.home=where(touch?'128,-28,183,135':'122,-52,186,135')}
 // where to park car c so that the camera, which looks at its best side, has the place behind it. When driving starts at once the car stands so that the driving camera sees the place: from behind and off to one side on a computer, from behind on a touch screen.

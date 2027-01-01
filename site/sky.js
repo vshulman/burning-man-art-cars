@@ -122,8 +122,8 @@ export class Sky{
  }
  // direct sunlight that survives the air at this height above the horizon
  static sunColor(el,dust){const s=Math.sin(Math.max(el,-.6)*Math.PI/180),am=1/(Math.max(s,0)+.15*Math.pow(Math.max(el,-.6)+3.885,-1.253));const t=[5.8e-6,13.5e-6,33.1e-6].map((b,i)=>Math.exp(-(b*8000*am*.80+dust*4.4e-6*1300*am+[.65,1.881,.085][i]*1e-6*15000*Math.min(am,14)*.7)));return new THREE.Color(t[0],t[1],t[2]);}
- bake(ground){{const el=Math.asin(shared.uSunDir.value.y)*180/Math.PI,ss=THREE.MathUtils.smoothstep,st=shared.uStorm.value,mix_=e=>e<14?e*.55+1.2:e-5.1,k=ss(el,-5.5,-.5)*(1-.9*st),c=Sky.sunColor(Math.max(mix_(el),.3),this.u.uDust.value);this.cs.value.copy(c).lerp(new THREE.Color(.50,.34,.36).multiplyScalar(c.r),.45*ss(-el,-.5,2.5)).multiplyScalar(3.2*k);this.u.uHz.value.set(c.r*3*k,c.g*3*k,c.b*3*k,HZ*ss(el,-7,-1)*(1-.72*ss(el,9,26))*(1-st))}const r=this.r,p=r.getRenderTarget();r.setRenderTarget(this.rt);r.render(this.qs,this.qc);r.setRenderTarget(p);this.mat.uniforms.uGround.value.copy(ground);
-  const old=this.env;this.env=this.pm.fromScene(this.envScene,0,.1,100);if(old)old.dispose();return this.env.texture;}
+ bake(ground,keep){{const el=Math.asin(shared.uSunDir.value.y)*180/Math.PI,ss=THREE.MathUtils.smoothstep,st=shared.uStorm.value,mix_=e=>e<14?e*.55+1.2:e-5.1,k=ss(el,-5.5,-.5)*(1-.9*st),c=Sky.sunColor(Math.max(mix_(el),.3),this.u.uDust.value);this.cs.value.copy(c).lerp(new THREE.Color(.50,.34,.36).multiplyScalar(c.r),.45*ss(-el,-.5,2.5)).multiplyScalar(3.2*k);this.u.uHz.value.set(c.r*3*k,c.g*3*k,c.b*3*k,HZ*ss(el,-7,-1)*(1-.72*ss(el,9,26))*(1-st))}const r=this.r,p=r.getRenderTarget();r.setRenderTarget(this.rt);r.render(this.qs,this.qc);r.setRenderTarget(p);this.mat.uniforms.uGround.value.copy(ground);
+  if(keep&&this.env)return this.env.texture;const old=this.env;this.env=this.pm.fromScene(this.envScene,0,.1,100);if(old)old.dispose();return this.env.texture;}
 }
 // fog that fades into the sky behind it, plus a thin layer of dust near the ground
 THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogDir;\n#endif';

@@ -10,36 +10,48 @@ export const CITY_R=430*PS,NL=22,NC=4,TRK=240;
 const TAU=Math.PI*2;let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
 export const at=(clock,r)=>{const a=clock/12*TAU;return new THREE.Vector3(Math.sin(a)*r,0,-Math.cos(a)*r)}; // 12:00 is -z
 const hues=['#ff2d6f','#ff7a1a','#ffc23a','#27e0a0','#19b8ff','#7a4dff','#ff3df0','#fff0d0'].map(c=>new THREE.Color(c));
+// the ground's picture holds six grey panes: shade, slope x, slope y; cracked crust above, loose dust below. The card sorts them into two textures
+export function groundTex(){const t=()=>new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:8});return[t(),t()]}
+export function groundPack(R,img,rts){const t=new THREE.Texture(img);t.format=THREE.RedFormat;t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.NearestFilter;t.unpackAlignment=1;t.needsUpdate=true;
+ const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:t},k:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform int k;void main(){ivec2 p=ivec2(gl_FragCoord.xy)+ivec2(0,k*1024);gl_FragColor=vec4(texelFetch(t,p,0).r,texelFetch(t,p+ivec2(1024,0),0).r,texelFetch(t,p+ivec2(2048,0),0).r,1.);}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),s=new THREE.Scene(),c=new THREE.Camera(),o=R.getRenderTarget(),ac=R.autoClear,sa=R.shadowMap.autoUpdate;
+ q.frustumCulled=false;s.add(q);R.autoClear=false;R.shadowMap.autoUpdate=false;rts.forEach((x,i)=>{m.uniforms.k.value=i;R.setRenderTarget(x);R.render(s,c)});R.setRenderTarget(o);R.autoClear=ac;R.shadowMap.autoUpdate=sa;t.dispose();m.dispose();q.geometry.dispose()}
+export const PG={value:new THREE.Vector4(-.8,1,1,1)}; // loose dust (how much), colour difference, slopes, far streaks
 export function ground(texC,texN,noise){
- for(const t of[texC,texN,noise]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=t==noise?2:8}texC.colorSpace=THREE.SRGBColorSpace;
- const u={uWv:{value:new THREE.Vector4(.5,.5,2,0)},uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector4(-.35,1.55,.52,0))},uTrk:{value:null},uTk:{value:new THREE.Vector4(.42,1.5,0,.6)},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uFoot:{value:null},uFt:{value:new THREE.Vector4(0,0,1/30,0)},uFe:{value:1/2048},uWind:shared.uWind,uGL:{value:null},uGC:{value:new THREE.Vector4(0,0,1/150,1)},uMir:{value:null},uMirM:{value:new THREE.Matrix4()},uMirK:{value:0},uMirL:{value:0},uLn:{value:NL}};
+ noise.wrapS=noise.wrapT=THREE.RepeatWrapping;noise.anisotropy=2;
+ const u={uPG:PG,uWv:{value:new THREE.Vector4(.5,.5,2,0)},uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector4(-.35,1.55,.52,0))},uTrk:{value:null},uTk:{value:new THREE.Vector4(.42,1.5,0,.6)},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uFoot:{value:null},uFt:{value:new THREE.Vector4(0,0,1/30,0)},uFe:{value:1/2048},uWind:shared.uWind,uGL:{value:null},uGC:{value:new THREE.Vector4(0,0,1/150,1)},uMir:{value:null},uMirM:{value:new THREE.Matrix4()},uMirK:{value:0},uMirL:{value:0},uLn:{value:NL}};
  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,metalness:0});
  let ex=s=>{Object.assign(s.uniforms,u,{uNight:shared.uNight,uSunDir:shared.uSunDir});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform sampler2D uFoot;uniform vec4 uFt;uniform float uFe;uniform vec4 uTk;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec4 uBox[${NC}];uniform float uNight,uMirK,uMirL,uWet;uniform int uLn;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;uniform vec4 uWv;float gTrk,gWear,gBare,gPile;vec2 gRut;`)
+varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform sampler2D uFoot;uniform vec4 uFt;uniform float uFe;uniform vec4 uTk;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec4 uBox[${NC}];uniform float uNight,uMirK,uMirL,uWet;uniform int uLn;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;uniform vec4 uWv,uPG;vec2 gSl;float gTrk,gWear,gBare,gPile;vec2 gRut;`)
   .replace('#include <map_fragment>',`
  vec2 p=vW.xz;float dist=length(vFogDir);
- float n1=texture2D(uNz,p*.0043).r,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
- vec3 a=texture2D(uC,p*.24).rgb;vec3 b=texture2D(uC,p.yx*.071+.31).rgb;vec3 c0=mix(a,b,.38*smoothstep(3.,40.,dist)+.10);
- c0=mix(c0,vec3(.427,.315,.203),smoothstep(30.,260.,dist)*.55);
- c0*=.80+.34*n1+.10*(n2-.5)+.10*(n3-.5);c0=mix(c0,c0*vec3(1.05,.99,.90),n3);
+ float n1=texture2D(uNz,vec2(p.x*.83+p.y*.56,p.y*.83-p.x*.56)*.0043).r,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
+ // how much loose dust lies here: patches, long streaks along the wind, and it fills the cracks before it covers the plates
+ float lo=texture2D(uNz,p*.055+.13).r*.55+texture2D(uNz,p*.27+.6).r*.45,sk=texture2D(uNz,vec2(dot(p,vec2(.94,.34))*.0085+n1*.08,dot(p,vec2(-.34,.94))*.052+n3*.8+n1*.30)).r;
+ vec2 pw=p+n3*vec2(9.,-7.);vec4 k1=texture2D(uC,pw*.24),k2=texture2D(uC,vec2(pw.x*.799+pw.y*.602,pw.y*.799-pw.x*.602)*.31+.31),d1=texture2D(uN,pw*.20+.4),d2=texture2D(uN,vec2(pw.x*.454-pw.y*.891,pw.y*.454+pw.x*.891)*.043);
+ float kx=smoothstep(.46,.54,n2*.6+lo*.4),kr=mix(k1.r,k2.r,kx)*1.4375;kr=mix(kr,1.,.55*uWet);vec2 ks=mix(k1.gb*2.-1.,mat2(.799,-.602,.602,.799)*(k2.gb*2.-1.),kx);
+ float cv=lo*.20+sk*.72*uPG.w+n1*.44+(1.-uPG.w)*.36+d2.r*.25-.395,fw=.10+.14*smoothstep(25.,140.,dist),cb=(cv-.5)*1.8-.10+.16*uPG.x,du=smoothstep(-fw,fw,cb+(1.-min(kr,1.1))*.50);
+ vec3 c0=mix(vec3(.272,.209,.138)*mix(1.,kr*mix(1.,kr,.5),1.),vec3(.56,.431,.284)*pow(d1.r*1.4375,1.7)*(.3+.7*d2.r*1.4375)*mix(min(1.,.08+.92*kr*kr*sqrt(kr)),1.,smoothstep(-fw*.3,fw*1.3,cb)),du);c0=mix(vec3(.410,.320,.212)*dot(c0,vec3(.82,1.,1.38))*.999,c0,uPG.y);
+ {float nf=1.-smoothstep(15.,130.,dist),nb=1.-smoothstep(60.,300.,dist);gSl=-(mix(ks*.95*mix(.15,1.,smoothstep(.45,1.,kr)),(d1.gb*2.-1.)*.85,du)*nf+mat2(.454,.891,-.891,.454)*(d2.gb*2.-1.)*(.05+.17*du)*nb)*uPG.z*(1.-.45*uWet);}
+ c0=mix(c0,vec3(.427,.334,.222)*mix(.66,1.2,du),smoothstep(30.,260.,dist)*.45);
+ c0*=.87+.20*n1+.10*(n2-.5)+.10*(n3-.5);c0=mix(c0,c0*vec3(1.05,.99,.90),n3);
  // tyre tracks: a height map drawn by the wheels. Low is the rut, high the ridge of dust pushed up beside it
  {vec2 q=abs(p-uTrkC.xy)*${(1/TRK).toFixed(7)};float m=(1.-smoothstep(.40,.49,max(q.x,q.y)))*.5;vec2 tuv=p*${(1/TRK).toFixed(7)};float e=uTrkC.z;vec2 hw=texture2D(uTrk,tuv).rg;float h=hw.r;gWear=min(1.,hw.g*1.25)*m*2.*(1.-uWet);gRut=vec2(texture2D(uTrk,tuv+vec2(e,0.)).r-texture2D(uTrk,tuv-vec2(e,0.)).r,texture2D(uTrk,tuv+vec2(0.,e)).r-texture2D(uTrk,tuv-vec2(0.,e)).r)*m;gTrk=(h-.502)*2.*m;}
  // dry ground only takes a mark where loose dust lies on the crust; after rain it takes the whole rut
- vec4 tk=mix(uTk,vec4(.42,1.5,0.,.6),uWet);{float s=texture2D(uNz,p*.055+.13).r*.55+texture2D(uNz,p*.27+.6).r*.45;float pk=mix(1.,smoothstep(.36,.58,s),tk.z);pk=mix(pk,1.,gWear);gTrk*=pk;float gn=texture2D(uNz,p*.19+.21).r*.5+s*.5;gWear*=smoothstep(gn*.45-.12,gn*.45+.25,gWear);gRut*=pk*(1.+gWear*uWv.z);}
+ vec4 tk=mix(uTk,vec4(.42,1.5,0.,.6),uWet);{float s=lo;float pk=mix(1.,smoothstep(.36,.58,s),tk.z);pk=mix(pk,1.,gWear);gTrk*=pk;float gn=texture2D(uNz,p*.19+.21).r*.5+s*.5;gWear*=smoothstep(gn*.45-.12,gn*.45+.25,gWear);gRut*=pk*(1.+gWear*uWv.z);}
  // the Walking Pod's feet: a finer map of the ground around it, one pressed print for every foot that lands
  if(uFt.w>0.){vec2 fu=(p-uFt.xy)*uFt.z,fx=dFdx(fu),fy=dFdy(fu);float fm=max(abs(fu.x),abs(fu.y));if(fm<.495){fu+=.5;fm=1.-smoothstep(.45,.49,fm);
   #define FT(o) textureGrad(uFoot,fu+o,fx,fy).r
   float f0=FT(0.),fh=(f0-.502)*2.*fm;gTrk=fh<0.?min(gTrk,fh):max(gTrk*(1.-fh),fh);gRut+=(vec2(FT(vec2(uFe*1.5,0.)),FT(vec2(0.,uFe*1.5)))-f0)*fm*mix(2.9,3.5,uWet);}}
- gBare=gWear*smoothstep(.0,.22,-gTrk)*uWv.x;gPile=gWear*smoothstep(.0,.20,gTrk)*uWv.y;if(gWear>.004){float cr=dot(a,vec3(.4,.4,.2))/dot(texture2D(uC,p*.24,5.).rgb,vec3(.4,.4,.2));c0*=mix(vec3(1.),vec3(.74,.70,.65)*pow(cr,1.6),gBare);c0=mix(c0,vec3(.55,.43,.305)*(.84+.32*n2),gPile*.78);}
+ gBare=gWear*smoothstep(.0,.22,-gTrk)*uWv.x;gPile=gWear*smoothstep(.0,.20,gTrk)*uWv.y;if(gWear>.004){float cr=min(kr,1.15);c0*=mix(vec3(1.),vec3(.74,.70,.65)*pow(cr,1.6),gBare);c0=mix(c0,vec3(.55,.43,.305)*(.84+.32*n2),gPile*.78);}
  float bk=0.;{vec2 q=p*mat2(.96,.28,-.28,.96);float l=abs(fract(q.x*.05+.35*texture2D(uNz,q*.004).r*3.)-.5);bk=smoothstep(.018,.0,l)*n2*.5;}
  c0*=1.+(gTrk<0.?tk.x*gTrk:.38*tk.x*gTrk)-.13*bk*smoothstep(120.,20.,dist);
  // wind-blown sand snaking over the ground
  if(uWind.z>.01){vec2 wd=vec2(.94,.34);float al=dot(p,wd),ac=dot(p,vec2(-wd.y,wd.x));float w1=texture2D(uNz,vec2(al*.0065-uWind.x*.055,ac*.045+.12*n1)).r,w2=texture2D(uNz,vec2(al*.021-uWind.x*.13,ac*.15+.3)).r;c0=mix(c0,vec3(.52,.42,.31),smoothstep(.50,.86,w1*.62+w2*.46)*uWind.z*.42*smoothstep(220.,60.,dist));}
  float occ=0.,woc=1.;vec3 under=vec3(0.);for(int i=0;i<${NC};i++){vec2 q=p-uCar[i].xy;if(dot(q,q)>420.+uBox[i].w*500.)continue;vec2 cp=vec2(dot(q,vec2(uCar[i].z,-uCar[i].w)),dot(q,vec2(uCar[i].w,uCar[i].z)));vec2 bx=max(abs(cp-vec2(uBox[i].x,0.))-uBox[i].yz,0.);float bb=dot(bx,bx),bh=1.+uBox[i].w*uBox[i].w*.9;occ=max(occ,exp(-bb*5.5/bh)/(1.+.35*uBox[i].w));vec2 wq=(abs(cp)-uWh[i])*vec2(1.,1.7);woc*=1.-.9*exp(-dot(wq,wq)*16.);under+=uUnder[i]*exp(-bb*2.2/bh)*(.55+(uBox[i].w>0.?.0:.45)*sin(cp.x*2.+1.));}
  diffuseColor.rgb=c0*vec3(.93,1.10,1.43)*.98;`)
-  .replace('#include <normal_fragment_maps>',`{float nf=1.-smoothstep(15.,130.,dist);vec3 t1=texture2D(uN,vW.xz*.24).xyz*2.-1.;vec3 t2=texture2D(uN,vW.zx*.071+.31).xyz*2.-1.;vec2 g=(t1.xy*1.05*(1.-tk.w*clamp(-gTrk,0.,1.)*(1.-gWear)+1.1*gBare-.72*gPile)+vec2(t2.y,t2.x)*.55)*nf+(vec2(n1,n2)-.5)*.04-gRut*vec2(1.,-1.)*tk.y;normal=normalize((viewMatrix*vec4(normalize(vec3(g.x,1.,-g.y)),0.)).xyz);}`)
+  .replace('#include <normal_fragment_maps>',`{vec2 g=gSl*vec2(1.,-1.)*(1.-tk.w*clamp(-gTrk,0.,1.)*(1.-gWear)+1.1*gBare-.72*gPile)+(vec2(n1,n2)-.5)*.04-gRut*vec2(1.,-1.)*tk.y;normal=normalize((viewMatrix*vec4(normalize(vec3(g.x,1.,-g.y)),0.)).xyz);}`)
   .replace('#include <aomap_fragment>',`
  float k=1.-.82*occ;reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*.6;reflectedLight.directDiffuse*=1.-.25*occ;
  vec3 wn=normalize((vec4(normal,0.)*viewMatrix).xyz);

@@ -88,6 +88,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`ddcc673`](https://github.com/vshulman/burning-man-art-cars/tree/ddcc6738d48521e80ca509c0bff05c0e49690c92) | 2027-01-01 02:39 | White menu cog and the portable toilets' new places; before the tighter dust trail |
 | [`6e61147`](https://github.com/vshulman/burning-man-art-cars/tree/6e61147d4df48ab286d63c7121b7f36c863c5425) | 2027-01-01 03:04 | Tighter dust trail by day; before the reworked Walking Pod |
 | [`d68cc94`](https://github.com/vshulman/burning-man-art-cars/tree/d68cc94908c597184071ae45e4ad2f6ee077e183) | 2027-01-01 04:25 | Reworked Walking Pod; before the steering wheel, Titanic's End and 747 fixes |
+| [`430ff39`](https://github.com/vshulman/burning-man-art-cars/tree/430ff39df8888e981091c941a1ce40de675c4214) | 2027-01-01 04:45 | Steering wheel, Titanic's End and 747 fixes; the last version with the old smooth ground |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

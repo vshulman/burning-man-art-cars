@@ -46,5 +46,6 @@ Apps that show link previews run no scripts, so each car has its own static page
 - File names in the code must be written `'tex/name_'+k+'.webp'`. build.mjs refuses a name in backquotes with `${k}` in it (happened with portos.js).
 - `node dust.mjs <out> <picture> [time]`: drives straight for a few seconds and takes a picture of the dust trail (45 s).
 - `node pod.mjs <out | https url> <picture prefix>`: walks the Walking Pod for 120 steps by day, takes a picture and lists its files. errors must be []. Run it alone.
+- `node jump.mjs <out | https url> <picture> <hour, as 12:00> [phone]`: presses "Take me there" twice; the picture must open again each time and not be dark. errors must be []. The loading moment lasts up to 12 s.
 
 `bash pack.sh <site> <previous upload folder> <new upload folder>` builds the page and adds the older files, so open pages keep working.

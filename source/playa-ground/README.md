@@ -11,3 +11,6 @@ Live since 2026-12-31 in the mix called Mixed, the default. Install once on a co
 
 ## Varied across the playa
 Live since 2026-12-31. `python3 source/around-art.py <site>`, once, after install.py. Changes only world.js. A small map made in code: a little dustier near popular pieces, the Man and the Temple, uneven and off to one side, with slow changes elsewhere. `DUSTY` in world.js holds the strengths and the list of pieces. The map sits in the unused fourth channel of the dust texture, because the ground already uses up to 15 textures and many phones and Macs stop at 16.
+
+## Orange flecks at sunset
+Fixed 2026-12-31. `python3 source/low-sun.py <site>`, once, before or after around-art.py, only world.js: the dust's bumps flatten as the sun goes down. Day is unchanged.

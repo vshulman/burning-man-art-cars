@@ -41,7 +41,11 @@ varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform samp
  float kx=smoothstep(.46,.54,n2*.6+lo*.4),kr=mix(k1.r,k2.r,kx)*1.4375;kr=mix(kr,1.,.55*uWet);vec2 ks=mix(k1.gb*2.-1.,mat2(.799,-.602,.602,.799)*(k2.gb*2.-1.),kx);
  float cv=lo*.20+sk*.72*uPG.w+n1*.44+(1.-uPG.w)*.36+d2.r*.25-.395,fw=.10+.14*smoothstep(25.,140.,dist),cb=(cv-.5)*1.8-.10+.16*uPG.x+textureLod(uN,p*(1./3072.)+.5,0.).a-.502,du=smoothstep(-fw,fw,cb+(1.-min(kr,1.1))*.50);
  vec3 c0=mix(vec3(.272,.209,.138)*mix(1.,kr*mix(1.,kr,.5),1.),vec3(.56,.431,.284)*pow(d1.r*1.4375,1.7)*(.3+.7*d2.r*1.4375)*mix(min(1.,.08+.92*kr*kr*sqrt(kr)),1.,smoothstep(-fw*.3,fw*1.3,cb)),du);c0=mix(vec3(.410,.320,.212)*dot(c0,vec3(.82,1.,1.38))*.999,c0,uPG.y);
- {float nf=1.-smoothstep(15.,130.,dist),nb=1.-smoothstep(60.,300.,dist);gSl=-(mix(ks*.95*mix(.15,1.,smoothstep(.45,1.,kr)),(d1.gb*2.-1.)*.85,du)*nf+mat2(.454,.891,-.891,.454)*(d2.gb*2.-1.)*(.05+.17*du)*nb)*uPG.z*(1.-.45*uWet);}
+ {float nf=1.-smoothstep(15.,130.,dist),nb=1.-smoothstep(60.,300.,dist),ls=1.;
+#if NUM_DIR_LIGHTS > 0
+ ls=clamp(dot(directionalLights[0].direction,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*3.2,.14,1.);
+#endif
+ gSl=-(mix(ks*.95*mix(.15,1.,smoothstep(.45,1.,kr)),(d1.gb*2.-1.)*.85*ls,du)*nf+mat2(.454,.891,-.891,.454)*(d2.gb*2.-1.)*(.05+.17*du)*mix(1.,ls,du)*nb)*uPG.z*(1.-.45*uWet);}
  c0=mix(c0,vec3(.427,.334,.222)*mix(.66,1.2,du),smoothstep(30.,260.,dist)*.45);
  c0*=.87+.20*n1+.10*(n2-.5)+.10*(n3-.5);c0=mix(c0,c0*vec3(1.05,.99,.90),n3);
  // tyre tracks: a height map drawn by the wheels. Low is the rut, high the ridge of dust pushed up beside it

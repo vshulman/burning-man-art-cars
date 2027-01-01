@@ -611,18 +611,18 @@ const sharing=makeShare({CARS,touch,now:()=>({i:state.sel,row:state.mode=='row',
 const{dock,open:garage}=makeGarage({CARS,share:sharing.car,go:i=>go(i),step:d=>step(d),lineup:()=>setMode('row'),mode:()=>state.mode});
 // ---- find art: go to a piece at once, or be led there
 // After a jump the picture stays dark until the piece and the art around it are there and all of it in the picture was drawn once. Not longer than the limit, so nobody gets stuck. ?hold=0 : as before
-let taking=null;const HOLD=early&&!/[?&]hold=0\b/.test(location.search+(window.__try||''));
+let taking=null,base_=null;const HOLD=early&&!/[?&]hold=0\b/.test(location.search+(window.__try||''));
 async function arrive(p){const t0=performance.now(),max=near_.on?12000:low?9000:8000,me=taking={},b=$('#lpl'),bar=b.firstElementChild.firstElementChild,fr=()=>new Promise(r=>{let d=0;const g=()=>d++||r();requestAnimationFrame(g);setTimeout(g,300)}),F=new THREE.Frustum(),M=new THREE.Matrix4(),on=()=>taking==me&&state.mode=='drive'&&!tour.on;
- const near=q=>Math.hypot(q.x-p.x,q.z-p.z)-(q.rad||0),ALL=PIECES.filter(q=>near(q)<(low?140:260)),ms=pace.ms;let seen=0,top=0,bad=0;
+ const near=q=>Math.hypot(q.x-p.x,q.z-p.z)-(q.rad||0),ALL=PIECES.filter(q=>near(q)<(low?140:260)),ms=pace.ms;let seen=0,top=0,bad=0,left=99;
  // what shows in the picture and was not drawn yet
  const miss=P=>{let n=0;P.G.traverseVisible(o=>{if(o.isMesh&&(!o.frustumCulled||F.intersectsObject(o))&&!gate.drawn(o))n++});return n};
- art&&art.todo&&art.todo.sort((a,b)=>near(a)-near(b));tour.hold=true;
+ base_=base_||[pace.first];pace.first=new Set(base_[0]||[]);if(art){art.todo&&art.todo.sort((a,b)=>near(a)-near(b));art.rush(p)}tour.hold=true;let own=0;
  try{while(on()&&performance.now()-t0<max){pace.ms=60;await fr();cam.updateMatrixWorld();F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-   const P=artOf(p),L=ALL.map(artOf).filter(Boolean);for(const q of L)if(q==P||q.isNear)q.G.traverse(o=>{if(o.isMesh)o.userData.first=1});bad=L.reduce((n,q)=>n+miss(q),0);
-   const parts=[L.length/ALL.length,L.filter(q=>q.has==2||q.dist>art.LOAD*.8+q.rad).length/ALL.length,P&&P.isNear?1:0,!P||P.hq&&!P.hOk&&!(P.hNo>performance.now())?0:1,bad||L.length<ALL.length?0:1],all=parts.reduce((a,c)=>a+c)/parts.length;
+   const P=artOf(p),L=ALL.map(artOf).filter(Boolean);for(const q of L)if(q==P||q.isNear)q.G.traverse(o=>{if(o.isMesh)o.userData.first=1});left=P?miss(P):99;bad=L.reduce((n,q)=>n+miss(q),0);
+   const parts=[L.length/ALL.length,L.filter(q=>q.has==2||q.dist>art.LOAD*.8+q.rad).length/ALL.length,P&&P.isNear?1:0,!P||P.hq&&!P.hOk&&!(P.hNo>performance.now())?0:1,bad||L.length<ALL.length?0:1],all=parts.reduce((a,c)=>a+c)/parts.length;if(parts[2]&&parts[3]&&P.has==2&&!left)own=own||performance.now();else own=0;
    if(!near_.on){const t=performance.now()-t0;if(t>500)b.classList.add('on');top=Math.max(top,all*.9,t/max*.9);bar.style.transform=`scaleX(${top.toFixed(3)})`}
-   if(all>.999){if(++seen>2)break}else seen=0}}
- catch(e){console.error(e)}finally{window.__app.took={ms:Math.round(performance.now()-t0),done:seen>2,bad};if(taking==me){taking=null;pace.ms=ms;if(!tour.on)tour.hold=false;last=null;if(!near_.on)b.classList.remove('on')}}}
+   if(all>.999||own&&performance.now()-own>(low?0:2000)){if(++seen>2)break}else seen=0}}
+ catch(e){console.error(e)}finally{window.__app.took={ms:Math.round(performance.now()-t0),done:seen>2,bad};if(taking==me||!taking){pace.first=base_&&base_[0];base_=null;if(art){if(art.goal)art.goal.picsQ=null;art.goal=null}}if(taking==me){taking=null;pace.ms=ms;if(!tour.on)tour.hold=false;last=null;if(!near_.on)b.classList.remove('on')}}}
 const gdir=new V3(),wheel=async()=>{if(!rigs[state.sel]){await ensure(state.sel);if(!rigs[state.sel])return false}if(rig!=rigs[state.sel])select(state.sel);if(tour.on)setTour(false);if(state.mode!='drive')setMode('drive');map.set(false);return state.mode=='drive'};
 const guide=makeDirectory({PIECES,me:()=>S.pos,driving:()=>state.mode=='drive',
  async lead(p){if(await wheel())guide.start(p)},

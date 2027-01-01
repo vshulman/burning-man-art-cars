@@ -230,11 +230,21 @@ function dress(o,r,seen){const c=r.c;o.layers.set(1);o.castShadow=o.receiveShado
   if(VAL.test(nm))valMat(m);
   if(/^lucy/.test(nm)){lucyMat(m,nm);if(m.userData.noCast)o.castShadow=false}
   if(nm=='far'){m.side=THREE.DoubleSide;m.roughness=m.metalness=1}finish(m,nm,r);o.material=seen[nm]=m;r.mats.push(m)}
-function makeRig(g,c){const by={},seen={},r={c,root:new THREE.Group(),inv:{value:new THREE.Matrix4()},uWoof:{value:0},uBeat:{value:0},uCut:{value:0},uKL:{value:new THREE.Vector4(0,2,0,0)},uKC:{value:new THREE.Color()},body:new THREE.Group(),wheels:{},mats:[],glows:[],beams:[],lasers:[]};g.scene.updateMatrixWorld(true);
+// the line a steering wheel spins around: square to its rim, pointing at the driver. Most wheels are modelled leaning, so it is read from the shape. Works on the rim's points: the direction they spread least in
+function spinAxis(o){const P=[],n=new V3(0,1,0),up=new V3(-1,1,0),inv=o.matrixWorld.clone().invert(),m=new THREE.Matrix4();let R=0;o.traverse(c=>{const g=c.isMesh&&c.geometry.attributes.position;if(!g)return;m.multiplyMatrices(inv,c.matrixWorld);const ix=c.geometry.index;for(const i of new Set(ix?ix.array:Array(g.count).keys())){const v=new V3().fromBufferAttribute(g,i).applyMatrix4(m);P.push(v);R=Math.max(R,v.length())}});
+ const Q=P.filter(v=>v.length()>R*.75);if(Q.length<9)return n;const c=Q.reduce((s,v)=>s.add(v),new V3()).divideScalar(Q.length);let t=0;for(const v of Q)t+=v.sub(c).lengthSq()/2;
+ n.set(-.6,.7,.1);for(let k=0;k<12;k++){const a=n.clone().multiplyScalar(t);for(const v of Q)a.addScaledVector(v,-v.dot(n));n.copy(a.normalize())}
+ return n.dot(up.transformDirection(inv))<0?n.negate():n}
+// cuts a steering wheel out of the bodywork, so that it can turn. Same points, only the list of triangles is split in two
+function freeWheel(o,w,all){const n=new V3(w[0],w[1],w[2]).normalize(),c=o.getWorldPosition(new V3()),v=new V3(),ms=[];all.traverse(m=>{if(m.isMesh&&m.geometry.index)ms.push(m)});
+ for(const m of ms){const g=m.geometry,p=g.attributes.position,ix=g.index.array,on=new Uint8Array(p.count),a=[],b=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld).sub(c);on[i]=v.length()<w[3]*1.13&&Math.abs(v.dot(n))<.05?1:0}
+  for(let i=0;i<ix.length;i+=3)(on[ix[i]]&&on[ix[i+1]]&&on[ix[i+2]]?a:b).push(ix[i],ix[i+1],ix[i+2]);if(!a.length)continue;
+  const h=new THREE.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(a);h.boundingSphere=new THREE.Sphere(m.worldToLocal(c.clone()),w[3]*1.2/m.matrixWorld.getMaxScaleOnAxis());g.setIndex(b);const t=new THREE.Mesh(h,m.material);t.name='steer_'+m.material.name;m.parent.add(t);t.position.copy(m.position);t.quaternion.copy(m.quaternion);t.scale.copy(m.scale);t.updateMatrixWorld(true);o.attach(t)}}
+function makeRig(g,c){const by={},seen={},r={c,root:new THREE.Group(),inv:{value:new THREE.Matrix4()},uWoof:{value:0},uBeat:{value:0},uCut:{value:0},uKL:{value:new THREE.Vector4(0,2,0,0)},uKC:{value:new THREE.Color()},body:new THREE.Group(),wheels:{},mats:[],glows:[],beams:[],lasers:[]};g.scene.updateMatrixWorld(true);if(c.free)freeWheel(g.scene.getObjectByName('steer'),c.free,g.scene);
  g.scene.traverse(o=>{by[o.name]=o;if(o.isMesh)dress(o,r,seen)});
  for(const n in by)if(/^wheel_[FR][LR]\d?$/.test(n)){by[n].rotation.order='YXZ';r.wheels[n.slice(6)]=by[n]}
  for(const o of[...g.scene.children])(Object.values(r.wheels).includes(o)?r.root:r.body).attach(o);r.wheelList=Object.values(r.wheels);for(const w of r.wheelList){w.userData.y=w.position.y;w.userData.h=0}r.root.add(r.body);scene.add(r.root);
- r.steer=by.steer;r.steer.userData.q=r.steer.quaternion.clone();r.fire=c.fire.map(n=>by[n]);r.by=by;
+ r.steer=by.steer;r.steer.userData.q=r.steer.quaternion.clone();r.steer.userData.a=spinAxis(r.steer);r.fire=c.fire.map(n=>by[n]);r.by=by;
  const wp=n=>{const v=new V3();by[n].updateWorldMatrix(true,false);by[n].getWorldPosition(v);return r.root.worldToLocal(v)};r.wp=wp;{const a=c.rig.neck[2],v=typeof a=='string'?wp(a):new V3(...a);r.uKL.value.set(v.x+(c.k>1.2?c.wb*.25:0),v.y+.4,v.z,0)}
  r.parts=[];for(const n in by){const m=n.match(/^(arm|eye|jaw)_(\d)$/);if(m&&/^el-pulpo/.test(c.id))r.parts.push({k:m[1],i:+m[2],o:by[n],q:by[n].quaternion.clone(),p:by[n].position.clone()})}
  if(c.arms)for(const n in by){const m=n.match(/^(fin|tent)_(\d+)$/);if(m)r.parts.push({k:m[1],i:+m[2],o:by[n],q:by[n].quaternion.clone(),p:by[n].position.clone()})}
@@ -303,7 +313,7 @@ function drive(dt){let g=(keys.up?1:0)-(keys.dn?1:0),st=(keys.l?1:0)-(keys.r?1:0
  // suspension: each wheel reads the ground, and a tired old chassis bounces on top of it
  let hm=0,hf=0,hl=0,nf2=0,nl2=0;const cs=Math.cos(S.h),sn=Math.sin(S.h);for(const w of rig.wheelList){const lx=w.position.x,lz=w.position.z,h=calm?0:bump(S.pos.x+lx*cs+lz*sn,S.pos.z-lx*sn+lz*cs);w.userData.h+=(h-w.userData.h)*Math.min(1,dt*30);w.position.y=w.userData.y+w.userData.h;hm+=h;if(lx>S.off)hf+=h,nf2++;else hf-=h;if(lz>0)hl+=h}hm/=rig.wheelList.length;const nw=rig.wheelList.length/2,big=C.k>1.2;hf/=nw*C.wb;const tw=2*Math.abs(rig.wheels.FL.position.z);hl=(2*hl/nw-2*hm)/2/tw*2;
  const ks=big?46:80,kd=big?2.9:4.6;S.rv+=((-ay*.0075)-hl*1.15-S.roll)*ks*dt-S.rv*kd*dt;S.roll+=S.rv*dt;S.pv+=((ax*.0075)+hf*1.1-S.pitch)*ks*dt-S.pv*kd*dt;S.pitch+=S.pv*dt;S.vy+=(hm*1.2-S.y)*ks*1.5*dt-S.vy*kd*dt;S.y=clamp(S.y+S.vy*dt,-.12,.14);S.rat=Math.abs(S.vy)*.55+Math.abs(S.rv)*C.tall*.12;S.load=Math.abs(g);const top=Math.abs(f)/C.top,gear=top<.16?.16:top<.36?.36:top<.62?.62:1;S.rpm+=(clamp(.12+(top/gear)*.75+(g>0?.08:0),0,1)-S.rpm)*Math.min(1,dt*7);
- for(const n in rig.wheels){const w=rig.wheels[n];w.rotation.z-=f*dt/w.userData.y;if(n[0]=='F')w.rotation.y=S.st}rig.steer.quaternion.copy(rig.steer.userData.q).multiply(qq.setFromAxisAngle(yAx,S.st*5));
+ for(const n in rig.wheels){const w=rig.wheels[n];w.rotation.z-=f*dt/w.userData.y;if(n[0]=='F')w.rotation.y=S.st}rig.steer.quaternion.copy(rig.steer.userData.q).multiply(qq.setFromAxisAngle(rig.steer.userData.a,S.st*5));
  marks(f,s,dt)}
 const qq=new THREE.Quaternion(),yAx=new V3(0,1,0);
 // moves car b out of car c

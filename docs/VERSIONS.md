@@ -93,6 +93,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`ffeca6d`](https://github.com/vshulman/burning-man-art-cars/tree/ffeca6d28d9ce802c4066fd01ebc42d4641f2b97) | 2027-01-01 06:00 | Dustier ground near popular art; before the sunset fix and faster jumps |
 | [`852b572`](https://github.com/vshulman/burning-man-art-cars/tree/852b57297419c639ceea1b0066a6a966fe59733b) | 2027-01-01 06:18 | No orange flecks at sunset and a faster Take me there; the last version with the wooden spire as its Temple |
 | [`9ae4d72`](https://github.com/vshulman/burning-man-art-cars/tree/9ae4d7224fbfff994850fa21efaa4613ce4dccf8) | 2027-01-01 13:12 | The Sleeping Fox and smoother loading; before the cars get dusty and muddy |
+| [`3027de0`](https://github.com/vshulman/burning-man-art-cars/tree/3027de0a3c2ae945f28884fe229445699355405a) | 2027-01-01 15:04 | Dust and mud on the cars; before the footprints and trodden paths |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

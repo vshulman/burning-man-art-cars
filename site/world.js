@@ -13,17 +13,37 @@ const hues=['#ff2d6f','#ff7a1a','#ffc23a','#27e0a0','#19b8ff','#7a4dff','#ff3df0
 // the ground's picture holds six grey panes: shade, slope x, slope y; cracked crust above, loose dust below. The card sorts them into two textures
 export function groundTex(){const t=()=>new THREE.WebGLRenderTarget(1024,1024,{depthBuffer:false,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:8});return[t(),t()]}
 export function groundPack(R,img,rts){const t=new THREE.Texture(img);t.format=THREE.RedFormat;t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.NearestFilter;t.unpackAlignment=1;t.needsUpdate=true;
- const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:t},du:{value:dustMap()},k:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t,du;uniform int k;void main(){ivec2 p=ivec2(gl_FragCoord.xy)+ivec2(0,k*1024);gl_FragColor=vec4(texelFetch(t,p,0).r,texelFetch(t,p+ivec2(1024,0),0).r,texelFetch(t,p+ivec2(2048,0),0).r,k==1?texture2D(du,gl_FragCoord.xy/1024.).r:1.);}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),s=new THREE.Scene(),c=new THREE.Camera(),o=R.getRenderTarget(),ac=R.autoClear,sa=R.shadowMap.autoUpdate;
- q.frustumCulled=false;s.add(q);R.autoClear=false;R.shadowMap.autoUpdate=false;rts.forEach((x,i)=>{m.uniforms.k.value=i;R.setRenderTarget(x);R.render(s,c)});R.setRenderTarget(o);R.autoClear=ac;R.shadowMap.autoUpdate=sa;t.dispose();m.uniforms.du.value.dispose();m.dispose();q.geometry.dispose()}
+ const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:t},L:{value:Array.from({length:64},(_,i)=>crowd()[i]||new THREE.Vector4())},nL:{value:Math.min(64,PIECES.length+2)},tr:{value:trails(true)},k:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform int k;'+MAPS+'void main(){vec2 mp=maps((gl_FragCoord.xy/1024.-.5)*3072.);ivec2 p=ivec2(gl_FragCoord.xy)+ivec2(0,k*1024);gl_FragColor=vec4(texelFetch(t,p,0).r,texelFetch(t,p+ivec2(1024,0),0).r,texelFetch(t,p+ivec2(2048,0),0).r,k==1?mp.x:mp.y);}'}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),s=new THREE.Scene(),c=new THREE.Camera(),o=R.getRenderTarget(),ac=R.autoClear,sa=R.shadowMap.autoUpdate;
+ q.frustumCulled=false;s.add(q);R.autoClear=false;R.shadowMap.autoUpdate=false;rts.forEach((x,i)=>{m.uniforms.k.value=i;R.setRenderTarget(x);R.render(s,c)});R.setRenderTarget(o);R.autoClear=ac;R.shadowMap.autoUpdate=sa;t.dispose();m.uniforms.tr.value.dispose();m.dispose();q.geometry.dispose()}
 export const PG={value:new THREE.Vector4(-.8,1,1,1)}; // loose dust (how much), colour difference, slopes, far streaks
 // where feet and wheels have ground the crust to dust: one grey value every 12 m, .5 is the plain mix, more is dustier. Loosely tied to the pieces that draw a crowd: uneven, off to one side, never a ring
 export const DUSTY={near:.34,far:58,open:-.10,vary:.20,loved:'space-whale pulse-and-bloom tree-of-tenere big-rig-jig believe mariposa raygun-gothic-rocketship serpent-mother uchronia flybrary shrumen-lumen trojan-horse dance-dance-immolation embrace sonic-runway-2 the-orb mazu'.split(' ')}; // added at most, metres it reaches, added in the open, slow changes, the popular ones
-function dustMap(){const N=256,W=3072,d=new Uint8Array(N*N),T=at(12,CITY_R),h=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},e=t=>t*t*(3-2*t),v=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=e(x-i),b=e(y-j);return(h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b};
- const L=[[0,0,14,1],[T.x,T.z,14,1],...PIECES.map((p,i)=>[p.x,p.z,p.rad,DUSTY.loved.includes(p.id)?.5+.5*h(i,3):.3*h(i,5)])].map(([x,z,r,k],i)=>{const a=h(i,11)*6.283,o=4+10*h(i,17);return[x+Math.cos(a)*o,z+Math.sin(a)*o,r,k]});
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=((i+.5)/N-.5)*W,z=((j+.5)/N-.5)*W,wob=.35+1.3*v(x/27+9,z/27+4),edge=e(Math.min(1,Math.max(0,(1500-Math.hypot(x,z))/200)));let m=1;
-  for(const[a,b,rad,k]of L){const q=Math.hypot(x-a,z-b)-rad,R=DUSTY.far*(.6+.4*k)*wob;if(q<R)m*=1-k*e(1-Math.max(0,q)/R)*(.35+.65*v(x/19+1,z/19+8))}
-  const o=DUSTY.open+(v((x*.8+z*.6)/190+3+wob*.12,(z*.8-x*.6)/190+7)*.6+v((x*.5-z*.87)/71,(z*.5+x*.87)/71+5)*.4-.5)*2*DUSTY.vary*edge;d[j*N+i]=Math.round(255*Math.min(1,Math.max(0,.5+o*m+DUSTY.near*(1-m))))}
- const t=new THREE.DataTexture(d,N,N,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
+const GW=3072; // metres the maps cover
+function crowd(){const h=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},T=at(12,CITY_R);return[[0,0,16,1],[T.x,T.z,18,1],...PIECES.map((p,i)=>[p.x,p.z,p.rad,DUSTY.loved.includes(p.id)?.62+.38*h(i,3):.12+.38*h(i,5)])].map(([x,z,r,k],i)=>{const a=h(i,11)*6.283,o=(3+9*h(i,17))*k;return new THREE.Vector4(x+Math.cos(a)*o,z+Math.sin(a)*o,r,k)})}
+// ways people and cars take: from the city to the Man, on to the Temple, loops and shortcuts between the pieces
+function trails(on){const N=1024,c=document.createElement('canvas');c.width=c.height=on?N:2;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);if(on){let sd=91;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},X=v=>(v/GW+.5)*N,T=at(12,CITY_R),P=crowd().filter((p,i)=>i>1);g.lineCap='round';g.globalCompositeOperation='lighten';
+ const way=(a,b,k,w,bow)=>{const dx=b.x-a.x,dz=b.y-a.y,l=Math.hypot(dx,dz)||1,n=Math.max(2,Math.round(l/14)),ph=r()*6.283,o=(r()-.5)*bow*l,o2=(r()-.5)*bow*l*.6;let px=a.x,py=a.y;for(let i=1;i<=n;i++){const t=i/n,q=Math.sin(t*3.1416)*o+Math.sin(t*6.283)*o2+Math.sin(t*l/63+ph)*2.6,x=a.x+dx*t-dz/l*q,y=a.y+dz*t+dx/l*q,v=Math.round(255*k*(.46+.54*Math.pow(.5+.5*Math.sin(t*l/95+ph)*Math.sin(t*l/41+ph*3),.8)));g.strokeStyle='rgb('+v+','+v+','+v+')';g.lineWidth=w*(.9+.45*Math.sin(t*l/70+ph*2));g.beginPath();g.moveTo(X(px),X(py));g.lineTo(X(x),X(y));g.stroke();px=x;py=y}};
+ const ring=(x,y,R,k,a0,a1)=>{const n=Math.ceil(R*(a1-a0)/14);let u,v;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,q=R*(1+.03*Math.sin(a*3+R)+.02*Math.sin(a*7)),X1=X(x+Math.cos(a)*q),Y1=X(y+Math.sin(a)*q);if(i){const c=Math.round(255*k*(.5+.5*r()));g.strokeStyle='rgb('+c+','+c+','+c+')';g.lineWidth=1.1;g.beginPath();g.moveTo(u,v);g.lineTo(X1,Y1);g.stroke()}u=X1;v=Y1}};
+ const V=(x,y)=>({x,y}),man=V(0,0),tem=V(T.x,T.z);for(const[a,b]of[[-31,-16],[-9,4],[2,-5],[26,13]])way(V(a,CITY_R),V(b,20),.85,.85,.10);for(const[a,b]of[[-15,8],[3,-12],[19,15]])way(V(a,-20),V(tem.x+b,tem.y+24),.85,.85,.10);
+ ring(0,0,62,.95,0,6.28);ring(0,0,74,.6,.4,5.1);ring(tem.x,tem.y,58,.8,.6,6.5);
+ for(let h=2;h<=10;h+=.5){const a=h/12*6.2832,e=V(Math.sin(a)*CITY_R,-Math.cos(a)*CITY_R);way(e,V(Math.sin(a)*50,-Math.cos(a)*50),h%1?.5:.72,1,.10);if(r()<.8){const q=P[Math.floor(r()*P.length)];way(e,q,.6,1,.22)}}
+ for(const p of P){const q=P.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));way(p,q[1],.5+.35*p.w,1,.2);if(q[2])way(p,q[2],.45+.3*p.w,1,.3);way(p,r()<.5?man:tem,.42+.35*p.w,1,.16);if(p.w>.5)ring(p.x,p.y,p.z+9+8*r(),.55+.3*r(),r()*6,r()*6+7)}
+ for(let i=0;i<34;i++){const a=r()*6.283,R=250+r()*950,b=a+.5+r()*1.6,Q=250+r()*950;way(V(Math.cos(a)*R,Math.sin(a)*R),V(Math.cos(b)*Q,Math.sin(b)*Q),.42+.3*r(),.9,.7)}}
+ const t=new THREE.CanvasTexture(c);t.flipY=false;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.colorSpace=THREE.NoColorSpace;return t}
+const MAPS=`
+uniform vec4 L[64];uniform int nL;uniform sampler2D tr;
+float H(vec2 p){uvec2 q=uvec2(ivec2(floor(p))+40000);uint h=q.x*374761393u+q.y*668265263u;h=(h^(h>>13))*1274126177u;h^=h>>16;return float(h&0xffffffu)/16777215.;}
+float V(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
+const mat2 RT=mat2(.80,.60,-.60,.80);
+float F(vec2 p,int n){float a=.5,s=0.,t=0.;for(int i=0;i<n;i++){s+=a*V(p);t+=a;a*=.61;p=RT*p*2.07+17.3;}return s/t;}
+// how busy a place is: near the art, uneven and off to one side
+float busy(vec2 p,float reach){vec2 w=p+(vec2(F(p/46.,3),F(p/46.+31.,3))-.5)*46.;float m=1.;for(int i=0;i<nL;i++){float q=max(0.,length(w-L[i].xy)-L[i].z);m*=1.-L[i].w*exp(-q/(reach*(.5+.5*L[i].w)));}return 1.-m;}
+// single scuffed spots lying about, each with its own size, shape and turn
+float spots(vec2 p,float cell,float keep,vec2 sz){vec2 g=floor(p/cell);float o=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=g+vec2(i,j);float h=H(c+.5);if(h>keep)continue;vec2 q=p-(c+vec2(H(c+91.5),H(c+37.5)))*cell;float a=.35+(H(c+53.5)-.5)*1.5,s=mix(sz.x,sz.y,pow(H(c+71.5),2.));q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;q.y*=1.4+2.2*H(c+13.5);q+=(vec2(F(p/(s*.9)+c,3),F(p/(s*.9)+c+9.,3))-.5)*s*1.5;o=max(o,(1.-smoothstep(.2,1.,length(q)/s))*(.55+.45*H(c+7.5)));}return o;}
+vec2 maps(vec2 p){vec2 w=p+(vec2(F(p/170.,4),F(p/170.+53.,4))-.5)*190.;float far=1.-smoothstep(1330.,1500.,length(p));float A=.5,B=0.;
+ float b=busy(p,52.);A=.36+b*.3+(F(w/130.,8)-.5)*1.6;B=b*.50+(F(w/80.,8)-.5)*(1.5+.6*b)+.17;B=max(B,.74*spots(p,76.,.42,vec2(3.,14.)));B=max(B,texture2D(tr,gl_FragCoord.xy/1024.).r*(.98+.25*F(p/26.,4)));
+ return clamp(vec2(mix(.5,A,far),mix(.1,B,far)),0.,1.);}
+`;
 export function ground(texC,texN,noise){
  noise.wrapS=noise.wrapT=THREE.RepeatWrapping;noise.anisotropy=2;
  const u={uPG:PG,uWv:{value:new THREE.Vector4(.5,.5,2,0)},uC:{value:texC},uN:{value:texN},uNz:{value:noise},uLp:{value:Array.from({length:NL},()=>new THREE.Vector4())},uLc:{value:Array.from({length:NL},()=>new THREE.Vector3())},uCar:{value:Array.from({length:NC},()=>new THREE.Vector4(0,9e3,1,0))},uUnder:{value:Array.from({length:NC},()=>new THREE.Vector3())},uWh:{value:Array.from({length:NC},()=>new THREE.Vector2(1.2,.7))},uBox:{value:Array.from({length:NC},()=>new THREE.Vector4(-.35,1.55,.52,0))},uTrk:{value:null},uTk:{value:new THREE.Vector4(.42,1.5,0,.6)},uTrkC:{value:new THREE.Vector3(0,0,1/4096)},uFoot:{value:null},uFt:{value:new THREE.Vector4(0,0,1/30,0)},uFe:{value:1/2048},uWind:shared.uWind,uGL:{value:null},uGC:{value:new THREE.Vector4(0,0,1/150,1)},uMir:{value:null},uMirM:{value:new THREE.Matrix4()},uMirK:{value:0},uMirL:{value:0},uLn:{value:NL}};
@@ -31,23 +51,26 @@ export function ground(texC,texN,noise){
  let ex=s=>{Object.assign(s.uniforms,u,{uNight:shared.uNight,uSunDir:shared.uSunDir});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform sampler2D uFoot;uniform vec4 uFt;uniform float uFe;uniform vec4 uTk;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec4 uBox[${NC}];uniform float uNight,uMirK,uMirL,uWet;uniform int uLn;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;uniform vec4 uWv,uPG;vec2 gSl;float gTrk,gWear,gBare,gPile;vec2 gRut;`)
+varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform sampler2D uFoot;uniform vec4 uFt;uniform float uFe;uniform vec4 uTk;uniform vec3 uWind;uniform vec4 uLp[${NL}];uniform vec3 uLc[${NL}];uniform vec4 uCar[${NC}];uniform vec3 uUnder[${NC}];uniform vec2 uWh[${NC}];uniform vec4 uBox[${NC}];uniform float uNight,uMirK,uMirL,uWet;uniform int uLn;uniform sampler2D uGL,uMir;uniform vec4 uGC;uniform mat4 uMirM;uniform vec4 uWv,uPG;float gH(vec2 p){uvec2 q=uvec2(ivec2(floor(p))+40000);uint h=q.x*374761393u+q.y*668265263u;h=(h^(h>>13))*1274126177u;h^=h>>16;return float(h&0xffffffu)/16777215.;}float gV(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}vec2 gSl;float gTrk,gWear,gBare,gPile;vec2 gRut;`)
   .replace('#include <map_fragment>',`
  vec2 p=vW.xz;float dist=length(vFogDir);
- float n1=texture2D(uNz,vec2(p.x*.83+p.y*.56,p.y*.83-p.x*.56)*.0043).r,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
- // how much loose dust lies here: patches, long streaks along the wind, and it fills the cracks before it covers the plates
- float lo=texture2D(uNz,p*.055+.13).r*.55+texture2D(uNz,p*.27+.6).r*.45,sk=texture2D(uNz,vec2(dot(p,vec2(.94,.34))*.0085+n1*.08,dot(p,vec2(-.34,.94))*.052+n3*.8+n1*.30)).r;
- vec2 pw=p+n3*vec2(9.,-7.);vec4 k1=texture2D(uC,pw*.24),k2=texture2D(uC,vec2(pw.x*.799+pw.y*.602,pw.y*.799-pw.x*.602)*.31+.31),d1=texture2D(uN,pw*.20+.4),d2=texture2D(uN,vec2(pw.x*.454-pw.y*.891,pw.y*.454+pw.x*.891)*.043);
- float kx=smoothstep(.46,.54,n2*.6+lo*.4),kr=mix(k1.r,k2.r,kx)*1.4375;kr=mix(kr,1.,.55*uWet);vec2 ks=mix(k1.gb*2.-1.,mat2(.799,-.602,.602,.799)*(k2.gb*2.-1.),kx);
- float cv=lo*.20+sk*.72*uPG.w+n1*.44+(1.-uPG.w)*.36+d2.r*.25-.395,fw=.10+.14*smoothstep(25.,140.,dist),cb=(cv-.5)*1.8-.10+.16*uPG.x+textureLod(uN,p*(1./3072.)+.5,0.).a-.502,du=smoothstep(-fw,fw,cb+(1.-min(kr,1.1))*.50);
- vec3 c0=mix(vec3(.272,.209,.138)*mix(1.,kr*mix(1.,kr,.5),1.),vec3(.56,.431,.284)*pow(d1.r*1.4375,1.7)*(.3+.7*d2.r*1.4375)*mix(min(1.,.08+.92*kr*kr*sqrt(kr)),1.,smoothstep(-fw*.3,fw*1.3,cb)),du);c0=mix(vec3(.410,.320,.212)*dot(c0,vec3(.82,1.,1.38))*.999,c0,uPG.y);
+ vec2 mu=p*(1./3072.)+.5;float mA=texture2D(uN,mu).a,mB=texture2D(uC,mu).a,n1=texture2D(uN,mu,3.5).a,n2=texture2D(uNz,p*.031+.37).r,n3=texture2D(uNz,p*.0011+.7).r;
+ // the maps say how dusty and how worn a place is; the fine noise only frays the edges
+ // all of it is hash noise, so nothing repeats; each octave fades out once it is smaller than a pixel
+ float fp=max(length(dFdx(p)),length(dFdy(p))),lo=.5;{vec2 q=p*.09+mA*.5;float a=.46,c=11.;for(int i=0;i<5&&fp<c*.9;i++){lo+=a*(gV(q)-.5)*(1.-smoothstep(.3,.9,fp/c));a*=.68;c*=.48;q=mat2(.80,.60,-.60,.80)*q*2.07+17.3;}}
+ vec2 pw=p;float ix=gV(p*.13+4.7)*9.,ia=floor(ix),od=mod(ia,2.),zx=mix(ix-ia,1.-(ix-ia),od);vec2 oa=fract((ia+od)*vec2(.3819,.7236)+.1),ob=fract((ia+1.-od)*vec2(.5698,.2451)+.6),gx=dFdx(p),gy=dFdy(p);mat2 Ra=mat2(.799,.602,-.602,.799),Rb=mat2(.454,.891,-.891,.454);
+ vec4 k1=vec4(.6957,.5,.5,1.),k2=k1,d1=k1,d2=k1;if(dist<191.){if(zx<.66){k1=textureGrad(uC,p*.24+oa,gx*.24,gy*.24);d1=textureGrad(uN,p*.20+oa,gx*.20,gy*.20);}if(zx>.34){k2=textureGrad(uC,Ra*p*.31+ob,Ra*gx*.31,Ra*gy*.31);d2=textureGrad(uN,Rb*p*.157+ob,Rb*gx*.157,Rb*gy*.157);}}
+ float kx=smoothstep(.38,.62,zx),kr=mix(k1.r,k2.r,kx)*1.4375;kr=mix(kr,1.,.55*uWet);vec2 ks=mix(k1.gb*2.-1.,mat2(.799,-.602,.602,.799)*(k2.gb*2.-1.),kx);
+ float sf=1.-smoothstep(40.,190.,dist),fd=1.-smoothstep(60.,170.,dist),e1=(lo-.5),e2=(lo-.5)*fd,wd_=0.200+.10*(1.-sf),du=smoothstep(.5-wd_,.5+wd_,mA+e1*0.800+e2*.16+(1.-min(kr,1.1))*0.900*sf),ww=0.100+.08*(1.-sf),wr=smoothstep(.5-ww,.5+ww,mB+e1*.34+e2*.14)*1.000;
+ float dx_=smoothstep(.34,.66,zx),g1=mix(1.,mix(d1.r,d2.r,dx_)*1.4375,.9*fd),g2=1.,ckk=mix(1.,kr*mix(1.,kr,.5),0.900*mix(.25,1.,fd));
+ vec3 c0=mix(vec3(0.535,0.426,0.275)*ckk,vec3(0.475,0.374,0.240)*g1*g2*mix(ckk,1.,smoothstep(.15,.75,du)),du);c0=mix(c0,vec3(0.333,0.259,0.166)*g1,wr);du=max(du,wr*.75);
  {float nf=1.-smoothstep(15.,130.,dist),nb=1.-smoothstep(60.,300.,dist),ls=1.;
 #if NUM_DIR_LIGHTS > 0
  ls=clamp(dot(directionalLights[0].direction,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*3.2,.14,1.);
 #endif
- gSl=-(mix(ks*.95*mix(.15,1.,smoothstep(.45,1.,kr)),(d1.gb*2.-1.)*.85*ls,du)*nf+mat2(.454,.891,-.891,.454)*(d2.gb*2.-1.)*(.05+.17*du)*mix(1.,ls,du)*nb)*uPG.z*(1.-.45*uWet);}
- c0=mix(c0,vec3(.427,.334,.222)*mix(.66,1.2,du),smoothstep(30.,260.,dist)*.45);
- c0*=.87+.20*n1+.10*(n2-.5)+.10*(n3-.5);c0=mix(c0,c0*vec3(1.05,.99,.90),n3);
+ vec2 dg=mix(d1.gb*2.-1.,mat2(.454,.891,-.891,.454)*(d2.gb*2.-1.),dx_);gSl=-mix(ks*.8*mix(.3,1.,ls),dg*0.800*(dist<130.?mix(.30,1.15,smoothstep(.28,.62,gV(p*.061+21.)*.6+gV(p*.17+3.)*.4)):1.)*mix(.55,1.35,wr)*max(ls,.20),du)*nf*uPG.z*(1.-.45*uWet);}
+ c0=mix(c0,mix(vec3(0.505,0.400,0.258),c0,.55),smoothstep(60.,420.,dist));
+ c0*=.97+.16*(n1-.5)+.07*e2;c0=mix(c0,c0*vec3(1.05,.99,.90),.5);
  // tyre tracks: a height map drawn by the wheels. Low is the rut, high the ridge of dust pushed up beside it
  {vec2 q=abs(p-uTrkC.xy)*${(1/TRK).toFixed(7)};float m=(1.-smoothstep(.40,.49,max(q.x,q.y)))*.5;vec2 tuv=p*${(1/TRK).toFixed(7)};float e=uTrkC.z;vec2 hw=texture2D(uTrk,tuv).rg;float h=hw.r;gWear=min(1.,hw.g*1.25)*m*2.*(1.-uWet);gRut=vec2(texture2D(uTrk,tuv+vec2(e,0.)).r-texture2D(uTrk,tuv-vec2(e,0.)).r,texture2D(uTrk,tuv+vec2(0.,e)).r-texture2D(uTrk,tuv-vec2(0.,e)).r)*m;gTrk=(h-.502)*2.*m;}
  // dry ground only takes a mark where loose dust lies on the crust; after rain it takes the whole rut
@@ -57,10 +80,10 @@ varying vec3 vW;uniform sampler2D uC,uN,uNz,uTrk;uniform vec3 uTrkC;uniform samp
   #define FT(o) textureGrad(uFoot,fu+o,fx,fy).r
   float f0=FT(0.),fh=(f0-.502)*2.*fm;gTrk=fh<0.?min(gTrk,fh):max(gTrk*(1.-fh),fh);gRut+=(vec2(FT(vec2(uFe*1.5,0.)),FT(vec2(0.,uFe*1.5)))-f0)*fm*mix(2.9,3.5,uWet);}}
  gBare=gWear*smoothstep(.0,.22,-gTrk)*uWv.x;gPile=gWear*smoothstep(.0,.20,gTrk)*uWv.y;if(gWear>.004){float cr=min(kr,1.15);c0*=mix(vec3(1.),vec3(.74,.70,.65)*pow(cr,1.6),gBare);c0=mix(c0,vec3(.55,.43,.305)*(.84+.32*n2),gPile*.78);}
- float bk=0.;{vec2 q=p*mat2(.96,.28,-.28,.96);float l=abs(fract(q.x*.05+.35*texture2D(uNz,q*.004).r*3.)-.5);bk=smoothstep(.018,.0,l)*n2*.5;}
+ float bk=0.;{vec2 q=p*mat2(.96,.28,-.28,.96);float l=abs(fract(q.x*.05+.35*texture2D(uNz,q*.004).r*3.)-.5);bk=smoothstep(.018,.0,l)*n2*.5*smoothstep(70.,20.,dist);}
  c0*=1.+(gTrk<0.?tk.x*gTrk:.38*tk.x*gTrk)-.13*bk*smoothstep(120.,20.,dist);
  // wind-blown sand snaking over the ground
- if(uWind.z>.01){vec2 wd=vec2(.94,.34);float al=dot(p,wd),ac=dot(p,vec2(-wd.y,wd.x));float w1=texture2D(uNz,vec2(al*.0065-uWind.x*.055,ac*.045+.12*n1)).r,w2=texture2D(uNz,vec2(al*.021-uWind.x*.13,ac*.15+.3)).r;c0=mix(c0,vec3(.52,.42,.31),smoothstep(.50,.86,w1*.62+w2*.46)*uWind.z*.42*smoothstep(220.,60.,dist));}
+ if(uWind.z>.01&&dist<220.){vec2 wd=vec2(.94,.34);float al=dot(p,wd),ac=dot(p,vec2(-wd.y,wd.x));float w1=.6*gV(vec2(al*.022-uWind.x*.19,ac*.13))+.4*gV(vec2(al*.05-uWind.x*.43+9.,ac*.34)),w2=gV(vec2(al*.07-uWind.x*.43,ac*.6+3.));w1*=.55+.75*gV(p*.011+5.);c0=mix(c0,vec3(0.535,0.426,0.275)*.96,smoothstep(.50,.92,w1*.72+w2*.34)*uWind.z*.30*smoothstep(220.,60.,dist));}
  float occ=0.,woc=1.;vec3 under=vec3(0.);for(int i=0;i<${NC};i++){vec2 q=p-uCar[i].xy;if(dot(q,q)>420.+uBox[i].w*500.)continue;vec2 cp=vec2(dot(q,vec2(uCar[i].z,-uCar[i].w)),dot(q,vec2(uCar[i].w,uCar[i].z)));vec2 bx=max(abs(cp-vec2(uBox[i].x,0.))-uBox[i].yz,0.);float bb=dot(bx,bx),bh=1.+uBox[i].w*uBox[i].w*.9;occ=max(occ,exp(-bb*5.5/bh)/(1.+.35*uBox[i].w));vec2 wq=(abs(cp)-uWh[i])*vec2(1.,1.7);woc*=1.-.9*exp(-dot(wq,wq)*16.);under+=uUnder[i]*exp(-bb*2.2/bh)*(.55+(uBox[i].w>0.?.0:.45)*sin(cp.x*2.+1.));}
  diffuseColor.rgb=c0*vec3(.93,1.10,1.43)*.98;`)
   .replace('#include <normal_fragment_maps>',`{vec2 g=gSl*vec2(1.,-1.)*(1.-tk.w*clamp(-gTrk,0.,1.)*(1.-gWear)+1.1*gBare-.72*gPile)+(vec2(n1,n2)-.5)*.04-gRut*vec2(1.,-1.)*tk.y;normal=normalize((viewMatrix*vec4(normalize(vec3(g.x,1.,-g.y)),0.)).xyz);}`)

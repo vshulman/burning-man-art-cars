@@ -19,7 +19,7 @@ const HOURS={sunrise:6.42,dawn:6.1,morning:8,noon:13,midday:13,day:13,afternoon:
 function hour(s){const n=HOURS[flat(s)];if(n)return n;const c=clock(s);if(!c||c.h>24||c.p&&(c.h>12||!c.h))return null;let h=c.p?c.h%12+(c.p=='p'?12:0):c.h;h+=c.m;return h<4?22:Math.min(22,Math.max(5.6,h))}
 const AIRS=[['calm','clear','still'],['wind','windy','light wind'],['dust','dust storm','storm','whiteout'],['rain','after rain','mud','wet']],air=find(get('weather','air'),AIRS);
 // a place: a piece of art, the Man, the Temple, the Esplanade, deep playa, or a clock position such as 3:00 (where that street meets the Esplanade). r: its size
-const T=at(12,CITY_R),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:12},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660*PS),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
+const T=at(12,CITY_R),PLACES=[{a:['man','the man'],x:0,z:0,r:man.hit+1},{a:['temple','the temple'],x:T.x,z:T.z,r:38},{a:['esplanade'],...at(6,CITY_R-34),r:0},{a:['deep playa'],...at(12.7,660*PS),r:0},...PIECES.map(p=>({a:[p.id,p.n],x:p.x,z:p.z,r:p.rad}))];
 // the last number of a spot in a link is the size of the playa it was made on, in hundredths. Links without it are from size 1: the spot moves along with the piece it was near, or else with the ground
 const SZ=Math.round(PS*100);
 function moved(x,z,h){let b=null,d=1e9;for(const p of PIECES){const q=Math.hypot(p.x0-x,p.z0-z)-p.rad;if(q<d){d=q;b=p}}const T0=Math.hypot(x,z+430)-12;let X,Z,a=0;

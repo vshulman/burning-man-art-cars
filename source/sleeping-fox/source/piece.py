@@ -1,0 +1,2 @@
+import json
+H=json.load(open('out/hits.json'));print(" {id:'sleeping-fox',fox:1,pre:1,n:'The Sleeping Fox',y:2027,by:'Dreamed up for this game',d:\"A fox asleep at the edge of the city, built from layer upon layer of curved planks. Drive inside: its heart glows as slowly as a sleeper breathes.\",x:0,z:-430,r:0,rad:20,h:13.8,hq:['wood'],hit:"+json.dumps(H,separators=(',',':'))+",lamps:[[0,0,0,1,C(0,0,0)]],pool:[[0,3,.6,24,26,'f']]},",file=open('pkg/source/piece.txt','w'))

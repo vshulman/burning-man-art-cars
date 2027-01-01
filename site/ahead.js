@@ -27,14 +27,16 @@ export class Ahead{
   // the same kind of thing may still be waiting for its turn on behalf of another mesh: then that one goes first too
   for(const[j,o]of hit){if(J.includes(j))continue;if(fade&&j[1]&&!j[7]&&fades(o)){const q=[j[0],j[1],o,j[3]+'fade'];q[7]=1;this.total++;this.wait.push(q);J.push(q)}else J.push(j)}
   if(!J.length)return Promise.resolve();if(pace.first&&urgent(root))for(const j of J){pace.first.add(j[2]);j[0]=-5e4}for(const j of J)if(j[0]>-5e3)j[0]-=1e4;if(fade)for(const j of[...J])if(j[1]&&!j[7]&&fades(j[2])){j[3]+='fade';j[7]=1}this.wait.sort((a,b)=>a[0]-b[0]);
-  return new Promise(ok=>{let n=J.length;const h=setTimeout(ok,60000);for(const j of J){const f=j[6];j[6]=()=>{f?.();if(!--n){clearTimeout(h);ok()}}}})}
+  return new Promise(ok=>{let n=J.length;const h=setTimeout(ok,60000);for(const j of J){const f=j[6];j[6]=()=>{f?.();if(!--n){clearTimeout(h);ok()}}}this.ready.sort((a,b)=>!!b[6]-!!a[6])})} // what is built already moves up too, or it waits for everything else in that line
  get due(){return this.ready.some(j=>j[6])||this.wait.length&&this.wait[0][0]<-5e3}
  pose(j,U){const o=j[2],g=o.geometry,w=o.matrixWorld.clone();w.elements[13]=-60;with_(g,{drawRange:{start:0,count:3}},U);if(Array.isArray(o.material))with_(g,{groups:o.material.map((_,i)=>({start:0,count:3,materialIndex:i}))},U);if(g.isInstancedBufferGeometry)with_(g,{instanceCount:1},U);
   const gl=this.R.getContext();with_(o,{visible:true,frustumCulled:false,children:[],matrixWorld:w,onBeforeRender:j[7]?()=>{this.R.state.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)}:()=>{},onAfterRender:j[7]?()=>gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE):()=>{}},U);if(o.isInstancedMesh)with_(o,{count:1},U);return o}
  // has the shaders built in the background, then queues the draw
  ask(j){this.open++;const o=j[2],c=j[1],end=()=>{this.open--;j[6]?this.ready.unshift(j):this.ready.push(j)};if(!o.parent){this.open--;this.done++;this.jobs.delete(j[8]);j[6]?.();return}if(o.a2c&&c&&!j[7]){j[7]=1;j[3]+='fade'}if(!c){end();return}const f=()=>{j[5]=c[0]+j[3]+[].concat(o.material).map(m=>(this.R.properties.get(m).currentProgram?.id??idOf(m))+st(m)).join('|');end()};prebuild(this.R,this.scene,[c[1],c[2]],o,1).then(f,f)}
  // n: how many to draw in this frame, ask: how many to have built. Call right before the frame is drawn
- step(at,n,ask){const now=performance.now();if(now>this.scanT){this.scanT=now+500;this.scan(at)}while(ask-->0&&this.wait.length&&(this.open<40||this.wait[0][0]<-4e4))this.ask(this.wait.shift());if(!this.ready.length||n<1)return 0;
+ step(at,n,ask){const now=performance.now();if(now>this.scanT){this.scanT=now+500;this.scan(at)}
+  while(ask>0&&this.wait.length&&this.wait[0][0]<-5e3){ask--;this.ask(this.wait.shift())} // what is about to appear asks even while forty others are open
+  while(ask-->0&&this.wait.length&&(this.open<40||this.wait[0][0]<-4e4))this.ask(this.wait.shift());if(!this.ready.length||n<1)return 0;
   const by=new Map();let k=0;while(k<n&&this.ready.length){const j=this.ready.shift();this.done++;this.jobs.delete(j[8]);j[6]?.();if(!j[2].parent||j[5]&&this.drawn.has(j[5]))continue;j[5]&&this.drawn.add(j[5]);if(j[1]&&!by.has(j[1]))by.set(j[1],[]);if(!j[1]&&!by.has(null))by.set(null,[]);by.get(j[1]).push(j);k++}
   const R=this.R,S=this.scene,lights=[],old=S.children,bg=S.background,ac=R.autoClear,rt=R.getRenderTarget(),wu=S.matrixWorldAutoUpdate,sm=R.shadowMap.autoUpdate;const U=[];S.traverseVisible(o=>o.isLight&&lights.push(o));for(const l of lights)with_(l,{children:[]},U);
   S.background=null;S.matrixWorldAutoUpdate=false;R.autoClear=false;R.shadowMap.autoUpdate=false;

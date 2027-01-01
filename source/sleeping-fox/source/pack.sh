@@ -1,0 +1,1 @@
+cd ~/f;python3 hits.py|tail -1;python3 piece.py|tail -1;python3 pack.py|tail -2;node hpack.mjs sleeping-fox 48000 4600 200000|tail -3;cp out/pk/*.json pkg/models/;cp out/art_fox.webp pkg/tex/;bash site.sh

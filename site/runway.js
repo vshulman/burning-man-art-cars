@@ -59,7 +59,7 @@ void main(){float e=smoothstep(8.,4.,length(v*vec2(.9,1.)));vec3 c=cL*(f(v+vec2(
  // beat: the kick of the music that is playing. Without music it plays a slow beat of its own
  tick(dt,t,cam,nt,beat){const h=this.hist,p=cam.position,on=ss(.03,.35,nt);let d=1e9;for(const[x,z]of this.x)d=Math.min(d,Math.hypot(p.x-x,p.z-z));this.d=d;
   if(beat>.04)this.last=t;if(t<(h[0]?h[0][0]:0)||t-(h[0]?h[0][0]:t)>.5)h.length=0;const own=Math.exp(-((t*1.8)%1)/1.8*5)*.8,b=t-this.last<3?Math.min(1,beat):own;h.unshift([t,b]);while(h.length>160||h.length>2&&h[h.length-2][0]<t-1.1)h.pop();
-  const show=this.ok&&on>.002&&d<900;this.G.visible=show;this.pool.visible=show&&d<90;if(!show)return;
+  const show=!!this.ok&&on>.002&&d<900;this.G.visible=show;this.pool.visible=show&&d<90;if(!show)return;
   this.u.uOn.value=on;this.u.uPx.value=2*Math.tan(cam.fov*Math.PI/360)/this.A.R.domElement.height;
   const at=q=>{for(let i=1;i<h.length;i++)if(h[i][0]<=q){const[a,x]=h[i],[c,y]=h[i-1];return x+(y-x)*cl((q-a)/Math.max(1e-4,c-a))}return h[h.length-1][1]};
   const T=window.RT??t,L=this.x.map(([x,z],i)=>({i,x,z,d:Math.hypot(p.x-x,p.z-z)})),F=this.far.geometry,W=this.near.geometry,NR=this.A.low?14:26,put=(g,n,q)=>{const a=g.attributes.iA.array,b=g.attributes.iB.array,j=J[q.i%8],w=q.i*STEP/SOUND;a.set([q.x,q.z,j[0],j[1]],n*4);b.set([(T-w+3150)%3150,q.e=at(t-w),0,j[2]],n*4)};

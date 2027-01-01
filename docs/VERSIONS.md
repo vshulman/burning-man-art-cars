@@ -91,6 +91,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`430ff39`](https://github.com/vshulman/burning-man-art-cars/tree/430ff39df8888e981091c941a1ce40de675c4214) | 2027-01-01 04:45 | Steering wheel, Titanic's End and 747 fixes; the last version with the old smooth ground |
 | [`e3f7bc7`](https://github.com/vshulman/burning-man-art-cars/tree/e3f7bc7ac5fa649ae4269eb2ee4c995f1b6fb8d9) | 2027-01-01 05:15 | New playa ground, the same everywhere; before the dustier patches |
 | [`ffeca6d`](https://github.com/vshulman/burning-man-art-cars/tree/ffeca6d28d9ce802c4066fd01ebc42d4641f2b97) | 2027-01-01 06:00 | Dustier ground near popular art; before the sunset fix and faster jumps |
+| [`852b572`](https://github.com/vshulman/burning-man-art-cars/tree/852b57297419c639ceea1b0066a6a966fe59733b) | 2027-01-01 06:18 | No orange flecks at sunset and a faster Take me there; the last version with the wooden spire as its Temple |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

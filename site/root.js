@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {shared} from './sky.js';
 import {PS} from './size.js';
+import {later} from './load.js';
 import {wetU} from './mud.js';
 import {n2Shape} from './nextcars.js';
 const CELL=[8,12],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
@@ -64,12 +65,14 @@ export class Root{
  // things that never move: list of {p, r, s}
  still(id,root,list,big){const k=this.shape(id,this.rel(root));if(k)for(const e of list)this.stat.push({k,x:e.p.x,z:e.p.z,r:e.r||0,s:e.s||1,big});this.dirty=true}
  // shape for the wide shadow. m: mesh or instanced mesh that is already in place
- caster(m,car){const o=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,this.fm,car!=null?16:1):new THREE.Mesh(m.geometry,this.fm);if(car!=null)o.count=0;else if(m.isInstancedMesh){o.instanceMatrix=m.instanceMatrix;o.count=m.count;o.boundingSphere=m.boundingSphere}o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false;m.updateWorldMatrix(true,false);o.matrixWorld.copy(m.matrixWorld);if(car!=null){o.frustumCulled=false;this.mv.push([o,car]);this.cs.add(o)}else this.fs.add(o);this.stale=true}
+ caster(m,car){const o=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,this.fm,car!=null?16:1):new THREE.Mesh(m.geometry,this.fm);if(car!=null)o.count=0;else if(m.isInstancedMesh){o.instanceMatrix=m.instanceMatrix;o.count=m.count;o.boundingSphere=m.boundingSphere}o.matrixAutoUpdate=o.matrixWorldAutoUpdate=false;m.updateWorldMatrix(true,false);o.matrixWorld.copy(m.matrixWorld);if(car!=null){o.frustumCulled=false;this.mv.push([o,car]);this.add(this.cs,o)}else this.add(this.fs,o)}
+ // the first of each kind waits for its shader, the others of that kind with it
+ add(s,o,own){const k=own||(o.isInstancedMesh?'many':'one'),W=this.wt||(this.wt=new Map()),go=()=>{s.add(o);this.stale=true};let w=W.get(k);if(w===1)return go();if(w){w.push(go);return}W.set(k,w=[go]);later(this.R,s,this.fc,this.frs,o,()=>{W.set(k,1);for(const f of w)f()})}
  world(w){for(const[n,root,list]of w.kinds){const l=/^camp/.test(n)?list.filter(e=>Math.hypot(e.p.x,e.p.z)<430*PS+45):list;if(l.length)this.still(n,root,l,/man|temple/.test(n))}for(const c of w.casters)if(!c.bike)this.caster(c.im)}
  piece(P){this.still(P.id,P.far,[{p:{x:P.x,z:P.z},r:P.r,s:P.s||1}],true);P.far.traverse(o=>{if(o.isMesh)this.caster(o)})}
  crowd(f){this.f=f;f.rigs.forEach((r,i)=>{if(!r)return;const ms=r.mesh.filter(m=>m.material.name=='far');r.k_=this.shape('car-'+r.c.id,ms.map(m=>[n2Shape(r.c,m.geometry),new THREE.Matrix4()]));for(const m of ms)this.caster(m,i)})}
  // people and bikes: they bend in their own shader, so they bring it along. The numbers are the ones already on screen
- folk(L){if(!this.low)for(const m of L){const o=new THREE.Mesh(m.geometry,m.customDepthMaterial);o.frustumCulled=false;o.matrixAutoUpdate=false;this.cs.add(o)}}
+ folk(L){if(!this.low)for(const m of L){const o=new THREE.Mesh(m.geometry,m.customDepthMaterial);o.frustumCulled=false;o.matrixAutoUpdate=false;this.add(this.cs,o,o.material)}}
  set(n){this.level=n;this.mesh.visible=n>0;rootU.uFarK.value=n>1?1:0;rootU.uBase.value=n>2?1:0;this.stale=true;for(const s of this.stat)if(s.mound)s.mound.visible=false;this.dirty=true}
  // cars: [[number in CARS, x, z, heading, strength]], foc: middle of the detailed shadow, d: towards the sun or moon, sun: how much of the light comes straight from it
  update(cars,foc,cam,d,sun){if(!this.level)return;this.cook();{const b=1-Math.min(1,wetU.uWet.value*1.3);if(b!=this.bw){this.bw=b;this.dirty=true}}const A=this.A.array,B=this.B.array;let n=0;const put=(k,x,z,r,s,w)=>{if(!k||!k.ok||n>=MAXI)return;const c=Math.cos(r),q=Math.sin(r);A.set([x+(k.x*c+k.z*q)*s,z+(-k.x*q+k.z*c)*s,k.half*s,k.cell],n*4);B.set([c,q,w,1],n*4);n++};

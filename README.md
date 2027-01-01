@@ -132,6 +132,8 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2024 | Naga and the Captainess | Cjay Roughgarden, Stephanie Shipman and Jacquelyn Scott |
 | 2025 | Rose Wonders | Thomas Dambo |
 
+One more piece isn't real: The Sleeping Fox, which stands where the Temple would be, was dreamed up for this game.
+
 On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023.
 
 There is also a red hooded figure whose maker we couldn't find. If you know who made it, please open an issue.

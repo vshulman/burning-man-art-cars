@@ -1,7 +1,7 @@
 // Gets things ready in small bites between frames, so that cars can keep arriving while someone drives.
 import * as THREE from 'three';
 // fast: nothing is on screen yet, so don't wait for frames, only let the page breathe
-export const pace={ms:40,fast:false};const ch=new MessageChannel();let t0=0,q=[];
+export const pace={ms:40,fast:false,ease:false,rest:false};const ch=new MessageChannel();let t0=0,q=[];
 // wait for the next frame. A hidden tab has no frames, so a timer stands in
 export const next=()=>pace.rush&&performance.now()-t0<pace.ms?Promise.resolve():new Promise(r=>{q.push(r);if(q.length>1)return;let d=0,h;const go=()=>{if(d)return;d=1;clearTimeout(h);t0=performance.now();const a=q;q=[];for(const f of a)f()};if(pace.fast){ch.port1.onmessage=go;ch.port2.postMessage(0);return}h=setTimeout(go,250);requestAnimationFrame(go)});
 // call inside a long loop: goes on until this frame's share is used up, then waits for the next one
@@ -72,7 +72,7 @@ export const smooth=!/[?&]smooth=0\b/.test(location.search);
 // ?early=0 : as it was before 2026-12-31, when most things only got ready after Drive
 export const early=smooth&&!/[?&]early=0\b/.test(location.search+(window.__try||''));pace.early=early;
 // lanes: while nobody drives (pace.idle) jobs run side by side. On the move only the first unfinished one goes on, so that a drive never carries two
-const LN=[];export const lane=first=>{const l={async go(){while(early&&!pace.idle&&LN[0]!=l)await next()},end(){const i=LN.indexOf(l);if(i>=0)LN.splice(i,1)}};first?LN.unshift(l):LN.push(l);return l};
+const LN=[];export const lane=first=>{const l={async go(){while(early&&(pace.rest||!pace.idle&&LN[0]!=l))await next()},end(){const i=LN.indexOf(l);if(i>=0)LN.splice(i,1)}};first?LN.unshift(l):LN.push(l);return l};
 const CHK=/[?&]chk=1\b/.test(location.search);
 // The first use of a new shader makes the page wait while the graphics driver finishes it, 10 to 30 ms each, and a car brings 10 to 40 of them. So each is handed over on its own, one a frame,
 // without waiting for an answer, and only asked what it needs a few frames later, when the answer is there

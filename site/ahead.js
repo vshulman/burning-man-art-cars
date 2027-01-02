@@ -27,8 +27,8 @@ export class Ahead{
   // the same kind of thing may still be waiting for its turn on behalf of another mesh: then that one goes first too
   for(const[j,o]of hit){if(J.includes(j))continue;if(fade&&j[1]&&!j[7]&&fades(o)){const q=[j[0],j[1],o,j[3]+'fade'];q[7]=1;this.total++;this.wait.push(q);J.push(q)}else J.push(j)}
   if(!J.length)return Promise.resolve();if(pace.first&&urgent(root))for(const j of J){pace.first.add(j[2]);j[0]=-5e4}for(const j of J)if(j[0]>-5e3)j[0]-=1e4;if(fade)for(const j of[...J])if(j[1]&&!j[7]&&fades(j[2])){j[3]+='fade';j[7]=1}this.wait.sort((a,b)=>a[0]-b[0]);
-  return new Promise(ok=>{let n=J.length;const h=setTimeout(ok,60000);for(const j of J){const f=j[6];j[6]=()=>{f?.();if(!--n){clearTimeout(h);ok()}}}this.ready.sort((a,b)=>!!b[6]-!!a[6])})} // what is built already moves up too, or it waits for everything else in that line
- get due(){return this.ready.some(j=>j[6])||this.wait.length&&this.wait[0][0]<-5e3}
+  return new Promise(ok=>{let n=J.length;const h=setTimeout(ok,pace.ease?150000:60000);for(const j of J){const f=j[6];j[6]=()=>{f?.();if(!--n){clearTimeout(h);ok()}}}this.ready.sort((a,b)=>!!b[6]-!!a[6])})} // what is built already moves up too, or it waits for everything else in that line
+ get due(){if(pace.rest)return this.ready.some(j=>j[0]<-4e4)||this.wait.length&&this.wait[0][0]<-4e4;return this.ready.some(j=>j[6])||this.wait.length&&this.wait[0][0]<-5e3}
  pose(j,U){const o=j[2],g=o.geometry,w=o.matrixWorld.clone();w.elements[13]=-60;with_(g,{drawRange:{start:0,count:3}},U);if(Array.isArray(o.material))with_(g,{groups:o.material.map((_,i)=>({start:0,count:3,materialIndex:i}))},U);if(g.isInstancedBufferGeometry)with_(g,{instanceCount:1},U);
   const gl=this.R.getContext();with_(o,{visible:true,frustumCulled:false,children:[],matrixWorld:w,onBeforeRender:j[7]?()=>{this.R.state.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)}:()=>{},onAfterRender:j[7]?()=>gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE):()=>{}},U);if(o.isInstancedMesh)with_(o,{count:1},U);return o}
  // has the shaders built in the background, then queues the draw

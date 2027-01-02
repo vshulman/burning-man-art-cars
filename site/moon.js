@@ -17,7 +17,8 @@ const read=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},writ
 export const moon={fixed:null,now:'crescent',k:0,day:false,
  begin(name){if(PHASES[name]){this.now=name;return}const last=read(),o=ORDER.filter(k=>k!=last);this.now=o[Math.random()*o.length|0];write(this.now)},
  get p(){return PHASES[this.phase]},
- get phase(){return this.fixed||this.now},
+ group:null,
+ get phase(){return this.group||this.fixed||this.now},
  // el: height of the sun in degrees, am: before noon. Turns sky.moon, returns how strong the moonlight is
  set(sky,el,am){if(el>1)this.day=true;else if(this.day&&el<0){this.day=false;if(!am)this.begin()}
   const p=PHASES[this.phase],[az,h,a]=am?p.am:p.pm,v=THREE.MathUtils.smoothstep(-el,-1,7),c=2*p.lit-1;

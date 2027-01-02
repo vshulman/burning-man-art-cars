@@ -1,0 +1,5 @@
+// node look.js <url> <out folder>: start screen and credits at computer, low window and phone size
+const{chromium}=require('playwright');(async()=>{const[url,o]=process.argv.slice(2),b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await Promise.all([['computer',1440,900],['low',1366,640],['phone',390,844,1],['phone-side',844,390,1]].map(async([n,width,height,m])=>{const c=await b.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:!!m,hasTouch:!!m}),p=await c.newPage();
+await p.goto(url,{waitUntil:'commit'});await p.waitForSelector('#lrn');await p.waitForTimeout(1500);await p.screenshot({path:`${o}/${n}-loading.png`,timeout:60000});
+console.log(n,await p.evaluate(()=>{const r=document.querySelector('#lrn').getBoundingClientRect(),g=document.querySelector('#go').getBoundingClientRect(),f=r=>[r.x,r.y,r.width,r.height].map(Math.round);return JSON.stringify({link:f(r),drive:f(g),h:innerHeight})}));await c.close()}));await b.close()})();

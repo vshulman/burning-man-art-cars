@@ -28,13 +28,13 @@ r(A,"const qq=new THREE.Quaternion(),yAx=new V3(0,1,0);","""const qq=new THREE.Q
 function carried(s,dt){const far=Math.hypot(s.x-S.pos.x,s.z-S.pos.z)>8,c=Math.cos(s.h),q=-Math.sin(s.h);S.pos.x=s.x;S.pos.z=s.z;S.h=s.h;S.v=s.v;S.vx=c*s.v;S.vz=q*s.v;S.st=s.st;S.yaw=s.yr||0;S.slip=0;S.roll=s.ro;S.pitch=s.pi;S.rv=S.pv=0;let m=0;for(const w of rig.wheelList){const h=calm?0:bump(s.x+w.position.x*c-w.position.z*q,s.z+w.position.x*q+w.position.z*c);w.userData.h+=(h-w.userData.h)*Math.min(1,dt*30);w.position.y=w.userData.y+w.userData.h;m+=h}S.y+=(clamp(m/rig.wheelList.length*1.1,-.12,.14)-S.y)*Math.min(1,dt*9);const top=Math.abs(s.v)/C.top;S.rpm+=(clamp(.12+top*.75,0,1)-S.rpm)*Math.min(1,dt*7);S.load=top>.05?.6:0;S.rat=Math.abs(s.v)*.02;
  for(const n in rig.wheels){const w=rig.wheels[n];w.rotation.z-=s.v*dt/w.userData.y;if(n[0]=='F')w.rotation.y=s.st}rig.steer.quaternion.copy(rig.steer.userData.q).multiply(qq.setFromAxisAngle(rig.steer.userData.a,s.st*5));if(far){last=null;kd.lw=null;dug=0;cc.h=s.h}else marks(s.v,0,dt)}""")
 r(A,"function reset(){","function reset(){if(tg.me.ride)return;")
-r(A,"const wheel=async()=>{" if False else "wheel=async()=>{","wheel=async()=>{if(tg.me.ride){tg.toast('You’re riding along. Get out first.');return false}")
-r(A,"function setTour(v,leave,seen){if(v==tour.on)return;","function setTour(v,leave,seen){if(v==tour.on)return;if(v&&tg.me.ride){tg.toast('You’re riding along. Get out first.');return}")
-r(A,"let intro=0;async function startTour(){","let intro=0;async function startTour(){if(tg.me.ride){tg.toast('You’re riding along. Get out first.');return}")
+r(A,"const wheel=async()=>{" if False else "wheel=async()=>{","wheel=async()=>{if(tg.me.ride){tg.toast('You’re riding along. Drive your own car first.');return false}")
+r(A,"function setTour(v,leave,seen){if(v==tour.on)return;","function setTour(v,leave,seen){if(v==tour.on)return;if(v&&tg.me.ride){tg.toast('You’re riding along. Drive your own car first.');return}")
+r(A,"let intro=0;async function startTour(){","let intro=0;async function startTour(){if(tg.me.ride){tg.toast('You’re riding along. Drive your own car first.');return}")
 r(A,"else if(state.view==3){tmp.set(...C.seat)","else if(state.view==3){const sp_=tg.me.ride?spotOf(rig,tg.seatNo()):null;tmp.set(...(sp_?sp_.at:C.seat))")
 r(A,"applyMatrix4(rig.body.matrixWorld);P.p.copy(tmp);const h=S.h+cc.yaw+S.st*.35;","applyMatrix4((sp_?.on||rig.body).matrixWorld);P.p.copy(tmp);const h=S.h+(sp_?.on?sp_.on.rotation.y:0)+cc.yaw+S.st*.35;")
 # cars somebody else sits in can't be taken
-r(A,"let pend=-1;async function go(i){i=(i+CARS.length)%CARS.length;","let pend=-1;async function go(i,d=0){i=(i+CARS.length)%CARS.length;if(tg.me.ride&&!boardN){tg.toast('You’re riding along. Get out first.');return}if(tg.taken(i)){if(d){for(let n=0;n<CARS.length&&tg.taken(i);n++)i=(i+d+CARS.length)%CARS.length}else{const p=tg.driver(i);tg.toast((p.n||'Your friend')+' is driving '+CARS[i].n+'. Pick another car, or ride along.');return}}")
+r(A,"let pend=-1;async function go(i){i=(i+CARS.length)%CARS.length;","let pend=-1;async function go(i,d=0){i=(i+CARS.length)%CARS.length;if(tg.me.ride&&!boardN){tg.toast('You’re riding along. Drive your own car first.');return}if(tg.taken(i)){if(d){for(let n=0;n<CARS.length&&tg.taken(i);n++)i=(i+d+CARS.length)%CARS.length}else{const p=tg.driver(i);tg.toast((p.n||'Your friend')+' is driving '+CARS[i].n+'. Pick another car, or ride along.');return}}")
 r(A,"const step=d=>go((pend>=0?pend:state.sel)+d)","const step=d=>go((pend>=0?pend:state.sel)+d,d)")
 r(A,"i=(i+d)%n)if(rigs[i]){","i=(i+d)%n)if(rigs[i]&&!tg.taken(i)){")
 r(A,"function setMode(m){if(m!='row'&&(!rigs[state.sel]||rig!=rigs[state.sel]))return;","function setMode(m){if(m!='row'&&(!rigs[state.sel]||rig!=rigs[state.sel]))return;if(tg.me.ride&&m!='drive'){tg.leave();return}if(m!='row'&&!tg.me.ride&&tg.taken(state.sel)){const p=tg.driver(state.sel);tg.toast((p.n||'Your friend')+' is driving '+CARS[state.sel].n+'. Pick another car.');return}")
@@ -59,11 +59,11 @@ const BESIDE={'la-contessa':[-4.72,5.6,.75],'burnstream-lighthouse':[1.35,2.58,-
  const seatOf=(c,n)=>{if(!n)return c.seat;if(BESIDE[c.id]){if(n==1)return BESIDE[c.id];n--}const s=c.ride||[c.seat[0]+(c.id=='golden-mean'?.32:-.1),c.seat[1],Math.abs(c.seat[2])<.2?.55:-c.seat[2]],q=[[0,0],[-.9,-.5],[-.9,.5],[-1.8,0],[-1.8,-.6],[-1.8,.6],[-2.7,0]][(n-1)%7];return[s[0]+q[0],s[1],s[2]+q[1]]};
 const netTick=dt=>{cam.updateMatrixWorld();tg.tick(dt,!!(keys.fire||inp.fire))};let boardN=0;
 const quietly=async fn=>{const b=$('#dip');b.classList.add('on');await new Promise(r=>setTimeout(r,380));try{await fn()}finally{requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('on')))}};
-tg.init({state,S,cam,v3:new V3(),setAir,go,air:()=>air,tour:()=>tour.on,has:()=>!!rig&&rig==rigs[state.sel],cars:()=>traffic.cars,carried,hour:h=>{state.from=state.t;state.to=h},
+tg.init({state,S,cam,v3:new V3(),setAir:i=>{if(mud)setAir(i);else link.air=i},go,air:()=>air,tour:()=>tour.on,has:()=>!!rig&&rig==rigs[state.sel],cars:()=>traffic.cars,carried,hour:h=>{state.from=state.t;state.to=h},
  want:()=>({k:ownTrack(),s:C.song||''}),track:k=>TRACKS.find(x=>x[0]==k)?.[1],tracks:()=>TRACKS,pick:k=>{state.track=k==byHour(state.to??state.t)?null:k;syncTools()},playing:()=>want&&song,mute:()=>toggleMusic(),piece:id=>PIECES.find(p=>p.id==id&&p.n),guide:p=>guide.start(p),at:p=>PIECES.find(q=>q.n==p.n&&Math.hypot(q.x-p.x,q.z-p.z)<60),
  audio:()=>snd.c,duck:v=>{if(snd.c&&snd.on)snd.m.gain.setTargetAtTime(v?.24:.55,snd.c.currentTime,v?.12:.5)},horn:p=>{if(Math.hypot(p.x-S.pos.x,p.z-S.pos.z)<130)snd.horn()},
  // into car i, here(): at the moment of changing over. Gives true when it worked
- async enter(i,here){boardN++;try{pend=i;if(!rigs[i])await ensure(i);if(!rigs[i]||pend!=i)return false;if(tour.on)setTour(false);let ok=false;await quietly(()=>{pend=-1;const o=state.sel;if(o!=i){if(rigs[o]&&rig==rigs[o]){rigs[o].x=S.pos.x;rigs[o].z=S.pos.z;rigs[o].h=S.h;gput(gh[o],rigs[o])}here();select(i);rigs[i].tuck=false;if(rigs[o])rigs[o].tuck=true;traffic.drop(o)}else here();if(state.mode!='drive')setMode('drive');traffic.drop(i);shot.t=0;cc.yaw=0;cc.h=S.h;if(C.sf)cc.side=C.sf;last=null;kd.lw=null;dug=0;bl=1;glT=csT=0;reflectDue=.1;artOff();swName();syncTools();ok=rig==rigs[i]});return ok}finally{boardN--}},
+ async enter(i,here){boardN++;try{pend=i;if(!rigs[i])await ensure(i);if(!rigs[i]||pend!=i){if(pend==i)pend=-1;sync();return false}if(tour.on)setTour(false);let ok=false;await quietly(()=>{pend=-1;const o=state.sel;if(o!=i){if(rigs[o]&&rig==rigs[o]){rigs[o].x=S.pos.x;rigs[o].z=S.pos.z;rigs[o].h=S.h;gput(gh[o],rigs[o])}here();select(i);rigs[i].tuck=false;if(rigs[o])rigs[o].tuck=true;traffic.drop(o)}else here();if(state.mode!='drive')setMode('drive');traffic.drop(i);shot.t=0;cc.yaw=0;cc.h=S.h;if(C.sf)cc.side=C.sf;last=null;kd.lw=null;dug=0;bl=1;glT=csT=0;reflectDue=.1;artOff();swName();syncTools();ok=rig==rigs[i]});return ok}finally{boardN--}},
  // your car, next to a friend's
  async beside(p){const s=tg.riding?null:p==tg.me?S.pos:p.tr.at(performance.now());if(!s)return;if(!await wheel())return;guide.stop();await quietly(()=>{const h=s.h??S.h,q=CARS[p.i]||C,A=everyCar(),art=PIECES.map(a=>[a.x,a.z,a.rad]),B=Object.values(A).filter(r=>r!=rig);let b=null;const d0=body(q).r+body(C).r+2.5;
    for(const[u,v]of[[-3,1],[-3,-1],[-14,.9],[-14,-.9],[-20,0],[5,1.3],[5,-1.3],[-26,1.5],[-26,-1.5],[14,2],[14,-2],[-38,0]]){const w=v*d0,x=s.x+Math.cos(h)*u+Math.sin(h)*w,z=s.z-Math.sin(h)*u+Math.cos(h)*w;if(traffic.free(x,z,C.hit+1,world.solid)&&traffic.free(x,z,C.hit+1,art)&&B.every(r=>room(C,{x,z,h},r.c,r)>.8)){b={x,z};break}}
@@ -105,6 +105,30 @@ r(I,"if(!/[?&]car=/.test(location.search)","if(!/[?&](car|with)=/.test(location.
 r(I,'<button id="dirb"','<button id="tgb">Drive with friends</button><button id="dirb"')
 r(I,":not(#dirb):not(#share):not(#shl){display:none}",":not(#dirb):not(#share):not(#shl):not(#tgb){display:none}")
 r('phone.js',"['Share',null,'#share',1],","['Drive with friends',null,'#tgb',1],['Share',null,'#share',1],")
+# a guest sees the loading screen until they ride or drive, and the friend's car comes before the art
+r('app.js',"window.__load?.(100);caps[first]","window.__load?.(tg.joining?94:100);caps[first]")
+r('app.js',"if(!link.drive||!tour.on)hearHint();","if((!link.drive||!tour.on)&&!tg.joining)hearHint();")
+r('app.js',"ahead('models/crowd.json');","{const i=tg.next();if(i>=0&&i!=first)ahead(CARS[i].file)}ahead('models/crowd.json');")
+r('app.js',"tg.init({state,S,cam,","tg.init({drive:()=>setMode('drive'),hint:()=>hearHint(),state,S,cam,")
+r('app.js',"open:()=>state.mode=='show'&&!tour.on,screen","open:()=>state.mode=='show'&&!tour.on&&!tg.joining,screen")
+r('index.html',".ready #load{opacity:0;pointer-events:none}",".ready:not(.joining) #load{opacity:0;pointer-events:none}")
+r('index.html',"if(B.contains('ready')||B.contains('failed'))return clearInterval(h);m.textContent=L[i=","if(B.contains('ready')&&!B.contains('joining')||B.contains('failed'))return clearInterval(h);m.textContent=L[i=")
+r('app.js',"far=(async()=>{const s=fire0()","far=(async()=>{while(tg.busy())await nap(100);const s=fire0()")
+# everyone in a group has the same clock for the cars' lights, the same clouds and moon, and a rider sees the driver's switches
+r('app.js',"uNz:gr.u.uNz,uTime:shared.uTime,uBeat:rg.uBeat}","uNz:gr.u.uNz,uTime:uShow,uBeat:rg.uBeat}")
+r('app.js',"const uPac=[0,1,2]","// the clock of the cars' light programs. Alone it is the page's own, in a group everyone has the same\nconst uShow={value:0};\nconst uPac=[0,1,2]")
+r('app.js',"function tick(dt){const t=shared.uTime.value+=dt;cloudDrift(dt);","function tick(dt){const t=shared.uTime.value+=dt,gc=tg.clock();uShow.value=gc??t;if(gc!=null&&tg.cloud!=null)shared.uCld.value=tg.cloud+gc/3600;cloudDrift(dt);")
+t=T['app.js'] if 'app.js' in T else (S/'app.js').read_text()
+i=t.index("function chase(dt){");j=t.index("function animate(dt){",i);c=t[i:j];n=c.count("shared.uTime.value");m=c.count("keys.fire||inp.fire")
+k=t.index("function tick(dt){",j);a=t[j:k];q=a.count("keys.fire||inp.fire")
+c=c.replace("shared.uTime.value","uShow.value").replace("keys.fire||inp.fire","keys.fire||inp.fire||tg.fire()")
+t=t[:i]+c+a.replace("want=me&&(keys.fire||inp.fire)","want=me&&(keys.fire||inp.fire||tg.fire())")+t[k:]
+T['app.js']=t
+r('app.js',"function music(dt){const M=snd.music,t=shared.uTime.value,","function music(dt){const M=snd.music,t=uShow.value,")
+r('app.js',"n2Tick(shared.uTime.value,A.map","n2Tick(uShow.value,A.map")
+r('app.js',"tg.init({drive:()","""tg.init({sky:()=>({m:moon.phase,c:(((shared.uCld.value-(tg.clock()??0)/3600)%1)+1)%1}),moon:m=>{if(!PHASES[m]||moon.phase==m)return;moon.group=m;dirty=1},alone:()=>{moon.group=null;dirty=1},lamps:(l,s)=>{if(state.lights!=l)toggleLights();if(!!state.las!=s&&C.lasers)toggleLas()},drive:()""")
+r('app.js',"if(moon.fixed!=f){moon.fixed=f;dirty=1}","if(moon.fixed!=f){moon.fixed=f;moon.group=null;dirty=1}")
+r('moon.js',"get phase(){return this.fixed||this.now}","group:null,\n get phase(){return this.group||this.fixed||this.now}")
 # people in the cars
 r('night.js',"  if(F){(this.lie||","  if(F&&e.more)try{e.more(F)}catch(x){console.error(x)}\n  if(F){(this.lie||")
 r('people.js',"const LIVE=6;","const LIVE=17;")

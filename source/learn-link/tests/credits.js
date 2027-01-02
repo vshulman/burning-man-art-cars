@@ -1,0 +1,6 @@
+// node credits.js <url> <out folder> <computer|phone>: credits picture, both links, and where Drive sits compared with the link that was there before
+const{chromium}=require('playwright');(async()=>{const[url,o,n]=process.argv.slice(2),ph=n=='phone',b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),c=await b.newContext({viewport:ph?{width:390,height:844}:{width:1280,height:800},deviceScaleFactor:ph?2:1,isMobile:ph,hasTouch:ph}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+const f=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.x,r.y,r.width,r.height].map(Math.round)+''},s);p.setDefaultTimeout(80000);
+await p.goto(url,{waitUntil:'commit'});await p.waitForSelector('#lrn');const l=await f('#lrn');await p.waitForFunction(()=>document.body.classList.contains('ready'),null,{polling:500});
+console.log(n,'link',l,'drive',await f('#go'));await p.evaluate(()=>document.querySelector('#crb').click());
+console.log(await p.evaluate(()=>[...document.querySelectorAll('#abt a')].map(a=>[a.textContent,a.href,a.target,a.rel].join(' | ')).join('\n')));await p.screenshot({path:`${o}/credits-${n}.png`});await b.close()})();

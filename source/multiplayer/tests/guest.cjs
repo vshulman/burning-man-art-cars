@@ -1,0 +1,17 @@
+// node guest.cjs <port> <case>: what a guest sees from opening the link on. Cases: early, late, own, gone, dead, empty, nocar, full
+const L=require('./lib.js'),{spawn}=require('child_process'),nap=t=>new Promise(r=>setTimeout(r,t));const[,,port,cs]=process.argv,ph=process.argv[4]=='ph';process.env.PORT_=port;
+(async()=>{await L.open();const room='guest'+Date.now().toString(36)+cs+'aaa',bots=(n)=>spawn('node',[process.env.HOME+'/mp/bots.cjs','ws://127.0.0.1:'+port,room,n,0,60,-200,1],{env:{...process.env,BC:'golden-mean,robot-heart,baaahs,abraxas,el-pulpo-mecanico,axolotl,airpusher,la-contessa',BP:'[[18,-13],[18,13],[36,0],[38,-20],[38,20],[56,-11],[56,11],[70,0]]',NM:'Ana,Ben,Cleo,Dev,Eli,Fay,Gus,Hal'},stdio:'ignore'});
+let bo=cs=='empty'?null:bots(cs=='full'?8:1);await nap(1500);
+const c=await L.b.newContext({viewport:ph?{width:390,height:780}:{width:640,height:360},hasTouch:ph,isMobile:ph}),p=await c.newPage();p.setDefaultTimeout(100000);
+p.on('pageerror',e=>L.say('ERR',String(e).slice(0,300)));
+await require('./lib.js').three(p);if(cs=='dead')await p.addInitScript(()=>{window.WebSocket=class{constructor(){setTimeout(()=>this.onclose?.({code:1006}),300)}close(){}send(){}}});
+if(cs=='nocar')await p.route(/golden-mean/,r=>r.abort());
+await p.addInitScript(()=>{window.__log=[];let was='';setInterval(()=>{const B=document.body;if(!B)return;const l=document.querySelector('#load'),v=l&&getComputedStyle(l).opacity>.5,a=window.__app,q=document.querySelector('#tgj')?.open,s=(v?'loading screen':a?.state?.mode=='show'?'START MENU':window.__tg?.me.ride?'riding':'driving')+(q?' + question':''),n=document.querySelector('#tgt.on')?.textContent;const k=s+(n&&!v?' | '+n:'');if(k!=was){was=k;__log.push((performance.now()/1e3).toFixed(1)+' '+k)}},50)});
+// software drawing makes one frame a second, and a car comes in over many frames: no picture until the end
+await p.addInitScript(()=>{const h=setInterval(()=>{const A=window.__app;if(!A?.comp||!document.body.classList.contains('ready'))return;clearInterval(h);const r=A.R.render,n=()=>{};A.R.render=n;A.comp.render=n;window.__show=()=>{A.R.render=r;delete A.comp.render}},20)});
+await p.goto('http://127.0.0.1:'+port+'/?with='+room,{waitUntil:'commit'});
+const ask=()=>p.waitForFunction("document.querySelector('#tgj')?.open",null,{polling:100}),tap=s=>p.evaluate(s=>document.querySelector('#tgj .'+s).click(),s),rdy=()=>p.waitForFunction("document.body.classList.contains('ready')",null,{polling:100});
+if(cs=='early'||cs=='nocar'){await ask();await p[ph?'tap':'click']('#tgj .go');await rdy()}else if(cs=='own'){await ask();await p.click('#tgj .alt');await rdy()}else if(cs=="late"){await rdy();await nap(2500);await tap('go')}else if(cs=='gone'){await ask();bo.kill();bo=null;await rdy()}else await rdy();
+await p.waitForFunction("!document.querySelector('#load')||getComputedStyle(document.querySelector('#load')).opacity<.1",null,{polling:100,timeout:60000}).catch(()=>L.say('STILL LOADING'));await nap(3500);
+console.log(port+' '+cs+'\n  '+(await p.evaluate("__log.concat('end: '+JSON.stringify({mode:__app.state.mode,ride:__tg.me.ride,car:__app.state.sel,me:__tg.me.car,bar:document.querySelector('#pct')?.textContent}))")).join('\n  '));
+await p.evaluate('__show()');await nap(3000);await p.screenshot({path:`g-${port}-${cs}${ph?'-ph':''}.png`});bo?.kill();await L.b.close();process.exit(0)})().catch(e=>{console.log(cs,'FAIL',e.message.slice(0,300));process.exit(1)});

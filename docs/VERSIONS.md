@@ -101,6 +101,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`5aa398f`](https://github.com/vshulman/burning-man-art-cars/tree/5aa398fce80336d62ba9fabfef694a8cf9fe9ccc) | 2027-01-02 00:35 | Riding with friends; before the livelier dancing |
 | [`e3d9be7`](https://github.com/vshulman/burning-man-art-cars/tree/e3d9be7af512ed229bd4795ad7a96f2a1f94c492) | 2027-01-02 02:31 | Livelier dancing; before burn night and the 30 mph limit |
 | [`1508efc`](https://github.com/vshulman/burning-man-art-cars/tree/1508efc87e01b2b2b915dd98f1e196d2975a109d) | 2027-01-02 04:40 | Burn night and the 30 mph limit; before the new quality levels |
+| [`0b7a240`](https://github.com/vshulman/burning-man-art-cars/tree/0b7a240a5cf0578e49f48ddee3fc8eeaaccfda78) | 2027-01-02 04:56 | New quality levels; before guests go straight from the link into the ride |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

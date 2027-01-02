@@ -68,6 +68,6 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
  fs.writeFileSync(path.join(out,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
  fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\n');
 
- const left=[...h.matchAll(/(?:src|href)="(https?:[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.startsWith(url));if(left.length)throw Error('still loads from elsewhere: '+left);
+ const left=[...h.replace(/<a [^>]*>/g,'').matchAll(/* links people click are fine, only what the page loads counts *//(?:src|href)="(https?:[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.startsWith(url));if(left.length)throw Error('still loads from elsewhere: '+left);
  for(const p in at)if(!used.has(p)){fs.rmSync(path.join(out,at[p]));console.log('left out, the page never asks for it: '+p)};
  let n=0,all=0;for(const f of fs.readdirSync(path.join(out,'a'))){n++;all+=fs.statSync(path.join(out,'a',f)).size}console.log(`${n} files, ${(all/1e6).toFixed(1)} MB in ${out}`);

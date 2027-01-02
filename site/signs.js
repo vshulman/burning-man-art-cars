@@ -7,6 +7,7 @@ const ss_=x=>Math.max(0,Math.min(1,x));const TEAL='#0d7f7c';let sd=5;const rnd=(
 // ---- drawing, in points
 const wheel=(g,x,y,s,c)=>{g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.lineWidth=11;g.beginPath();g.arc(50,50,40,0,7);g.stroke();g.beginPath();g.arc(50,50,9,0,7);g.fill();for(const a of[1.571,3.393,-.251]){g.beginPath();g.moveTo(50+8*Math.cos(a),50+8*Math.sin(a));g.lineTo(50+38*Math.cos(a),50+38*Math.sin(a));g.stroke()}g.restore()};
 const route=(g,x,y,s,c)=>{g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.lineWidth=8;g.lineCap='round';g.setLineDash([.1,15]);g.beginPath();g.moveTo(14,84);g.bezierCurveTo(70,96,80,62,46,56);g.bezierCurveTo(20,50,26,30,66,34);g.stroke();g.beginPath();g.moveTo(80,46);g.bezierCurveTo(58,20,68,4,80,4);g.bezierCurveTo(92,4,102,20,80,46);g.fill();g.beginPath();g.arc(14,84,8,0,7);g.fill();g.restore()};
+const fire_=(g,x,y,s)=>{g.save();g.translate(x,y);g.scale(s/100,s/100);for(const[c,k]of[['#ffc65c',1],['#a5260b',.5]]){g.save();g.translate(50,96);g.scale(k,k);g.fillStyle=c;g.beginPath();g.moveTo(-4,0);g.bezierCurveTo(-44,-4,-42,-42,-22,-58);g.bezierCurveTo(-20,-48,-16,-44,-10,-42);g.bezierCurveTo(-16,-66,-6,-84,10,-96);g.bezierCurveTo(8,-76,34,-62,34,-34);g.bezierCurveTo(34,-12,18,0,-4,0);g.fill();g.restore()}g.restore()};
 const text=(g,s,x,y,px,c,al='left')=>{g.font=`700 ${px}px ${F}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y+px*.04,wideBy(g)>1.12?g.measureText(s).width/wideBy(g):undefined)};
 // if the narrow lettering could not be loaded, the replacement is squeezed to the same width, so the words stay on the boards
 let wb=0;const wideBy=g=>{if(!wb){const f=g.font;g.font='700 100px '+F;wb=g.measureText('ART TOUR').width/345;g.font=f}return wb};
@@ -26,8 +27,8 @@ const strung=(a,b,y,n)=>Array.from({length:n},(_,i)=>[a+(b-a)*i/(n-1),y+Math.sin
 export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,pieces,calm}){
  const[I,N]=await Promise.all([img('tex/signs.webp'),img('tex/signs_n.webp')]);await Promise.race([document.fonts.load('700 40px '+F),new Promise(r=>setTimeout(r,3000))]);
  // the see-through buttons
- const box=document.createElement('div');box.id='sg';box.className='ui s';box.setAttribute('role','group');box.setAttribute('aria-label','Start');const fab=document.createElement('button');fab.id='fab';fab.onclick=()=>$('#dirb').click();fab.setAttribute('aria-haspopup','dialog');fab.textContent='Find art';
- const go=$('#go'),B={go,tour:$('#tour'),gar:$('#gb'),art:fab};
+ const box=document.createElement('div');box.id='sg';box.className='ui s';box.setAttribute('role','group');box.setAttribute('aria-label','Start');const fab=document.createElement('button');fab.id='fab';fab.onclick=()=>$('#dirb').click();fab.setAttribute('aria-haspopup','dialog');fab.textContent='Find art';const brn=document.createElement('button');brn.id='brn';brn.textContent='Burn night';brn.disabled=true;
+ const go=$('#go'),B={go,tour:$('#tour'),burn:brn,gar:$('#gb'),art:fab};
  const root=new THREE.Group();root.visible=false;const nt=new THREE.Texture(N);nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.channel=1;nt.needsUpdate=true;
  const std=(map,o)=>new THREE.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.1,roughness:.8,metalness:0,fog:false,...o});
  const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{c,g:c.getContext('2d'),t}};
@@ -38,11 +39,12 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  function make(){const S=screen(),low=S.h<=560,ph=!low&&(S.w<=820||S.w/S.h<=1.05);const k=low?'low':ph?'phone':'wide',dw=low?Math.min(216,S.w*.3):ph?Math.min(346,S.w-40):372,key=k+Math.round(dw);
   if(key==kind)return;kind=key;said='';free();sd=5;
   // drive [w,h,middle above the bottom edge], tour [w,h], print [w,h]
-  L={k,ph,low,drive:[dw,low?50:ph?66:88,low?38:ph?49:82],tour:low?[150,46]:ph?[176,58]:[250,66],print:low?[72,78]:ph?[80,88]:[114,120]};
-  A?.t.dispose();D?.t.dispose();wood?.dispose();photo?.dispose();paint?.dispose();plank?.dispose();A=sheet(1024,900);D=sheet(Math.ceil(dw*Q),L.drive[1]*Q);
+  L={k,ph,low,drive:[dw,low?50:ph?66:88,low?38:ph?49:82],tour:low?[150,36]:ph?[172,44]:[250,66],print:low?[72,78]:ph?[80,88]:[114,120]};
+  A?.t.dispose();D?.t.dispose();wood?.dispose();photo?.dispose();paint?.dispose();plank?.dispose();A=sheet(1024,1110);D=sheet(Math.ceil(dw*Q),L.drive[1]*Q);
   wood=std(A.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});photo=std(A.t,{roughness:.55});paint=std(A.t,{normalMap:nt,normalScale:new THREE.Vector2(.6,.6),roughness:.6});plank=std(D.t,{normalMap:nt,normalScale:new THREE.Vector2(.7,.7)});
-  const g=A.g,Z=[1024,900],[tw,th]=L.tour,[pw,pht]=L.print,R={tour:[0,0,tw*Q,th*Q],plain:[0,600,512,296],dark:[520,600,300,40],post:[900,600,60,290]};
-  board(g,I,0,0,tw,th,TEAL,(g,w,h)=>{const i=h*.56,px=h*(w>200?.6:.48);route(g,h*.38,(h-i)/2,i,'#ffc65c');text(g,'ART TOUR',h*.38+i+(w>200?8:4),h/2,px,'#fff3da')},Q,.22);
+  const g=A.g,Z=[1024,1110],[tw,th]=L.tour,[pw,pht]=L.print,R={tour:[0,0,tw*Q,th*Q],burn:[0,904,tw*Q,th*Q],plain:[0,600,512,296],dark:[520,600,300,40],post:[900,600,60,290]};
+  board(g,I,0,0,tw,th,TEAL,(g,w,h)=>{const i=h*.56,px=h*(w>200?.6:.56);route(g,h*.38,(h-i)/2,i,'#ffc65c');text(g,'ART TOUR',h*.38+i+(w>200?8:4),h/2,px,'#fff3da')},Q,.22);
+  board(g,I,0,904,tw,th,'#a5260b',(g,w,h)=>{const i=h*.62,px=h*(w>200?.56:.54);fire_(g,h*.34,(h-i)/2,i);text(g,'BURN NIGHT',h*.34+i+(w>200?4:2),h/2,px,'#fff3da')},Q,.22);
   board(g,I,0,600,512/Q,296/Q);board(g,I,520,600,100,40/Q,'#6b2a12');g.save();g.translate(960,600);g.rotate(Math.PI/2);board(g,I,0,0,290/Q,20);g.restore();
   // photo prints: the front one has its name and a number
   const print=(x,y,c,r,name,n)=>{const k=name?Q:1.5,w=pw*k,h=pht*k,m=w*.055,H=h-2*m-(name?h*.235:0),W=w-2*m;g.fillStyle='#fff6e6';g.fillRect(x,y,w,h);const s=Math.max(W/256,H/192),sw=W/s,sh=H/s;g.drawImage(I,512+c*256+(256-sw)/2,r*192+(192-sh)/2,sw,sh,x+m,y+m,W,H);g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.45;g.drawImage(I,512+c*256+(256-sw)/2,r*192+(192-sh)/2,sw,sh,x+m,y+m,W,H);g.restore();if(name){const px=h*.19;text(g,name,x+m+2,y+h-m-h*.105,px,'#1d0e06');text(g,String(n),x+w-m-2,y+h-m-h*.105,px*.86,'#d8480c','right')}return[x,y,w,h]};
@@ -63,18 +65,19 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
   const wrap=(x,w,h)=>[-1,1].map(a=>new THREE.TorusGeometry(h*.72,1.2,6,14).rotateY(Math.PI/2).translate(x+a*3,0,2));
   const swing=new THREE.Group(),lower=new THREE.Group();P.swing=swing;P.lower=lower;sign.add(swing);swing.add(lower);
   const hang=(g,L)=>{const m=new THREE.Mesh(merge(L),bolt);m.renderOrder=4;g.add(m)};
+  const burn=[[slab(arrow(tw-2.6,th-2.6,th*.48),8,R.burn,Z,M()),paint],[dots([[12-tw/2,th*.27,10],[12-tw/2,-th*.3,10]],2.8,1),bolt]];
   if(k=='wide'){const rim=(w,h,x,y)=>slab(rect(w,h),8,R.dark,Z,M(x,y,3)),panel=m=>[slab(rect(284,166),7,R.plain,Z,M()),rim(296,11,0,83),rim(296,11,0,-83),rim(11,166,-143,0),rim(11,166,143,0)].map(g=>g.applyMatrix4(m));
    {const X=-200;
     sign.add(add('post',[[slab(rect(420,24),20,R.plain,Z,M(-160,0,-8,.006)),wood]],[0,0,0,0]));
     hang(swing,[-88,88].flatMap(x=>[...wrap(X+x,0,24),...chain(X+x,-14,-37)]));
     swing.add(add('tour',tour,[X,-68,0,0]));
-    lower.position.y=-68;hang(lower,[-88,88].flatMap(x=>chain(X+x,-32,-60)));
-    lower.add(add('panel',[[merge(panel(M())),wood],[dots(strung(-140,140,90,12),3.3),bulb]],[X,-146,0,0]),add('gar',[[stack(R.g,3),photo],[dots([[0,58,9]],4,1),bolt]],[X-71,-145,12,.02]),add('art',[[stack(R.a,3),photo],[dots([[0,58,9]],4,1),bolt]],[X+62,-148,12,-.036]))}}
-  else{const T=ph?[-282,-62]:[-104,-46],G=ph?[-148,-60]:[-146,-112],D=ph?[-58,-61]:[-62,-114];
+    lower.position.y=-68;hang(lower,[-88,88].flatMap(x=>[...chain(X+x,-32,-45),...chain(X+x,-110,-138)]));lower.add(add('burn',burn,[X,-78,0,0]));
+    lower.add(add('panel',[[merge(panel(M())),wood],[dots(strung(-140,140,90,12),3.3),bulb]],[X,-224,0,0]),add('gar',[[stack(R.g,3),photo],[dots([[0,58,9]],4,1),bolt]],[X-71,-223,12,.02]),add('art',[[stack(R.a,3),photo],[dots([[0,58,9]],4,1),bolt]],[X+62,-226,12,-.036]))}}
+  else{const T=ph?[-286,-56]:[-104,-42],H=[T[0],T[1]-th-4],G=ph?[-148,-76]:[-146,-143],D=ph?[-58,-77]:[-62,-145];
    sign.add(add('post',[[slab(rect(ph?420:240,ph?15:13),12,R.plain,Z,M(ph?-186:-84,0,-6,.006)),wood]],[0,0,0,0]));
    const up=(x,w,y)=>[-w,w].flatMap(a=>[...wrap(x+a,0,ph?15:13),...chain(x+a,-9,y)]),y=th/2+3;
-   hang(swing,ph?[...up(T[0],56,T[1]+y),...up(G[0],22,G[1]+pht/2),...up(D[0],22,D[1]+pht/2)]:[...up(T[0],50,T[1]+y),...[G,D].flatMap(q=>[-16,16].flatMap(a=>chain(q[0]+a,T[1]-th/2,q[1]+pht/2)))]);
-   swing.add(add('tour',tour,[...T,0,0]),add('gar',[[stack(R.g,2),photo]],[...G,4,.02]),add('art',[[stack(R.a,2),photo]],[...D,4,-.02]))}
+   hang(swing,ph?[...up(T[0],56,T[1]+y),...up(G[0],22,G[1]+pht/2),...up(D[0],22,D[1]+pht/2)]:[...up(T[0],50,T[1]+y),...[-50,50].flatMap(a=>chain(T[0]+a,T[1]-th/2+2,H[1]+th/2-2)),...[G,D].flatMap(q=>[-16,16].flatMap(a=>chain(q[0]+a,H[1]-th/2,q[1]+pht/2)))]);
+   if(ph)hang(swing,[-56,56].flatMap(a=>chain(T[0]+a,T[1]-th/2+2,H[1]+th/2-2)));swing.add(add('tour',tour,[...T,0,0]),add('burn',burn,[...H,0,0]),add('gar',[[stack(R.g,2),photo]],[...G,4,.02]),add('art',[[stack(R.a,2),photo]],[...D,4,-.02]))}
   A.t.needsUpdate=true;words();seat=1}
  // ---- where it all stands: held close to the camera, so that no car can drive into it. One point of the group is one point of the screen
  const v=new THREE.Vector3(),u=new THREE.Vector3(),dir=new THREE.Vector3(),q0=new THREE.Quaternion(),e=new THREE.Euler(0,0,0,'YXZ');let seat=1,sb=0,due=0,time=0,kick=0;
@@ -97,7 +100,7 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
   at(S.w/2,S.h,d,v);root.position.copy(v).applyMatrix4(cam.matrixWorld);root.quaternion.copy(cam.quaternion);root.scale.setScalar(k);
   const hid=hide();P.sign.visible=!hid;P.go.visible=!(hid&&(L.ph||L.low));
   // the sign stands upright in the world, turned a little; seen from high above it leans back so that it can still be read
-  P.sign.rotation.set(0,L.k=='wide'?-.2:0,0);P.sign.position.set(S.w/2-(L.k=='wide'?0:sr),sb+(L.k=='wide'?338:L.low?172:91+110*L.fit),0);P.sign.position.x+=(1-E)*420;P.sign.scale.setScalar(L.ph?L.fit:1);
+  P.sign.rotation.set(0,L.k=='wide'?-.2:0,0);P.sign.position.set(S.w/2-(L.k=='wide'?0:sr),sb+(L.k=='wide'?416:L.low?202:91+132*L.fit),0);P.sign.position.x+=(1-E)*420;P.sign.scale.setScalar(L.ph?L.fit:1);
   if(!calm){time+=dt;const a=1-E,w=Math.sin(time*1.1)*.007+Math.sin(time*.47)*.005;if(on&&lift<1)kick=1;kick*=Math.exp(-dt*1.1);P.swing.rotation.set(Math.sin(time*.8)*.02,0,w-a*.12+kick*.05*Math.sin(time*3.4));P.lower.rotation.set(Math.sin(time*.8-.6)*.02,0,w*.7+kick*.04*Math.sin(time*3.4-.9))}
   for(const n in B){const o=P[n],a=o.userData,b=B[n];const h=b.matches(':hover,:focus-visible')&&!b.disabled?1:0,p=a.d?1:0;a.h+=(h-a.h)*Math.min(1,dt*14);a.p=(a.p||0)+(p-(a.p||0))*Math.min(1,dt*26);const s=1+a.h*.045-a.p*.05;o.scale.setScalar(s);o.position.set(a.at[0]-(n=='go'?shift():0),a.at[1]+(n=='go'?sb-off+Math.sin(time*1.3)*(L.k=='wide'?3:1.5):0),a.at[2]+a.h*5-a.p*6);o.rotation.set(-a.h*.05+a.p*.05,0,a.at[3]+(n=='go'?Math.sin(time*.9)*.006:0)+(n=='gar'||n=='art'?a.h*.035:0))}
   if(lift==1&&(seat||(due-=dt)<0)){seat=0;due=.4;rects()}}
@@ -109,5 +112,5 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  document.body.append(box);inset();root.traverse(o=>o.userData.now=1);scene.add(root);addEventListener('resize',inset);
  const all=[];root.traverse(o=>o.isMesh&&all.push(o));await build(all);
  // only now the flat buttons make room
- const r0=$('#info .row');for(const l of r0.querySelectorAll('.las'))$('#lks').append(l);box.append(go,B.tour,B.gar,fab);body.add('signs');inset();
+ const r0=$('#info .row');for(const l of r0.querySelectorAll('.las'))$('#lks').append(l);box.append(go,B.tour,brn,B.gar,fab);body.add('signs');inset();
  return{tick,root,kind:()=>L.k,ox:()=>shift()/screen().w}}

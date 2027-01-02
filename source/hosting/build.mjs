@@ -27,6 +27,12 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
   at['models/'+f]=put(path.basename(f).replace('.json','.bin'),b);big['models/'+f]=b.length;if(b.length>25*1048576)throw Error(f+' is over the host\'s 25 MiB limit')}
  const pics=/\.(jpe?g|png|webp|avif|svg|mp3)$/;for(const[dir,k]of[['tex','tex/'],['tex/cars','tex/cars/'],['tex/people','tex/people/'],['tex/hq','tex/hq/'],['art-cards','art-cards/'],['music','music/'],['.','']])if(fs.existsSync(path.join(src,dir)))for(const f of fs.readdirSync(path.join(src,dir)))if(pics.test(f))at[k+f]=put(f,fs.readFileSync(path.join(src,dir,f)));
 
+ // burn/, the burn night tour: pairs of <name>.json (numbers) and <name>.bin (plain bytes), named in full in its code ('burn/man.json'). The bytes are gzipped here, a third of the size, and unpacked in the page by gunzipped()
+ const burn=path.resolve(src,'burn'),GUN='const gunzipped=async r=>{if(!r.ok)throw Error(r.url+" "+r.status);return new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()};\n';let gun=0;
+ if(fs.existsSync(burn))for(const f of fs.readdirSync(burn)){const b=fs.readFileSync(path.join(burn,f));if(f.endsWith('.js'))continue;if(!/\.(json|bin)$/.test(f))throw Error('burn/'+f+': build.mjs does not know this kind of file');if(f.endsWith('.bin')&&b[0]==0x1f&&b[1]==0x8b)throw Error('burn/'+f+' is gzipped already, update build.mjs');at['burn/'+f]=put('burn-'+f,f.endsWith('.bin')?zlib.gzipSync(b,{level:9}):b)}
+ const burnt=(t,f)=>{if(/import\.meta/.test(t))throw Error('burn/'+f+' uses import.meta, which points elsewhere once it is packed');
+  t=t.replace(/'(burn\/[\w-]+\.(?:json|bin))'/g,(m,p)=>{if(!at[p])throw Error('burn night asks for '+p+', which is not in the site folder');used.add(p);return`'${at[p]}'`}).replace(/\(await fetch\((\w+)\)\)\.arrayBuffer\(\)/g,(m,x)=>{gun++;return`(gunzipped(await fetch(${x})))`});
+  return t.includes('gunzipped(')?GUN+t:t};
  // names inside the code. Every name must be found, and none may be left over
  const used=new Set();const swap=t=>t.replace(/(['"`(])(?!_)((?:(?:models|tex|art-cards|music)\/(?:\w+\/)?)?[\w-]+\.(?:json|jpe?g|png|webp|avif|svg|mp3))(?=['"`)])/g,(m,q,p)=>{if(!at[p])throw Error('the page asks for '+p+', which is not in the site folder');used.add(p);return q+at[p]});
  // names put together while the page runs, such as 'tex/cars/'+n+'.webp': they are looked up in a table. Everything the pattern can match goes in it
@@ -38,11 +44,12 @@ function pack(file){const j=JSON.parse(fs.readFileSync(file));if(j.glb){const b=
   b.onResolve({filter:/^three$/},()=>({path:path.join(three,'build/three.module.js')}));
   b.onResolve({filter:/^https:/},a=>{if(a.path.includes('meshopt_decoder_reference'))return{path:path.join(here,'node_modules/meshoptimizer/meshopt_decoder_reference.js')};throw Error('the page loads code from '+a.path+', add it to build.mjs')});
   b.onResolve({filter:/^three\/addons\//},a=>({path:path.join(three,'examples/jsm',a.path.slice(13))}));
-  b.onLoad({filter:/\.js$/},a=>{if(path.dirname(a.path)!=path.resolve(src))return;let t=fs.readFileSync(a.path,'utf8');
+  b.onLoad({filter:/\.js$/},a=>{if(path.dirname(a.path)==burn)return{contents:burnt(fs.readFileSync(a.path,'utf8'),path.basename(a.path)),loader:'js',resolveDir:burn};if(path.dirname(a.path)!=path.resolve(src))return;let t=fs.readFileSync(a.path,'utf8');
    if(a.path.endsWith('/load.js')){const k='export async function unpack(';if(t.split(k).length!=2)throw Error('load.js: unpack has changed, update build.mjs');t=t.replace(k,'async function unpackText(')+"\nexport {unpack} from '"+path.join(here,'unpack-hosted.js')+"';"}
    if(/\bON=false;export const CAMPS=/.test(t))t=t.replace(/\/\[\?&\]camps=1\/\.test\(location\.search\)\?ALL:\[\]/,'[]');// paused camps are not uploaded
    t=swap(made(t));if(t.includes('hostedName('))t="import {hostedName} from 'hosted-names';\n"+t;return{contents:t,loader:'js',resolveDir:path.resolve(src)}})}}]});
- let code=r.outputFiles[0].text;if(Object.keys(table).length){if(code.split('__HOSTED_TABLE__').length!=2)throw Error('name table not in the script');code=code.replace('__HOSTED_TABLE__',()=>JSON.stringify(table))}
+ if(Object.keys(at).some(p=>/^burn\/.*\.bin$/.test(p))&&gun!=1)throw Error('burn/: '+gun+' places read a .bin file, one expected, update build.mjs');
+ let code=r.outputFiles[0].text;if(Object.keys(table).length){if(code.split('__HOSTED_TABLE__').length!=2)throw Error('name table not in the script');code=code.replace('__HOSTED_TABLE__',()=>JSON.stringify(Object.fromEntries(Object.entries(table).sort(([a],[b])=>a<b?-1:1)))/* sorted, so that the same site gives the same file */)}
  for(const p of[...code.matchAll(/["'`]((?:models|tex|art-cards|music)\/[^"'`]*)["'`]/g)].map(m=>m[1]))if((/\.\w+$/.test(p)?!(p in table)||code.includes(`fetch("${p}")`):!Object.keys(table).some(k=>k.startsWith(p)))&&!/^models\/camp-/.test(p))throw Error('the script still asks for '+p);
  const js=put('app.js',Buffer.from(code));
 

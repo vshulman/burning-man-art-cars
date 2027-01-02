@@ -165,6 +165,20 @@ const PIECES={
   bass:line('.:1 f1:1 f1:1 f1:1 .:1 f1:1 f1:1 f1:1 .:1 f1:1 f1:1 f1:1 .:1 f1:1 f1:1 f1:1'),
   fi:'acid',acid:line('f2:1! .:1 f2:1 ab2:1~ f2:1 .:1 eb3:1! f2:1 .:1 f2:1 c3:1 b2:1~ f2:1! .:1 f3:1 eb3:1~ f2:1! .:1 f2:1 gb2:1~ f2:1 .:1 f3:1! c3:1~ .:1 f2:1 ab2:1 eb2:1~ f2:1! ab2:1 .:1 f2:1')}
 };
+// the burns' own music: slow and dark, low strings, an oud far away. Its parts come in one after the other (mood), so it grows out of the quiet of the loading screen
+const EM={punch:.55,v:.72,dip:.72,kt:'warm',mid2:.8,bg:.8,pi:'drone',bi:'warm',
+ solo:1,lap:1.9,ch:V('d3+a3+d4+f4 d3+a3+e4+f4 bb2+f3+d4+bb3 bb2+f3+c4+d4 g2+d3+bb3+g3 g2+d3+a3+bb3 a2+e3+c4+a3 a2+e3+c#4+a3'),
+ bass:line('d2:10 .:6 .:10 a1:4 .:2 bb1:10 .:6 .:10 f2:4 .:2 g1:10 .:6 .:10 d2:4 .:2 a1:10 .:6 .:8 a1:4 c#2:4'),
+ li:'oud',lead:line('.:4 d4:3! .:1 f4:4 e4:2 d4:2 a3:10 .:6 .:4 d4:3! .:1 f4:4 g4:2 f4:2 d4:10 .:6 .:4 bb3:3! .:1 d4:4 c4:2 bb3:2 g3:10 .:6 .:4 e4:3! .:1 f4:2 e4:2 c#4:4 a3:10 .:6'),
+ l2i:'whistle',lead2:line('.:32 .:8 d5:8 c5:12~ .:4 .:32 .:8 a4:8 g4:12~ .:4')};
+Object.assign(PIECES,{
+ hush:{...EM,kv:.36,pg:6,bpm:72,sw:0,kick:'x.............o.................',shk:'........o.......',cga:'................'},
+ slow:{...EM,kv:.5,pg:5.6,bpm:84,sw:.08,punch:.7,bg:1.1,kick:'x.........x.....x.....o...x.....',rim:'........x.......',shk:'o.x.o.x.o.x.o.xo',cga:'..........o..x..'},
+ glow:{...EM,kv:.62,pg:5,bpm:96,sw:.1,punch:.8,dip:.62,bg:1.2,kick:'x...x...x...x...',rim:'....o.......o..o',shk:'..x...x...x..ox.',cga:'x..o..x.....o.x.',
+  bass:line(bars('d2:3 .:3 d2:2 .:2 a1:2 .:2 c2:2',0,0,-4,-4,-7,-7,-5,-5))}});
+for(const k in PIECES)PIECES[k].form??=Array(8).fill('S');
+// what of a piece is heard from now on, a letter for each part. The player looks at it on every step
+export const mood=(k,x)=>{PIECES[k]?.form?.fill(x)};
 // recorded tracks: one file each, which goes round without a seam. kicks: hundredths of a second from one kick to the next, for the lights and speakers
 Object.assign(PIECES,{
  caravan:{bpm:107.135,punch:1.0,v:1.22,len:107.528,file:'music/dust-caravan.mp3',kicks:'57 56 56 56 56 56 56 56 56 56 55 57 56 56 56 56 55 57 55 57 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 58 54 58 54 58 54 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 57 56 56 56 56 56 56 56 55 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 56 57 55 57 55 57 55 57 54'},
@@ -187,7 +201,7 @@ class Deck{
   this.kicks=[];this.key=null;this.s=null;this.off=0;this.cut=18000}
  // The song is always running, so you join it wherever it has got to
  play(key,name,track){this.key=key;this.name=name;this.amp=size(name);this.set(track);const C=this.M.clock(name,track),now=this.c.currentTime+.06,r=C.bpm*4/60;this.C=C;this.step=Math.max(0,Math.ceil(C.p+(now-C.t)*r));this.next=C.t+(this.step-C.p)/r;this.kicks.length=0;this.tune();this.unroll(now);if(this.s.file)this.roll(now,(C.p+(now-C.t)*r)/r)}
- set(track){this.track=track;this.dawn=track=='chill';this.s=song(this.name,track)}
+ set(track){this.hs=null;this.track=track;this.dawn=track=='chill';this.s=song(this.name,track)}
  tune(){const t=this.c.currentTime,s=this.s;this.dl.delayTime.setTargetAtTime(60/this.C.bpm*.75,t,.02);this.trim.gain.setTargetAtTime((s.v??1)*(this.dawn?.92:1),t,.3)}
  noise(t,len,type,f,q,v,to){const s=this.c.createBufferSource();s.buffer=this.M.nb;const g=this.G(0,to);s.connect(this.F(type,f,q,g));g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.start(t,Math.random()*.8);s.stop(t+len+.02)}
  osc(t,len,type,f,v,to,a=.004){const o=this.c.createOscillator(),g=this.G(0,to);o.type=type;o.frequency.value=f;o.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len*.6));g.gain.linearRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.02);return o}
@@ -231,12 +245,12 @@ class Deck{
  // one sixteenth of a whole piece
  part(t,st){const s=this.s,b=st>>4,q=st&15,sec=(b>>3)%8,w=b&7,on=x=>s.form[sec].includes(x),six=60/this.C.bpm/4,B=this.bus,D=this.duck,far=this.cut<650,u=t+(q%2?six*s.sw:0),ch=s.ch[w],big=on('Q'),fill=on('F')&&w==7&&q>=8,rise=on('R')?(w*16+q)/128:0,pos=((b>>0)%64+q/16)/64,go=(L,k)=>{const x=L&&L.at[st%L.n];return x&&k&&!fill?x:null},r=()=>.88+.24*Math.random();
   const k=on('K')&&!fill&&w<(on('F')?6:8)?at(big&&s.kick2||s.kick,st):0;
-  if(k){const hard=s.kt=='hard',warm=s.kt=='warm';if(warm)this.thud(t,k,far);else this.drum(t,hard?.36:.42,hard?240:165,hard?47:44,(hard?1.12:1)*k,this.low);if(!far&&!warm)this.noise(t,hard?.03:.018,'highpass',hard?1500:2500,.6,(hard?.45:.26)*k,B);
+  if(k){const hard=s.kt=='hard',warm=s.kt=='warm';if(warm)this.thud(t,k*(s.kv??1),far);else this.drum(t,hard?.36:.42,hard?240:165,hard?47:44,(hard?1.12:1)*k,this.low);if(!far&&!warm)this.noise(t,hard?.03:.018,'highpass',hard?1500:2500,.6,(hard?.45:.26)*k,B);
    if(k==1){this.kicks.push(t);const g=D.gain;g.cancelScheduledValues(t);g.setValueAtTime(s.dip,t);g.linearRampToValueAtTime(1,t+six*3.1)}}
   {const x=go(s.bass,on('B'));if(x)this.low1(u,x.n*six,x.c[0],s.bi,x.hard)}
   if(far)return;
   // the quiet part in the middle has no drums, so its tunes come forward
-  if(q==0){this.fx.gain.setTargetAtTime((sec==5?s.mid??2.7:1.6)*(s.mid2??1)*(sec==5&&s.mid2?.7:1),t,.05);this.pads.gain.setTargetAtTime(sec==5?2.3:1.2,t,.05)}
+  if(q==0){this.fx.gain.setTargetAtTime((sec==5?s.mid??2.7:1.6)*(s.mid2??1)*(sec==5&&s.mid2?.7:1),t,.05);this.pads.gain.setTargetAtTime((sec==5?2.3:1.2)*(s.pg??1),t,.05)}
   if(on('D')&&!fill||fill&&s.snr!=null){let v=at(s.clap,st);if(v){for(const d of[0,.011,.021])this.noise(t+d,d>.02?.17:.03,'bandpass',1500,.9,.40*v,B);this.noise(t,.22,'highpass',3500,.6,.10*v,this.rv)}
    v=at(s.snr,st);if(v){v*=r();this.noise(u,.05+.10*v,'highpass',1500,.6,.30*v,B);this.drum(u,.12,235,172,.34*v,B);this.noise(u,.16,'highpass',3000,.6,.07*v,this.rv)}
    v=at(s.rim,st);if(v){this.ring(u,.055,'triangle',s.piece=='bikes'?2350:1650,.20*v,B,1.5,.6)}
@@ -247,7 +261,7 @@ class Deck{
   if(on('C')&&at(s.comp,st)&&!fill)this.comp(u,six*s.cl,ch,s.ci,rise);
   if(on('A')){for(const[p,d]of[[s.fig,0],[s.fig2,-12]]){const c=p&&p[q];if(c!=null&&c!='.'){const i=+c;this.fig(u,six,ch[i%ch.length]+12*Math.floor(i/ch.length)+d,s.fi,d?-.3:.3,pos,sec==5?w/8:rise,q)}}
    const x=go(s.acid,1);if(x)this.acid(t,x.n*six,x,sec,w,q,rise)}
-  if(on('S')&&q==0&&(w==0||ch.join()!=s.ch[w-1].join())){let n=1;while(w+n<8&&s.ch[w+n].join()==ch.join())n++;this.held(t,n*16*six,ch,s.pi,sec==5)}
+  if(on('S')&&(s.lap&&this.hs!=s||q==0&&(w==0||ch.join()!=s.ch[w-1].join()))){this.hs=s;let n=1;while(w+n<8&&s.ch[w+n].join()==ch.join())n++;this.held(t,(n*16-(s.lap?q:0))*six*(s.lap??1),ch,s.pi,sec==5)}
   let x=go(s.lead,on('L'));if(x)for(const m of x.c)this.tune1(u,x.n*six,m,s.li,x,st);x=go(s.lead2,on('M'));if(x)for(const m of x.c)this.tune1(u,x.n*six,m,s.l2i,x,st);
   if(rise&&q%2==0)this.noise(t,.055,'bandpass',700+rise*4200,1.2,.04+.16*rise,B);if(on('F')&&w>5&&(w==6?q%4==0:q%(q<8?2:1)==0)){const v=.10+.22*((w-6)*16+q)/32;this.noise(t,.08,'highpass',1500,.6,v,B);this.drum(t,.08,240,180,v,B)}
   if((sec==7||sec==3)&&w==0&&q==0)this.noise(t,1.8,'highpass',4200,.4,.17,this.rv);
@@ -349,7 +363,7 @@ const FAR=.26;
 class Distance{
  constructor(M,n){const c=this.c=M.c;this.M=M;this.v=[];for(let i=0;i<n;i++){const g=M.G(0,M.out),p=c.createStereoPanner?c.createStereoPanner():M.G(1,g);if(c.createStereoPanner)p.connect(g);this.v.push({g,p,f:M.F('lowpass',200,.6,p),key:null,until:0,w:i*2.1})}}
  // list: [{key,song,d,pan}]. Called a few times a second
- hear(list,track){const now=this.c.currentTime;this.track=track;const ok=x=>SONGS[x.song]&&!this.M.deck(x.key)&&x.d<900;
+ hear(list,track){if(PIECES[this.M.track]?.solo)list=[];const now=this.c.currentTime;this.track=track;const ok=x=>SONGS[x.song]&&!this.M.deck(x.key)&&x.d<900;
   this.v.forEach((v,i)=>{let x=v.key!=null&&list.find(x=>x.key===v.key);
    if(v.key!=null&&(!x||!ok(x)||now>v.until)){v.g.gain.setTargetAtTime(0,now,.8);v.key=null;v.until=now+3+Math.random()*(i?14:5);return}
    if(v.key==null){if(now<v.until)return;// the big systems carry furthest, and a near one usually wins
@@ -380,7 +394,7 @@ export class Music{
  mix(list,track='own',rest=PIECES[track]?'own':track){const now=this.c.currentTime;if(PIECES[track]?.file&&!this.load(track))track=this.was&&(!PIECES[this.was]?.file||this.tape[this.was]?.buf)?this.was:rest;this.was=track;this.track=track;for(const x of this.decks)x.free(now);list=list.filter(x=>SONGS[x.song]).sort((a,b)=>a.d-b.d);
   // without a car of your own the main one only changes when another is clearly closer
   const own=list.find(x=>x.own),was=list.find(x=>x.key===this.lead),L=own||(was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0]);this.lead=L?L.key:null;
-  const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
+  const play=L?[L,...list.filter(x=>x!==L&&x.d<170&&!PIECES[track]?.solo)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
   for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,p===L?track:rest)}else if(x.name!=p.song&&x.s){x.pads.gain.setTargetAtTime(0,now,.06);x.pads=this.G(1,x.duck);x.play(p.key,p.song,p===L?track:rest)}x.want=p===L?track:rest;x.place(p.d,p.pan,p===L,own?.24:.42)}}
  tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,x.want??this.track);this.far.tick(now)}
  deck(key){return this.decks.find(x=>x.key===key&&!x.off)}

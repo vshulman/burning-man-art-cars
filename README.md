@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 255 MB and takes about 555 MB on disk.
+You need Python and a recent browser. The download is about 265 MB and takes about 575 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -45,7 +45,9 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 | R | Put the car back |
 | Esc | Back to the lineup |
 
-On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all.
+On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all. **Burn night** takes you through four burns in one night, ending with Embrace at sunrise. It asks a lot of the graphics card.
+
+Cars go up to 30 mph. Settings has a switch that removes the speed limit.
 
 On driveplaya.com you can also ride with friends: the car with the plus makes a link, and up to eight people share one playa, each in their own car or riding along. This needs [a small server](source/multiplayer/README.md), so it does not connect in a copy you run yourself.
 

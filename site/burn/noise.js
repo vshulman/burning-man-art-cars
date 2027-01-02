@@ -1,0 +1,5 @@
+import * as THREE from 'three';
+export function curls(N=48){const g=new Float32Array(768);for(let i=0;i<256;i++){const z=Math.random()*2-1,a=Math.random()*6.283,q=Math.sqrt(1-z*z);g.set([q*Math.cos(a),q*Math.sin(a),z],i*3)}const P=Uint8Array.from({length:256},(_,i)=>i);for(let i=255;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+ const f=t=>t*t*t*(t*(t*6-15)+10),n=(x,y,z,m,o)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;const u=f(x),v=f(y),w=f(z);let s=0;for(let k=0;k<8;k++){const a=k&1,b=k>>1&1,c=k>>2,h=P[(P[(P[(X+a)%m+o]+(Y+b)%m)&255]+(Z+c)%m)&255]*3;s+=(a?u:1-u)*(b?v:1-v)*(c?w:1-w)*(g[h]*(x-a)+g[h+1]*(y-b)+g[h+2]*(z-c))}return s};
+ const d=new Uint8Array(N*N*N*4);let i=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){for(let c=0;c<3;c++)d[i++]=Math.max(0,Math.min(255,127.5+255*(.95*n(x/N*5,y/N*5,z/N*5,5,c*50)+.6*n(x/N*11,y/N*11,z/N*11,11,c*50+20))));d[i++]=255}
+ const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t}

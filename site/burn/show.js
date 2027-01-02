@@ -1,0 +1,31 @@
+// what happens when, for the Trojan Horse (2011): flaming arrows, red fireworks out of its body, sparks from its nose, a fiery mane, then the fire takes over
+import * as THREE from 'three';import {Sparks,Works,Trails,Balls,Limbs} from './sky_fx.js';
+const R_=[1.25,-.035,-.012],G_=[1.35,.62,.12],W_=[1.3,.95,.55];
+export function trojanShells(){const L=[];let s=5;const r=()=>{s=(s*16807)%2147483647;return s/2147483647},rr=(a,b)=>a+(b-a)*r();
+ // twenty archers in a ring
+ for(let i=0;i<21;i++){const a=i?rr(0,6.283):.5,d=rr(26,30),t=i?1.6+rr(0,2.6):0,T=1.25,x=Math.sin(a)*d,z=Math.cos(a)*d,q=[rr(-1.5,1.5),rr(3,10),rr(-5,4)];L.push({t,p:[x,1.7,z],v:[(q[0]-x)/T,(q[1]-1.7)/T+.5*6*T,(q[2]-z)/T],sp:.01,var:0,n:1,life:T*.96,trail:.22,col:[1.6,.62,.12],drag:.05,g:6,w:.10,lum:.5})}
+ // fountains: the mane (silver), the nose, and fire that drips from the belly
+ for(let k=0;k<4;k++)L.push({t:4.6+k*.2,jet:9.5,p:[0,13.0+k*.95,2.6+k*.75],v:[0,8.5,-2.6],sp:2.3,n:800,life:1.35,trail:.16,col:[1.0,.84,.62],drag:1.2,g:7,w:.042,tw:1,lum:.11});
+ for(const t of[22,23.4,24.8,26.2])L.push({t,jet:1.1,p:[0,13.6,8.5],v:[0,-.5,9],sp:3,n:420,life:1.1,trail:.14,col:[2.6,1.5,.7],drag:1.6,g:7,w:.045,lum:.22});
+ for(let k=0;k<9;k++)L.push({t:6+k*.5,jet:15,p:[rr(-1.6,1.6),8.3,rr(-4.6,3.2)],v:[0,-.6,0],sp:.7,n:90,life:1.15,trail:.10,col:[1.5,.5,.09],drag:.3,g:8,w:.04,lum:.2});
+ // salvos: fans of red comets out of its sides, in groups
+ for(const[t0,n,up]of[[14,26,26],[15.4,18,23],[16.8,14,21],[18.2,22,25],[19.6,16,22],[21,24,27]])for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI-Math.PI/2+rr(-.1,.1),side=i%2?1:-1;L.push({t:t0+i*.055,p:[side*1.6,rr(9,12),rr(-4,3)],v:[side*Math.abs(Math.sin(a))*13+side*4,up*rr(.75,1.1),Math.sin(a*1.7)*11],sp:1.4,n:5,life:rr(1.6,2.5),trail:.5,col:i%5==4?G_:R_,drag:.75,g:6,w:.085,lum:5});if(i%3==0)L.push({t:t0+1.25+i*.07,p:[side*(Math.abs(Math.sin(a))*13+4)*.85,rr(9,12)+up*.72,Math.sin(a*1.7)*9],v:[0,1,0],sp:13,ball:1,n:70,life:1.5,trail:.28,col:R_,drag:1.5,g:4,w:.05,tw:i%2,lum:1.5})}
+ // the last one: everything at once
+ for(let i=0;i<14;i++){const a=i/14*6.283;L.push({t:22.3+(i%7)*.13,p:[Math.sin(a)*3,11,Math.cos(a)*4],v:[Math.sin(a)*9,24+rr(-3,5),Math.cos(a)*9],sp:2,n:6,life:1.7,trail:.5,col:i%4?R_:W_,drag:.7,g:6,w:.09,lum:4});L.push({t:23.7+(i%7)*.16,p:[Math.sin(a)*13,30+rr(-4,8),Math.cos(a)*13],v:[0,1,0],sp:17,ball:1,n:130,life:2.1,trail:.38,col:i%4?R_:i%8?G_:W_,drag:1.35,g:3.5,w:.055,tw:i%2,lum:1.2})}
+ // white sparks between the hind legs, and two small late salvos, as in the video
+ L.push({t:24.8,jet:3,p:[.3,6.5,-5.4],v:[0,-1,-.6],sp:1.4,n:700,life:1.1,trail:.12,col:[2.3,2.3,2.6],drag:.8,g:7,w:.04,tw:1,lum:.12});
+ for(const t0 of[34.4,35.6])for(let i=0;i<9;i++)L.push({t:t0+i*.07,p:[rr(-1,1),12,rr(-2,2)],v:[rr(-9,9),rr(14,22),rr(-8,8)],sp:1.4,n:5,life:1.5,trail:.35,col:i%3?R_:W_,drag:.7,g:6,w:.07,lum:2.5});
+ return L}
+export const HORSE={file:['burn/trojan.json','burn/trojan.bin'],size:[18,36,29.5],min:[-9,0,-13.5],make:()=>({shells:trojanShells(),balls:[]}),fall:100,stores:[[-2.4,1.2,-1.2,1.0,6,16,2.2],[-1.2,2.6,-1,1.3,6.5,112,1.1],[-1.9,2.9,-.6,1.6,6.5,45,2.8],[-.3,3,-2.4,1.9,30,130,2.4],[0,3,2.6,1.7,34,130,2],[0,2.5,-4.9,.7,4,60,.45],[0,3.6,-3.9,1.3,52,124,.8],[0,1.0,8.6,.6,14,34,.35],[-1.3,2.5,3.1,.8,10,90,.6],[1.3,2.5,3.1,.8,13,90,.55],[-.6,9.3,-1,1.8,15,100,1.6],[0,11.4,-2.8,1.4,21,72,.9],[0,9.4,2.4,1.3,17,99,.6],[0,12.6,4.6,.6,19,49,.5],[0,15,6.4,.5,22,46,.4],[0,14.4,4.6,.5,1.5,16,.12,3.2]],
+ cheer:[[2,2,.5],[7,3,.6],[15,3,1.3],[20,4,1.1],[24.5,2.5,1.2],[36,7,.4],[67,3,.9],[100,5,1.35]],ring:{r0:30,dr:19,solid:27,hide:54},folk:480};
+export class Show{
+ constructor(R,scene,b,noise,bare,def=HORSE,lite){this.b=b;b.stores(def.stores);
+  if(!bare){const g=new THREE.PlaneGeometry(900,900,1,1).rotateX(-Math.PI/2);const tx=new THREE.TextureLoader().load('playa_c.webp');tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;
+  this.ground=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{tC:{value:tx},fL:b.U.fL,fC:b.U.fC,uMoon:b.U.uMoon,uFx:b.U.uFx,uFxC:b.U.uFxC},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform sampler2D tC;uniform vec4 fL[6],uFx;uniform vec3 fC[6],uMoon,uFxC;void main(){vec3 a=pow(texture2D(tC,w.xz*.13).rgb,vec3(2.2))*.9,c=a*uMoon*.5;for(int i=0;i<6;i++){vec3 d=fL[i].xyz-w;float q=dot(d,d);c+=a*fC[i]*fL[i].w*(d.y+.6)/sqrt(q)/(q+6.)*1.1;}{vec3 d=uFx.xyz-w;float q=dot(d,d);c+=a*uFxC*uFx.w*(d.y+1.)/sqrt(q)/(q+20.);}float D=length(w-cameraPosition);gl_FragColor=vec4(mix(c,vec3(.0012,.001,.0014),1.-exp(-D*.004)),1.);}`}));scene.add(this.ground)}
+  this.sp=new Sparks(b);const fx=def.make();this.fw=new Works(fx.shells);this.s=new THREE.Scene();this.all=[this.sp,this.fw];if(fx.shells.some(s=>s.smoke)){this.tr=new Trails(fx.shells,b,lite);this.tr.mesh.renderOrder=-2;this.all.push(this.tr)}if(fx.balls.length){this.bl=new Balls(fx.balls,b,lite);this.bl.mesh.renderOrder=-1;this.all.push(this.bl)}if(def.limbs){this.li=new Limbs(b,def.limbs,def.lit,lite);this.li.mesh.renderOrder=-3;this.all.push(this.li)}for(const o of this.all)this.s.add(o.mesh);this.sm=def.storm;this.lv=new THREE.Vector4();this.lc=new THREE.Vector3()}
+ update(dt,t,wind){this.fw.light(t,this.lv,this.lc);const U=this.b.U;
+  {// smoke and ground light up over a few pictures and go dark slowly. At once, and several times a second in the finale, the whole sky would flicker
+   const a=U.uFx.value,c=U.uFxC.value,w=this.lv.w*.10,k=1-Math.exp(-dt/(w>a.w?.085:.32)),n=a.w+(w-a.w)*k,m=n>1e-5?Math.min(1,Math.max(k,w*k/n)):1;if(w>1e-5){a.x+=(this.lv.x-a.x)*m;a.y+=(this.lv.y-a.y)*m;a.z+=(this.lv.z-a.z)*m;c.lerp(this.lc,m)}a.w=n<1e-4?0:n}
+  this.fw.U.uT.value=t;this.fw.U.uW.value.copy(wind);this.sp.U.uW.value.copy(wind);if(this.sm)this.sp.U.uC.value.x=Math.min(1,1.25*this.sm(t));for(const o of[this.tr,this.bl])if(o){o.U.uT.value=t;o.U.uW.value.copy(wind)}if(this.bl)this.bl.U.uI.value.copy(this.bl.mesh.matrixWorld).invert();if(this.li){this.li.U.uW.value.copy(wind);this.li.update(t)}this.b.update(dt,t,wind)}
+ over(R,cam,rt,depth){for(const{U:u}of this.all){u.tD.value=depth;u.uRes.value.set(rt.width,rt.height);u.uPx.value=2*Math.tan(cam.fov*Math.PI/360)/rt.height}const a=R.autoClear;R.autoClear=false;R.setRenderTarget(rt);R.render(this.s,cam);R.autoClear=a}
+}

@@ -54,6 +54,11 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node ride2.mjs <https url> <picture>`: two pages open the same ride link and drive. They must see each other. [How the connection goes online](RIDE-STEPS.md).
 - `node wearfast.mjs <out>`: checks that a parked sound car wears the ground, without drawing, so it is quicker and steadier than back.mjs.
 - `node dancers.mjs <https url> <picture.jpg>`: counts the people who dance in the picture at the Mayan Warrior Galaxyer at night, and takes one picture.
+- `node burnload.mjs <out | https url>`: starts the burn night tour without drawing and lists the files it fetched (8 expected, about 7 minutes).
+- `node limit.mjs`: checks the 30 mph limit and its switch in the settings.
+
+## Burn night files
+`build.mjs` packs the `burn/` folder: its scripts go into the one script, and .json and .bin into `a/`. The .bin files are gzipped (9.7 MB becomes 3.5 MB) and unpacked in the page. The code must name them in full (`'burn/man.bin'`), and exactly one place may read a .bin.
 
 ## Songs that are not here
 The page knows four recorded songs, `music/dust-caravan.mp3`, `alkali-noon.mp3`, `long-shadows.mp3` and `mirage-engine.mp3`. They are left out of this repository. `build.mjs` stops with "the page asks for music/..., which is not in the site folder" without them. To build, put your own recordings there under those names, or take the four entries with `file:` out of `site/music.js`.

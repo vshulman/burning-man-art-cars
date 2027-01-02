@@ -91,7 +91,7 @@ export class Lying{constructor(low,solid){this.low=low;this.solid=solid;this.on=
     const near=this.a.slice(0,i).filter(b=>Math.hypot(b.x-x,b.z-z)<2.6).map(b=>b.pi);let j=d.findIndex(v=>!near.includes(v));if(j<0){d=[...d,...deck()];j=Math.max(0,d.findIndex(v=>!near.includes(v)))}a.pi=d.splice(j,1)[0];
     // a long skirt or robe lies flat
     if(long.includes(a.pi)&&[0,1,4,6].includes(a.k))a.k=[3,5][i&1];a.s=.93+rnd()*.13;a.seed=rnd();a.tint=[0,0,0].map(()=>.62+rnd()*.75);a.lit=rnd()<.10&&!['coat','furhat'].includes(n[a.pi].id)?1:0;a.f=0;a.cf=rnd()*60;a.g=[rnd(),rnd(),rnd()].map(v=>.15+v);a.m=Math.floor(rnd()*4);if(a.k<0)a.clip=F.of('idle')[Math.floor(a.seed*997)%F.of('idle').length]});
-   this.ring=[P.x,P.z,.01];this.solid.push(this.ring)}
+   this.ring=[P.x,P.z,.01];this.ring.max=RIM;this.solid.push(this.ring)}
   if(!this.st&&!this.no&&far<240){this.no=1;stills(F,P,this.a).then(s=>this.st=s).catch(e=>{console.error(e);setTimeout(()=>this.no=0,30000)})}
   const d0=Math.hypot(e.foc.x-P.x,e.foc.z-P.z),inside=()=>d0<RIM+3.2||e.cars.some(c=>Math.hypot(c.x-P.x,c.z-P.z)<RIM+2.6),want=night>.14||this.on&&night>.07;
   if(want&&!this.on&&!inside()){this.on=1;this.ring[2]=RIM}else if(!want&&this.on)this.on=0;

@@ -54,6 +54,8 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node ride2.mjs <https url> <picture>`: two pages open the same ride link and drive. They must see each other. [How the connection goes online](RIDE-STEPS.md).
 - `node guest.mjs <https url> <picture>`: a driver, then a guest who opens the ride link, is asked on the loading screen and rides along (about 2.5 minutes).
 - `node photo.mjs <built folder or https url> <picture.jpg>`: drives on wet ground, presses "Take a picture" and saves the file the page offers.
+- `node art.mjs <https url> <picture.jpg> <art id> <x> <z as in art.js> <distance> [time]`: a picture of one art piece up close.
+- `node see.mjs <built folder or https url> <picture.jpg>`: the crowd at the new Mayan Warrior at night, seen from close by.
 - `node wearfast.mjs <out>`: checks that a parked sound car wears the ground, without drawing, so it is quicker and steadier than back.mjs.
 - `node dancers.mjs <https url> <picture.jpg>`: counts the people who dance in the picture at the Mayan Warrior Galaxyer at night, and takes one picture.
 - `node burnload.mjs <out | https url>`: starts the burn night tour without drawing and lists the files it fetched (8 expected, about 7 minutes).

@@ -1,0 +1,230 @@
+{
+ "robot-heart": {
+  "cars": [
+   [
+    "cut:{m:'dark',b:[3.95,4.31,1.37,2.55,0,1.06]},box:[-.2,4.1,1.05]",
+    "box:[-.2,4.1,1.05]"
+   ],
+   [
+    "rig:{head:[0xffecd0,34,[4.7,1.0,0],[20,-.4,0]],neck:[0xff2a9a,260,[0,6.6,0],[.1,0,0]],a:[0xff2a90,60,[0,7.3,0]],b:[0x4a7bff,16,[0,2.6,-3.4]],c:[0x4a7bff,16,[0,2.6,3.4]],d:[0xffb060,3,[3.8,2.2,0]]}",
+    "rig:{head:[0xffecd0,34,[4.7,1.0,0],[20,-.4,0]],neck:[0xff2ab0,30,[0,6.6,0],[.1,0,0]],a:[0xc838ff,16,[0,7.3,0]],b:[0x5a48ff,13,[0,2.9,-3.3]],c:[0xff8a48,7,[.6,2.9,3.2]],d:[0xffb060,3.2,[3.7,2.35,0]]}"
+   ],
+   [
+    "glow:{heart:9,led:1.35,glow:6}",
+    "glow:{heart:7,rhled:1.5,glow:6,rhflw:0,rhin:0}"
+   ]
+  ],
+  "bytes": 695624,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "canvas_n",
+   "rhart_c",
+   "rhrear_c",
+   "rhside_c",
+   "leather_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm",
+   "wood_n",
+   "wood_c",
+   "rust_n",
+   "rust_c",
+   "rust_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm"
+  ]
+ },
+ "la-contessa": {
+  "bytes": 633867,
+  "pics": [
+   "canvas_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm",
+   "contim_n",
+   "contim_c",
+   "wood_n",
+   "wood_c",
+   "sail_c",
+   "steel_n",
+   "steel_c",
+   "steel_orm"
+  ],
+  "cars": [
+   [
+    "rig:{head:[0xffd9a0,30,[5.4,1.6,0],[20,-.3,0]],neck:[0xffa24a,150,[.4,7.2,0],[.2,0,0]],a:[0xffa04a,22,[-6.1,5.9,0]],b:[0xffa04a,0,[2.3,5.2,2.0]],c:[0xffa04a,0,[2.3,5.2,-2.0]],d:[0xffa04a,9,[8.6,4.1,0]]}",
+    "rig:{head:[0xffd9a0,30,[5.4,1.6,0],[20,-.3,0]],neck:[0xffcf9a,46,[.4,7.2,0],[.2,0,0]],a:[0xffb35c,15,[-6.1,5.9,0]],b:[0xffa04a,0,[2.3,5.2,2.0]],c:[0xffa04a,0,[2.3,5.2,-2.0]],d:[0xffb868,5,[8.0,3.9,.27]]}"
+   ]
+  ]
+ },
+ "baaahs": {
+  "cars": [
+   [
+    "glow:{baapanel:.95,",
+    "glow:{baafrm:1,baapanel:.60,"
+   ]
+  ],
+  "bytes": 451870,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm",
+   "wood_n",
+   "wood_c",
+   "paint_n",
+   "paint_c",
+   "paint_orm"
+  ]
+ },
+ "ghost": {
+  "bytes": 170465,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "leather_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm",
+   "wood_n",
+   "wood_c",
+   "paint_n",
+   "paint_c",
+   "paint_orm"
+  ]
+ },
+ "retroman": {
+  "bytes": 416945,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "canvas_n",
+   "leather_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm"
+  ]
+ },
+ "dont-panic": {
+  "bytes": 678649,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "canvas_n",
+   "dpfoil_n",
+   "steel_n",
+   "dpnet2_c",
+   "dpside2_c",
+   "leather_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "steel_c",
+   "steel_orm",
+   "wood_n",
+   "wood_c",
+   "paint_n",
+   "paint_c",
+   "paint_orm"
+  ]
+ },
+ "lucy-escargo": {
+  "bytes": 535711,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "leather_n",
+   "lucyfilm_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm"
+  ]
+ },
+ "el-pulpo-mecanico": {
+  "bytes": 1454862,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm",
+   "rust_n",
+   "rust_c",
+   "rust_orm",
+   "steel_n",
+   "steel_c",
+   "steel_orm",
+   "leather_n",
+   "pulpost_c",
+   "pulpots_n",
+   "pulpots_c",
+   "wood_n",
+   "wood_c"
+  ]
+ },
+ "sepia-lux": {
+  "bytes": 461321,
+  "pics": [
+   "alu_n",
+   "alu_c",
+   "alu_orm",
+   "leather_n",
+   "matte_n",
+   "matte_c",
+   "matte_orm",
+   "canvas_n",
+   "sepzeb2_c",
+   "sepsk2_n",
+   "sepsk2_c",
+   "steel_n",
+   "steel_c",
+   "steel_orm",
+   "paint_n",
+   "paint_c",
+   "paint_orm"
+  ]
+ },
+ "axolotl": {
+  "bytes": 560907
+ },
+ "rainbow-truck": {
+  "bytes": 616667
+ },
+ "rhino-redemption": {
+  "bytes": 653362
+ }
+}

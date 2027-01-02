@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty-three real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty-eight real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 265 MB and takes about 575 MB on disk.
+You need Python and a recent browser. The download is about 285 MB and takes about 605 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -140,6 +140,11 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2025 | Moth | Vitalii Kusaiko |
 | 2025 | Rose Wonders | Thomas Dambo |
 | 2025 | VERTICA | Clayton Blake |
+| 2026 | Above and Below | Sean Orlando and team |
+| 2026 | Behind Closed Eyes | Spencer Hansen and team |
+| 2026 | Mebuyan Pulse | Leeroy New, Luca Parolari and Sherif Koyes |
+| 2026 | Mona Moon | Miao He, Ricardo Solar and Bowei Wang |
+| 2026 | Playa Penguins | Paula Aranda |
 
 One more piece isn't real: The Sleeping Fox, which stands where the Temple would be, was dreamed up for this game.
 

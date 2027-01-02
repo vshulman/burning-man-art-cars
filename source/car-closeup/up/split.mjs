@@ -1,0 +1,20 @@
+// node split.mjs <site> : Mayan Warrior's mask. Only the pieces that the rim of the two screen holes crosses keep the cut-out shader (mayhole); whole pieces inside a hole go, all others become solid (mayface)
+import {MeshoptEncoder as E,MeshoptDecoder as D} from '/root/m/host/node_modules/meshoptimizer/index.js';import fs from 'fs';import zlib from 'zlib';await E.ready;await D.ready;
+const I=process.argv[2]+'/models/mayan-warrior.json',j=JSON.parse(fs.readFileSync(I)),b=zlib.gunzipSync(Buffer.from(j.glb,'base64')),n=b.readUInt32LE(12),g=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n),X='EXT_meshopt_compression',V=g.bufferViews;
+const view=i=>{const e=V[i].extensions[X],o=new Uint8Array(e.count*e.byteStride);D.decodeGltfBuffer(o,e.count,e.byteStride,bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter);return o};
+const ni=g.nodes.findIndex(q=>q.mesh!=null&&g.meshes[q.mesh].primitives.some(p=>g.materials[p.material].name=='mayface')),N=g.nodes[ni],p=g.meshes[N.mesh].primitives[0],P=g.accessors[p.attributes.POSITION],U=g.accessors[p.attributes.TEXCOORD_0],C=g.accessors[p.indices];
+if(g.meshes[N.mesh].primitives.length>1||g.materials.some(m=>m.name=='mayhole')||N.rotation)throw 'not as expected';
+const pv=new DataView(view(P.bufferView).buffer),uv=new DataView(view(U.bufferView).buffer),ps=V[P.bufferView].extensions[X].byteStride,us=V[U.bufferView].extensions[X].byteStride,iv=view(C.bufferView),ix=new Uint16Array(iv.buffer,C.byteOffset,C.count);
+const pos=v=>[0,1,2].map(a=>Math.max(-1,pv.getInt16(P.byteOffset+v*ps+a*2,true)/32767)*N.scale[a]+N.translation[a]),Q=v=>[uv.getFloat32(U.byteOffset+v*us,true)*5.12,3.99-uv.getFloat32(U.byteOffset+v*us+4,true)*5.12],A=[.70,2.545],B=[2.53,2.885],K=[2.64,2.755],F=[.80,2.145],sd=(a,b,q)=>(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);
+// the same conditions as the shader's: inside where all seven are below 0
+const con=v=>{const[x,y]=pos(v),q=Q(v);return[4.4-x,y-3.04,2.1-y,sd(A,B,q),sd(B,K,q),sd(K,F,q),sd(F,A,q)]},cs=Array.from({length:P.count},(_,v)=>con(v)),e=1e-4,S=[],R=[];let gone=0;
+// and the box that opens for the driver's view (cut in cars.js)
+function win(v){const[x,y,z]=pos(v),h=Math.abs(z),q=y-h*.21;return[6.1-x,x-7.7,2.36-q,q-2.68,.30-h,h-1.40]}
+for(let t=0;t<C.count;t+=3){const T=[ix[t],ix[t+1],ix[t+2]],k=T.map(v=>cs[v]);if(k[0].some((_,i)=>k.every(c=>c[i]>e))&&(w=>w[0].some((_,i)=>w.every(c=>c[i]>e)))(T.map(win)))S.push(...T);else if(k.every(c=>c.every(d=>d<-e)))gone++;else R.push(...T)}
+console.log('solid',S.length/3,'rim',R.length/3,'inside a hole, left out',gone);
+const all=[...S,...R];for(let t=0;t<C.count;t++)ix[t]=t<all.length?all[t]:all[all.length-1];C.count=S.length;
+g.accessors.push({...C,count:R.length,byteOffset:C.byteOffset+S.length*2});g.materials.push({...g.materials[p.material],name:'mayhole'});g.meshes.push({name:'body_mayhole',primitives:[{...p,indices:g.accessors.length-1,material:g.materials.length-1}]});g.nodes.push({...N,name:'body_mayhole',mesh:g.meshes.length-1});
+const par=g.nodes.find(q=>q.children?.includes(ni));(par?par.children:g.scenes[0].nodes).push(g.nodes.length-1);
+const parts=[];let off=0;V.forEach((v,i)=>{const e=v.extensions?.[X];if(!e)throw 'plain view';let u=bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength);if(i==C.bufferView)u=E.encodeGltfBuffer(iv,e.count,e.byteStride,e.mode);e.byteOffset=off;e.byteLength=u.length;parts.push(u);off+=u.length;const pad=(4-off%4)%4;if(pad){parts.push(Buffer.alloc(pad));off+=pad}});
+g.buffers[V[0].extensions[X].buffer].byteLength=off;let J=Buffer.from(JSON.stringify(g));J=Buffer.concat([J,Buffer.alloc((4-J.length%4)%4,32)]);const h=Buffer.alloc(20),h2=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+J.length+off,8);h.writeUInt32LE(J.length,12);h.write('JSON',16);h2.writeUInt32LE(off,0);h2.write('BIN\0',4);
+j.glb=zlib.gzipSync(Buffer.concat([h,J,h2,...parts]),{level:9}).toString('base64');const o=JSON.stringify(j),was=fs.statSync(I).size;fs.rmSync(I);fs.writeFileSync(I,o);console.log(was,'->',o.length);

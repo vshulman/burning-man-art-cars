@@ -2,13 +2,14 @@
 // They stop for a while where they arrive, the sound cars longest, so people and bikes can gather.
 import {at,CITY_R} from './world.js';
 import {PS} from './size.js';
+import {nearby} from './solids.js';
 // on a larger playa more cars head for deep playa, and stay there longer
 const WILD=Math.min(1,(PS-1)*3);
 export const SOUND={'mayan-warrior':1,'mayan-warrior-galaxyer':1,'robot-heart':1,baaahs:1};const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // cars: every loaded car, yours too, renewed each frame: {i,id,x,z,h,v,moving,music,me}. Empty while the lineup is up
 // RetroMan (duo[0]) chases the Ghost (duo[1]) whenever you drive neither. The Ghost picks the way, never to deep playa, and hurries when RetroMan gets close; RetroMan never quite gets there
 // the real outline of each car, measured from its model: back end, front end, half the width at a person's height, half the width up to 5 m. A new car without a line here counts as one circle (`hit`)
-const HULL={'rainbow-truck':[-4.7,4.4,1.15,1.1],'la-contessa':[-6.2,6.7,2.3,2.7],'neverwas-haul':[-4.3,4.3,1.9,2],abraxas:[-7.5,8.5,2.2,2.7],'golden-mean':[-2.3,2.3,1,1],'robot-heart':[-8.1,6.2,1.7,1.8],'el-pulpo-mecanico':[-3.3,5.1,1.3,2.5],'mayan-warrior':[-7.3,7.3,1.6,1.9],'mister-fusion':[-4.2,4.2,1.3,1.4],'walking-pod':[-2.2,2.2,1.5,1.5],baaahs:[-7,6,2.7,2.8],ghost:[-2.2,2.2,1,1],'valyrian-steel':[-4.3,4.3,1.35,1.4],axolotl:[-8.2,7,2.1,2.8],'burnstream-lighthouse':[-3.3,3.3,1.4,1.5],'sepia-lux':[-5.3,5.3,2.3,2.3],'el-pulpo-magnifico':[-5.3,6.1,1.5,2.7],'lucy-escargo':[-8.1,4.3,1.8,2.3],'mayan-warrior-galaxyer':[-11.3,12.3,2.4,3],retroman:[-2.2,2.2,.9,.95],'dont-panic':[-4.3,4.3,1.4,1.6],'the-bull':[-2.4,4.3,1.1,1.5],walter:[-6,5.2,1.3,1.5],'rhino-redemption':[-3.3,5.1,1.3,1.5],'maria-del-camino':[-4.2,2.2,1.1,1.1],'heavy-meta':[-6.2,3.3,1.8,1.8],airpusher:[-4.3,5.1,1.7,2],nautilus:[-3.3,4.2,1.2,1.3],'gon-kirin':[-8.6,8.6,2,2.4],'titanics-end':[-10.2,10.2,2.4,2.5]},BODY=new Map();
+const HULL={'rainbow-truck':[-4.7,4.4,1.15,1.1],'la-contessa':[-6.2,6.7,2.3,2.7],'neverwas-haul':[-4.3,4.3,1.9,2],abraxas:[-7.5,8.5,2.2,2.7],'golden-mean':[-2.3,2.3,1,1],'robot-heart':[-8.1,6.9,1.7,1.8],'el-pulpo-mecanico':[-3.3,5.1,1.3,2.5],'mayan-warrior':[-7.3,7.3,1.6,1.9],'mister-fusion':[-4.2,4.2,1.3,1.4],'walking-pod':[-2.2,2.2,1.5,1.5],baaahs:[-7,6,2.7,2.8],ghost:[-2.2,2.2,1,1],'valyrian-steel':[-4.3,4.3,1.35,1.4],axolotl:[-8.2,7,2.1,2.8],'burnstream-lighthouse':[-3.3,3.3,1.4,1.5],'sepia-lux':[-5.3,5.3,2.3,2.3],'el-pulpo-magnifico':[-5.3,6.1,1.5,2.7],'lucy-escargo':[-8.1,4.3,1.8,2.3],'mayan-warrior-galaxyer':[-11.3,12.3,2.4,3],retroman:[-2.2,2.2,.9,.95],'dont-panic':[-4.3,4.3,1.4,1.6],'the-bull':[-2.4,4.3,1.1,1.5],walter:[-6,5.2,1.3,1.5],'rhino-redemption':[-3.3,5.1,1.3,1.5],'maria-del-camino':[-4.2,2.2,1.1,1.1],'heavy-meta':[-6.2,3.3,1.8,1.8],airpusher:[-4.3,5.1,1.7,2],nautilus:[-3.3,4.2,1.2,1.3],'gon-kirin':[-8.6,8.6,2,2.4],'titanics-end':[-10.2,10.2,2.4,2.5]},BODY=new Map();
 // a car as a row of circles. o: where they are along its length, r: their size for other cars, me: for you driving it, it: for you driving into it, box: for people, bikes and the dinosaur: middle, half the length, half the width
 export const body=c=>{let b=BODY.get(c);if(!b){const q=HULL[c.id];if(!q)b={o:[0],r:c.hit,me:c.hit,it:c.hit*.72,box:c.box};
   else{const r=q[3]+.15,a=q[0]+r*.75,l=Math.max(0,q[1]-r*.75-a),n=Math.ceil(l/(r*1.2));b={o:Array.from({length:n+1},(_,i)=>n?a+l*i/n:(q[0]+q[1])/2),r,me:r,it:r,box:[(q[0]+q[1])/2,(q[1]-q[0])/2,q[2]]}}BODY.set(c,b)}return b};
@@ -16,6 +17,7 @@ export const body=c=>{let b=BODY.get(c);if(!b){const q=HULL[c.id];if(!q)b={o:[0]
 export const room=(c,p,C,q)=>{const a=body(c),b=body(C);let m=1e9;for(const u of a.o)for(const v of b.o)m=Math.min(m,Math.hypot(p.x+Math.cos(p.h)*u-q.x-Math.cos(q.h)*v,p.z-Math.sin(p.h)*u-q.z+Math.sin(q.h)*v));return m-a.r-b.r};
 // what stands in the way of a car: world.solid, and for tall ones also what hangs over the ground, such as wings (world.roof: x, z, radius, free height)
 const AR=new Map();export const around=(w,c)=>{const f=w.roof;if(!f||!f.length)return w.solid;const t=c.tall||4,k=w.solid.length+'/'+f.length;let a=AR.get(c);if(!a||a.k!=k)AR.set(c,a={k,l:w.solid.concat(f.filter(q=>q[3]<t))});return a.l};
+const RF=new Map(),about=(w,c,x,z)=>{const l=nearby(w.solid,x,z,32),f=w.roof;if(!f||!f.length)return l;const t=c.tall||4;let a=RF.get(t);if(!a||a.n!=f.length)RF.set(t,a={n:f.length,l:f.filter(q=>q[3]<t)});return a.l.length?l.concat(a.l):l};
 const spots=(c,x,z,h)=>body(c).o.map(o=>[x+Math.cos(h)*o,z-Math.sin(h)*o]);
 export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  start(){if(!this.on){this.on=true;this.A={};this.t0=0}},stop(){this.on=false;this.A={};this.cars=[]},
@@ -56,7 +58,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    if(!(a.wait>0)&&!(a.rev>0)){
     // turn away from what is ahead, whichever way is shorter
     let near=1e9;const dodge=(x,z,m,far)=>{const ox=x-r.x,oz=z-r.z,l=Math.hypot(ox,oz);if(l>m+far)return 0;const u=ox*cs-oz*sn,s=ox*sn+oz*cs;if(u>0&&Math.abs(s)<m+.8&&l<near){near=l;want=r.h+(s>0?1:-1)*1.1;return l-m}return u>0&&Math.abs(s)<m+.8?l-m:0};
-    for(const[x,z,q]of around(w,r.c))dodge(x,z,q+X.hit,9);if(w.near)for(const b of w.near(r.x,r.z))dodge(b.x,b.z,.6+X.hit,5);
+    for(const[x,z,q]of about(w,r.c,r.x,r.z))dodge(x,z,q+X.hit,9);if(w.near)for(const b of w.near(r.x,r.z))dodge(b.x,b.z,.6+X.hit,5);
     for(const j in rigs){const o=rigs[j];if(o==r||duo&&(pac&&o==H||gho&&o==P)&&gap>9)continue;if(Math.hypot((o==me?S.pos.x:o.x)-r.x,(o==me?S.pos.z:o.z)-r.z)>30)continue;const m=body(o.c).r+X.hit;let l=0;for(const[x,z]of spots(o.c,o==me?S.pos.x:o.x,o==me?S.pos.z:o.z,o==me?S.h:o.h)){const q=dodge(x,z,m,9);if(q&&(!l||q<l))l=q}
      // give way to you, and to the car with the lower number
      if(l&&l<6&&(o==me||+j<+k)&&(a.held||0)<5&&(o==me||!(a.off>0))){go=0;a.hold=1}}
@@ -64,8 +66,8 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    a.v+=cl(go-a.v,-3.5*dt,acc*dt);if(a.v<.02&&go==0)a.v=0;
    const tr=cl(wrap(want-r.h)*1.6,-1,1)*Math.abs(a.v)/X.wb*.55;a.tr+=(tr-a.tr)*Math.min(1,dt*3);r.h=wrap(r.h+a.tr*dt);r.x+=Math.cos(r.h)*a.v*dt;r.z-=Math.sin(r.h)*a.v*dt;
    const A=body(X),far=b=>b.r+Math.max(Math.abs(b.o[0]),Math.abs(b.o[b.o.length-1])),push=(x,z,m,o)=>{const ox=x-r.x-Math.cos(r.h)*o,oz=z-r.z+Math.sin(r.h)*o,l=Math.hypot(ox,oz);if(l<m&&l>.01){r.x-=ox/l*(m-l);r.z-=oz/l*(m-l);return 1}},away=(c,x,z,h)=>{const B=body(c);if(Math.hypot(x-r.x,z-r.z)<far(A)+far(B)){let t=0;for(const o of A.o)for(const[u,w]of spots(c,x,z,h))if(push(u,w,A.r+B.r,o))t=1;if(t)rub=[x,z]}};let rub=0;
-   if(a.v||!(a.wait>0)){for(const[x,z,q]of around(w,r.c))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);away(me.c,S.pos.x,S.pos.z,S.h);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)away(o.c,o.x,o.z,o.h)}}
-   if(rub&&a.v)for(const[x,z,q]of around(w,r.c))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);
+   if(a.v||!(a.wait>0)){for(const[x,z,q]of about(w,r.c,r.x,r.z))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);away(me.c,S.pos.x,S.pos.z,S.h);for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&this.t0>12)away(o.c,o.x,o.z,o.h)}}
+   if(rub&&a.v)for(const[x,z,q]of about(w,r.c,r.x,r.z))if(Math.abs(x-r.x)<q+20&&Math.abs(z-r.z)<q+20)for(const o of A.o)push(x,z,q+A.r,o);
    a.off=Math.max(0,(a.off||0)-dt);if(a.wait>0&&this.t0>12)for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&+j<+k&&Math.hypot(o.x-r.x,o.z-r.z)<30&&room(X,r,o.c,o)<-.1){rub=[o.x,o.z];break}}
    if(!rub)a.rub=Math.max(0,(a.rub||0)-dt*.3);else if((a.rub=(a.rub||0)+dt)>1.5&&!(a.rev>0)&&!pac&&!gho){const ox=r.x-rub[0],oz=r.z-rub[1],l=Math.hypot(ox,oz)||1;a.rub=0;a.wait=0;if(a.off>0)for(const j in rigs){const o=rigs[j],u=this.A[j];if(o!=me&&u&&u.wait>0&&o.x==rub[0]&&o.z==rub[1]){u.wait=0;u.q=[]}}let b=-1e9,g=null;const w0=Math.atan2(oz,ox);for(let i=-4;i<=4;i++){const w=w0+i*.35,x=r.x+Math.cos(w)*22,z=r.z+Math.sin(w)*22;let u=-Math.abs(i)*(a.off>0?0:1)+(this.clear(r.x,r.z,x,z,A.r+.3,around(world_,X))?6:0)-Math.abs(wrap(Math.atan2(r.z-z,x-r.x)-r.h))*(a.off>0?2:.6);if(a.off>0&&a.og===i)u-=8;for(const j in rigs){const o=rigs[j];if(o==r)continue;const p=o==me?S.pos:o;if(Math.hypot(p.x-x,p.z-z)<A.r+body(o.c).r+6)u-=4}if(u>b){b=u;g={x,z,via:1};a.og=i}}a.off=8;a.q.unshift(g);a.q.length=Math.min(a.q.length,3);a.rev=6;a.best=1e9;a.stuck=0}
    // the same limits as yours: the Esplanade, and the open end past the Temple

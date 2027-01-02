@@ -8,7 +8,7 @@ import {PS} from './size.js';
 import {later} from './load.js';
 import {wetU} from './mud.js';
 import {n2Shape} from './nextcars.js';
-const CELL=[8,12],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
+const CELL=[8,18],MAXI=1400,V=new THREE.Vector3(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),WD=[.94,.34];
 export const rootU={uFar:{value:null},uFarM:{value:new THREE.Matrix4()},uFarK:{value:0},uFarR:{value:new THREE.Vector2(1/2048,1/2048)},uBase:{value:0},uAO:{value:null},uAK:{value:.8}};
 // goes into the ground's shader: beyond the detailed shadow, look in the wide one
 export function farShadow(s){Object.assign(s.uniforms,{uFar:rootU.uFar,uFarM:rootU.uFarM,uFarK:rootU.uFarK,uFarR:rootU.uFarR});
@@ -31,15 +31,15 @@ export class Root{
   // lowest and highest point above every spot, in one go
   this.hm=new THREE.ShaderMaterial({side:THREE.DoubleSide,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,uniforms:{uSl:{value:new THREE.Vector2()}},vertexShader:'varying float vY;uniform vec2 uSl;void main(){vec4 p=modelMatrix*vec4(position,1.);vY=p.y;p.xz+=uSl*clamp(p.y,0.,1.2);gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying float vY;void main(){gl_FragColor=vec4(-vY,vY,0.,1.);}'});
   this.hs=new THREE.Scene();this.hc=new THREE.OrthographicCamera(-1,1,1,-1,0,200);this.hc.up.set(0,0,-1);this.hc.position.y=100;this.hc.lookAt(0,0,0);
-  this.am=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uH:{value:this.hr.texture},uS:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`varying vec2 v;uniform sampler2D uH;uniform float uS;float s2(float t){return t*t/(1.+t*t);}
+  this.am=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uH:{value:this.hr.texture},uS:{value:1},uPd:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`varying vec2 v;uniform sampler2D uH;uniform float uS,uPd;float s2(float t){return t*t/(1.+t*t);}
    void main(){float occ=0.,ct=0.,dr=0.,cw=0.,dw=0.;float R=min(uS*2.,14.);
     for(int a=0;a<28;a++){float an=float(a)*.2243995;vec2 d=vec2(cos(an),sin(an));float up=0.,lo=1e3;bool any_=false;
      for(int i=0;i<18;i++){float r=.04+R*pow((float(i)+.5)/18.,2.);vec2 h=texture2D(uH,v+d*r/(2.*uS)).rg;vec2 u=v+d*r/(2.*uS);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;
       float f=h.x>-90.&&-h.x<.3?1.:0.,w1=exp(-r*r*7.)*r,w2=exp(-r*r*1.6)*r*(1.+.0*r);ct+=f*w1;cw+=w1;dr+=f*w2;dw+=w2;
       if(h.x>-90.){lo=min(lo,max(-h.x-.22,0.)/r);up=max(up,h.y/r);any_=true;}}
      if(any_)occ+=max(0.,s2(up)-s2(lo));}
-    occ/=28.;vec2 e=abs(v-.5)*2.;float k=1.-smoothstep(.80,.99,max(e.x,e.y));gl_FragColor=vec4(occ*k,ct/cw*k,dr/dw*k,1.);}`});
+    occ/=28.;vec2 e=abs(v-.5)*2.;float k=1.-smoothstep(.80,.99,max(e.x,e.y));gl_FragColor=vec4(occ*k,ct/cw*k,dr/dw*k*uPd,1.);}`});
   this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.am);this.quad.frustumCulled=false;this.as=new THREE.Scene();this.as.add(this.quad);this.ac=new THREE.Camera();
   // one flat patch per thing, all in one draw
   const p=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),g=this.g=new THREE.InstancedBufferGeometry();g.index=p.index;g.setAttribute('position',p.attributes.position);this.A=new THREE.InstancedBufferAttribute(new Float32Array(MAXI*4),4).setUsage(THREE.DynamicDrawUsage);this.B=new THREE.InstancedBufferAttribute(new Float32Array(MAXI*4),4).setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=0;
@@ -59,7 +59,7 @@ export class Root{
  cook(){const j=this.q.shift();if(!j)return;const[k,rel]=j,R=this.R,o=R.getRenderTarget(),ac=R.autoClear,al=R.getClearAlpha(),cc=R.getClearColor(new THREE.Color());this.hs.clear();for(const[g,m]of rel){const x=new THREE.Mesh(g,this.hm);x.matrixAutoUpdate=false;x.matrix.copy(m);x.frustumCulled=false;this.hs.add(x)}
   const c=this.hc;c.left=c.bottom=-k.half;c.right=c.top=k.half;c.position.set(k.x,100,k.z);c.updateProjectionMatrix();R.autoClear=false;R.setRenderTarget(this.hr);R.setClearColor(new THREE.Color().setRGB(-99,-99,0,THREE.LinearSRGBColorSpace),1);const gl=R.getContext();gl.clearBufferfv(gl.COLOR,0,[-99,-99,0,1]);// leaning a little each way, so that upright walls, which have no width from above, are seen too
   for(const[a,b]of[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]]){this.hm.uniforms.uSl.value.set(a,b);R.render(this.hs,c)}
-  this.am.uniforms.uS.value=k.half;const n=this.c;this.at.viewport.set(k.cell%CELL[0]*n,Math.floor(k.cell/CELL[0])*n,n,n);this.at.scissor.copy(this.at.viewport);this.at.scissorTest=true;R.setRenderTarget(this.at);R.render(this.as,this.ac);R.setRenderTarget(o);R.autoClear=ac;R.setClearColor(cc,al);this.hs.clear();k.ok=true;this.dirty=true}
+  this.am.uniforms.uS.value=k.half;this.am.uniforms.uPd.value=k.pd??1;const n=this.c;this.at.viewport.set(k.cell%CELL[0]*n,Math.floor(k.cell/CELL[0])*n,n,n);this.at.scissor.copy(this.at.viewport);this.at.scissorTest=true;R.setRenderTarget(this.at);R.render(this.as,this.ac);R.setRenderTarget(o);R.autoClear=ac;R.setClearColor(cc,al);this.hs.clear();k.ok=true;this.dirty=true}
  rel(root){root.updateWorldMatrix(true,true);I.copy(root.matrixWorld).invert();const a=[];root.traverse(o=>{if(o.isMesh&&o.name!='flames'&&o.name!='fx')a.push([o.geometry,I.clone().multiply(o.matrixWorld)])});return a}
  own(id,root,skip=[]){if(id in this.kinds)return this.kinds[id];root.updateWorldMatrix(true,true);I.copy(root.matrixWorld).invert();const a=[],go=o=>{if(skip.includes(o))return;if(o.isMesh&&!o.material.isShaderMaterial&&o.geometry.attributes.position)a.push([o.geometry,I.clone().multiply(o.matrixWorld)]);o.children.forEach(go)};go(root);const k=this.shape(id,a);if(!k)this.kinds[id]=null;return k}
  // things that never move: list of {p, r, s}
@@ -69,7 +69,7 @@ export class Root{
  // the first of each kind waits for its shader, the others of that kind with it
  add(s,o,own){const k=own||(o.isInstancedMesh?'many':'one'),W=this.wt||(this.wt=new Map()),go=()=>{s.add(o);this.stale=true};let w=W.get(k);if(w===1)return go();if(w){w.push(go);return}W.set(k,w=[go]);later(this.R,s,this.fc,this.frs,o,()=>{W.set(k,1);for(const f of w)f()})}
  world(w){for(const[n,root,list]of w.kinds){const l=/^camp/.test(n)?list.filter(e=>Math.hypot(e.p.x,e.p.z)<430*PS+45):list;if(l.length)this.still(n,root,l,/man|temple/.test(n))}for(const c of w.casters)if(!c.bike)this.caster(c.im)}
- piece(P){this.still(P.id,P.far,[{p:{x:P.x,z:P.z},r:P.r,s:P.s||1}],true);P.far.traverse(o=>{if(o.isMesh)this.caster(o)})}
+ piece(P){this.still(P.id,P.far,[{p:{x:P.x,z:P.z},r:P.r,s:P.s||1}],true);if(P.pd!=null&&this.kinds[P.id])this.kinds[P.id].pd=P.pd;P.far.traverse(o=>{if(o.isMesh)this.caster(o)})}
  crowd(f){this.f=f;f.rigs.forEach((r,i)=>{if(!r)return;const ms=r.mesh.filter(m=>m.material.name=='far');r.k_=this.shape('car-'+r.c.id,ms.map(m=>[n2Shape(r.c,m.geometry),new THREE.Matrix4()]));for(const m of ms)this.caster(m,i)})}
  // people and bikes: they bend in their own shader, so they bring it along. The numbers are the ones already on screen
  folk(L){if(!this.low)for(const m of L){const o=new THREE.Mesh(m.geometry,m.customDepthMaterial);if(m.cnt){o.onBeforeRender=m.onBeforeShadow;o.onAfterRender=m.onAfterShadow}o.frustumCulled=false;o.matrixAutoUpdate=false;this.add(this.cs,o,o.material)}}

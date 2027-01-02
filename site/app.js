@@ -40,7 +40,7 @@ import {mood,tempo,punch,TRACKS,byHour,subs,offer,rest as others} from './music.
 import {Puffs,Drift,DriftLayer,Sound} from './fx.js';import {Bank,bankG} from './bank.js';
 import {KickUp,DUSTS,LAY,layU} from './kickup.js';
 import {LOOSE,looseU,looseAir} from './loose.js';
-import {uVC,VAL,VAL_DEFS,VAL_GLOW,VAL_DUST,VAL_EMIT,valMat,valTick} from './valyrian.js';
+import {uVC,VAL,VAL_SHINE,VAL_DEFS,VAL_GLOW,VAL_DUST,VAL_EMIT,valMat,valTick} from './valyrian.js';
 import {WPD,WPD_GLOW,WPD_DUST,WPD_EMIT,wpdMat,wpdTick,wpdTrail} from './walkingpod.js';
 import {uBP,BPL,BPL_DEFS,BPL_GLOW,BPL_DUST,BPL_EMIT,bplMat,bplTick} from './lighthouse.js';
 import {ABX,ABX_GLOW,ABX_DUST,ABX_EMIT,abxMat} from './abraxas.js';
@@ -292,7 +292,7 @@ ${BPL.test(nm)?BPL_DEFS:''}`);
   if(nm=='sail'||nm=='skin')f=f.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\n#if NUM_DIR_LIGHTS>0\n{float bk=max(0.,-dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),directionalLights[0].direction));reflectedLight.directDiffuse+=directionalLights[0].color*bk*.24*material.diffuseColor*vec3(1.05,.95,.78);}\n#endif');
   if(nm=='mane'||nm=='hex')f=f.replace('#include <color_fragment>','');
   if(g)f=f.replace('#include <emissivemap_fragment>','{vec3 e=totalEmissiveRadiance;float emissiveK=max(e.r,max(e.g,e.b));'+g+'totalEmissiveRadiance=e;}');
-  s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float q=max(max(reflectedLight.directSpecular.r,reflectedLight.directSpecular.g),reflectedLight.directSpecular.b);reflectedLight.directSpecular*=min(1.,7./max(q,.001));q=max(max(reflectedLight.indirectSpecular.r,reflectedLight.indirectSpecular.g),reflectedLight.indirectSpecular.b);reflectedLight.indirectSpecular*=min(1.,5./max(q,.001));}'+`
+  s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float q=max(max(reflectedLight.directSpecular.r,reflectedLight.directSpecular.g),reflectedLight.directSpecular.b);reflectedLight.directSpecular*=min(1.,7./max(q,.001));q=max(max(reflectedLight.indirectSpecular.r,reflectedLight.indirectSpecular.g),reflectedLight.indirectSpecular.b);reflectedLight.indirectSpecular*=min(1.,5./max(q,.001));}'+(VAL.test(nm)?VAL_SHINE:'')+`
   // the car's own lamp, for cars that are not under the main lights
   if(uKL.w>.01){vec3 on=normalize(vON);if(!gl_FrontFacing)on=-on;vec3 L=uKL.xyz-vO;float d2=dot(L,L);vec3 l=L*inversesqrt(d2+1e-4);vec3 v=normalize(vCO-vO);float nl=clamp(dot(on,l)*.65+.35,0.,1.),sp=pow(clamp(dot(on,normalize(l+v)),0.,1.),mix(40.,4.,material.roughness));vec3 k=uKC*uKL.w/(d2+3.);reflectedLight.directDiffuse+=k*nl*material.diffuseColor*.32;reflectedLight.directSpecular+=k*(sp*mix(1.2,.25,material.roughness)+nl*.05)*material.specularColor;}
   // every flame lights the metal from where it burns, and shows up in it: follow the reflected ray to the plane of the flame and read the same frame there

@@ -8,8 +8,8 @@ export const PHASES={
  none:{k:0,lt:0,lc:[.58,.72,1],lit:0,lum:0,gl:0,es:0,sky:.80,st:1.5,mw:2.8,col:[1,1,1],pm:[188,15,0],am:[188,15,0]},
  crescent:{k:.10,lt:.062,lc:[.58,.72,1],lit:.30,lum:3.4,gl:1.15,es:1,sky:.88,st:1.2,mw:1.7,col:[1,.74,.36],pm:[188,16,-38],am:[38,27,-137]},
  half:{k:.34,lt:.34,lc:[.60,.74,1],lit:.5,lum:.88,gl:.6,es:.12,sky:1.05,st:.85,mw:.8,col:[1,.90,.70],pm:[158,25,-22],am:[105,60,-160]},
- full:{k:1,lt:1.55,lc:[.66,.80,1],lit:1,lum:.84,gl:.95,es:0,sky:1.6,st:.5,mw:.25,col:[1,.93,.78],pm:[66,20,45],am:[205,16,-45]}};
-const ORDER=['crescent','half','full','none'],KEY='artcars-moon',D=Math.PI/180,SIZE=.0105;
+ full:{k:1,lt:.6,lc:[.66,.80,1],lit:1,lum:.84,gl:.95,es:0,sky:1.28,st:.5,mw:.25,col:[1,.93,.78],pm:[66,20,45],am:[205,16,-45]}};
+const ORDER=['crescent','half','none'],KEY='artcars-moon',D=Math.PI/180,SIZE=.0105;
 const U={uMoonL:{value:new THREE.Vector4(1,0,0,1)},uMoonK:{value:new THREE.Vector4(0,0,0,1)},uMoonC:{value:new THREE.Color(1,1,1)},uStars:{value:new THREE.Vector2(1,1)}};
 export const uMoonA={value:1};
 const read=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},write=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};

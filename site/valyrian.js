@@ -9,12 +9,16 @@ const L=[[[.12,.12,.11],[.10,.10,.095],[.06,.06,.055],[.25,.28,.24],[.17,.185,.1
  [[1,.03,.02],[.9,.10,.02],[1,.35,.06],[1,.05,.01],[1,.18,.02],[.45,1,.25],[.45,1,.25],[1,.75,.35],[.90,1,.60]]];
 export const uVC={value:Array.from({length:N},()=>new THREE.Vector3())};
 export const VAL=/^v(steel|hose|plate|dark)$/;
-export const VAL_DEFS=`uniform vec3 uVC[${N}];`;
-const G=k=>`float k=max(0.,emissiveK-.03);vec3 q=vec3(0.);if(k>.001){vec3 n=normalize(vON);if(!gl_FrontFacing)n=-n;vec3 v=normalize(vCO-vEP);float ao=clamp(vEC.r*1.5,0.,1.);${P.map((p,i)=>`{vec3 l=vec3(${p.map(x=>x.toFixed(2)).join(',')})-vEP;float d=dot(l,l);l*=inversesqrt(d+1e-4);float a=max(0.,dot(n,l)*.72+.28);vec3 h=normalize(l+v);float s=pow(max(0.,dot(n,h)),14.);q+=uVC[${i}]*(a*${k[0]}+s*${k[1]})/(d*d*1.3+d*.9+.10);}`).join('')}q*=mix(.35,1.,ao);}e=q*k*(1.+uBeat*.18);`;
-export const VAL_GLOW={vsteel:G(['.30','.75']),vhose:G(['.30','.45']),vplate:G(['.30','.45']),vdark:G(['.020','.05'])};
+export const VAL_DEFS=`uniform vec3 uVC[${N}];float gVN=0.;`;
+// what the steel mirrors: a little more contrast by day. The night sky lights it evenly, which reads as matte paint, so at night most of that goes and the lamps inside do the work
+export const VAL_SHINE='{vec3 w=vec3(.3,.59,.11);float y=dot(reflectedLight.indirectSpecular,w);reflectedLight.indirectSpecular*=mix(mix(.70,1.22,smoothstep(.10,.75,y)),.32,gVN);}';
+const G=k=>`float k=max(0.,emissiveK-.03);gVN=min(1.,k);vec3 q=vec3(0.);if(k>.001){vec3 n=normalize(vON);if(!gl_FrontFacing)n=-n;vec3 v=normalize(vCO-vEP);float ao=clamp(vEC.r*1.5,0.,1.);${P.map((p,i)=>`{vec3 l=vec3(${p.map(x=>x.toFixed(2)).join(',')})-vEP;float d=dot(l,l);l*=inversesqrt(d+1e-4);float a=max(0.,dot(n,l)*.72+.28);vec3 h=normalize(l+v);float s=pow(max(0.,dot(n,h)),${k[2]||'14.'});q+=uVC[${i}]*(a*${k[0]}+s*${k[1]})/(d*d*1.3+d*.9+.10);}`).join('')}q*=mix(.35,1.,ao);}e=q*k*(1.+uBeat*.18);`;
+export const VAL_GLOW={vsteel:G(['.14','2.4','40.']),vhose:G(['.15','1.5','30.']),vplate:G(['.14','1.6','26.']),vdark:G(['.020','.05'])};
 export const VAL_EMIT={vsteel:1,vhose:1,vplate:1,vdark:1};
-export const VAL_DUST={vsteel:.10,vhose:.20,vplate:.18,vdark:.40,skinw:.75,rope:.6,rimk:.6,bone:.4,pod:.12};
-export function valMat(m){m.color.multiplyScalar(1/.75);m.emissive.set(1,1,1)}
+export const VAL_DUST={vsteel:.03,vhose:.08,vplate:.07,vdark:.25,skinw:.75,rope:.6,rimk:.6,bone:.4,pod:.12};
+// polished stainless: smoother than the model file says
+const SHINE={vsteel:.09,vhose:.18,vplate:.18};
+export function valMat(m){const s=SHINE[(m.name||'').split('.')[0]];if(s)m.roughness=s;m.color.multiplyScalar(1/.75);m.emissive.set(1,1,1)}
 const Y=new THREE.Vector3(0,1,0),X=new THREE.Vector3(1,0,0),q=new THREE.Quaternion();let k=0,m=0,was=false,th=0;
 const turn=(o,ax,a)=>{if(!o)return;const b=o.userData.q||(o.userData.q=o.quaternion.clone());o.quaternion.copy(b).multiply(q.setFromAxisAngle(ax,a))};
 // call once a frame. r: its rig, me: it is the car on show, press: the action button is down, A: the lamps to colour, v: speed

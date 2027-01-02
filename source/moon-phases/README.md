@@ -3,6 +3,8 @@
 
 - Phases: none, crescent, half, full. Each sets disc, glow, moonlight and shadows, brightness of the night sky, stars, Milky Way. All numbers are in PHASES in moon.js (lt = strength of the moonlight, lc = its color). Second version, 16:30 UTC: full moon much brighter (1.55) and lower (20 degrees), so the playa is silver with long shadows; no moon is fully dark.
 - Place: as over Black Rock City in late August. Evening: crescent and half in the south to southwest (over the city, above the Man seen from the Temple), full moon low in the east. The disc is drawn about twice its real size.
+(Later: a gentler full moon that Random no longer picks, see softer-full.)
+
 - Setting: first row in the settings panel, "Moon": Random (default), None, Crescent, Half, Full. Random: a new roll every visit and every time the game goes from day or sunset to night, never the same twice in a row; picking night at night changes nothing. Remembered on the device (artcars-moon, artcars-mine).
 - Address: ?moon=none|crescent|half|full. Links made with Share at night carry it.
 - Without a moon the moon shadow isn't drawn.

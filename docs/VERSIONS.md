@@ -98,6 +98,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`93ebae1`](https://github.com/vshulman/burning-man-art-cars/tree/93ebae14355411271a6370930aba031ac2401e6f) | 2027-01-01 19:17 | Rainbow Truck, Apotheneum, VERTICA and Moth; before the rough ground and the grouped garage |
 | [`ac93957`](https://github.com/vshulman/burning-man-art-cars/tree/ac939570a3f33aeb39f2495b9781ce5f2982ad45) | 2027-01-01 20:45 | Rough ground, bike potholes and the grouped garage; before the single Dust storm button |
 | [`d531dfd`](https://github.com/vshulman/burning-man-art-cars/tree/d531dfde93ee5304b955351816791d54cdfa57e8) | 2027-01-01 21:50 | One Dust storm button; before riding with friends |
+| [`5aa398f`](https://github.com/vshulman/burning-man-art-cars/tree/5aa398fce80336d62ba9fabfef694a8cf9fe9ccc) | 2027-01-02 00:35 | Riding with friends; before the livelier dancing |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

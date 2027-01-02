@@ -1,0 +1,5 @@
+(()=>{const s=A.snd;if(s.on){s.set(false);Object.defineProperty(s,'on',{get:()=>false,set(){}})}window.R0=window.R0||A.comp.render;A.comp.render=()=>{};A.set(22);A.setMode('drive');A.blendDone();go(300,.05);const L=A.life,o=[],P=A.S.pos;
+const cnt=t=>{const e=L.__e,q=L.a.filter(a=>a.k=='dance'&&a.fade>.5),n=q.filter(a=>Math.hypot(a.x-P.x,a.z-P.z)<30);o.push([t,'near',n.length,'screen',n.filter(a=>L.sees(a.x,a.z,e)).length,'at',L.a.filter(a=>a.fj!=null&&a.at).length,'fl',L.a.filter(a=>a.fj!=null).length,'fv',L.fl&&L.fl.v,'dist',L.a.filter(a=>a.fj!=null).map(a=>Math.hypot(a.tx-a.x,a.tz-a.z)).sort((a,b)=>a-b)[10]?.toFixed(1)])};
+if(!L.__e){const u=L.update.bind(L);L.update=(dt,e)=>{L.__e=e;return u(dt,e)};go(1,.03)}cnt('start');
+const x0=P.x,z0=P.z;A.keys.up=1;let i=0;for(;i<2500&&Math.hypot(P.x-x0,P.z-z0)<110;i++)go(1,.03);A.keys.up=0;o.push(['drove',Math.hypot(P.x-x0,P.z-z0)|0,(i*.03)|0]);for(i=0;i<400&&Math.abs(A.S.v)>.1;i++)go(1,.03);cnt('stop');
+let t=0;for(const T of[5,15,25,40,60]){for(;t<T;t+=.04)go(1,.04);cnt(T)}return JSON.stringify(o)})()

@@ -1,0 +1,9 @@
+// node dancers.mjs <https url> <picture.jpg>: how many people dance in the picture at the Galaxyer at night, and one picture. Drawing is off while it waits
+import fs from 'fs';import {createRequire} from 'module';const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');const [,,base,pic]=process.argv,T=Date.now(),say=(...m)=>console.log(Math.round((Date.now()-T)/1e3)+'s',...m);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await b.newPage({viewport:{width:480,height:270}}),e=[];p.setDefaultTimeout(240e3);p.on('pageerror',x=>e.push(x.message));
+await p.goto(base+'/?car=mayan-warrior-galaxyer&place=75,75,0,135&time=night&moon=full&drive&test');await p.waitForFunction("window.__app&&document.body.classList.contains('ready')",null,{polling:300});say('ready');
+await p.evaluate("(()=>{const A=__app;window.__r=A.R.render;window.__c=A.comp.render;A.R.render=A.comp.render=()=>{}})()");
+await p.waitForFunction("__app.life?.a.some(a=>a.dance&&a.fade>.5)",null,{polling:500});await p.waitForTimeout(15000);
+say(await p.evaluate("((S,L)=>JSON.stringify({dancing:L.a.filter(a=>a.dance&&a.fade>.5&&Math.hypot(a.x-S.pos.x,a.z-S.pos.z)<30).length,inPicture:L.a.filter(a=>{if(!a.dance||a.fade<.5||Math.hypot(a.x-S.pos.x,a.z-S.pos.z)>30)return 0;const v=S.pos.clone().set(a.x,1,a.z).project(__app.cam);return v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1}).length}))(__app.S,__app.life)"));console.log('errors',e);
+if(pic){await p.evaluate("(()=>{const A=__app;A.R.render=__r;A.comp.render=__c;window.__tk=A.tick;A.tick=()=>{};0})()");fs.writeFileSync(pic,Buffer.from((await p.evaluate("(()=>{for(let i=0;i<3;i++)__tk.call(__app,.03);return document.querySelector('canvas#c').toDataURL('image/jpeg',.9)})()")).split(',')[1],'base64'))}console.log('done');process.exit(0)

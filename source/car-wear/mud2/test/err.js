@@ -1,0 +1,1 @@
+module.exports=async({pg,log})=>{log(await pg.evaluate(()=>{const R=__ev('R'),g=R.getContext(),o=[];for(const p of R.info.programs){if(!g.getProgramParameter(p.program,g.LINK_STATUS)){const s=g.getAttachedShaders(p.program);o.push([p.name,g.getProgramInfoLog(p.program),...s.map(x=>g.getShaderInfoLog(x)||'')].join('|').slice(0,700));if(o.length>1)break}}return o}))}

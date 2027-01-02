@@ -1,0 +1,6 @@
+// SC=wet,mid,dried,night  : wheel close, whole car
+module.exports=async({pg,log,shot,CAR})=>{const L=await pg.evaluate(async()=>{const A=__app,j=A.state.sel;for(let i=0;i<200&&!A.rigs[j];i++)await new Promise(r=>setTimeout(r,100));A.setMode('show');A.setMode('drive');A.blendDone();A.snd.on=false;const r=A.rigs[j],w=r.wheels;return{wb:r.c.wb,z:Math.abs(w.FL.position.z),x:w.FL.position.x,rx:w.RL.position.x,R:w.FL.userData.y,y:w.FL.position.y,box:r.c.box}});log(L);
+await new Promise(r=>setTimeout(r,5000));await pg.addStyleTag({content:'body>*:not(#c):not(:has(#c)){display:none!important}'});
+const l=L.box?L.box[1]*2+2:L.wb*1.7,d=Math.max(7,l*.8),R=L.R||L.y||.5,V={wheel:[L.rx-R*2.6,R*1.6,L.z+R*3.2+.8,R*1.05,44],tread:[L.x+R*3.4+.6,R*1.5,L.z+R*2+.4,R*.95,40],full:[d*.72,d*.26,d*.8,d*.17,38]};
+for(const s of(process.env.SC||'wet,dried').split(',')){await pg.evaluate(({s,id})=>{const A=__app,T=n=>{for(let i=0;i<n;i++)A.tick(.05)};A.set(s=='night'?22:16.3,0);const wet=s!='dried';A.setAir(wet?3:0);T(wet?62:30);A.S.h=5.2;A.S.v=0;A.wear.set(id,s=='dried'?.15:.05,s=='mid'?.5:s=='dried'?.75:.97,s=='dried'?0:1)},{s,id:CAR});
+for(const n of(process.env.VW||'wheel,tread,full').split(',')){await pg.evaluate(({c,rx,x,n})=>{const A=__app;c=[...c];A.freecam=c;if(A.freecamTarget!==undefined)0;for(let i=0;i<3;i++)A.tick(.001)},{c:V[n],n});await shot(s+'_'+n)}}};

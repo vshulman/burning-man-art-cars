@@ -31,7 +31,7 @@ const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1
 
 export function makeTogether({CARS,link}){
  const idx=id=>CARS.findIndex(c=>c.id==id),short=i=>CARS[i]?.sn||CARS[i]?.n||'',P=new Map(),me={id:0,c:1,o:1e15,n:get(L_,'artcars-name').slice(0,18),car:'',ride:0,mic:0};
- let ack=null,room=ROOM.test(Q.get('with')||'')?Q.get('with'):'',ws=null,A=null,open=false,tries=0,world=null,wSent='',wDue=0,wOwn=false,greeted=false,full=false,boarding=0,home=-1,hostWas=0,hornT=0,claimT=0;
+ let ack=null,room=ROOM.test(Q.get('with')||'')?Q.get('with'):'',ws=null,A=null,open=false,tries=0,world=null,wSent='',wDue=0,wOwn=false,greeted=false,full=false,boarding=0,home=-1,hostWas=0,hornT=0,claimT=0,was1='';
  const N=CARS.map(()=>new Track(330)),now=()=>performance.now(),others=()=>[...P.values()],who=p=>p.n||(p.i>=0&&!p.ride?short(p.i):'Your friend'),first=!!room;
  const voice=new Voice({ended:()=>endVoice(),send:b=>{if(open)ws.send(b)},ctx:()=>A?.audio(),duck:v=>A?.duck(v)});
  const say=o=>{if(open)ws.send(JSON.stringify(o))};
@@ -66,7 +66,7 @@ export function makeTogether({CARS,link}){
    say({t:'me',n:me.n,mic:me.mic,deaf:voice.deaf?1:0,...(again?{ride:me.ride}:me.ride||heir||seatT?{}:had||me.car?{car:had||me.car}:{})});if(heir){me.car='';board(heir,true)}tg.hi();for(const p of P.values())p.hi=1;if(back)toast('Connected again',2200);else if(started&&!tg.joining)hello();draw()}
   else if(m.t=='is'&&m.p){know(m.p);if(seatT&&!me.ride&&kept()){say({t:'me',ride:me.ride});draw()}}
   else if(m.t=='time')timeIs(m);else if(m.t=='tune')setTune(m.v);else if(m.t=='art')point(m);
-  else if(m.t=='bye'){const p=P.get(m.id);if(!p)return;P.delete(m.id);voice.gone(m.id);if(me.ride!=m.id&&p.hi)toast((p.n||'Your friend'+(p.i>=0?' in '+CARS[p.i].n:''))+' left');draw()}
+  else if(m.t=='bye'){const p=P.get(m.id);if(!p)return;P.delete(m.id);voice.gone(m.id);const s=(p.n||'Your friend'+(p.i>=0?' in '+CARS[p.i].n:''))+' left';if(!greeted)was1=s;else if(me.ride!=m.id&&p.hi)toast(s);draw()}
   else if(m.t=='world'&&m.w)setWorld(m.w,P.get(m.by));
   else if(m.t=='no'){if(ack){ack(0);return}if(m.ride){me.ride=0;toast('There is no seat there right now.')}else{me.car='';if(A&&A.state.mode!='row'&&tg.taken(A.state.sel)){const d=tg.driver(A.state.sel);toast(who(d)+' was first in '+CARS[A.state.sel].n+'. You get another one.');A.go(tg.free(-1))}}}}
  function raw(b){const d=new DataView(b);if(b.byteLength<3)return;const p=P.get(d.getUint8(0)),ty=d.getUint8(1),t=now();if(!p)return;
@@ -102,7 +102,7 @@ export function makeTogether({CARS,link}){
   for(let n=0;n<4&&open;n++){const c=CARS[link.car].id,a=new Promise(r=>{ack=r});say({t:'me',car:c});if(await Promise.race([a,new Promise(r=>setTimeout(()=>r(1),1500))])){me.car=c;break}link.car=tg.free(-1)}ack=null;asking=openAsk()};let asking=false;
  // ---- what to say when you come in
  const told=()=>{const D=others().filter(p=>p.i>=0&&!p.ride),n=D.filter(p=>p.n);if(!D.length)return'';const cars=and(D.map(p=>CARS[p.i].n));if(D.length==1)return(D[0].n||'Your friend')+' is driving '+cars+'.';return n.length==D.length?'Your friends are driving: '+and(D.map(p=>p.n+' in '+CARS[p.i].n))+'.':'Your friends are driving '+cars+'.'};
- function hello(){greeted=true;const t=told();if(t)toast(t,8000);else if(first&&!me.ride)toast('You’re the first one here. Your friends join with the same link.',6000)}
+ function hello(){greeted=true;const t=told();if(t)toast(t,8000);else if(was1)toast(was1,6000);else if(first&&!me.ride)toast('You’re the first one here. Your friends join with the same link.',6000)}
  // ---- things on the screen
  document.head.append(el('style','',CSS));
  const box=el('section','ui'),note=el('div'),lay=el('div'),tag=new Map();box.id='tgl';box.setAttribute('aria-label','Driving together');note.id='tgt';note.setAttribute('role','status');lay.id='tgo';lay.setAttribute('aria-hidden','true');document.body.append(lay,box,note);

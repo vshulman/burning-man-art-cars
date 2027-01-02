@@ -1,0 +1,1 @@
+module.exports=async h=>{await require('/w/p2.js')(h);await h.pg.evaluate(()=>{const A=__app,L=40;A.freecam=[28,2.2,30,1,14];for(let i=0;i<3;i++)A.tick(.01)});await h.shot('far');await require('/w/err.js')(h)}

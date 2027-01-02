@@ -1,0 +1,10 @@
+// Do the moon shadows of whatever moves follow every frame? Paste into the page (night, parked at Mayan Warrior, people loaded, game loop running).
+// await shadowCheck() gives {d:[change from picture to picture in the shadow], fps, sheet:'data:image/jpeg...'} Steady: small even numbers. Jumping: many near zero and then a big one, and equal shadows in the sheet.
+window.shadowCheck=async(n=24)=>{const A=window.__app,W=ms=>new Promise(r=>setTimeout(r,ms));A.set(23);A.setMode('drive');for(let i=0;i<60&&!A.dino;i++)await W(500);if(!A.dino)return'no dino';
+ const r=A.rigs[A.state.sel]||Object.values(A.rigs)[0],p=A.S.pos,h=A.S.h,s=Math.sin(h),c=Math.cos(h),d=A.dino,sd=Math.sign((A.cam.position.x-p.x)*s+(A.cam.position.z-p.z)*c)||1;
+ d.put(p.x+sd*7*s,p.z+sd*7*c,h+.35);d.mesh.visible=true;const la=A.cam.lookAt,own=Object.prototype.hasOwnProperty.call(A.cam,'lookAt'),f0=A.freecam;
+ const aim=()=>{A.freecam=[0,1,0,1,40];A.cam.lookAt=function(){const q=d.pos,x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z)||1;this.position.set(q.x+x/l*9,4.6,q.z+z/l*9);delete this.lookAt;this.lookAt(q.x,.3,q.z);this.fov=40;aim()}};aim();await W(2500);
+ const C=document.createElement('canvas'),w=C.width=320,H=C.height=180,g=C.getContext('2d',{willReadFrequently:true}),S=document.createElement('canvas');S.width=w*6;S.height=H*Math.ceil(n/6);const sg=S.getContext('2d'),o=A.comp.render,had=Object.prototype.hasOwnProperty.call(A.comp,'render'),L=[],cv=A.R.domElement,T=[];
+ await new Promise(ok=>{A.comp.render=function(...a){const v=o.apply(this,a);if(L.length<n){g.drawImage(cv,0,0,w,H);L.push(g.getImageData(40,95,240,70).data);T.push(performance.now());sg.drawImage(C,(L.length-1)%6*w,Math.floor((L.length-1)/6)*H);if(L.length==n)setTimeout(ok,0)}return v}});
+ if(had)A.comp.render=o;else delete A.comp.render;A.freecam=f0;delete A.cam.lookAt;if(own)A.cam.lookAt=la;
+ const df=[];for(let i=1;i<n;i++){let q=0;for(let k=0;k<L[i].length;k+=4)q+=Math.abs(L[i][k]-L[i-1][k]);df.push(+(q/(L[i].length/4)).toFixed(1))}return{d:df,fps:+((n-1)*1000/(T[n-1]-T[0])).toFixed(1),sheet:S.toDataURL('image/jpeg',.9)}};

@@ -106,6 +106,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`2fbd4cc`](https://github.com/vshulman/burning-man-art-cars/tree/2fbd4ccce4328447618e6b1b4d1154049eaf13e5) | 2027-01-02 06:25 | Shinier Valyrian Steel; before the clumpy mud and softer bass dust |
 | [`a2eb20b`](https://github.com/vshulman/burning-man-art-cars/tree/a2eb20b3d0de3840c133a2000982a79f33ecb4b8) | 2027-01-02 06:57 | Clumpy mud and softer bass dust; before the smoother first seconds |
 | [`a77856f`](https://github.com/vshulman/burning-man-art-cars/tree/a77856f831124c3c1f6933203a522b60e6307353) | 2027-01-02 07:43 | Smoother first seconds; before tires sink into wet ground and the picture button |
+| [`d00c0cd`](https://github.com/vshulman/burning-man-art-cars/tree/d00c0cde687487b4a2ce249883a2e91d52c2ff15) | 2027-01-02 12:28 | Wet tires and the picture button; before the new crowds |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

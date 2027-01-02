@@ -1,0 +1,1 @@
+window.SP=()=>{const g=A.life.gr.find(g=>g.big),c=g.c,s=Math.sin(c.h),h=Math.cos(c.h),n={};A.life.a.forEach(a=>{if(!a.cw||a.cw.g!==g)return;const dx=a.x-c.x,dz=a.z-c.z,u=dx*h-dz*s,v=dx*s+dz*h,k=v*g.cs>c.box[2]&&Math.abs(u)<c.box[1]+1?(v*g.cs<c.box[2]+6?'front near':'front far'):v*g.cs<-c.box[2]?'behind':'ends';n[k]=(n[k]||0)+1});return JSON.stringify(n)};1

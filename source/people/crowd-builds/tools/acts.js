@@ -1,0 +1,6 @@
+(async()=>{const L=A.life,e=L.e_;A.comp.render=()=>{};const T=(...a)=>a.join(' '),run=(sec,mv)=>{const o=[];let was=-1,t0=0,two=0,S=L.act,seen=0,maxg=0,parts=0,fx0=0,vis=0,first=[],last=0,sp=0;
+for(let t=0;t<sec;t+=.05){if(mv){sp=(t%75)<35?10:0;if(sp){const r=Math.hypot(e.cam.x,e.cam.z);if(t%75<.06)run.h=Math.atan2(-e.cam.z,-e.cam.x)+(Math.random()-.5)*2;const dx=Math.cos(run.h)*sp*.05,dz=Math.sin(run.h)*sp*.05;e.cam.x+=dx;e.cam.z+=dz;e.foc.x+=dx;e.foc.z+=dz;e.x+=dx;e.z+=dz;e.v=sp;e.h=-run.h;const m=e.cp.elements;for(let i=0;i<4;i++)m[12+i]-=m[i]*dx+m[8+i]*dz}}
+L.update(.05,e);if(S!==L.act)S=L.act;const on=L.a.filter(a=>a.k=='spin'&&!a.hid&&a.fade>.05),sc=on.some(a=>Math.hypot(a.x-e.cam.x,a.z-e.cam.z)<100&&L.sees(a.x,a.z,e));if(sc)vis+=.05;for(const a of on)for(const b of on)if(Math.hypot(a.x-b.x,a.z-b.z)>6)parts+=.025;
+maxg=Math.max(maxg,L.gr.filter(g=>g.a).length);if(S.k!=was){if(S.k>=0){t0=t;o.push('+'+(t|0)+(S.k?'fans':'chains')+'@'+(Math.hypot(S.a.x-e.cam.x,S.a.z-e.cam.z)|0))}else o.push('-'+(t|0)+' seen '+(S.s|0)+'s n'+(L.gr.filter(g=>g.a).map(g=>g.n)));was=S.k}}
+return T('inview%',(vis/sec*100).toFixed(0),'apart s',parts.toFixed(1),'maxfiregroups',maxg,'nan',L.nan||0)+'\n'+o.join(' | ')};
+return 'PARKED '+run(900)+'\nDRIVING '+run(900,1)})()

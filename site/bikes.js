@@ -11,7 +11,7 @@ export function makeBikes(world,root){const items=[],grid=new Map(),busy=new Set
  // every bike within reach of a place, for whoever steers
  const near=(x,z)=>{near_.length=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=grid.get(key(x+i*CELL,z+j*CELL));if(a)for(const it of a)if(!it.go&&(!it.p||!it.p.off))near_.push(it)}return near_};
  world.near=(x,z)=>wet()?[]:near(x,z);world.allBikes=()=>wet()?[]:items.filter(i=>!i.go);const wet=()=>!!(world.plain[0]&&world.plain[0].position.y<-.4);
- function show(it){const f=it.f;if(it.p){const p=it.p;life.bikeAt(p.r,p.x,p.z,p.h,p.lean,0,p.cr||0,.8*p.wf*f,p.wf*f)}
+ function show(it){const f=it.f;if(it.p){const p=it.p;life.stand(p,f)}
   else{for(const r of it.refs){const[im,i]=r,a=im.geometry.attributes.aF;if(!r[3]){r[3]=new THREE.Matrix4();im.getMatrixAt(i,r[3])}if(a){a.setX(i,f);a.needsUpdate=true}im.setMatrixAt(i,f>0?r[3]:ZERO);im.instanceMatrix.needsUpdate=true}
    if(it.s&&(f>.5)!=!it.sh){it.sh=f<=.5;it.s.x=f>.5?it.x:9e4;root.dirty=true}}}
  // how far a point is outside a car's body

@@ -1,0 +1,1 @@
+window.DP=(u,v,w,dd,y,f,fz)=>{const d=A.dino,c=A.life.e_.cars.find(c=>c.loud>1||c.song)||A.life.sp,s=Math.sin(c.h),h=Math.cos(c.h);const X=c.x+u*h+v*s,Z=c.z-u*s+v*h;if(!fz)d.put(X,Z,c.h+.35);d.mesh.visible=true;A.comp.render=()=>{};go(8,.04);return at(d.pos.x,d.pos.z,Math.atan2(-(d.pos.z-c.z),d.pos.x-c.x)+w,dd,y,f,.9)};1

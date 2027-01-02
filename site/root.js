@@ -72,7 +72,7 @@ export class Root{
  piece(P){this.still(P.id,P.far,[{p:{x:P.x,z:P.z},r:P.r,s:P.s||1}],true);P.far.traverse(o=>{if(o.isMesh)this.caster(o)})}
  crowd(f){this.f=f;f.rigs.forEach((r,i)=>{if(!r)return;const ms=r.mesh.filter(m=>m.material.name=='far');r.k_=this.shape('car-'+r.c.id,ms.map(m=>[n2Shape(r.c,m.geometry),new THREE.Matrix4()]));for(const m of ms)this.caster(m,i)})}
  // people and bikes: they bend in their own shader, so they bring it along. The numbers are the ones already on screen
- folk(L){if(!this.low)for(const m of L){const o=new THREE.Mesh(m.geometry,m.customDepthMaterial);o.frustumCulled=false;o.matrixAutoUpdate=false;this.add(this.cs,o,o.material)}}
+ folk(L){if(!this.low)for(const m of L){const o=new THREE.Mesh(m.geometry,m.customDepthMaterial);if(m.cnt){o.onBeforeRender=m.onBeforeShadow;o.onAfterRender=m.onAfterShadow}o.frustumCulled=false;o.matrixAutoUpdate=false;this.add(this.cs,o,o.material)}}
  set(n){this.level=n;this.mesh.visible=n>0;rootU.uFarK.value=n>1?1:0;rootU.uBase.value=n>2?1:0;this.stale=true;for(const s of this.stat)if(s.mound)s.mound.visible=false;this.dirty=true}
  // cars: [[number in CARS, x, z, heading, strength]], foc: middle of the detailed shadow, d: towards the sun or moon, sun: how much of the light comes straight from it
  update(cars,foc,cam,d,sun){if(!this.level)return;this.cook();{const b=1-Math.min(1,wetU.uWet.value*1.3);if(b!=this.bw){this.bw=b;this.dirty=true}}const A=this.A.array,B=this.B.array;let n=0;const put=(k,x,z,r,s,w)=>{if(!k||!k.ok||n>=MAXI)return;const c=Math.cos(r),q=Math.sin(r);A.set([x+(k.x*c+k.z*q)*s,z+(-k.x*q+k.z*c)*s,k.half*s,k.cell],n*4);B.set([c,q,w,1],n*4);n++};

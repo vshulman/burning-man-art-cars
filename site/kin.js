@@ -3,7 +3,7 @@
 // 2  the light map of the playa (glow.js) also falls on everything that stands in it: from the side it comes from, and back up from the ground
 import * as THREE from 'three';
 import {shared} from './sky.js';
-const MAX=420,SM=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const MAX=640,SM=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 export const kinU={tGl:{value:null},uGlC:{value:new THREE.Vector4(0,0,1/150,0)},uGlK:{value:1},uNkP:{value:new THREE.Vector3(0,-9,0)},uNkC:{value:new THREE.Vector3()}};
 // into a shader that has fog: vGl is the light arriving there, vGd points to where most of it comes from
 export function lightUp(s,key=''){const G=/^(folk|life)/.test(key)?[4.6,5]:[2.6,4];if(!s.vertexShader.includes('#include <fog_vertex>')||!s.fragmentShader.includes('#include <lights_fragment_end>'))return;Object.assign(s.uniforms,kinU);
@@ -38,7 +38,11 @@ export class Kin{
  update(e){this.n=0;this.ns=e.gl.ns;const L=e.life;if(L&&!L.off){this.fires=e.night>.02?L.a.filter(a=>a.k=='spin'&&a.fade>.5):[];const k0=.62+.30*Math.max(e.night,1-e.sun),R=e.low?34:75;
    const d2=a=>(a.x-e.cam.x)**2+(a.z-e.cam.z)**2,one=(x,z,h,fd,bike,contact)=>{const d=Math.hypot(x-e.cam.x,z-e.cam.z);if(d>R)return;const f=fd*(1-SM(d,R*.7,R)),c=Math.cos(h),s=-Math.sin(h);if(contact)bike?this.put(x,z,c,s,1.35,.5,0,k0*f,1,0):this.put(x,z,c,s,1.5,1.4,0,k0*f,0,0);
     if(e.night>.02){const q=this.src(x,z,e.gl.u,e.P,e.Q,e.nl);if(!q)return;const dx=x-q[0],dz=z-q[1],l=Math.hypot(dx,dz)||1,H=bike?1.05:1.75,len=Math.min(4.2,Math.max(.9,H*l/Math.max(1.1,q[2]-H*.35)*.8)),side=bike?Math.abs((dx*c+dz*s)/l):0,w=bike?.62-.45*side:.21;this.put(x,z,dx/l,dz/l,len*.5+.35,w+len*.42,len,q[3]*e.night*f*(bike?.55:.85),0,w)}};
+   // the dinosaur puppet: dark under the feet and the long body, and a shadow away from the light, like everyone else
+   const D=L.dino;if(D&&D.mesh.visible){const d=Math.hypot(D.pos.x-e.cam.x,D.pos.z-e.cam.z);if(d<R*1.3){const f=1-SM(d,R*.9,R*1.3),c=Math.cos(D.h),s=-Math.sin(D.h);for(const t of D.foot){const a=Math.cos(t.h),b=-Math.sin(t.h),w=Math.max(0,1-t.y*6);for(const o of[0,.17*t.s])this.put(t.x-b*o+a*.05,t.z+a*o+b*.05,a,b,.45,.28,0,k0*1.15*f*w,-1,0)}
+    for(const[o,w]of[[-2,.35],[-1.2,.6],[-.4,.9],[.35,1],[1.1,.6],[1.8,.4]])this.put(D.pos.x+c*o,D.pos.z+s*o,c,s,1.5,1.4,0,k0*1.5*w*f,0,0);
+    if(e.night>.02)for(const[o,w,H]of[[-1.7,.20,1.5],[-.8,.30,1.8],[0,.36,1.95],[.8,.26,1.7],[1.7,.20,1.9]]){const x=D.pos.x+c*o,z=D.pos.z+s*o,q=this.src(x,z,e.gl.u,e.P,e.Q,e.nl);if(!q)continue;const dx=x-q[0],dz=z-q[1],l=Math.hypot(dx,dz)||1,len=Math.min(5.5,Math.max(1.8,H*l/Math.max(1.2,q[2]-H*.35)*.8));this.put(x,z,dx/l,dz/l,len*.5+.35,w+len*.42,len,Math.max(.6,q[3])*e.night*f*.95,0,w)}}}
    for(const a of L.a){if(a.fade<=.02||a.hid)continue;if(a.k!='ride'){const q=L.folk&&d2(a)<900?L.folk.feet(a):null;if(q){for(let i=0;i<2;i++)this.put(q[i*3],q[i*3+2],Math.cos(a.h),-Math.sin(a.h),.4,.25,0,k0*1.05*a.fade*Math.max(0,1-q[i*3+1]*7),-1,0);one((q[0]+q[3])/2,(q[2]+q[5])/2,a.h,a.fade,0,1)}else one(a.x,a.z,a.h,a.fade,0,1)}else one(a.x,a.z,a.h,a.fade,1,1)}
-   for(const p of L.pk)if(!p.off&&p.wf>0&&!(p.lean>1))one(p.x,p.z,p.h,p.wf,1,0);for(const p of L.ex)if(!p.off&&p.wf>0&&!(p.lean>1))one(p.x,p.z,p.h,p.wf,1,1)}
+   for(const p of L.pk)if(!p.off&&p.wf>0&&!(p.lean>1))one(p.x,p.z,p.h,p.wf,1,0);for(const p of L.ex)if(!p.off&&p.r>=0&&p.wf>0){if(Math.abs(p.lean)<1)one(p.x,p.z,p.h,p.wf,1,1);else{const d=Math.hypot(p.x-e.cam.x,p.z-e.cam.z),c=Math.cos(p.h),s=-Math.sin(p.h);if(p.lean>2&&d<R*.6){const q=k0*p.wf*(1-SM(d,R*.4,R*.6));this.put(p.x-c*.07,p.z-s*.07,c,s,.24,.17,0,q*1.5,-1,0);for(const m of[-.25,.25])this.put(p.x+c*.38-s*m,p.z+s*.38+c*m,c,s,.18,.15,0,q*1.4,-1,0)}const o=p.lean>2?0:p.lean>0?.45:-.45;if(d<R)this.put(p.x-s*o,p.z+c*o,c,s,1.6,1.3,0,k0*.8*p.wf*(1-SM(d,R*.7,R)),0,0)}}}
   this.g.instanceCount=this.n;this.mesh.visible=this.n>0;for(const a of this.at){a.clearUpdateRanges();a.addUpdateRange(0,this.n*4);a.needsUpdate=true}}
 }

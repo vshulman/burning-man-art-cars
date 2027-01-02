@@ -34,10 +34,11 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
  out(a,r,w){let b=1e9,g=null;for(let i=0;i<48;i++){const t=i*.1309,x0=Math.cos(t),z0=Math.sin(t);for(const e of[16,26])for(const m of[.8,.1]){const x=r.x+x0*e,z=r.z+z0*e,u=e+(m<.5?40:0)+4*Math.abs(wrap(Math.atan2(-z0,x0)-r.h));if(u<b&&this.free(x,z,r.c.hit+2,around(w,r.c))&&this.clear(r.x,r.z,x,z,r.c.hit*(m<.5?.8:1)+m,around(w,r.c))){b=u;g={x,z,via:1}}}}if(g){a.q.unshift(g);a.rev=9}},
  // c: {rigs, me (your car), skip (a car driven by the chase), S, world, settle, calm, trail}
  tick(dt,c){const{rigs,me,S,world:w,world:world_}=c,cars=[];if(!this.on){this.cars=cars;return}this.t0+=dt;let n=0;
-  const du=c.duo,P=du&&rigs[du[0]],H=du&&rigs[du[1]],duo=P&&H&&P!=me&&H!=me&&!c.busy(P)&&!c.busy(H)&&!c.inRow(P,du[0])&&!c.inRow(H,du[1]),gap=duo?Math.hypot(P.x-H.x,P.z-H.z):0;this.hunt=duo&&gap<70?1:0;
+  const du=c.duo,P=du&&rigs[du[0]],H=du&&rigs[du[1]],duo=P&&H&&P!=me&&H!=me&&!c.away?.(du[0])&&!c.away?.(du[1])&&!c.busy(P)&&!c.busy(H)&&!c.inRow(P,du[0])&&!c.inRow(H,du[1]),gap=duo?Math.hypot(P.x-H.x,P.z-H.z):0;this.hunt=duo&&gap<70?1:0;
   for(const k in rigs){const r=rigs[k],X=r.c,mus=!!SOUND[X.id];if(r==me){cars.push({i:+k,id:X.id,x:S.pos.x,z:S.pos.z,h:S.h,v:S.v,moving:Math.abs(S.v)>.5,music:mus,me:true});delete this.A[k];continue}
+   {const a=c.net?.(+k,r,dt);if(a){cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:a.v,moving:Math.abs(a.v)>.5,music:mus,me:false});continue}}
    if(k==c.skip||c.busy(r)){delete this.A[k];cars.push({i:+k,id:X.id,x:r.x,z:r.z,h:r.h,v:0,moving:k==c.skip,music:mus,me:false});continue}
-   let a=this.A[k];if(!a){a=this.A[k]={v:0,tr:0,q:[],wait:c.inRow(r,k)?this.t0<5?1+n*R(2.5,5):R(0,2):R(0,6),cruise:Math.min(X.top*.8,R(3.2,5)),ph:R(0,6)};
+   let a=this.A[k];if(!a||a.net){a=this.A[k]={v:0,tr:0,q:[],wait:c.inRow(r,k)?this.t0<5?1+n*R(2.5,5):R(0,2):R(0,6),cruise:Math.min(X.top*.8,R(3.2,5)),ph:R(0,6)};
      // out of the row first, straight ahead
      if(c.inRow(r,k)){a.q=[{x:r.x+Math.cos(r.h)*24,z:r.z-Math.sin(r.h)*24,via:1}];n++}a.best=1e9;a.stuck=0}
    let go=0,want=r.h,acc=1.1;const pac=duo&&r==P,gho=duo&&r==H,cs=Math.cos(r.h),sn=Math.sin(r.h);

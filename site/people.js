@@ -6,7 +6,7 @@ import{REST,dark,rest,seed}from'./lying.js';
 import{Fans,FAN_U,FAN_MAX,FAN_SLOT}from'./fans.js';
 const TAU=Math.PI*2,NB=20,W=1020,FPS=20,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x;
 const PAR=[-1,0,1,2,3,4, 3,6,7,8,0,10,11, 3,13,14,15,0,17,18];const L_={cla:6,up:7,lo:8,ha:9,th:10,ca:11,fo:12},R_={cla:13,up:14,lo:15,ha:16,th:17,ca:18,fo:19};
-const LIVE=6;                                    // poses worked out every frame: fire spinners and the balloon walker
+const LIVE=17;                                    // poses worked out every frame: fire spinners and the balloon walker
 export async function loadFolk(o){const f=new Folk(o);await f.init();return f}
 export class Folk{
  // o: R, low, u (uniforms: uPx uNight uTime uPulse), haze, wire (shader text for light patterns), max
@@ -39,6 +39,14 @@ export class Folk{
  own(slot,pi,hands,poles,sway,t){const p=this.H.people[pi],RE=p._r||(p._r=p.rest.map(a=>new V(...a))),qs=this._q2||(this._q2=Array.from({length:NB},()=>new Q())),jp=this._j2||(this._j2=Array.from({length:NB},()=>new V())),at=new V(0,RE[0].y-.035+.015*Math.sin(t*4),.02*Math.sin(t*2)),y=new V(0,1,0);for(const q of qs)q.identity();for(let j=1;j<6;j++)qs[j].setFromAxisAngle(y,sway*(j/5));for(const s of[L_,R_])qs[s.cla].copy(qs[3]);this.fk(RE,qs,at,jp);
   for(const[k,s]of[[1,L_],[0,R_]]){const m=k?-1:1;this.limb(RE,qs,jp,s,s.up,s.lo,s.ha,hands[k],poles[k]);qs[s.ha].copy(qs[s.lo]);this.limb(RE,qs,jp,s,s.th,s.ca,s.fo,new V(-.02+m*.06,RE[s.fo].y,.14*m),new V(1,0,.25*m))}
   this.write(this.base+slot,RE,qs,jp);this.touched=1;return this.base+slot}
+ // sitting in a car. slot: 6 to 16, hands: on the wheel, or loose. Gives the row and how high the eyes are above the seat's floor
+ sit(slot,pi,wheel,t,turn,up,stand){const p=this.H.people[pi],RE=p._r||(p._r=p.rest.map(a=>new V(...a))),qs=this._q3||(this._q3=Array.from({length:NB},()=>new Q())),jp=this._j3||(this._j3=Array.from({length:NB},()=>new V())),y=new V(0,1,0),ax=new V(0,0,1),tw=(a,b=0)=>new Q().setFromAxisAngle(ax,-a).multiply(new Q().setFromAxisAngle(y,b)),at=stand?RE[0].clone():new V(0,.46,0),b=Math.sin(t*1.9+slot*2)*.018;let eye=null;const G=wheel&&wheel.g;
+  // k: how far forward. With a wheel, the back bends just so far that both hands reach it, and the seat slides a little for the rest
+  const trunk=k=>{for(const q of qs)q.identity();qs[0].copy(tw((stand?0:-.10)+k*.3));qs[1].copy(tw((stand?.02+b:-.12+b)+k*.8));qs[2].copy(tw((stand?.02+b:-.08+b)+k));qs[3].copy(tw(-.03+b+k,turn*.2));qs[4].copy(tw(.02+k*.5,turn*.6));qs[5].copy(tw(0,turn));for(const s of[L_,R_])qs[s.cla].copy(qs[3]);this.fk(RE,qs,at,jp)};trunk(0);eye={x:jp[5].x+.05,y:jp[5].y+.10};
+  let W=null;if(G){const need=()=>{let m=-9;W=[L_,R_].map((s,i)=>{const g=G[i],p=new V(g.x+eye.x,wheel.fl!=null?g.y-wheel.fl:g.y+eye.y,g.z),S=jp[s.up],d=new V().subVectors(p,S),n=d.length();m=Math.max(m,n-.08-(RE[s.up].distanceTo(RE[s.lo])+RE[s.lo].distanceTo(RE[s.ha]))*.96);return p.addScaledVector(d,-.08/n)});return m};
+   let m=need(),k=0;while(m>0&&k<.42){k+=.07;trunk(k);m=need()}if(m>0){at.x+=Math.min(.3,m*1.25);trunk(k);m=need()}if(m>.06)W=null,wheel=false,at.x=0,trunk(0)}
+  for(const s of[L_,R_]){const m=s===L_?-1:1,w=up&&m>0;this.limb(RE,qs,jp,s,s.up,s.lo,s.ha,w?new V(.16,1.42+(stand?at.y-.46:0)+.03*Math.sin(t*5),.42+.07*Math.sin(t*7)):W?W[m<0?0:1]:wheel?new V(.44,.86+(stand?at.y-.5:0),.19*m):stand?new V(.10,at.y-.02,.30*m):new V(.30,.56,.17*m),w?new V(-.2,-.6,1):W?new V(-.2,-1,.5*m):new V(-.5,-.8,.55*m));qs[s.ha].copy(qs[s.lo]);this.limb(RE,qs,jp,s,s.th,s.ca,s.fo,stand?new V(RE[s.fo].x+.03,RE[s.fo].y,.13*m):new V(at.x+.50,.10,.13*m),new V(.6,1,.12*m));qs[s.fo].identity()}
+  this.write(this.base+slot,RE,qs,jp);this.touched=1;return{r:this.base+slot,eye:eye.y,x:eye.x,held:!!W}}
  hand(pi,row,side){const s=side?L_:R_,b=s.ha,RE=this.H.people[pi].rest[b],T=this.H.people[pi].tail[b],r=pi*this.fr+row,x0=(r%this.tw)*NB*3+b*3,y=Math.floor(r/this.tw),o=(y*W+x0)*4,M=this.mat,g=[0,0,0].map((_,i)=>RE[i]*.35+T[i]*.65);return[0,1,2].map(i=>M[o+i*4]*g[0]+M[o+i*4+1]*g[1]+M[o+i*4+2]*g[2]+M[o+i*4+3])}
  // where both soles are on the ground right now: x, height, z for each. a: someone real() has posed this frame
  feet(a){if(a.r0==null||a.pi==null)return null;const o=this._f||(this._f=new Float32Array(6)),RE=this.H.people[a.pi].rest,c=Math.cos(a.h),q=Math.sin(a.h),z=a.s||1,at=(row,b,k)=>{const lv=row>=this.base,r=lv?row-this.base:row,M=lv?this.lm:this.mat,y=lv?0:Math.floor(r/this.tw),e=(y*(lv?0:this.tex.image.width)+(r%this.tw)*NB*3+b*3)*4,g=[RE[b][0]+.07,0,RE[b][2]];return M[e+k*4]*g[0]+M[e+k*4+1]*g[1]+M[e+k*4+2]*g[2]+M[e+k*4+3]};

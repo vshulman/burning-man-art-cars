@@ -51,6 +51,8 @@ Apps that show link previews run no scripts, so each car has its own static page
 - `node bankn.mjs <https url> <picture prefix>`: pictures of the rolling dust at night.
 - `node songs.mjs <https url> <picture prefix> [track name]`: opens the garage, then picks a recorded song on the live site; it must load and play.
 - `node storm.mjs <https url> <picture prefix>`: opens the dust storm by day and takes a picture after 25 s of game time.
+- `node ride2.mjs <https url> <picture>`: two pages open the same ride link and drive. They must see each other. [How the connection goes online](RIDE-STEPS.md).
+- `node wearfast.mjs <out>`: checks that a parked sound car wears the ground, without drawing, so it is quicker and steadier than back.mjs.
 
 ## Songs that are not here
 The page knows four recorded songs, `music/dust-caravan.mp3`, `alkali-noon.mp3`, `long-shadows.mp3` and `mirage-engine.mp3`. They are left out of this repository. `build.mjs` stops with "the page asks for music/..., which is not in the site folder" without them. To build, put your own recordings there under those names, or take the four entries with `file:` out of `site/music.js`.

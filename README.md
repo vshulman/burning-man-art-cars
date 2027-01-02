@@ -47,6 +47,8 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 
 On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all.
 
+On driveplaya.com you can also ride with friends: the car with the plus makes a link, and up to eight people share one playa, each in their own car or riding along. This needs [a small server](source/multiplayer/README.md), so it does not connect in a copy you run yourself.
+
 ## The cars and the people who made them
 
 The real cars are the work of these artists and crews. Each link goes to a page about the car.

@@ -1,0 +1,9 @@
+// node wearfast.mjs <out>: does a parked sound car wear the ground? Drawing switched off, so frames come fast and the result doesn't depend on luck like in back.mjs
+import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const src=process.argv[2];let base=src,srv;if(!/^https/.test(src)){srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=path.join(src,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);await new Promise(r=>setTimeout(r,200));base='http://localhost:'+srv.address().port}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],proxy:!srv&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});
+const p=await b.newPage({viewport:{width:320,height:200}}),e=[];p.setDefaultTimeout(90e3);p.on('pageerror',x=>e.push(x.message));
+await p.goto(base+'/?time=night&car=golden-mean');await p.waitForFunction("window.__app&&document.body.classList.contains('ready')",null,{polling:300});
+await p.evaluate("(()=>{const n=()=>{};__app.R.render=n;__app.comp.render=n;__app.setMode('drive');__app.select(3);window.__f=0;const c=()=>{__f++;requestAnimationFrame(c)};c()})()");
+await p.waitForFunction("!!__app.rigs[3]",null,{polling:300});await p.evaluate("__f=0");let s=0;for(;s<40;s++){await p.waitForTimeout(1000);if(await p.evaluate("(__app.rigs[3].wn||0)>5"))break}
+console.log('wears',await p.evaluate("JSON.stringify(Object.entries(__app.rigs).filter(([k,r])=>r.wearAt).map(([k,r])=>[+k,r.wn]))"),'after',s+'s, frames',await p.evaluate("__f"),'errors',e.length);process.exit(0);

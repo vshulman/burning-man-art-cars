@@ -1,0 +1,3 @@
+// keeps browsers open: node live.js, then  curl -s localhost:8799 --data-binary 'return await A.title()'
+const L=require('./lib.js'),http=require('http'),P={};process.on('SIGTERM',()=>{L.b?.close().finally(()=>process.exit(0))});const AF=Object.getPrototypeOf(async function(){}).constructor;
+(async()=>{await L.open();http.createServer((q,r)=>{let s='';q.on('data',d=>s+=d);q.on('end',async()=>{try{const v=await new AF('L','P','A','B','C','nap',s)(L,P,P.A,P.B,P.C,t=>new Promise(r=>setTimeout(r,t)));r.end((typeof v=='string'?v:JSON.stringify(v))+'\n')}catch(e){r.end('FAIL '+String(e.stack||e).slice(0,800)+'\n')}})}).listen(8799,'127.0.0.1')})();

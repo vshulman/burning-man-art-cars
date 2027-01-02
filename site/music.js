@@ -324,13 +324,15 @@ class Deck{
   const L=s.arp||s.lead,x=L[st%L.length],on=dawn?(sec==2||full||brk)&&(b&3)<2:(sec==4||brk||sec==7)&&(b&3)<(brk?4:2);
   if(on&&(s.arp?x!=null:x)&&!(dawn&&q%2)){const m=s.arp?ch[x%ch.length]+12*Math.floor(x/ch.length)+12*(s.lo||0):x;this.leadNote(u,six*(dawn?1.5:1),m,dawn&&(s.lt||'square')=='square'?'bell':s.lt||'square',dawn?.7:1)}
   if(!dawn&&sec==6&&q%2==0)this.noise(t,.05,'bandpass',900+((b&7)*16+q)*22,1.2,.05+.16*((b&7)*16+q)/128,B);if(!dawn&&sec==7&&(b&7)==0&&q==0)this.noise(t,1.6,'highpass',4200,.4,.2,this.rv)}
- turn(track,t){this.set(track);const g=this.pads.gain;g.setTargetAtTime(0,t,.06);this.pads=this.G(1,this.duck);this.step=this.s.file?0:384;this.next=t;this.C=this.M.clock(this.name,track,this.step,t);this.tune();this.kicks=this.kicks.filter(k=>k<t);if(this.s.file)this.roll(t,0)}
+ turn(track,t){this.set(track);const g=this.pads.gain;g.setTargetAtTime(0,t,.06);this.pads=this.G(1,this.duck);let at=0;if(this.M.same(this.name,track)){const C=this.C=this.M.clock(this.name,track),r=C.bpm*4/60,q=C.p+(t-C.t)*r;at=q/r;this.step=Math.max(0,Math.ceil(q));this.next=this.s.file?t:C.t+(this.step-C.p)/r}else{this.step=this.s.file?0:384;this.next=t;this.C=this.M.clock(this.name,track,this.step,t)}this.tune();this.kicks=this.kicks.filter(k=>k<t);if(this.s.file)this.roll(t,at)}
  tick(now,track){if(!this.s||this.off)return;const lag=this.c.outputLatency||0;
-  if(this.reel){const r=this.reel,s=r.s;if(this.track==track){for(;;){const k=r.t0+r.n*s.len+s.at[r.i];if(k>now+.26)break;if(k>now-.2)this.kicks.push(k);if(++r.i>=s.at.length){r.i=0;r.n++}}while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift();return}
+  if(this.reel){const r=this.reel,s=r.s;if(this.track==track){if(!(now<this.fix)&&this.M.same(this.name,track)){this.fix=now+1;const C=this.M.clock(this.name,track),e=(C.p/(C.bpm*4/60)+now-C.t-(now-r.t0))%s.len,m=Math.abs(e);if(Math.min(m,s.len-m)>.05){this.play(this.key,this.name,track);return}}for(;;){const k=r.t0+r.n*s.len+s.at[r.i];if(k>now+.26)break;if(k>now-.2)this.kicks.push(k);if(++r.i>=s.at.length){r.i=0;r.n++}}while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift();return}
    // on to another track, on the next beat
    const b=60/s.bpm,t=r.t0+Math.ceil((now+.06-r.t0)/b)*b;this.unroll(t,.03);this.turn(track,t);if(this.reel)return}
   // the tab was asleep: pick the song up again where it would be by now
   if(this.next<now-.2)this.play(this.key,this.name,this.track);
+  // in a group: once a second, back in step with the others. Small differences are eased away, large ones jump
+  if(!(now<this.fix)&&this.M.same(this.name,this.track)){this.fix=now+1;const C=this.M.clock(this.name,this.track),e=C.t+(this.step-C.p)/(C.bpm*4/60)-this.next;if(Math.abs(e)>.09)this.play(this.key,this.name,this.track);else{this.C=C;this.next+=Math.max(-.02,Math.min(.02,e))}}
   while(this.next<now+.26){if(this.track!=track&&this.step%4==0){// a new track comes in on the next beat, at a full part; the old long chords fade
    this.turn(track,this.next);if(this.reel)return}this.one(this.next,this.step++);this.next+=60/this.C.bpm/4}
   while(this.kicks.length>1&&this.kicks[1]<=now-lag)this.kicks.shift()}
@@ -367,8 +369,10 @@ export class Music{
   const n=c.sampleRate*1.7|0,ir=this.ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
   const nb=this.nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   this.str={};this.tape={};this.clocks={};this.track='own';this.lead=null;this.decks=[];for(let i=0;i<=max;i++)this.decks.push(new Deck(this));this.far=new Distance(this,max>1?2:1)}
+ // sync: {name,track,p(t,bpm)}, what the whole group hears. Songs that are not it keep their own time
+ same(name,track){const s=this.sync;return!!s&&s.track==track&&(!!PIECES[track]||s.name==name)}
  // where a song is: at audio time t it was at step p. Songs start as the chords come in
- clock(name,track,p,t){if(PIECES[track])name=track;let C=this.clocks[name];if(C&&p==null&&C.track==track)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:PIECES[track]?.file?0:256}return this.clocks[name]={p,t,bpm:tempo(name,track),track}}
+ clock(name,track,p,t){if(PIECES[track])name=track;if(this.same(name,track)){const t=this.c.currentTime,bpm=tempo(name,track);return this.clocks[name]={p:this.sync.p(t,bpm)-(PIECES[track]?.file?384:0),t,bpm,track}}let C=this.clocks[name];if(C&&p==null&&C.track==track)return C;const now=this.c.currentTime;if(p==null){t=now;p=C?C.p+(now-C.t)*C.bpm*4/60:PIECES[track]?.file?0:256}return this.clocks[name]={p,t,bpm:tempo(name,track),track}}
  // fetch a recorded track. Phones keep it at half the sample rate, which halves the memory; only the newest one is kept
  load(k){const T=this.tape[k];if(T)return T.buf;const now=Date.now();if(now<(this.wait||0))return null;const t=this.tape[k]={};const rate=this.max>1?this.c.sampleRate:24000;
   fetch(PIECES[k].file).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new (self.OfflineAudioContext||self.webkitOfflineAudioContext)(2,1,rate).decodeAudioData(b)).then(b=>{t.buf=b;for(const o in this.tape)if(o!=k&&this.tape[o].buf&&!this.decks.some(d=>d.track==o))delete this.tape[o]}).catch(()=>{delete this.tape[k];this.wait=Date.now()+4000});return null}
@@ -377,7 +381,7 @@ export class Music{
   // without a car of your own the main one only changes when another is clearly closer
   const own=list.find(x=>x.own),was=list.find(x=>x.key===this.lead),L=own||(was&&list[0]!==was&&was.d<list[0].d*1.15+1?was:list[0]);this.lead=L?L.key:null;
   const play=L?[L,...list.filter(x=>x!==L&&x.d<170)].slice(0,this.max):[];for(const x of this.decks)if(x.key&&!play.some(p=>p.key===x.key))x.stop();
-  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,p===L?track:rest)}x.want=p===L?track:rest;x.place(p.d,p.pan,p===L,own?.24:.42)}}
+  for(const p of play){let x=this.decks.find(x=>x.key===p.key);if(x&&x.off)x.off=0;if(!x){x=this.decks.find(x=>!x.key);if(!x)continue;x.play(p.key,p.song,p===L?track:rest)}else if(x.name!=p.song&&x.s){x.pads.gain.setTargetAtTime(0,now,.06);x.pads=this.G(1,x.duck);x.play(p.key,p.song,p===L?track:rest)}x.want=p===L?track:rest;x.place(p.d,p.pan,p===L,own?.24:.42)}}
  tick(){if(this.c.state!='running')return;const now=this.c.currentTime;for(const x of this.decks)x.tick(now,x.want??this.track);this.far.tick(now)}
  deck(key){return this.decks.find(x=>x.key===key&&!x.off)}
  // when the last kick of this car sounded, and how many seconds ago

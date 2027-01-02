@@ -22,12 +22,14 @@ export class GroundLight{
 // A Mac's driver builds every shader again for each kind of picture it draws into (smooth edges or not), 50 to 200 ms each, and the page freezes for it.
 // So reflections are drawn into the same kind as the main picture. ?same=0 : as before, to compare
 export const same=!/[?&]same=0\b/.test(location.search);const FLAT=new Map();let fq=null;
+// edge samples of the main picture and of everything drawn into the same kind. app.js sets it, aa()
+export const edge={n:4,set(n){this.n=n;if(same)for(const t of FLAT.values()){t.samples=n;t.dispose()}}};
 export function drawFace(R,scene,cam,cube,face){if(!same){R.setRenderTarget(cube,face);R.clear();R.render(scene,cam);return}
- const n=cube.width;let t=FLAT.get(n);if(!t)FLAT.set(n,t=new THREE.WebGLRenderTarget(n,n,{type:THREE.HalfFloatType,samples:4}));
+ const n=cube.width;let t=FLAT.get(n);if(!t)FLAT.set(n,t=new THREE.WebGLRenderTarget(n,n,{type:THREE.HalfFloatType,samples:edge.n}));
  if(!fq){fq={s:new THREE.Scene(),c:new THREE.Camera(),u:{t:{value:null}}};const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({name:'face',toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending,uniforms:fq.u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;void main(){gl_FragColor=texelFetch(t,ivec2(gl_FragCoord.xy),0);}'}));q.frustumCulled=false;fq.s.add(q)}
  const m=cube.texture.generateMipmaps;R.setRenderTarget(t);R.clear();R.render(scene,cam);fq.u.t.value=t.texture;R.setRenderTarget(cube,face);cube.texture.generateMipmaps=m;R.render(fq.s,fq.c)}
 export class Mirror{
- constructor(R){this.R=R;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:same?4:0,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cam=new THREE.PerspectiveCamera();this.m=new THREE.Matrix4();this.a=new THREE.Vector3();this.b=new THREE.Vector3();this.r=new THREE.Matrix4();this.cc=new THREE.Color()}
+ constructor(R){this.R=R;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:same?edge.n:0,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});this.cam=new THREE.PerspectiveCamera();this.m=new THREE.Matrix4();this.a=new THREE.Vector3();this.b=new THREE.Vector3();this.r=new THREE.Matrix4();this.cc=new THREE.Color()}
  size(w,h){this.rt.setSize(Math.max(2,Math.round(w)),Math.max(2,Math.round(h)))}
  // all: the whole world for wet ground, otherwise only the cars, beams and fire against black
  draw(scene,cam,all,hide){const c=this.cam,R=this.R;cam.updateMatrixWorld();this.a.setFromMatrixPosition(cam.matrixWorld);this.r.extractRotation(cam.matrixWorld);this.b.set(0,0,-1).applyMatrix4(this.r).add(this.a);this.b.y*=-1;this.a.y*=-1;c.position.copy(this.a);c.up.set(0,1,0).applyMatrix4(this.r);c.up.y*=-1;c.up.negate();c.lookAt(this.b);

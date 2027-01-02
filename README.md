@@ -25,7 +25,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. There is no build step. three.js and the fonts load from the web, so you need to be online.
 
-A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and the **Quality** switch lets you choose Low, Medium or High yourself.
+A computer with a real graphics card gives the best picture. The page tests your computer at the start and picks settings to fit, and the **Quality** switch lets you choose Low, Medium or High yourself. `source/perf/levels` lists what each level does.
 
 driveplaya.com collects anonymous notes about frame rate, loading time and crashes. [What is in them](source/telemetry/README.md). A copy you run yourself sends nothing.
 

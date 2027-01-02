@@ -136,7 +136,7 @@ export class Flames{
  // ten grades, cheapest to dearest. 9 and 10 want the fine volume loaded
  setLevel(n){const L=LEVELS[n],d=this.m.defines,P=this.pass;for(const k of['CARD','BARE','NOJIT','DEEP'])delete d[k];if(L.card)d.CARD=1;if(L.bare)d.BARE=d.NOJIT=1;if(L.deep)d.DEEP=1;d.SHADE=L.shade||0;d.FRINGE=L.fr||0;this.m.needsUpdate=true;
   // eased: the same look for a device that can't keep up, from fewer rays and steps
-  const e=this.ease&&L.shade,mn=(x,y)=>e?Math.min(x,y):x;this.m.uniforms.uSt.value=mn(L.st,18);this.scale=mn(L.scale,.7);this.floor=mn(L.floor,640);this.thin=mn(L.thin,.8);P.hk=L.hk??1;P.halo=L.halo||0;P.shim=L.shim||0;const mm=!!(L.halo||L.shim);for(const t of P.hist){t.texture.generateMipmaps=mm;t.texture.minFilter=mm?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.dispose()}P.setSize(P.w,P.h);this.level=n;this.setBright(this.bright??1)}
+  const e=this.ease&&L.shade,mn=(x,y)=>e?Math.min(x,y):x;const c=this.cheapQ&&L.shade;this.cheap=c?[.45,900]:0;this.m.uniforms.uSt.value=c?Math.min(L.st,18):mn(L.st,18);this.scale=mn(L.scale,.7);this.floor=mn(L.floor,640);this.thin=mn(L.thin,.8);P.hk=L.hk??1;P.halo=L.halo||0;P.shim=L.shim||0;const mm=!!(L.halo||L.shim);for(const t of P.hist){t.texture.generateMipmaps=mm;t.texture.minFilter=mm?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.dispose()}P.setSize(P.w,P.h);this.level=n;this.setBright(this.bright??1)}
  // 1 is full strength. The hot-core grades dim their core, so the orange skin and the edges keep their look; the older grades dim as a whole
  setBright(b){this.bright=b;const u=this.m.uniforms,hc=this.m.defines.SHADE>0;u.uHot.value=4.2*(hc?b:1);u.uGain.value=hc?.75+.25*b:.4+.6*b}
  // call every frame while a valve is open. o: x y z, s size, tx tz lean, vx vz speed of the car
@@ -170,7 +170,7 @@ class FirePass extends Pass{
    if(uW>0.){float m=max(textureLod(f,v-vec2(0.,.035),4.).a,textureLod(f,v-vec2(0.,.08),5.).a*.8);w+=vec2(sin(v.y*150.+uT*11.+2.*sin(v.x*95.+uT*6.)),sin(v.x*130.-uT*8.+2.*sin(v.y*75.-uT*5.)))*m*uW*.0022;}
    vec4 c=texture2D(f,v),b=texture2D(a,w);vec3 o=b.rgb*(1.-c.a)+c.rgb;if(uH>0.)o+=(textureLod(f,v,4.5).rgb*.35+textureLod(f,v,6.).rgb*.65)*uH;gl_FragColor=vec4(o,b.a);}`)}
  // the fire keeps a floor under its own resolution, counted across the shorter side so an upright phone gets it too, and may be drawn a little finer than the page. It stays sharp when the page lowers everything else to keep up
- setSize(w,h){this.w=w;this.h=h;const F=this.F,s=Math.min(F.cap??1.25,Math.max(F.scale,F.floor/Math.max(1,Math.min(w,h)))),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
+ setSize(w,h){this.w=w;this.h=h;const F=this.F,mh=Math.max(1,Math.min(w,h)),s=Math.min(F.cap??1.25,Math.max(F.scale,F.floor/mh),F.cheap?Math.max(F.cheap[0],F.cheap[1]/mh):9),a=Math.max(2,Math.round(w*s)),b=Math.max(2,Math.round(h*s));for(const t of this.hist)t.setSize(a,b);this.rt.setSize(Math.max(2,Math.round(a*F.thin)),Math.max(2,Math.round(b*F.thin)));this.last=-9}
  dispose(){for(const t of[this.rt,...this.hist])t.dispose();this.q.dispose();this.t.dispose()}
  bind(scene,cam){this.scene=scene;this.cam=cam;return this}
  // the part of the picture the flames cover, so the rest costs nothing

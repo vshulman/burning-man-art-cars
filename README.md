@@ -53,7 +53,7 @@ Seventeen of the pieces and cars give you a foil sticker when you spend a few se
 
 The city starts at the Esplanade with a row of camps. They are made up, not real ones, and its streets are closed to cars.
 
-Cars go up to 30 mph. Settings has a switch that removes the speed limit.
+Cars go up to 30 mph. Settings has a switch that removes the speed limit, and a film look (Portra 400).
 
 On driveplaya.com you can also ride with friends: the car with the plus makes a link, and up to eight people share one playa, each in their own car or riding along. This needs [a small server](source/multiplayer/README.md), so it does not connect in a copy you run yourself.
 
@@ -172,7 +172,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 
 One more piece isn't real: The Sleeping Fox, which stands where the Temple would be, was dreamed up for this game.
 
-On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023. And somewhere in the deep playa, in a new spot every day, is the Dust City Diner (2008), after the one by David Cole and Michael Brown. By day a dust devil may cross your path.
+Look out for the sparkle ponies in the crowd, five people in sequins, mirrors and manes. On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023. And somewhere in the deep playa, in a new spot every day, is the Dust City Diner (2008), after the one by David Cole and Michael Brown. By day a dust devil may cross your path.
 
 There is also a red hooded figure whose maker we couldn't find. If you know who made it, please open an issue.
 
@@ -205,7 +205,7 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 - **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `site/art-cards/`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
 - **Titanic's End:** the model `site/models/titanics-end.json`, its far copy inside `site/models/crowd.json`, and `source/next-cars/source/titanic.py` are an exception: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as the crew's data asks. The [notice](site/models/titanics-end.LICENSE.txt) sits beside the model.
 - **Stickers:** `site/stickers/` and `source/stickers/source/art*.js` are our drawings after real stickers, patches and pins. Those designs, names and marks belong to their makers, so neither license covers them.
-- **People:** `site/models/people.json`, the bodies in `site/models/rider-*.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
+- **People:** `site/models/people.json`, the bodies in `site/models/rider-*.json` and `site/models/ponies.json`, and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts. One exception: the silver captain's shorts in `ponies.json` and `site/tex/people/pony-capt_*.webp` are CC BY, credited below.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 
 These licenses cover the work in this repository. The designs of the real cars belong to the people who made them.
@@ -215,7 +215,7 @@ These licenses cover the work in this repository. The designs of the real cars b
 - The BAAAHS panel shapes come from [the crew's own model](https://github.com/baaahs/sparklemotion), used under the [MIT License](source/data/baaahs-model.LICENSE.txt).
 - The frame, panel, speaker and laser positions of Titanic's End are adapted from [LXStudio-TE](https://github.com/titanicsend/LXStudio-TE) by the Titanic's End crew, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They were turned into a 3D model, with the stage, booth, stairs and trailer added from photos.
 - Some surfaces on the art, up close, are based on CC0 materials from [ambientCG](https://ambientcg.com).
-- The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
+- The people are built from [MakeHuman](https://static.makehumancommunity.org/)'s CC0 asset packs. The shorts of the silver captain, one of the sparkle ponies, are "crude bootyshorts" by Elvaerwyn, from MakeHuman's [underwear02 pack](https://static.makehumancommunity.org/assets/assetpacks/underwear02.html), used under CC BY and recolored. The data for most of their movement was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/), a database created with funding from NSF EIA-0196217.
 - [three.js](https://github.com/mrdoob/three.js) is used under the MIT License. It loads from jsDelivr and isn't copied here.
 - The [meshoptimizer](https://github.com/zeux/meshoptimizer) decoder, by Arseny Kapoulkine, is used under the MIT License and also loads from jsDelivr.
 - The sharpened picture on phones is based on AMD's FidelityFX Super Resolution 1, under the MIT License. The notice is at the top of [site/sharp.js](site/sharp.js).

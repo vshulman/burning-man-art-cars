@@ -1,0 +1,1 @@
+cd ~/hum; for i in uni mirror capt coat stallion; do echo $i; done | xargs -P 4 -I{} bash pony/one.sh {} 1024 | grep -v lod; v/bin/python pony/pack.py; ls -la pony/web/models pony/web/tex/people | awk '{print $5,$9}'

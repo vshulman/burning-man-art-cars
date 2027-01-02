@@ -36,7 +36,7 @@ export async function makeSigns({scene,cam,screen,build,night,sun,open,cars,piec
  const free=()=>{root.traverse(o=>o.geometry?.dispose());root.clear()};
  // the words on the plank: Drive, or how far the car is
  const words=()=>{const s=go.textContent.toUpperCase();if(s==said)return;said=s;sd=11;const[w,h]=L.drive;D.g.clearRect(0,0,D.c.width,D.c.height);board(D.g,I,0,0,w,h,'#ff6b2c',(g,w,h)=>{let px=h*.8;g.font=`700 ${px}px ${F}`;let t=g.measureText(s).width;const i=h*.62,k=Math.min(1,(w-60)/(t+i+14));px*=k;t*=k;const x=(w-t-i-14)/2;wheel(g,x,(h-i)/2,i,'#2a1006');text(g,s,x+i+14,h/2,px,'#2a1006')});D.t.needsUpdate=true};
- function make(){const S=screen(),low=S.h<=560,ph=!low&&(S.w<=820||S.w/S.h<=1.05);const k=low?'low':ph?'phone':'wide',dw=low?Math.min(216,S.w*.3):ph?Math.min(346,S.w-40):372,key=k+Math.round(dw);
+ function make(){const S=screen(),low=S.h<=560&&S.w>S.h,ph=!low&&(S.w<=820||S.w/S.h<=1.05);const k=low?'low':ph?'phone':'wide',dw=low?Math.min(216,S.w*.3):ph?Math.min(346,S.w-40):372,key=k+Math.round(dw);
   if(key==kind)return;kind=key;said='';free();sd=5;
   // drive [w,h,middle above the bottom edge], tour [w,h], print [w,h]
   L={k,ph,low,drive:[dw,low?50:ph?66:88,low?38:ph?49:82],tour:low?[150,36]:ph?[172,44]:[250,66],print:low?[72,78]:ph?[80,88]:[114,120]};

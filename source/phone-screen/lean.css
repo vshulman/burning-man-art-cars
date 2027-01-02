@@ -1,0 +1,58 @@
+/* calmer screen on phones (lean.js) */
+body.ln #sun,body.ln #sw,body.ln #gau,body.ln:not(.touring) #tools>*{visibility:hidden!important;pointer-events:none!important;opacity:0!important}
+body.ln #stt{display:none!important}
+body.ln #ln{inset:0;pointer-events:none;z-index:5;--ex:calc(12px + var(--st));text-shadow:0 1px 8px #1009}body.ln.touring #ln{opacity:0;visibility:hidden}
+#ln button{pointer-events:auto;-webkit-user-select:none;user-select:none}#ln svg{fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;display:block}
+#ln>*{transition:opacity .45s,translate .45s,visibility .45s}
+#lx{position:absolute;left:calc(6px + var(--sl));top:var(--ex);width:44px;height:44px;display:grid;place-items:center}#lx svg{width:26px;height:26px;filter:drop-shadow(0 0 5px #1008)}
+body.ln #map:not(.big){left:calc(52px + var(--sl));top:var(--ex2,calc(12px + var(--st)));width:60px;height:60px}
+/* the slim set at the right edge */
+#lr{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;justify-items:end}
+#lr button{position:relative;width:calc(44px + var(--sr));height:46px;padding:0 var(--sr) 0 0;display:grid;place-items:center}#lr svg{width:25px;height:25px}#lr .disc{width:29px;height:29px;filter:drop-shadow(0 1px 4px #1008)}
+#lr::before{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(40px + var(--sr));border-radius:14px 0 0 14px;background:#1a100b8c;z-index:-1}
+#ln [aria-expanded=true]{color:#ffb27a}#ln u{position:absolute;right:3px;top:4px;min-width:15px;border-radius:8px;background:var(--hot);color:#1d0b03;font:700 12px/15px 'Barlow Condensed',sans-serif;text-decoration:none}#ln u:empty{display:none}
+#ln .lab{position:absolute;right:calc(38px + var(--sr));top:4px;height:38px;padding:0 6px 0 14px;display:flex;align-items:center;border-radius:14px 0 0 14px;background:#1a100b8c;font:600 15px/1 Barlow,sans-serif;white-space:nowrap;opacity:0;clip-path:inset(0 0 0 100%);transition:opacity .4s,clip-path .5s}.ln-lab #ln .lab{opacity:1;clip-path:inset(0)}.ln-lab:is(.tm) #ln .lab,.ln-lab:has(#lp.on) #ln .lab{opacity:0}
+/* slide-out */
+#lp{position:absolute;right:calc(50px + var(--sr));width:min(300px,100vw - 64px);padding:10px;border-radius:16px;background:#1a100bcc;pointer-events:none;opacity:0;visibility:hidden;translate:36px 0;transition:opacity .25s,translate .3s cubic-bezier(.2,.8,.3,1),visibility .25s!important;z-index:2;text-shadow:none}#lp.on{opacity:1;visibility:visible;translate:0 0;pointer-events:auto}
+#lp .lrow{display:grid;grid-template-columns:repeat(4,1fr)}#lp .lrow button{height:54px;display:grid;justify-items:center;align-content:center;gap:4px;border-radius:10px;opacity:.85}#lp .lrow svg{width:30px;height:24px}#lp small{font:600 12px/1 Barlow,sans-serif}#lp .lrow [aria-pressed=true]{color:#ffb27a;opacity:1;background:#fbf1e217}
+#lp .words button{height:46px;font:600 16px/1 Barlow,sans-serif}#lp .hd{display:block;font:600 14px/1 Barlow,sans-serif;padding:4px 6px 8px;color:var(--dim)}
+#lp .hd2{display:flex;justify-content:space-between;align-items:center;padding:0 0 6px 6px}#lp .ck{font-size:22px;font-variant-numeric:tabular-nums}#lp .play{height:40px;padding:0 14px;margin:-2px 0;border-radius:20px;background:#fbf1e226;font:600 14px/1 Barlow,sans-serif}
+#lp .band{height:76px;border-radius:10px;overflow:hidden;touch-action:none;margin-bottom:6px;cursor:grab}#lp canvas{width:100%;height:100%;display:block;pointer-events:none}
+/* cars */
+#lc{position:absolute;right:calc(6px + var(--sr));top:var(--ex);display:flex;align-items:center}#lc button{width:44px;height:44px;display:grid;place-items:center}#lc svg{width:26px;height:26px;filter:drop-shadow(0 0 5px #1008)}#lc .mid{width:40px}#lc .mid svg{width:31px;height:31px}
+#lm{position:absolute;left:calc(52px + var(--sl));top:calc(74px + var(--st));width:60px;margin:0;text-align:center;font:600 12px/1 Barlow,sans-serif}#lm b{font-size:19px;font-variant-numeric:tabular-nums}
+#lsay{position:absolute;left:50%;top:calc(104px + var(--st));transform:translateX(-50%);padding:7px 16px 8px;border-radius:99px;background:#140b0780;font:700 19px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap;opacity:0;pointer-events:none}#lsay.on{opacity:1}
+/* fire and stick */
+body.ln #hud .knob{--s:64px!important}/* the glow stays inside the screen, or the page gets wider than the phone */body.ln #hud .knob::after{left:-25%;top:-25%;width:150%;height:calc(var(--s)*1.5)}body.ln #hud .knob[data-knob=laser]{margin-right:0!important}body.ln #hud .acts:has(.knob){margin-right:0!important;gap:10px}body.ln .knob span:not(.key){font-size:12px;letter-spacing:.05em;padding:2px 5px}
+body.ln #stick{width:116px;height:116px;background:#1a100b40;box-shadow:inset 0 0 0 1.500px #fbf1e266;transition:opacity .5s}body.ln #stick i{width:46px;height:46px}body.ln #hud{align-items:flex-end}body.ln #hud .acts{transition:opacity .5s}
+/* hidden, never display:none: app.js measures it */
+body.ln #sign{visibility:hidden!important}
+/* art: title on one line, tap to read */
+.ln-line #art{pointer-events:none;padding:10px 26px;margin-bottom:-10px}.ln-line #art.on{pointer-events:auto}.ln-line:not(.ln-read) #art :is(span,p){display:none}.ln-line:not(.ln-read) #art b::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 10px;border:solid;border-width:2px 2px 0 0;transform:rotate(-45deg) translate(-2px,-2px)}
+@media(orientation:portrait){.ln-line #art{bottom:calc(150px + var(--sb))}}
+/* while the sky is being dragged: only the sky */
+.ln-scrub #ln>:not(#lp),.ln-scrub #hud,.ln-scrub #map,.ln-scrub #art{opacity:0!important}.ln-scrub #lp{background:#1a100b00}.ln-scrub #lp>:not(.band){opacity:0}#lp>*{transition:opacity .25s}
+.tm #ln :is(#lc,#lp){opacity:.1;pointer-events:none}
+@media(orientation:landscape){#ln #lr{top:12px;transform:none}#ln #lc{right:auto;left:50%;transform:translateX(-50%)}#ln #lsay{top:calc(62px + var(--st))}body.ln #pm{right:calc(66px + var(--sr))}body.ln #art{bottom:calc(16px + var(--sb))!important}.tm #hud .acts{opacity:0;visibility:hidden}body.ln.driving #hud{bottom:calc(14px + var(--sb))!important}}
+@media(max-height:600px){.ln #hud .acts{flex-direction:row}}
+
+@media(orientation:portrait){body.ln #pm{top:calc(64px + var(--st))}}
+/* turntable and camera */
+#lr [hidden]{display:none}#lr .k-dj svg{width:29px;height:27px}#lr .k-dj .f{fill:currentColor;stroke:none}#lr .k-dj .k{stroke:#1a100bb0;stroke-width:1.100}#lr .k-dj .h{fill:#1a100b;stroke:none}#lr .k-dj .o{stroke:#1a100b;stroke-width:5.600}.tgwith #ln .k-dj{color:#ff8a4c}body.ln #tgp{right:calc(52px + var(--sr))}body.ln:has(#tgp.on) #hud .acts{opacity:0;visibility:hidden}body.ln #phc{right:calc(56px + var(--sr))}
+@media(max-height:600px){#lr button{height:42px}}@media(orientation:landscape){#ln #lr{top:8px}#lr button{height:40px}body.ln #hud .acts.acts:has(.knob){margin-right:42px!important}}
+/* start screen */
+#lh{position:absolute;right:calc(8px + var(--sr));top:var(--ex);display:flex;gap:2px}#lh button{position:relative;width:46px;height:46px;display:grid;place-items:center}#lh svg{width:28px;height:28px;filter:drop-shadow(0 0 5px #1008)}#lh .disc{width:34px;height:34px}
+.driving #lh,.lineup #lh,body:not(.driving) #ln>:not(#lh):not(#lp):not(#lsay){opacity:0;visibility:hidden;pointer-events:none}.driving #lh button,body:not(.driving) #ln>:not(#lh):not(#lp) button{pointer-events:none!important}
+body.ln:not(.driving) #lp{right:calc(12px + var(--sr));left:auto;bottom:auto;transform:none;translate:0 -14px}body.ln:not(.driving) #lp.on{translate:0 0}.ln.ln-open:not(.driving) h1{opacity:.15}
+.ln-open #art{opacity:0!important}
+#ln button{outline-offset:-2px}
+/* friends: white until somebody is there, as in multiplayer/friends-button */
+#ln u{right:auto;left:5px}.tgwith #ln .k-friends{color:#ff8a4c}
+/* a friend's message comes at the same place as the car's name */
+.tgon #ln .lab,body:has(#tgp.on) #ln .lab{display:none}body:has(#tgt.on) #ln #lsay{opacity:0}
+/* riding along in a friend's car: nothing to switch */
+.along #ln :is(.ar,#lm){visibility:hidden}
+/* the hidden old button box must not catch taps meant for the arrows beneath it */
+body.ln:not(.touring) #tools,body.ln:not(.touring) #tools *{pointer-events:none!important}
+/* on the tour the old buttons show: the cog at its own place, not where the new bar has it */
+body.ln.touring #tm{translate:none!important}

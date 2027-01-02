@@ -5,12 +5,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 // Phones: the scene is drawn with fewer pixels, and this last pass draws it at full size along its edges and sharpens it a little.
 // Based on AMD FidelityFX Super Resolution 1 (EASU and RCAS), MIT licence, Copyright (c) 2021 Advanced Micro Devices, Inc., both steps in one pass.
 import * as THREE from 'three';
+import {filmU,FILM} from './film.js';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 export class Sharp{
- constructor(k=.5){this.rt=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false,type:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});this.u={t:{value:this.rt.texture},uK:{value:k},uT:{value:0},uHdr:{value:0}};
+ constructor(k=.5){this.rt=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false,type:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});this.u={t:{value:this.rt.texture},uK:{value:k},uT:{value:0},uHdr:{value:0},...filmU};
   this.q=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
 varying vec2 vUv;uniform sampler2D t;uniform float uK,uT,uHdr;
-float lu(vec3 c){return c.g+.5*(c.r+c.b);}
+${FILM}float lu(vec3 c){return c.g+.5*(c.r+c.b);}
 void edge(inout vec2 d,inout float n,float w,float a,float b,float c,float e,float f){float x=e-b,y=f-a;d+=w*vec2(x,y);float p=clamp(abs(x)/max(max(abs(e-c),abs(c-b)),1.5e-5),0.,1.),q=clamp(abs(y)/max(max(abs(f-c),abs(c-a)),1.5e-5),0.,1.);n+=w*(p*p+q*q);}
 void tap(inout vec4 s,vec2 o,vec2 d,vec2 l2,float lob,float clp,vec3 c){vec2 v=vec2(dot(o,d),dot(o,vec2(-d.y,d.x)))*l2;float r=min(dot(v,v),clp),b=.4*r-1.,a=lob*r-1.;b*=b;a*=a;float w=(1.5625*b-.5625)*a;s+=vec4(c*w,w);}
 float hh(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
@@ -28,7 +29,7 @@ void main(){ivec2 z=textureSize(t,0)-1;vec2 p=vUv*vec2(z+1)-.5,f=fract(p);ivec2 
  vec3 m=.25*(mix(mix(F,G,f.x),mix(J,K,f.x),f.y)*2.+mix(mix(E,F,f.x),mix(I,J,f.x),f.y)*.5+mix(mix(G,H,f.x),mix(K,L,f.x),f.y)*.5+mix(mix(B,C,f.x),mix(F,G,f.x),f.y)*.5+mix(mix(J,K,f.x),mix(N,O,f.x),f.y)*.5);
  vec3 a=sqrt(clamp(min(lo,1.-hi)/max(hi,1e-3),0.,1.));c=clamp(c+(c-m)*uK*(.35+.65*a),0.,1.);
  // the film grain belongs on top, or it would be sharpened too
- float g=hh(gl_FragCoord.xy+fract(uT)*61.)-.5;if(uHdr>.5){vec3 v=3.3*c*c;v=max(v+g*(.012+.010*(1.-min(1.,dot(v,vec3(.33))))),0.);c=sqrt(v/3.3);}else c+=g*(.012+.010*(1.-pow(lu(c)*.5,2.2)));
+ if(uF>0.){vec3 v=uHdr>.5?3.3*c*c:c;v=max(v+filmGrain(v,vUv)*uF,0.);c=uHdr>.5?sqrt(v/3.3):v;}else{float g=hh(gl_FragCoord.xy+fract(uT)*61.)-.5;if(uHdr>.5){vec3 v=3.3*c*c;v=max(v+g*(.012+.010*(1.-min(1.,dot(v,vec3(.33))))),0.);c=sqrt(v/3.3);}else c+=g*(.012+.010*(1.-pow(lu(c)*.5,2.2)));}
  gl_FragColor=vec4(c,1.);}`}))}
  size(w,h){this.rt.setSize(Math.max(4,w|0),Math.max(4,h|0))}
  // draw: what fills the small picture

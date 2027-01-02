@@ -1,0 +1,6 @@
+// only one e-bike on a playa wears googly eyes: two get them at once, holder leaves, newcomer asks
+const {chromium}=require('playwright'),nap=t=>new Promise(r=>setTimeout(r,t)),U='http://127.0.0.1:8788/tgtest.html';
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']}),R='ey'+Date.now().toString(36)+'xyzabc';const mk=async who=>{const c=await b.newContext();await c.addInitScript(n=>localStorage.setItem('artcars-name',n),who);const p=await c.newPage();p.w=who;p.on('pageerror',e=>console.log(who,'ERR',e.stack.slice(0,300)));await p.goto(U+'?with='+R+'&car=e-bike');await p.waitForFunction('window.ok');await p.evaluate("document.querySelector('#tgj .alt')?.click();go()");await nap(900);return p};
+const show=async(t,...P)=>{console.log(t);for(const p of P)console.log('  ',p.w,await p.evaluate("JSON.stringify({id:tg.me.id,mine:tg.me.car,mustDrop:tg.eyed(true),noDeal:tg.eyed(),friends:[...tg.peers.values()].map(p=>p.n+' '+p.car+' looks '+tg.looks(p.i))})"))};
+const A=await mk('Ann'),B=await mk('Bob'),C=await mk('Cat');await show('nobody',A,B,C);await Promise.all([B,C].map(p=>p.evaluate("code='3g'")));await nap(1200);await show('B and C both at once: B keeps',A,B,C);
+await C.evaluate("code='3'");await nap(900);await show('C dropped',A,B,C);await B.close();await nap(900);await show('B left',A,C);await b.close()})()

@@ -86,7 +86,7 @@ export class Lying{constructor(low,solid){this.low=low;this.solid=solid;this.on=
  // night: 0 to 1, N: also 0 to 1. Called while the frame's people are being dealt out
  tick(F,e,dt,night,wet){const P=this.P||(this.P=PIECES.find(p=>p.id=='paraluna'));if(!P||!P.wx||!P.led)return;this.t+=dt;
   const far=Math.hypot(e.cam.x-P.x,e.cam.z-P.z);
-  if(!this.a){sd=7;this.a=places(this.low?56:168,this.low?7:22);const n=F.H.people,all=n.map((_,i)=>i),long=all.filter(i=>['skirt','robe'].includes(n[i].id));const deck=()=>[...all,...all.filter(i=>!['coat','furhat','afro'].includes(n[i].id))].sort(()=>rnd()-.5);let d=[];this.a.forEach((a,i)=>{const[x,z]=P.wx(a.x,a.z);a.x=x;a.z=z;a.h+=P.r;if(!d.length)d=deck();
+  if(!this.a){sd=7;this.a=places(this.low?56:168,this.low?7:22);const n=F.H.people,all=n.map((_,i)=>i).filter(i=>!n[i].pony),long=all.filter(i=>['skirt','robe'].includes(n[i].id));const deck=()=>[...all,...all.filter(i=>!['coat','furhat','afro'].includes(n[i].id))].sort(()=>rnd()-.5);let d=[];this.a.forEach((a,i)=>{const[x,z]=P.wx(a.x,a.z);a.x=x;a.z=z;a.h+=P.r;if(!d.length)d=deck();
     // nobody lies next to their double
     const near=this.a.slice(0,i).filter(b=>Math.hypot(b.x-x,b.z-z)<2.6).map(b=>b.pi);let j=d.findIndex(v=>!near.includes(v));if(j<0){d=[...d,...deck()];j=Math.max(0,d.findIndex(v=>!near.includes(v)))}a.pi=d.splice(j,1)[0];
     // a long skirt or robe lies flat

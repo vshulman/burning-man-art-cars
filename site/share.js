@@ -16,7 +16,7 @@ export function makeShare({CARS,now,touch}){const b=$('#share'),full=el('span','
  const home=()=>/(^|\.)driveplaya\.com$/.test(location.hostname)?location.origin+location.pathname:'https://driveplaya.com/';
  const hide=()=>{note.classList.remove('on');shl.hidden=true};
  // the note stands left of the button; on small screens under the buttons, in the garage under the icon
- const show=(t,at)=>{say.textContent=t;const g=at.closest('dialog');(g||document.body).append(note);const small=matchMedia('(max-width:820px),(max-height:560px)').matches,r=(at.offsetWidth?at:$('#tools')).getBoundingClientRect();
+ const show=(t,at)=>{say.textContent=t;const g=at.closest('dialog');(g||document.body).append(note);const small=matchMedia('(max-width:820px),(max-height:560px) and (orientation:landscape)').matches,r=(at.offsetWidth?at:$('#tools')).getBoundingClientRect();
   const under=g||small,box=g?r:$('#tools').getBoundingClientRect(),w=note.offsetWidth,h=note.offsetHeight,x=under?box.right-w:r.left-w-12,y=under?box.bottom+6:r.top+r.height/2-h/2;
   note.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px';note.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+'px';note.classList.add('on');clearTimeout(T);T=setTimeout(hide,shl.hidden?3600:20000)};
  async function send(url,what,at){hide();shl.value=url;

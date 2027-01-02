@@ -5,8 +5,8 @@ import {shared} from './sky.js';import {MODES,LED,lamps,glowOf} from './leds.js'
 import {thin,groundAt,holeAt,high,KIND,noiseAt} from './bounce.js';
 const {cos,sin,abs,min,max,hypot,exp,atan,atan2,tan,floor,ceil,sqrt,sign,PI,random}=Math,TAU=PI*2,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(x,a,b)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 // ---------------------------------------------------------------- what they are made of
-export const BK=/^bk(red|cream|chrome|rim|rust|alu|black|tyre|tan|crate|rub|fur|plain|steel|led|glow|lamp|tail|refl|lcd)$/;
-export const BK_EMIT={bkled:1,bkglow:1,bklamp:0,bktail:0,bklcd:0},BK_DUST={bkred:.55,bkcream:.6,bkchrome:.4,bkrim:.5,bkrust:.5,bkalu:.45,bkblack:.35,bktyre:.35,bktan:.35,bkcrate:.5,bkrub:.6,bkfur:.25,bkplain:.45,bksteel:.35,bkled:.1,bkglow:.1,bklamp:.25,bktail:.3,bkrefl:.3,bklcd:.1};
+export const BK=/^bk(red|cream|chrome|rim|rust|alu|black|tyre|tan|crate|rub|fur|plain|steel|led|glow|lamp|tail|refl|lcd|eye|ball)$/;
+export const BK_EMIT={bkled:1,bkglow:1,bklamp:0,bktail:0,bklcd:0},BK_DUST={bkred:.55,bkcream:.6,bkchrome:.4,bkrim:.5,bkrust:.5,bkalu:.45,bkblack:.35,bktyre:.35,bktan:.35,bkcrate:.5,bkrub:.6,bkfur:.25,bkplain:.45,bksteel:.35,bkled:.1,bkglow:.1,bklamp:.25,bktail:.3,bkrefl:.3,bklcd:.1,bkeye:.05,bkball:.10};
 // strings of small lights: u is metres along the wire. The beater's are bulbs in candy colours, one after the other; the e-bike's are strips, and colour runs along them
 export const BK_GLOW={
  bkled:`
@@ -22,7 +22,10 @@ export const BK_GLOW={
  {float q=vEU.x*60.,f=abs(fract(q)-.5),w=clamp(fwidth(q)*1.4-.4,0.,1.);float h=vEU.x*.55-uTime*.22;vec3 c=clamp(abs(fract(h*.5+vec3(.5,.17,.83))*6.-3.)-1.,0.,1.);c=mix(vec3(.05,.55,1.),c*c,.55);e=c*mix(smoothstep(.5,.1,f)*1.5+.25,1.,w)*emissiveK;}
 `};
 export function bkMat(m,nm){if(nm in BK_EMIT){m.emissive.copy(nm=='bkled'||nm=='bkglow'?new THREE.Color(1,1,1):m.emissive);m.userData.noCast=true}
- if(/plain|fur|red|black|cream/.test(nm)){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(m.normalMap)m.normalScale.setScalar(nm=='bktyre'?1:.7);if(nm=='bklamp')m.roughness=.2}
+ if(/plain|fur|red|black|cream/.test(nm)){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(m.normalMap)m.normalScale.setScalar(nm=='bktyre'?1:.7);if(nm=='bklamp')m.roughness=.2;
+ // the clear dome over a googly eye: only what it mirrors
+ if(nm=='bkball')m.color.setScalar(1.08);// thin white plastic: light comes through it as well
+ if(nm=='bkeye'){m.color.setScalar(0);m.roughness=.07;m.transparent=true;m.depthWrite=false;m.blending=THREE.AdditiveBlending;m.userData.noCast=true}}
 // ---------------------------------------------------------------- how they ride. pow: what the legs or the motor give per kilo, in watts
 // roll, air: what always slows it. sand: how much loose dust slows it. pit: the same for the soft spots in it. sink: how deep the wheels go in
 // W, C: how stiff the tyre is and how fast it calms down. rough: how much of the ground comes through
@@ -194,7 +197,7 @@ export function makeVelo(E){let S=E.S;const mine=E.S;let cur=null,last=null,ring
   snd={c,m:s.m,g:G(0,s.m)};snd.f=F('bandpass',700,.6,snd.g);noise().connect(snd.f);snd.sg=G(0,s.m);noise().connect(F('lowpass',420,.5,snd.sg));snd.mg=G(0,s.m);snd.mf=F('bandpass',900,1.2,snd.mg);snd.o=[1,2.02,5].map((k,i)=>{const o=c.createOscillator();o.type=i?'sine':'triangle';o.connect(G([.7,.35,.12][i],snd.mf));o.start();return[o,k]});return snd}
  const ping=(list,len,vol,at=0,ty='sine')=>{const q=snd,t=q.c.currentTime+at;for(const[f,v,l]of list){const o=q.c.createOscillator(),g=q.c.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*vol,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+len*l);o.connect(g);g.connect(q.m);o.start(t);o.stop(t+len*l+.02)}},
   clack=(f,Q_,vol,len,at=0)=>{const q=snd,t=q.c.currentTime+at,n=q.c.createBufferSource(),b=q.c.createBiquadFilter(),g=q.c.createGain();n.buffer=E.snd.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=Q_;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(b);b.connect(g);g.connect(q.m);n.start(t,random()*1.5);n.stop(t+len+.02)};
- function sounds(r,B,dt){const q=setup();if(!q||q.c.state!='running'||!E.snd.on)return;const t=q.c.currentTime,s=(p,x,k=.06)=>p.setTargetAtTime(x,t,k),v=abs(S.v),e=r.c.bike=='ebike',L=B.Ls;
+ function sounds(r,B,dt){const q=setup();if(!q||q.c.state!='running'||!E.snd.on)return;B.Ls??=0;B.ps??=0;B.skid??=0;B.eff??=0;B.hard??=0;B.je??=0;const t=q.c.currentTime,s=(p,x,k=.06)=>p.setTargetAtTime(x,t,k),v=abs(S.v),e=r.c.bike=='ebike',L=B.Ls;
   s(q.g.gain,min(.10,v*(e?.0075:.013))*(.45+.8*L)+B.skid*.10*min(1,v/3));s(q.f.frequency,520+v*45-L*160);s(q.sg.gain,min(.14,(B.ps*.16+L*.05)*min(1,v*.8)),.08);
   const w=e?B.eff*(.02+.035*min(1,v/6)):0;s(q.mg.gain,w,.09);for(const[o,k]of q.o)s(o.frequency,(95+v*36)*k,.07);s(q.mf.frequency,500+v*90,.1);
   if(B.hit&&v>.8){const k=B.hk*min(1,v/3);E.snd.bump(k*(e?.35:.5),0);if(!e){clack(2300+random()*500,5,.16*k,.07);clack(980,3,.12*k,.09,.018);if(k>.35)ping([[1870,.03,1],[2960,.022,.7],[4210,.012,.5]],.16,k,.01);if(k>.5)clack(620,2.5,.16*k,.12,.05)}else clack(430,1.5,.10*k,.07)}
@@ -252,14 +255,27 @@ export function makeVelo(E){let S=E.S;const mine=E.S;let cur=null,last=null,ring
  function eye(out){const B=E.rig().bike;if(!B.seen){out.set(-.05,1.55,0).applyMatrix4(E.rig().body.matrixWorld)}else{const c=cos(mine.h),s=sin(mine.h),e=B.eye;out.set(mine.pos.x+e.x*c+e.z*s,e.y,mine.pos.z-e.x*s+e.z*c)}return out}
  const look=()=>Math.tan(E.rig().bike.dip??.4);
  // ---- the button for the string of lights
+ // ---- how each bike looks. Yours: your LEDs. A friend's: what their page says. The eyes: on one e-bike in three, dealt again when you come back to it, and only one on the whole playa
+ const GR=.0535,SURE=new URLSearchParams(location.search).get('eyes');let miss=0;const deal=()=>{const y=SURE!=null?SURE!='0':Math.random()<1/3||miss>1;miss=y?0:miss+1;return y};
+ VELO.code=r=>r?.bike?(LED[r.c.bike]?.value||0)+(r.goog?'g':''):'0';
+ function looks(dt){const rigs=E.rigs(),me=E.rig();for(const i in rigs){const r=rigs[i],b=r.bike&&r.c.bike;if(!b)continue;const L=E.look?.(+i),own=LED[b];r.led=L!=null?min(MODES.length-1,parseInt(L)||0):own?own.value:0;if(r.uLed&&r.uLed!=own)r.uLed.value=r.led;
+  const g=r.by.eyes;if(!g)continue;const d=Math.hypot(r.x-me.x,r.z-me.z);if(L!=null)r.goog=L.includes('g');else{if(r.goog==null||r.re&&d>45){r.goog=!E.eyed?.()&&deal();r.re=0}if(r.goog&&E.eyed?.(r==me))r.goog=false}if(r==me)r.sat=1;else if(r.sat){r.sat=0;r.re=1}
+  g.visible=!!r.goog&&!E.full?.(+i);if(g.visible&&dt>0&&(r==me||r.root.visible))roll(r,g,min(dt,.05))}}
+ // each pupil is a loose disc in a round dish: it falls, slides and knocks against the rim as the bike shakes
+ const e1=new V(),e2=new V(),e3=new V(),eq=new Q();
+ function roll(r,g,dt){r.pup??=['pup_L','pup_R'].map((n,k)=>{const o=r.by[n];return{o,p:o.position.clone(),u:Y.clone().applyQuaternion(o.quaternion),s:Z.clone().applyQuaternion(o.quaternion),a:(k?.5:-.35)*GR,b:-GR*.8,va:0,vb:0,w:new V(),v:new V(),f:new V(),ok:0}});g.updateWorldMatrix(true,false);g.getWorldQuaternion(eq);
+  for(const e of r.pup){e1.copy(e.p).applyMatrix4(g.matrixWorld);if(e.ok&&e1.distanceTo(e.w)<2){e2.subVectors(e1,e.w).divideScalar(dt);if(e.ok>1)e.f.lerp(e3.subVectors(e2,e.v).divideScalar(dt).clampLength(0,70),1-exp(-dt*45));e.v.copy(e2);e.ok=2}else{e.ok=1;e.f.set(0,0,0)}e.w.copy(e1);
+   e3.set(0,-G,0).sub(e.f);const fb=e3.dot(e1.copy(e.u).applyQuaternion(eq))*.75,fa=e3.dot(e2.copy(e.s).applyQuaternion(eq))*.75,h=dt/4;
+   for(let k=0;k<4;k++){e.va+=fa*h;e.vb+=fb*h;const q=exp(-h*1.1);e.va*=q;e.vb*=q;e.a+=e.va*h;e.b+=e.vb*h;const R=Math.hypot(e.a,e.b);if(R>GR){const x=e.a/R,y=e.b/R,n=e.va*x+e.vb*y;e.a=x*GR;e.b=y*GR;if(n>0){const j=n>.12?1.42:1;e.va-=n*x*j;e.vb-=n*y*j;const t=exp(-h*2.2);e.va*=t;e.vb*=t}}}
+   e.o.position.copy(e.p).addScaledVector(e.u,e.b).addScaledVector(e.s,e.a);e.o.updateMatrixWorld(true)}}
  let but=null,butOf='';try{for(const k in LED)LED[k].value=max(0,MODES.indexOf(localStorage.getItem('leds-'+k)))}catch{}
- function leds(n){const b=E.rig()?.bike&&E.rig().c.bike;if(!b)return;const u=LED[b];u.value=n??(u.value+1)%MODES.length;try{localStorage.setItem('leds-'+b,MODES[u.value])}catch{}lampsOn(b);const q=setup();if(n==null&&q&&q.c.state=='running'&&E.snd.on){clack(2300,5,.14,.02);clack(1300,4,.10,.03,.045)}}
+ function leds(n){const b=E.rig()?.bike&&E.rig().c.bike;if(!LED[b])return;const u=LED[b];u.value=n??(u.value+1)%MODES.length;try{localStorage.setItem('leds-'+b,MODES[u.value])}catch{}lampsOn(b);const q=setup();if(n==null&&q&&q.c.state=='running'&&E.snd.on){clack(2300,5,.14,.02);clack(1300,4,.10,.03,.045)}}
  const lampsOn=b=>{if(!but)return;const c=lamps(b,LED[b].value);but.style.setProperty('--l1',c[0]);but.style.setProperty('--l2',c[1]);but.title=MODES[LED[b].value]};
  function ledButton(){const acts=document.querySelector('#hud .acts'),b=E.rig()?.bike&&E.state.mode=='drive'&&!E.along()?E.rig().c.bike:'';if(!acts||b==butOf)return;butOf=b;
   if(!but){but=document.createElement('button');but.type='button';but.className='alt leds';but.id='leds';but.textContent='LEDs';acts.append(but);const dn=()=>{but.classList.add('down');setTimeout(()=>but.classList.remove('down'),190)};but.addEventListener('click',()=>{dn();leds();but.blur()});addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&butOf&&!e.target.matches?.('input,textarea,select,dialog *')){dn();leds()}})}
   but.hidden=!b;if(b){VELO.hero?.pick();window.__dress?.(but,'leds','LEDs',b=='beater'?2:4,'B');lampsOn(b)}}
  // what the lights throw on the rider and on the ground around the bike
- function shine(){const rigs=E.rigs(),me=E.rig(),L=VELO.lights;for(const i in rigs){const r=rigs[i],b=r.bike&&r.c.bike;if(!b)continue;const m=LED[b].value;if(!m){if(r.ledOn){r.ledOn=0;r.und=r.tint=undefined;const q=r.c.rig;r.uKC?.value.set(q.neck[0]);if(r==me&&L)for(const k in L)L[k].color.set(q[k][0])}continue}
+ function shine(){const rigs=E.rigs(),me=E.rig(),L=VELO.lights;for(const i in rigs){const r=rigs[i],b=r.bike&&r.c.bike;if(!b)continue;const m=r.led||0;if(!m){if(r.ledOn){r.ledOn=0;r.und=r.tint=undefined;const q=r.c.rig;r.uKC?.value.set(q.neck[0]);if(r==me&&L)for(const k in L)L[k].color.set(q[k][0])}continue}
    const t=shared.uTime.value,g=glowOf(m,t,0),h=glowOf(m,t,1),v=g.map((x,k)=>(x+h[k])/2),w=Math.hypot(...r.c.under)*1.15/max(.3,Math.hypot(...v));r.ledOn=1;r.und=v.map(x=>x*w);r.tint=v;r.uKC?.value.setRGB(...v.map(x=>.25+x*.75));
    if(r==me&&L){L.a.color.setRGB(...h);L.b.color.setRGB(...(b=='ebike'?g.map(x=>x*.5):g));L.c.color.setRGB(...h);L.d.color.setRGB(...g);L.neck.color.setRGB(...v.map(x=>.45+x*.55))}}}
- return{look:()=>look(),leds,ride,frame(dt){frame(dt);aria();quiet();ledButton();shine()},rider,bell,act,HI,eye,VELO,get now(){return cur&&cur.bike}}}
+ return{look:()=>look(),leds,ride,frame(dt){frame(dt);looks(dt);aria();quiet();ledButton();shine()},rider,bell,act,HI,eye,VELO,get now(){return cur&&cur.bike}}}

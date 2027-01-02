@@ -112,6 +112,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`53f9d0f`](https://github.com/vshulman/burning-man-art-cars/tree/53f9d0fbfbc988a476e5e8c48d0d898d0d895522) | 2027-01-02 16:33 | The Dust City Diner, bigger crowds and dusty skill buttons; before the 19 art pieces and dust devils |
 | [`e8d75c4`](https://github.com/vshulman/burning-man-art-cars/tree/e8d75c45d08069e2b0fef8bcb125289bf7f6ccb0) | 2027-01-02 17:18 | All 19 newer art pieces, dust devils and finer Mayan Warriors; before the bicycles and the sticker album |
 | [`985952a`](https://github.com/vshulman/burning-man-art-cars/tree/985952a6a1af3fbf3136d923511ebdb3385e0884) | 2027-01-02 18:15 | Bicycles and the sticker album; before the camps along the Esplanade, with an invisible wall at the edge |
+| [`e28b353`](https://github.com/vshulman/burning-man-art-cars/tree/e28b35322d7eee7563132247eba0e37b67c3ca1e) | 2027-01-02 20:50 | City front along the Esplanade and smoother open playa; before the sparkle ponies and the calmer phone screen |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

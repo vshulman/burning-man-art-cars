@@ -2,7 +2,7 @@
 // The rest of the page sees them as cars with four wheels standing in one line.
 import * as THREE from 'three';
 import {shared} from './sky.js';import {MODES,LED,lamps,glowOf} from './leds.js';
-import {groundAt,holeAt,high,KIND,noiseAt} from './bounce.js';
+import {thin,groundAt,holeAt,high,KIND,noiseAt} from './bounce.js';
 const {cos,sin,abs,min,max,hypot,exp,atan,atan2,tan,floor,ceil,sqrt,sign,PI,random}=Math,TAU=PI*2,V=THREE.Vector3,Q=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(x,a,b)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 // ---------------------------------------------------------------- what they are made of
 export const BK=/^bk(red|cream|chrome|rim|rust|alu|black|tyre|tan|crate|rub|fur|plain|steel|led|glow|lamp|tail|refl|lcd)$/;
@@ -115,7 +115,7 @@ export function makeVelo(E){let S=E.S;const mine=E.S;let cur=null,last=null,ring
   const want=cl(st,-1,1)*most*(f<0?-1:1)+wob*min(1.3,vv/c.wb*.8)*1.6;B.yr+=(want-B.yr)*(1-exp(-dt*k.quick*(1-.35*B.Ls)));if(v<.02&&!go)B.yr=0;
   const yr=B.yr+(B.skid>.3&&v>1.5?B.skid*(st*.9+sin(t*5)*.25)*min(1,v/5):0);S.yaw=yr;S.h+=yr*dt;
   const nx=cos(S.h),nz=-sin(S.h),grip=mix(hb||B.skid>.4?2.2:13,c.bike=='beater'?6:3.6,B.Ls*(go||brk?1:.5))*(1-.6*wet);s*=exp(-grip*dt);
-  const wx=fx*f-fz*s,wz=fz*f+fx*s;f=wx*nx+wz*nz;s=wx*-nz+wz*nx;S.vx=nx*f-nz*s;S.vz=nz*f+nx*s;S.pos.x+=S.vx*dt;S.pos.z+=S.vz*dt;
+  const wx=fx*f-fz*s,wz=fz*f+fx*s;f=wx*nx+wz*nz;s=wx*-nz+wz*nx;{const q=E.slow(f,s,{x:nx,z:nz},dt);f=q.f;s=q.s}S.vx=nx*f-nz*s;S.vz=nz*f+nx*s;S.pos.x+=S.vx*dt;S.pos.z+=S.vz*dt;
   const bx=S.vx,bz=S.vz;E.bounds();{const d=hypot(S.vx-bx,S.vz-bz);if(d>.6){B.p[5]+=.12*d;B.nv-=d*.9;B.bang=min(1,d/3)}}
   S.v=f;S.slip=s;B.dist+=f*dt;B.spin+=(f*(1-.97*min(1,B.skid*1.3))+hard*B.eff*B.Ls*(.35+1.3*pit)*max(0,cos(2*B.cr+.5)*.6+.5))*dt;B.spf=(B.spf||0)+f*dt;
   // ---- lean and bar
@@ -184,7 +184,7 @@ export function makeVelo(E){let S=E.S;const mine=E.S;let cur=null,last=null,ring
  // Places and sizes are those bounce.js gives every bike; of those, loose groups with empty ground between them, and a few more right in your way
  const CE=1.35,holes=new Map();let hx=1e9,hz=0;
  function potholes(T,cs,sn,wet){const x=S.pos.x,z=S.pos.z;if(abs(x-hx)+abs(z-hz)<.5)return;const first=hx>1e8;hx=x;hz=z;const now=shared.uTime.value,I=floor(x/CE),J=floor(z/CE);
-  for(let a=-19;a<=19;a++)for(let b=-19;b<=19;b++){const d2=(a*a+b*b)*CE*CE;if(d2>660||!first&&d2<250)continue;const i=I+a,j=J+b,id=i*7919+j;if(holes.has(id))continue;const q=noiseAt(i*3+11,j*3+5),u=(i+.5)*CE-x,v=(j+.5)*CE-z,way=u*cs+v*sn>0&&abs(u*sn-v*cs)<.8,keep=.05+.40*ss(noiseAt(i*.13+7,j*.13+2),.50,.72)+(way?.067:0);if(noiseAt(i*5+3,j*7+29)>keep)continue;
+  for(let a=-19;a<=19;a++)for(let b=-19;b<=19;b++){const d2=(a*a+b*b)*CE*CE;if(d2>660||!first&&d2<250)continue;const i=I+a,j=J+b,id=i*7919+j;if(holes.has(id))continue;const q=noiseAt(i*3+11,j*3+5),u=(i+.5)*CE-x,v=(j+.5)*CE-z,way=u*cs+v*sn>0&&abs(u*sn-v*cs)<.8,keep=.05+.40*ss(noiseAt(i*.13+7,j*.13+2),.50,.72)+(way?.067:0);if(noiseAt(i*5+3,j*7+29)>keep*thin(i*CE,j*CE))continue;
    const X=(i+.25+.5*noiseAt(i+5,j+33))*CE,Z=(j+.25+.5*noiseAt(i+47,j+2))*CE,g=groundAt(X,Z),p=ss(max(g[0],g[1]*.6),.22,.7);if(!p||q>.25+.75*p)continue;holes.set(id,{x:X,z:Z,l:.12+.17*noiseAt(i+71,j+9)**2,p,low:.030+.022*noiseAt(i+3,j+60),n:0,t:now})}
   for(const[id,h]of holes){const d=hypot(h.x-x,h.z-z);if(d>34){holes.delete(id);continue}if(wet)continue;if(h.n>6&&now-h.t>14){h.n=6;}const w=first?7:min(7,floor((27-d)/1.6));while(h.n<w){h.n++;h.t=now;T.dent(h.x,h.z,h.l,id,min(1,h.n*.22))}}}
  // how low a hole lets a wheel sink: in over the near edge, and the far edge stops it short. That corner is the knock

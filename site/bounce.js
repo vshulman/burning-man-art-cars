@@ -2,6 +2,7 @@
 // All of it is a few sums per bike on the processor; the card only bends the rider a little.
 import {shared} from './sky.js';
 import {RIDE,jolt as before} from './rides.js';
+import {artNear} from './world.js';
 const {cos,sin,floor,min,max,abs,ceil,exp,hypot,imul}=Math,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(x,a,b)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 RIDE.way=1; // 0: as before. 1: single potholes, calm in between. 2: choppy ground, a steady patter. 3: both
 export const FEEL={bump:1,body:1,bar:1,holes:1,chop:1};
@@ -19,10 +20,13 @@ export function groundAt(x,z){if(!map){O[0]=.3;O[1]=.3;return O}const u=cl((x/GW
 // ---- what the wheels meet. Potholes lie at fixed spots, the same for every bike, only where the ground is trodden or dusty
 const CELL=1.35,R=.34,KIND=[null,{hole:1,chop:.15,up:.8},{hole:0,chop:1,up:.8},{hole:1.25,chop:.7,up:1.05}];
 // how low a hole lets a round wheel sink, in metres: it rolls in over the near edge, and the far edge stops it short. That corner is the knock
-function hole(x,z,r){const i=floor(x/CELL),j=floor(z/CELL),q=H(i*3+11,j*3+5);if(q>.25+.75*r)return 0;const l=.16+.11*H(i+71,j+9),cx=(i+.25+.5*H(i+5,j+33))*CELL,cz=(j+.25+.5*H(i+47,j+2))*CELL,s=hypot(x-cx,z-cz);
+function hole(x,z,r){const i=floor(x/CELL),j=floor(z/CELL),q=H(i*3+11,j*3+5);if(q>.25+.75*r||H(i*7+2,j*5+9)>thin(i*CELL,j*CELL))return 0;const l=.16+.11*H(i+71,j+9),cx=(i+.25+.5*H(i+5,j+33))*CELL,cz=(j+.25+.5*H(i+47,j+2))*CELL,s=hypot(x-cx,z-cz);
  if(s>l+.16)return 0;if(s>=l)return .007*sin((s-l)/.16*3.14);const e=l-s;return-min(e*e/(2*R),.030+.022*H(i+3,j+60))}
+// the share of holes a place keeps: all of them by the art, THIN far out. Worked out once for every 12 m
+export const THIN={far:.22};const TH=new Map();
+export function thin(x,z){const i=floor(x/12),j=floor(z/12),k=i*4099+j;let v=TH.get(k);if(v===undefined){if(TH.size>6e3)TH.clear();v=artNear((i+.5)*12,(j+.5)*12)*(.75+.5*N(i*.31+3,j*.31+8));v=min(1,v*1.15);TH.set(k,v)}return THIN.far+(1-THIN.far)*v}
 // the hole a wheel will meet at x, z, for whoever draws it: [middle x, middle z, half its length], or null
-export function holeAt(x,z){if(!KIND[RIDE.way]||!KIND[RIDE.way].hole)return null;const g=groundAt(x,z),r=max(g[0],g[1]*.6),i=floor(x/CELL),j=floor(z/CELL),p=ss(r,.22,.7);if(!p||H(i*3+11,j*3+5)>.25+.75*p)return null;const l=.16+.11*H(i+71,j+9),X=(i+.25+.5*H(i+5,j+33))*CELL,Z=(j+.25+.5*H(i+47,j+2))*CELL;return hypot(x-X,z-Z)<l*.8?[X,Z,l,i*7919+j]:null}
+export function holeAt(x,z){if(!KIND[RIDE.way]||!KIND[RIDE.way].hole)return null;const g=groundAt(x,z),r=max(g[0],g[1]*.6),i=floor(x/CELL),j=floor(z/CELL),p=ss(r,.22,.7);if(!p||H(i*3+11,j*3+5)>.25+.75*p||H(i*7+2,j*5+9)>thin(i*CELL,j*CELL))return null;const l=.16+.11*H(i+71,j+9),X=(i+.25+.5*H(i+5,j+33))*CELL,Z=(j+.25+.5*H(i+47,j+2))*CELL;return hypot(x-X,z-Z)<l*.8?[X,Z,l,i*7919+j]:null}
 before.holeAt=holeAt;
 function high(x,z,r,K){const p=ss(r,.22,.7);return .003*(N(x*2.1,z*2.1)-.5)+(p?p*(K.chop*FEEL.chop*(.030*(N(x*3.1,z*3.1+5)-.5)+.010*(N(x*1.3+7,z*1.3)-.5))+(K.hole?hole(x,z,p)*K.hole*FEEL.holes:0)):0)}
 // a wheel with its share of bike and rider on a tyre: it falls into a hole no faster than weight pulls it, is thrown up by the far edge, and may hop

@@ -3,6 +3,7 @@
 import {at,CITY_R} from './world.js';
 import {PS} from './size.js';
 import {nearby} from './solids.js';
+import {inside,wayOut} from './edge.js';
 // on a larger playa more cars head for deep playa, and stay there longer
 const WILD=Math.min(1,(PS-1)*3);
 export const SOUND={'mayan-warrior':1,'mayan-warrior-galaxyer':1,'robot-heart':1,baaahs:1};const R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.min(b,Math.max(a,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -50,10 +51,11 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
     a.ck=(a.ck||0)+dt;if(a.ck>7){if(gap>26&&a.lg!=null&&gap>a.lg-8){let b=1e9;a.q=[];for(let i=0;i<24;i++){const t=R(0,6.28),e=R(16,46),x=r.x+Math.cos(t)*e,z=r.z+Math.sin(t)*e,l=Math.hypot(H.x-x,H.z-z);if(l<b&&this.clear(r.x,r.z,x,z,X.hit+.6,around(w,r.c))&&this.free(x,z,X.hit+3,around(w,r.c))&&(l<gap||i>11)){b=l;a.q=[{x,z}]}}a.lg=null}else a.lg=gap;a.ck=0}}
    else if(gho&&a.wait>0&&gap<45){a.wait=0;if(!a.q.length)this.plan(a,r,w,1)}
    else if(a.wait>0){a.wait-=dt;if(a.wait<=0&&!a.q.length)this.plan(a,r,w,gho)}
-   else{const g=a.q[0];if(!g){this.plan(a,r,w,gho)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(gho){acc=2.4;go=gap<45?4.6+cl((17-gap)*.3,0,1.9):3}else if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
+   else{const g=a.q[0];if(!g){this.plan(a,r,w,gho)}else{const dx=g.x-r.x,dz=g.z-r.z,d=Math.hypot(dx,dz),near=(g.via==2?3:g.via?10:7)+X.wb;want=Math.atan2(-dz,dx);go=a.cruise;if(gho){acc=2.4;go=gap<45?4.6+cl((17-gap)*.3,0,1.9):3}else if(a.q.length==1&&!g.via)go=Math.min(go,1.2+(d-near)*.35);
      if(d<near){a.q.shift();a.best=1e9;a.stuck=0;if(!a.q.length&&!g.via)a.wait=mus?R(40,90):R(12,30);if(gho)a.wait=gap<45?0:6}
      // no closer for a while: go somewhere else
      if(d<a.best-1){a.best=d;a.stuck=0}else if((a.stuck+=dt)>14){const wedged=a.px!=null&&Math.hypot(a.px-r.x,a.pz-r.z)<4;a.px=r.x;a.pz=r.z;a.q=[];this.plan(a,r,w,gho);if(wedged)this.out(a,r,w)}}}
+   {const q=inside(r.x,r.z);if(q&&!(a.city&&a.q[0]&&a.q[0].via==2)){a.city=1;a.q=wayOut(r.x,r.z);a.wait=a.wait>0?Math.min(a.wait,8):0;a.rev=0;a.best=1e9;a.stuck=0}else if(!q&&a.city&&Math.hypot(r.x,r.z)<CITY_R-12)a.city=0;if(a.city){go=Math.min(go,2.2);a.rev=0}}
    if(a.rev>0){a.rev-=dt;const e=a.q[0];go=-1.6;want=e?Math.atan2(r.z-e.z,e.x-r.x):r.h;if(!e||Math.abs(wrap(want-r.h))<.35)a.rev=0}
    if(!(a.wait>0)&&!(a.rev>0)){
     // turn away from what is ahead, whichever way is shorter
@@ -71,7 +73,7 @@ export const traffic={on:false,cars:[],A:{},duo:null,hunt:0,
    a.off=Math.max(0,(a.off||0)-dt);if(a.wait>0&&this.t0>12)for(const j in rigs){const o=rigs[j];if(o!=r&&o!=me&&+j<+k&&Math.hypot(o.x-r.x,o.z-r.z)<30&&room(X,r,o.c,o)<-.1){rub=[o.x,o.z];break}}
    if(!rub)a.rub=Math.max(0,(a.rub||0)-dt*.3);else if((a.rub=(a.rub||0)+dt)>1.5&&!(a.rev>0)&&!pac&&!gho){const ox=r.x-rub[0],oz=r.z-rub[1],l=Math.hypot(ox,oz)||1;a.rub=0;a.wait=0;if(a.off>0)for(const j in rigs){const o=rigs[j],u=this.A[j];if(o!=me&&u&&u.wait>0&&o.x==rub[0]&&o.z==rub[1]){u.wait=0;u.q=[]}}let b=-1e9,g=null;const w0=Math.atan2(oz,ox);for(let i=-4;i<=4;i++){const w=w0+i*.35,x=r.x+Math.cos(w)*22,z=r.z+Math.sin(w)*22;let u=-Math.abs(i)*(a.off>0?0:1)+(this.clear(r.x,r.z,x,z,A.r+.3,around(world_,X))?6:0)-Math.abs(wrap(Math.atan2(r.z-z,x-r.x)-r.h))*(a.off>0?2:.6);if(a.off>0&&a.og===i)u-=8;for(const j in rigs){const o=rigs[j];if(o==r)continue;const p=o==me?S.pos:o;if(Math.hypot(p.x-x,p.z-z)<A.r+body(o.c).r+6)u-=4}if(u>b){b=u;g={x,z,via:1};a.og=i}}a.off=8;a.q.unshift(g);a.q.length=Math.min(a.q.length,3);a.rev=6;a.best=1e9;a.stuck=0}
    // the same limits as yours: the Esplanade, and the open end past the Temple
-   {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900*PS;if(l>lim){r.x*=lim/l;r.z*=lim/l}}
+   {const l=Math.hypot(r.x,r.z);let ck=Math.atan2(r.x,-r.z)/Math.PI*6;if(ck<0)ck+=12;const lim=ck>1.9&&ck<10.1?CITY_R-8-X.hit:900*PS;if(l>lim&&!a.city){r.x*=lim/l;r.z*=lim/l}}
    {const h=a.v*.0030,t=this.t0+a.ph,ac=dt>0?cl((a.v-(a.pv??a.v))/dt,-4,3):0;a.pv=a.v;a.dp=(a.dp||0)+(ac-(a.dp||0))*Math.min(1,dt*3.5);const on=c.calm?0:1;a.rx=on*(h*Math.sin(t*5.3)-a.tr*.05*Math.min(1,a.v/4));a.rz=on*(h*Math.sin(t*6.7+1)+a.dp*.0085)}
    if(r.root.visible){c.settle(r);if(a.v>0||Math.abs(a.dp)>.02){if(!c.calm){r.body.rotation.x=a.rx;r.body.rotation.z=a.rz;r.root.updateMatrixWorld(true)}}if(a.v>0){
      for(const n in r.wheels){const q=r.wheels[n];q.rotation.z-=a.v*dt/q.userData.y;if(n[0]=='F')q.rotation.y=cl(a.tr*X.wb/Math.max(a.v,1),-.5,.5)}c.trail(r,a,k)}}

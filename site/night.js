@@ -408,7 +408,7 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   let th=mv&&tl>.02?Math.atan2(-tz,tx):a.fh??a.h;const dh=wrap(th-a.h),mr=rd?Math.min(2.1,.5+a.v*.6)*(hurry?1.6:1):hurry?5:a.v<.25?1.3:2.4,tr=clamp(dh*(rd?2:5),-mr,mr);a.tr=lerp(a.tr||0,tr,Math.min(1,dt*6));a.h+=a.tr*mt;if(rd&&Math.abs(dh)>1.6)a.v=Math.min(a.v,2);
   a.x+=Math.cos(a.h)*a.v*mt;a.z-=Math.sin(a.h)*a.v*mt;
   for(const c of cars){if((a.x-c.x)**2+(a.z-c.z)**2>900)continue;const d=this.gap_(a.x,a.z,c),nx=G3[1],nz=G3[2];if(d<gy*.8){a.x+=nx*(gy*.8-d);a.z+=nz*(gy*.8-d)}}
-  const r=Math.hypot(a.x,a.z),lm=this.o.limit(a.x,a.z);if(r>lm){a.x*=lm/r;a.z*=lm/r;if(!a.lead)this.goal(a,e)}
+  const r=Math.hypot(a.x,a.z),lm=this.o.limit(a.x,a.z);const st_=this.o.stray;if(st_?st_(a):r>lm){if(!st_){a.x*=lm/r;a.z*=lm/r}if(!a.lead)this.goal(a,e)}
   // how fast someone on foot really gets ahead. Legs follow that, and who gets nowhere stops
   if(!rd&&dt>0){const q=Math.hypot(a.x-ox_,a.z-oz_)/mt;a.gv=lerp(a.gv??a.v,Math.min(q,3),Math.min(1,dt*5));a.calm=Math.max(0,(a.calm||0)-dt);if(a.gp==null||(a.gt=(a.gt||0)+dt)>1){const m=a.gp==null?9:Math.hypot(a.x-a.gp,a.z-a.gq);if(m<.22&&a.v>.25&&a.k!='kite')this.halt(a,e);a.gp=a.x;a.gq=a.z;a.gt=0}}}
  // ---- the realistic bodies (people.js): which recorded movement each one is in, and how far along

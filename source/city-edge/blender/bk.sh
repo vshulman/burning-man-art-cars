@@ -1,0 +1,1 @@
+cd ~/work/b; [ -z "$2" ] && python3 f1.py $1 2>&1 | grep -E "TRIS|Error|line |rror:"; python3 campbake.py $1 ${SPP:-24} 2>&1 | grep -E "BAKED|Error|line |rror:"; cd ~/work/h && node campack.mjs $1 ${FAR:-1300} 2>&1 | tail -3

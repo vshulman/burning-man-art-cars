@@ -51,6 +51,8 @@ On a phone, use the buttons on screen. **Art tour** drives a car around the art 
 
 Seventeen of the pieces and cars give you a foil sticker when you spend a few seconds near them. They go into an album beside the settings cog.
 
+The city starts at the Esplanade with a row of camps. They are made up, not real ones, and its streets are closed to cars.
+
 Cars go up to 30 mph. Settings has a switch that removes the speed limit.
 
 On driveplaya.com you can also ride with friends: the car with the plus makes a link, and up to eight people share one playa, each in their own car or riding along. This needs [a small server](source/multiplayer/README.md), so it does not connect in a copy you run yourself.

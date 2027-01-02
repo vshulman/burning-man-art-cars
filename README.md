@@ -44,6 +44,7 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 | N | Next track |
 | R | Put the car back |
 | Esc | Back to the lineup |
+| P | Take a picture |
 
 On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all. **Burn night** takes you through four burns in one night, ending with Embrace at sunrise. It asks a lot of the graphics card.
 

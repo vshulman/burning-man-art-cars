@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search).get('wear'),U={};
 // x: dust 0-1, y: mud 0-1, z: how wet that mud still is 0-1, w: middle of the car to its wheels, for the splashes behind them
-export const wear={off:q=='0',max:.7,dust:900,mud:110,flake:700,dry:25,
+export const wear={wet:{value:0},off:q=='0',max:.7,dust:900,mud:110,flake:700,dry:25,
  of(c){const k=c&&c.id||'-';return U[k]||(U[k]={value:new THREE.Vector4(q=='dust'||q=='all'?.7:0,q=='mud'||q=='all'?1:0,0,(c&&c.wb||5)/2)})},
  set(id,x,y,z=1){const v=U[id]?.value;if(v){v.x=x;v.y=y;v.z=z}},
  // cars: [{id, v}], wet: how soaked the playa is, air: how much dust is in the air (0 calm to 1 storm)
- step(cars,dt,wet,air){if(this.off||!(dt>0))return;for(const c of cars){const u=U[c.id];if(!u)continue;const p=u.value,m=Math.abs(c.v||0)*dt;
+ step(cars,dt,wet,air){this.wet.value=wet;if(this.off||!(dt>0))return;for(const c of cars){const u=U[c.id];if(!u)continue;const p=u.value,m=Math.abs(c.v||0)*dt;
   if(wet>.3){p.x*=Math.exp(-dt*wet/14);p.y+=(1-p.y)*(1-Math.exp(-m*wet/this.mud));if(p.y>.001)p.z+=(1-p.z)*Math.min(1,dt*.7)}
   else{p.x+=Math.max(0,this.max-p.x)*(1-Math.exp(-m*(1+air*2)/this.dust-air*dt/150));p.y*=Math.exp(-m*(1-.8*p.z)/this.flake);if(p.y<.004)p.y=0;p.z=Math.max(0,p.z-dt/this.dry)}}}};
 // lumps of clay. Worked out, not read from the noise picture, whose repeats show along the side of a long car. Whole-number hash: the usual fract one tears on real graphics cards
@@ -34,8 +34,10 @@ export const wearGLSL=(glass,far)=>`
    float s1=step(g1.y,sp*.30)*smoothstep(-px*9.,.06+px*9.,.08+.22*fract(g1.y*37.)-g1.x),s2=step(g2.y,sp)*smoothstep(-px*35.,.14+px*35.,.10+.42*fract(g2.y*53.)*fract(g2.y*53.)-g2.x),s=max(s1,s2)*(1.-w);
    diffuseColor.rgb*=1.-.45*rk*wt*uWr.y;roughnessFactor=mix(roughnessFactor,.42,rk*wt*uWr.y*.8);
    diffuseColor.rgb=mix(diffuseColor.rgb,mc*mix(.85+.4*nz,.42+.55*nz,(1.-wt)*step(.5,uWw*9.)*(1.-cr)),film*(1.-w));diffuseColor.rgb=mix(diffuseColor.rgb,mc*mix(.95,.38+1.25*k*k+.35*wv.y,w),max(w,s*.9));
-   float m=max(max(w,s),film);roughnessFactor=mix(roughnessFactor,mix(.97,.62+.35*wv.y,wt),m);metalnessFactor*=1.-m;${far?'':'gMud=w*(.20+k*1.1)+s*.05;'}}}`;
+   float m=max(max(w,s),film);roughnessFactor=mix(roughnessFactor,mix(.97,.62+.35*wv.y,wt),m);metalnessFactor*=1.-m;${far?'':'gMud=w*(.20+k*1.1)+s*.05;'}}}
+  // the clay the tire stands in is squeezed up its side, unevenly, so the line where it meets the ground is not straight
+  if(uWw>0.&&uSnk>.01){float y=vFW.y-.08*uWw*uSnk,n=clod(vFW.xz*11.+y*5.),n2=clod(vFW.xz*34.-y*21.);if(y<.16){float w=uSnk*(1.-smoothstep(-.012,.012,y-uWw*(.02+.15*n*n+.05*n2)));diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*uSnk*(1.-smoothstep(0.,.16,y))),vec3(.225,.180,.118)*(.65+.6*n2),w);roughnessFactor=mix(roughnessFactor,.55,w);metalnessFactor*=1.-w;${far?'':'gMud=mix(gMud,.5+.7*n2,w);'}}}`;
 // thickness: the clay stands off the tyre, so its edges catch light
-export const wearBump=`if(uWr.y>.002){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),a=cross(sy,normal),b=cross(normal,sx);float dt_=dot(sx,a);vec3 g=sign(dt_)*(dFdx(gMud)*a+dFdy(gMud)*b)*.026;g*=abs(dt_)/(abs(dt_)+.7*length(g)+1e-12);normal=normalize(abs(dt_)*normal-g);}`;
-// the clay packs the gaps of the tread and stands off the tire, so its outline is lumpy. Whole lumps, the same at every corner that meets, so nothing tears open
-export const wearVert=`if(uWw>0.&&uWr.y>.01){float R=length(vEP.xy),r=R/uWw,t=smoothstep(.80,.93,r)*uWr.y;if(t>0.){float a=atan(vEP.y,vEP.x),l=sin(a*9.+vEP.z*7.)*.5+sin(a*23.+vEP.z*19.)*.3+sin(a*41.-vEP.z*31.)*.2;transformed.xy*=1.+t*(max(0.,1.-r)*.75*(.7+.3*l)+(.018+.022*l));}}`;
+export const wearBump=`if(uWr.y>.002||uWw>0.&&uSnk>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),a=cross(sy,normal),b=cross(normal,sx);float dt_=dot(sx,a);vec3 g=sign(dt_)*(dFdx(gMud)*a+dFdy(gMud)*b)*.026;g*=abs(dt_)/(abs(dt_)+.7*length(g)+1e-12);normal=normalize(abs(dt_)*normal-g);}`;
+// on wet ground the wheels sink in a little. The clay packs the gaps of the tread and stands off the tire, so its outline is lumpy. Whole lumps, the same at every corner that meets, so nothing tears open
+export const wearVert=`if(uWw>0.&&uSnk>.01){mat3 M=mat3(modelMatrix);transformed+=vec3(0.,-.08*uWw*uSnk,0.)*M/dot(M[0],M[0]);}if(uWw>0.&&uWr.y>.01){float R=length(vEP.xy),r=R/uWw,t=smoothstep(.80,.93,r)*uWr.y;if(t>0.){float a=atan(vEP.y,vEP.x),l=sin(a*9.+vEP.z*7.)*.5+sin(a*23.+vEP.z*19.)*.3+sin(a*41.-vEP.z*31.)*.2;transformed.xy*=1.+t*(max(0.,1.-r)*.75*(.7+.3*l)+(.018+.022*l));}}`;

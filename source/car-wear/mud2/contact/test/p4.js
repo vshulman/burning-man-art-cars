@@ -1,0 +1,1 @@
+module.exports=async h=>{process.env.SC='wet,night,dried';process.env.VW='wheel,full';await require('/w/p2.js')(h);h.log('dry wet=',await h.pg.evaluate(()=>{const A=__app;A.setAir(0);for(let i=0;i<600;i++)A.tick(.05);return A.wear.wet.value}));await require('/w/err.js')(h)};

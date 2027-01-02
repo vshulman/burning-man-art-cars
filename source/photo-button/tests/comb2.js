@@ -1,0 +1,15 @@
+// raw woven picture after rain, before and without the self-draw, plus single effects off
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const SITE='/root/w/n48',O='/root/w/loc/e-',WX=process.argv[2],OFF=process.argv[3]||'';
+const MT={'.html':'text/html','.js':'text/javascript','.json':'application/json'};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(SITE,u=='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream'});if(u=='/app.js')return r.end(fs.readFileSync(f)+'\nwindow.__ev=s=>eval(s);');if(u=='/photo.js')return r.end(fs.readFileSync(f,'utf8').replace(" if(k>1){g.imageSmoothingEnabled=true;"," if(window.__raw)return cv;if(k>1){g.imageSmoothingEnabled=true;"));fs.createReadStream(f).pipe(r)}).listen(0);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:480,height:620},deviceScaleFactor:1}),p=await c.newPage();p.setDefaultTimeout(100000);
+p.on('pageerror',e=>console.log('ERR',String(e.stack).slice(0,300)));
+await p.route('https://**',r=>{const u=r.request().url();if(!u.includes('three@0.186.1'))return r.abort();r.fulfill({body:fs.readFileSync('node_modules/three'+u.split('?')[0].split('three@0.186.1')[1]),contentType:'text/javascript'})});
+await p.goto('http://127.0.0.1:'+srv.address().port+'/?car=el-pulpo-mecanico&time=sunset&weather='+WX);await p.waitForFunction("document.body.classList.contains('ready')");
+await p.evaluate("document.querySelector('#go').click()");await p.waitForFunction("__app.state.mode=='drive'");await p.waitForTimeout(8000);
+await p.evaluate("__ev('paused=true')");await p.waitForTimeout(1500);console.log(await p.evaluate("__ev('JSON.stringify({low,dpr,lite,maxed,n:edge.n,w:[mud.wet,mirW],fx:gr.mesh.geometry.type,pos:gr.mesh.position})')"));
+const G={base:"0",again:"0",nosheen:"wetU.uWetK.value=0",dry:"wetU.uWetK.value=1;wetU.uWet.value=0;0",notouch:"wetU.uWet.value=1;touch_.draw=()=>{};Object.defineProperty(grade.uniforms.uAoK,'value',{get:()=>0,set(){}})",noshadow:"R.shadowMap.enabled=false;key.castShadow=false;key.intensity"};
+for(const [n,js] of Object.entries(G).filter(([n])=>process.argv[3].split(',').includes(n)||0).map(x=>x)){if(js)await p.evaluate(s=>__ev(s),js).catch(e=>console.log(n,String(e).slice(0,200)));
+const r=await p.evaluate(()=>{window.__raw=1;const t=performance.now(),c=__app.photo.shoot(3);return{d:c.toDataURL('image/png'),ms:performance.now()-t,w:c.width,h:c.height,wet:__ev('mud.wet'),pa:__ev('comp.passes.map(p=>p.constructor.name+p.enabled)+""'),u:Object.keys(__app.photo?__ev('grade.uniforms'):{})+''}});
+fs.writeFileSync(O+n+'.png',Buffer.from(r.d.split(',')[1],'base64'));delete r.d;console.log(n,JSON.stringify(r))}
+await b.close();process.exit()})().catch(e=>{console.log(String(e));process.exit(1)})

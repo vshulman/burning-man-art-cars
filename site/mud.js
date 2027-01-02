@@ -7,20 +7,27 @@ export const wetU={uWet:{value:0},uWetK:{value:0},uKick:{value:new THREE.Vector4
 // last line of the ground's onBeforeCompile. Only leans on three's own include names plus p, dist, gTrk, gRut, uNz, uMir and uMirM
 export function wetGround(s){Object.assign(s.uniforms,wetU);let f=s.fragmentShader;const put=(a,b)=>{if(!f.includes(a))console.error('mud: no anchor '+a);f=f.replace(a,()=>b+'\n'+a)};
  f=f.replace(/uniform float ([\w,]*),uWet;/,'uniform float $1;');
- put('void main() {',`uniform float uWet,uWetK;uniform vec4 uKick;uniform float uTime;float gPud,gFilm;
+ put('void main() {',`uniform float uWet,uWetK;uniform vec4 uKick;uniform float uTime;float gPud,gFilm,gDip;vec2 gRdg;
 float lump(vec2 p){float a=texture2D(uNz,p*.19,1.6).r,b=texture2D(uNz,p.yx*.57+.3,1.3).r;return smoothstep(.30,.72,a)*.62+smoothstep(.42,.66,b)*.38;}
 // each layer is turned its own way and pushed about by the one before, or the noise's square grid shows from the air
 float basin(vec2 p){float a=texture2D(uNz,vec2(p.x*.921+p.y*.391,p.y*.921-p.x*.391)*.0067+.13).r,b=texture2D(uNz,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.021+.51+a*vec2(1.,-.6)).r;return a*.24+b*.42+texture2D(uNz,vec2(p.x*.292-p.y*.956,p.y*.292+p.x*.956)*.083+.77+b*vec2(1.4,.98)).r*.34;}`);
  // colour: damp clay is dark and grey, the last high spots are drying out pale, the water is milky with silt
- put('#include <color_fragment>',` gPud=gFilm=0.;float near_=0.;
+ put('#include <color_fragment>',` gPud=gFilm=gDip=0.;gRdg=vec2(0.);float near_=0.;
  if(uWet>.001){near_=1.-smoothstep(18.,85.,dist);float lu=lump(p),h=basin(p)+(lu-.5)*.10*near_+(gTrk<0.?gTrk*.42:gTrk*.10);float lv=mix(.10,${LV},uWet),w=.010+.05*smoothstep(30.,400.,dist);
   gPud=smoothstep(lv+w,lv-w,h)*smoothstep(0.,.35,uWet);gFilm=uWet*smoothstep(lv+.30,lv+.02,h);
   vec3 c=diffuseColor.rgb,mud=vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.08,1.0,.90);mud=mix(mix(c,mud,.55),vec3(.40,.352,.285)*(.72+.5*n1),.72*near_+.1)*mix(.95,.62,gFilm)*(1.-.24*near_*smoothstep(.6,.2,lu));
-  float dp=clamp((lv-h)*9.,0.,1.);vec3 wa=mix(mud,vec3(.30,.262,.215),clamp(dp*1.6,0.,.92));diffuseColor.rgb=mix(c,mix(mud,wa,gPud),uWet);}`);
+  float dp=clamp((lv-h)*9.,0.,1.);vec3 wa=mix(mud,vec3(.30,.262,.215),clamp(dp*1.6,0.,.92));diffuseColor.rgb=mix(c,mix(mud,wa,gPud),uWet);
+// where a tire stands: dark water around the print, a lip of clay squeezed up beside it
+  if(dist<45.)for(int i=0;i<4;i++){vec2 q=p-uCar[i].xy;vec2 w=abs(vec2(dot(q,vec2(uCar[i].z,-uCar[i].w))-uWh[i].w,dot(q,vec2(uCar[i].w,uCar[i].z))))-uWh[i].xy;if(max(abs(w.x),abs(w.y))>.95)continue;
+   w=abs(w)-vec2(.15,uWh[i].z-.03);float a=gV(mat2(.8,.6,-.6,.8)*p*9.),b=gV(mat2(.5,.866,-.866,.5)*p*21.+a*2.5)*.65+gV(mat2(.94,-.34,.34,.94)*p*47.+a*3.)*.35,d=length(max(w,0.))+min(max(w.x,w.y),0.)+(a-.5)*.10+(b-.5)*.035;
+   float in_=1.-smoothstep(-.01,.05,d),lip=smoothstep(-.01,.06,d)*(1.-smoothstep(.06,.24,d))*smoothstep(.15,.55,a*.6+b*.5),ht=lip*(.020+.012*b)*uWet;
+   vec2 px=dFdx(p),py=dFdy(p);float hx=dFdx(ht),hy=dFdy(ht),dt_=px.x*py.y-px.y*py.x;if(abs(dt_)>1e-9)gRdg+=clamp(vec2(hx*py.y-hy*px.y,hy*px.x-hx*py.x)/dt_,-.30,.30);
+   gDip=max(gDip,max(.85*exp(-max(d,0.)*7.)*(1.-lip),lip*.6)*uWet);gPud*=1.-max(lip,in_);gFilm=mix(gFilm,1.,in_*uWet);
+   diffuseColor.rgb*=1.-uWet*(.55*in_+.34*exp(-max(d,0.)*6.)*(1.-lip));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.225,.180,.118)*(.75+.6*b),lip*.75*uWet);}}`);
  // shape: rain melts the cracks and leaves lumps; water lies flat apart from a breath of wind and the bass
  put('#include <emissivemap_fragment>',` vec2 rip=vec2(0.);if(uWet>.001){vec3 n0=normalize((vec4(normal,0.)*viewMatrix).xyz);vec2 g=vec2(0.);
   if(near_>.01){float e=.045,a=lump(p);g=vec2(lump(p+vec2(e,0.))-a,lump(p+vec2(0.,e))-a)/e*.042*near_;}
-  vec3 nm=normalize(vec3(n0.x*.3-g.x+gRut.x*-.5,1.,n0.z*.3-g.y+gRut.y*-.5));
+  vec3 nm=normalize(vec3(n0.x*.3-g.x+gRut.x*-.5-gRdg.x,1.,n0.z*.3-g.y+gRut.y*-.5-gRdg.y));
   if(dist<120.){vec2 t=vec2(uTime*.021,uTime*.013);rip=(vec2(texture2D(uNz,p*.31+t).r,texture2D(uNz,p.yx*.37-t).r)-.5)*.010;
    vec2 q=p-uKick.xy;float r=length(q),x=r-1.5-uKick.z*9.;rip+=q/max(r,.1)*sin(x*7.)*exp(-x*x*.35)*uKick.w*exp(-uKick.z*2.2)*.035;}
   vec3 wn_=normalize(mix(nm,vec3(rip.x,1.,rip.y),gPud));wn_=normalize(mix(n0,wn_,uWet));normal=normalize((viewMatrix*vec4(wn_,0.)).xyz);
@@ -35,7 +42,7 @@ float basin(vec2 p){float a=texture2D(uNz,vec2(p.x*.921+p.y*.391,p.y*.921-p.x*.3
   float Fw=.022+.978*fr,Fm=(.018+.42*fr)*gFilm;float keep=1.-uWet*mix(.55*gFilm,1.,gPud);
   reflectedLight.indirectSpecular*=1.-uWet;reflectedLight.directSpecular*=mix(1.,keep,uWetK);
   reflectedLight.directDiffuse*=1.-uWet*gPud*Fw;reflectedLight.indirectDiffuse*=1.-uWet*gPud*Fw;
-  reflectedLight.indirectSpecular+=uWet*mix(sh*Fm,sk*Fw,gPud);}`);
+  reflectedLight.indirectSpecular+=uWet*mix(sh*Fm,sk*Fw,gPud)*(1.-gDip);}`);
  s.uniforms.uTime=shared.uTime;s.fragmentShader=f}
 // heavier, broken cloud left over from the storm. Call once, right after new Sky(R)
 export function wetSky(sky){for(const m of[sky.mat,sky.envScene.children[0].material]){m.uniforms.uWet=wetU.uWet;m.fragmentShader=m.fragmentShader.replace('uniform float uNight,uTime,','uniform float uWet,uNight,uTime,').replace('float wetK=0.','float wetK=uWet');m.needsUpdate=true}}

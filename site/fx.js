@@ -35,7 +35,7 @@ export class Puffs{
 const DCOL='vec3 dcol(vec3 v,float a){float p=max(0.,dot(normalize(v),uSunDir));vec3 c=vec3(.74,.63,.51)*(uAmb+uKey*(.40+.9*pow(p,5.)+2.2*pow(p,40.)));return mix(c,fogCol(v)*(.92+.25*a),max(uStorm*.9,fogAmt(v)*.7));}\n';
 export class Drift{
  constructor(n,noise,dust){const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1,6,1).translate(0,.5,0);g.index=q.index;g.attributes.position=q.attributes.position;g.attributes.uv=q.attributes.uv;const a=new Float32Array((n+26)*4);for(let i=0;i<a.length;i++)a[i]=Math.random();for(let i=n;i<n+26;i++){a[i*4]=(i-n)/26;a[i*4+3]=2}
-  const ia=new THREE.InstancedBufferAttribute(a,4);g.setAttribute('ia',ia);g.instanceCount=n+26;const u=dust.m.uniforms;
+  const ia=new THREE.InstancedBufferAttribute(a,4);g.setAttribute('ia',ia);g.instanceCount=n;const u=dust.m.uniforms;
   const U=this.u={uBk:bankK,uKeep:{value:0},uSt:{value:0},uNz:{value:noise},uAmb:u.uAmb,uKey:u.uKey,uSunDir:shared.uSunDir,uWind:shared.uWind,uTime:shared.uTime,tSky:shared.tSky,uFog:shared.uFog,uGlow:shared.uGlow,uStorm:shared.uStorm};
   this.m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:U,
    vertexShader:`attribute vec4 ia;varying vec2 vU;varying vec4 vI;varying vec3 vV;varying float vA;uniform vec3 uWind;uniform float uTime,uSt,uKeep;void main(){vU=uv;vI=ia;vec3 b;vec2 S;float L=760.;

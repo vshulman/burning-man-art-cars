@@ -109,6 +109,7 @@ The page changed look many times, mostly over one day. Older looks are kept in t
 | [`d00c0cd`](https://github.com/vshulman/burning-man-art-cars/tree/d00c0cde687487b4a2ce249883a2e91d52c2ff15) | 2027-01-02 12:28 | Wet tires and the picture button; before the new crowds |
 | [`38dbff2`](https://github.com/vshulman/burning-man-art-cars/tree/38dbff2935da3b7e885a8dc77e8a1332eea36df9) | 2027-01-02 12:46 | New crowds; the game can freeze at the last fire of burn night, repaired in the next version. So could version 50, which is not here |
 | [`86528c4`](https://github.com/vshulman/burning-man-art-cars/tree/86528c4e5abc4796f992937dac5955cc4ee7a8ac) | 2027-01-02 16:15 | Five art pieces of 2026 and finer cars; before the diner, bigger crowds and real buttons |
+| [`53f9d0f`](https://github.com/vshulman/burning-man-art-cars/tree/53f9d0fbfbc988a476e5e8c48d0d898d0d895522) | 2027-01-02 16:33 | The Dust City Diner, bigger crowds and dusty skill buttons; before the 19 art pieces and dust devils |
 
 Versions 2, 3 and 5 to 9 were not saved. From version 10 on, every published version is kept.
 

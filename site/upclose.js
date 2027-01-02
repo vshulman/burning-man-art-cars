@@ -1,9 +1,14 @@
 // Cars reworked for a close look: what glows and how, how dusty, and small helpers for their materials
 import * as THREE from 'three';
 import {BAA_GLOW} from './baaahs.js';
-export const UPC=/^(may(face|hole|disc|win|hex|cloth|scr)|rh(led|flw|horn|spk|case|ply|in)|con(tim|wd|pt|fg)|baafrm)$|^gx[sg]$|^dp(side|duct|foil|foil2|body|dull)$|^lucy(skin|led)$|^(skin|eyed|sepsil|seppan|sepwht|sepzeb|dots)$/;
+export const UPC=/^(may(face|hole|disc|win|hex|cloth|scr|to|tb|tr)|rh(led|flw|horn|spk|case|ply|in)|con(tim|wd|pt|fg)|baafrm)$|^gx[sg]$|^dp(side|duct|foil|foil2|body|dull)$|^lucy(skin|led)$|^(skin|eyed|sepsil|seppan|sepwht|sepzeb|dots)$/;
 // the light that tubes throw on what is next to them is worked out when the car is built and sits in the alpha of the colour
 export const UPC_DEFS=`
+#ifdef USE_MAP
+#define UPPIC texture2D(map,vMapUv).rgb
+#else
+#define UPPIC vec3(.2)
+#endif
 #if defined(USE_COLOR_ALPHA)
 #define TUBE vColor.a
 #else
@@ -13,13 +18,22 @@ export const UPC_DEFS=`
 float upHole(vec2 p,float P,float r){vec2 s=vec2(1.,1.7320508)*P,a=mod(p,s)-.5*s,b=mod(p+.5*s,s)-.5*s;float d=min(length(a),length(b)),w=max(length(dFdx(p)),length(dFdy(p)));return mix(clamp(.5-(d-r)/max(w,1e-5),0.,1.),.62,smoothstep(.35*P,.8*P,w));}`;
 export const UPC_GLOW={
  // the mask: blue light inside the brow, orange everywhere else. The holes for the two screens are cut here, and the inside is plain dark board
- mayface:`{  if(!gl_FrontFacing&&vEP.x>3.)diffuseColor.rgb=vec3(.050,.041,.034);
-  float k=TUBE;vec3 c=vEP.y>3.08&&vEP.x>3.2&&vEP.y<3.9?mix(vec3(.01,.07,1.)*dot(diffuseColor.rgb,vec3(.5,.9,.6)),diffuseColor.rgb*vec3(.02,.08,1.),.3)*2.3:diffuseColor.rgb*vec3(1.,.62,.28);e=c*emissiveK*k*k*(gl_FrontFacing?1.:.0);}`,
- maydisc:`{float g=dot(diffuseColor.rgb,vec3(.3,.5,.2));e=mix(vec3(.22,.006,.002),vec3(1.,.13,.02),smoothstep(.16,.50,g))*emissiveK*(.06+1.4*g)*(.82+.18*sin(uTime*1.3+vEP.x*1.7+vEP.y))*step(.5,abs(vON.z));diffuseColor.rgb*=1.-.5*clamp(emissiveK,0.,1.);}`,
- maywin:`{float g=dot(diffuseColor.rgb,vec3(.3,.5,.2)),l=smoothstep(.045,.12,g);e=mix(vec3(.01,.05,.16),vec3(.30,.72,1.),l)*emissiveK*(.9+.2*uBeat);}`,
- mayhex:`{float g=dot(diffuseColor.rgb,vec3(.3,.5,.2));e=mix(vec3(1.,.03,.10),vec3(1.,.02,.30),.5+.5*sin(vEP.x*.8+uTime*.35))*g*emissiveK*(.30+.9*smoothstep(-.4,.9,sin(vEP.x*1.3+uTime*1.1)+sin(vEP.y*4.-uTime*.8+vEP.x*3.)*.6));diffuseColor.rgb*=1.-.6*clamp(emissiveK,0.,1.);}`,
- maycloth:`{float k=TUBE,n=clamp(emissiveK,0.,1.);if(vEP.x>2.6&&vEP.y<5.6){e=(vEC*vEC*vec3(2.6,.3,.5)*(.22+1.6*k)+vec3(1.,.02,.12)*k*k*k*.14)*emissiveK;diffuseColor.rgb*=1.-.6*n;}else e=vEC*emissiveK*.30;}`,
- mayscr:`{if(upHole(vEU,.021,.0078)>.5)discard;e=vec3(0.);}`};
+ mayface:`{  if(!gl_FrontFacing&&vEP.x>3.)diffuseColor.rgb=vec3(.050,.041,.034)*(1.-.7*clamp(emissiveK,0.,1.));
+  vec3 dc=diffuseColor.rgb,tx=UPPIC;float k=TUBE,lt=smoothstep(-.030,.006,tx.b-tx.r)*step(4.1,vEU.x*5.12)*step(vEU.y*5.12,3.),pn=smoothstep(.09,.26,dc.r-dc.b);roughnessFactor=mix(.84,.52,pn);
+  float er=length(vec2(vEU.x*5.12-3.85,1.65-vEU.y*5.12));   // the glass in the middle of the ear
+  vec3 c=vEP.y>3.08&&vEP.x>3.2&&vEP.y<3.9?vec3(.012,.028,1.)*(dot(dc,vec3(.45,.8,.5))+.07)*4.6:(dc+.012)*vec3(1.30,.40,.035);float q=smoothstep(.30,.97,k);e=c*(.035+2.6*q*q*q);
+  if(er<.235)e=mix(vec3(.03,.34,1.)*.75,vec3(1.,.20,.02)*.5,smoothstep(.10,.30,dc.r-dc.b));
+  e=(e+vec3(.02,.42,1.)*lt*1.15)*emissiveK*(gl_FrontFacing?1.:.0);diffuseColor.rgb*=1.-(vEP.y>3.08?.93:.84)*clamp(emissiveK,0.,1.);}`,
+ maydisc:`{float g=dot(diffuseColor.rgb,vec3(.3,.5,.2)),l=smoothstep(.09,.25,g)*step(.5,abs(vON.z)),j=smoothstep(1.5,5.5,vEP.x-vEP.y*.6);e=(vec3(.016,.0006,.0003)*step(.5,abs(vON.z))+mix(vec3(1.,.085,.012),vec3(1.,.24,.022),j)*l*1.4)*emissiveK*(.86+.14*sin(uTime*1.3+vEP.x*1.7+vEP.y));diffuseColor.rgb*=1.-.6*clamp(emissiveK,0.,1.);}`,
+ maywin:`{vec3 tx=UPPIC;float l=smoothstep(-.035,.006,tx.b-tx.r);e=mix(vec3(.001,.004,.014),vec3(.06,.50,1.),l)*emissiveK*(.9+.2*uBeat);diffuseColor.rgb*=1.-.55*clamp(emissiveK,0.,1.);}`,
+ mayhex:`{float g=dot(diffuseColor.rgb,vec3(.3,.5,.2)),l=smoothstep(.10,.42,g);e=(mix(vec3(1.,.045,.006),vec3(1.,.11,.012),.5+.5*sin(vEP.x*.8+uTime*.35))*l*.62+vec3(.03,.001,.001))*emissiveK*(.40+.8*smoothstep(-.4,.9,sin(vEP.x*1.3+uTime*1.1)+sin(vEP.y*4.-uTime*.8+vEP.x*3.)*.6));diffuseColor.rgb*=1.-.6*clamp(emissiveK,0.,1.);}`,
+ maycloth:`{float k=TUBE,n=clamp(emissiveK,0.,1.);if(vEP.x>2.6&&vEP.y<5.6){e=(vec3(.62,.012,.006)*(.012+.8*k)+vec3(1.,.085,.010)*k*k*k*1.3)*emissiveK;diffuseColor.rgb*=1.-.6*n;}else e=vEC*emissiveK*.30;}`,
+ // the light tubes: white plastic by day, at night nothing but their own color
+ mayto:`{e=vec3(1.,.165,.002)*emissiveK;diffuseColor.rgb*=1.-.97*clamp(emissiveK*2.,0.,1.);}`,
+ maytb:`{e=vec3(.035,.030,1.)*emissiveK;diffuseColor.rgb*=1.-.97*clamp(emissiveK*2.,0.,1.);}`,
+ maytr:`{e=vec3(1.,.032,.002)*emissiveK;diffuseColor.rgb*=1.-.97*clamp(emissiveK*2.,0.,1.);}`,
+ // drilled sheet over the eyes and the mouth: seen through by day, lit amber from the front at night
+ mayscr:`{float h=upHole(vEU,.021,.0078),n=clamp(emissiveK,0.,1.);bool f=gl_FrontFacing&&n>.3;if(h>.5&&!f)discard;e=f?vec3(1.,.20,.012)*emissiveK*(.50-.34*h):vec3(0.);}`};
 // the few pieces of the mask that the rims of the two screen holes cross are cut out dot by dot; all others stay solid, which a graphics chip draws faster
 UPC_GLOW.mayhole='{'+`if(vEP.x>4.4&&vEP.y<3.04&&vEP.y>2.1){vec2 q=vec2(vEU.x*5.12,3.99-vEU.y*5.12);vec2 A=vec2(.70,2.545),B=vec2(2.53,2.885),C=vec2(2.64,2.755),D=vec2(.80,2.145);
   #define SD(a,b) ((b.x-a.x)*(q.y-a.y)-(b.y-a.y)*(q.x-a.x))
@@ -41,8 +55,15 @@ UPC_GLOW.rhflw=`{float n=texture2D(uNz,vEP.xy*2.3+vEP.z).r;roughnessFactor=.50+.
 UPC_GLOW.baafrm=`diffuseColor.rgb*=mix(1.,.012,smoothstep(0.,.3,emissiveK));e=vec3(0.);`;
 // the new Mayan Warrior: black steel and gold paint after days in the dust. Tan specks on the black, rust coming through the gold
 const gxP='vec3 gn=abs(normalize(vON));vec2 p=gn.y>.6?vEP.xz:gn.x>gn.z?vEP.zy:vEP.xy;float fw=length(fwidth(p)),nr=smoothstep(.016,.004,fw),pa=bn(p*1.3)*.5+bn(p*4.3)*.3+bn(p*13.)*.2,sp=mix(.5,bn(p*88.)*.5+bn(p.yx*203.)*.5,nr);';
-UPC_GLOW.gxs=`{${gxP}float t=mix(.86,.52,smoothstep(.25,.85,pa)),s=smoothstep(t-mix(.45,.05,nr),t+mix(.45,.09,nr),sp);diffuseColor.rgb=mix(diffuseColor.rgb*(.90+.24*pa),vec3(.36,.28,.17)*(.7+.5*sp),s*.42);roughnessFactor=mix(mix(.42,.62,pa),.95,s);metalnessFactor*=1.-s;e=vec3(0.);}`;
-UPC_GLOW.gxg=`{${gxP}float r=smoothstep(.64,.76,pa*.70+sp*.30),k=smoothstep(.72,.80,sp)*nr*smoothstep(.35,.7,pa),br=bn(vec2(p.x*3.,p.y*160.))*nr+.5*(1.-nr);diffuseColor.rgb*=1.10*(.90+.20*pa)*(.93+.14*br);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.27,.11)*(.8+.4*sp),r*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.10,.06),k*.40);roughnessFactor=mix(.36+.20*pa,.9,max(r,k));metalnessFactor*=1.-max(r,k)*.8;e=vec3(0.);}`;
+UPC_GLOW.gxs=`{${gxP}float t=mix(.86,.52,smoothstep(.25,.85,pa)),s=smoothstep(t-mix(.45,.05,nr),t+mix(.45,.09,nr),sp);diffuseColor.rgb=mix(diffuseColor.rgb*(.90+.24*pa),vec3(.36,.28,.17)*(.7+.5*sp),s*.42);roughnessFactor=mix(mix(.42,.62,pa),.95,s);metalnessFactor*=1.-s;if(vEP.x>7.7){float q=smoothstep(.30,.80,pa*.75+sp*.25);diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.05,1.12,.95),vec3(.30,.285,.225),.08+.42*q*q);roughnessFactor=.93;metalnessFactor=0.;}e=vec3(0.);}`;
+// the gold panels are painted board, not metal: every panel its own tone, a film of playa dust that stops at a hard line, drips, fine scratches and chips
+UPC_GLOW.gxg=`{vec3 on=normalize(vON),gn=abs(on);vec2 p=gn.y>.6?vEP.xz:gn.x>gn.z?vEP.zy:vEP.xy;float fw=length(fwidth(p)),nr=smoothstep(.014,.003,fw),ph=fract(sin(dot(floor(on*31.+.37),vec3(12.99,78.23,37.72)))*437.58);
+ float A=bn(mat2(.91,.42,-.42,.91)*p*.72+ph*17.),B=bn(mat2(.80,.60,-.60,.80)*p*3.9),C=bn(mat2(.94,-.34,.34,.94)*p*23.),G=mix(.5,bn(p*150.),nr),st=bn(vec2(p.x*34.+A*3.,p.y*1.7+ph*9.)),f=A*.60+B*.20+C*.13+G*.07;
+ float up=smoothstep(.25,.75,on.y),tide=smoothstep(.49+ph*.10,.53+ph*.10,f),film=tide*(1.-.75*smoothstep(.0,.22,f-.51-ph*.10)),run=smoothstep(.66,.80,st)*smoothstep(.30,.62,B);
+ vec3 o=diffuseColor.rgb*mix(vec3(.74,.64,.46),vec3(1.00,.90,.70),ph)*(.80+.26*B+.16*(G-.5)),du=vec3(.62,.475,.335)*(.86+.28*G*C+.10*B);
+ float d=clamp(.10+.17*film+.30*smoothstep(.35,.75,A)*(.5+B)+.20*run+.26*(C-.5)*B*2.+.74*up,0.,.93);o=mix(o,du,d);
+ float sc=smoothstep(.80,.86,bn(vec2(p.x*120.+p.y*14.,p.y*2.6+ph*5.)))*nr*smoothstep(.45,.7,B),ch=smoothstep(.79,.86,G*.55+C*.45)*nr;o=mix(o,du*1.15,sc*.45);o=mix(o,vec3(.10,.075,.05),ch*.55);
+ diffuseColor.rgb=o;roughnessFactor=mix(.74,.97,d);metalnessFactor=0.;e=vec3(0.);}`;
 // RetroMan: rows of LEDs behind white plastic. Each row is a soft bright line, the rows end bluntly at the mouth, and some light creeps into the dark part
 UPC_GLOW.pac=`{vec2 p=vec2(vEU.x,1.-vEU.y)*2.-1.;float mo=uPM.x,N=25.,ry=(floor(p.y*N)+.5)/N,rw=p.y*N-floor(p.y*N)-.5,fw=fwidth(p.y*N),nr=smoothstep(.55,.15,fw);vec2 g=vec2(p.x,mix(p.y,ry,.8*nr));
  float an=abs(atan(g.y,g.x+.02)),ra=length(g),w=.035/max(ra,.12),on=smoothstep(uPM.y-w,uPM.y+w,an),sp=smoothstep(uPM.y-.30/max(ra,.3),uPM.y,an);vec2 ep=g-vec2(.13,.50);on*=smoothstep(.075,.125,length(ep));sp*=mix(.4,1.,smoothstep(.02,.12,length(ep)));vec3 c=uPac0.rgb;
@@ -79,9 +100,9 @@ UPC_GLOW.seppan=`{vec2 q=vEU;q.y/=.86;float r=length(q),a=atan(q.y,q.x)-.417*(r-
 // the boat below the fins: dull silver sheet with a breath of colour by day. At night it picks up the light of the fins over it
 UPC_GLOW.sepsil=`{float a=dot(normalize(vCO-vO),normalize(vON+vec3(.25*sin(vO.x*2.3),.3*sin(vO.y*7.+vO.x),0.))),n=texture2D(uNz,vEP.xy*vec2(.45,.9)).r,m=texture2D(uNz,vEP.xy*vec2(1.7,3.1)).g;diffuseColor.rgb*=(.94+.34*n+.18*m)*mix(vec3(1.),.72+.40*cos(6.283*(a*1.3+vO.x*.08+vec3(0.,.33,.67))),.22);roughnessFactor=.36+.24*m;metalnessFactor*=.62;e=vec3(0.);}`;
 UPC_GLOW.rhin=`{float n=texture2D(uNz,vEP.xy*.55+vEP.zx*.37).r,m=texture2D(uNz,vEP.zy*1.9+vEP.x*.7).g;diffuseColor.rgb*=mix(vec3(.50,.45,.38),vec3(1.04,1.02,.98),smoothstep(.25,.65,n*.65+m*.35))*mix(.62,1.,smoothstep(.95,1.9,vEP.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.065,.045),smoothstep(.66,.70,texture2D(uNz,vEP.zy*5.3+vEP.x*3.1).g*.7+n*.3)*.6);roughnessFactor=.62+.3*n;e=vec3(0.);}`;
-export const UPC_EMIT={sepwht:1,dpfoil:1,dpfoil2:1,dpbody:1,dpdull:1,seppan:1,sepsil:1,lucyled:1,dpside:1,dpduct:1,gxs:1,gxg:1,baafrm:1,rhin:1,rhled:1,rhflw:1,mayface:1,mayhole:1,maydisc:1,maywin:1,mayhex:1,maycloth:1,mayscr:1};
+export const UPC_EMIT={sepwht:1,dpfoil:1,dpfoil2:1,dpbody:1,dpdull:1,seppan:1,sepsil:1,lucyled:1,dpside:1,dpduct:1,gxs:1,gxg:1,baafrm:1,rhin:1,rhled:1,rhflw:1,mayto:1,maytb:1,maytr:1,mayface:1,mayhole:1,maydisc:1,maywin:1,mayhex:1,maycloth:1,mayscr:1};
 export const UPC_DUST={sepsil:.16,seppan:.1,gxs:.22,gxg:.26,mayface:.22,mayhole:.22,maydisc:.24,maywin:.12,mayhex:.30,maycloth:.22,mayscr:.2,rhled:.10,rhflw:.24,rhhorn:.34,rhspk:.34,rhcase:.4,rhply:.45,rhin:.22,contim:.30,baafrm:.30,conwd:.34,conpt:.30,confg:.34};
-export function upcMat(m,nm){if(nm in UPC_GLOW)m.emissive.set(1,1,1);if(/^may/.test(nm)&&nm!='mayscr')m.color.multiplyScalar(1.12);if(nm=='maycloth'||nm=='mayface'||nm=='mayhole'||nm=='mayscr'){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(nm=='maycloth')m.sheen=0;if(nm=='lucyskin')m.normalScale.setScalar(.60);if(nm=='contim')m.color.multiplyScalar(1.22);if(nm=='baafrm')m.color.setRGB(.88,.86,.80);if(nm=='conwd')m.color.setRGB(.92,1.04,1.16);if(nm=='rhflw'||nm=='rhin'||nm=='sepzeb')m.side=THREE.DoubleSide;if(nm=='skin')m.color.setRGB(.90,.90,.90);if(nm=='seppan'||nm=='dots')m.side=m.shadowSide=THREE.FrontSide}
+export function upcMat(m,nm){if(nm in UPC_GLOW)m.emissive.set(1,1,1);if(/^may[^t]/.test(nm)&&nm!='mayscr')m.color.multiplyScalar(1.12);if(nm=='maycloth'||nm=='mayface'||nm=='mayhole'||nm=='mayscr'){m.side=THREE.DoubleSide;m.shadowSide=THREE.DoubleSide}if(nm=='maycloth')m.sheen=0;if(nm=='lucyskin')m.normalScale.setScalar(.60);if(nm=='contim')m.color.multiplyScalar(1.22);if(nm=='baafrm')m.color.setRGB(.88,.86,.80);if(nm=='conwd')m.color.setRGB(.92,1.04,1.16);if(nm=='rhflw'||nm=='rhin'||nm=='sepzeb')m.side=THREE.DoubleSide;if(nm=='skin')m.color.setRGB(.90,.90,.90);if(nm=='seppan'||nm=='dots')m.side=m.shadowSide=THREE.FrontSide}
 
 // The sheep's wool: thick grey-white felt, pulled over the frame so that it gathers along the edges, with playa dust in it. At night the fibres show against the light from behind
 // smooth random dots: 256 x 256 random numbers in a picture, read with one look instead of working out four of them for every dot

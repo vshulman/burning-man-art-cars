@@ -2,6 +2,7 @@
 // Everyone is posed on the processor (a few joints each) and drawn from two small shapes, so a crowd costs a handful of draw calls and no downloads.
 import * as THREE from 'three';
 import{Lying}from'./lying.js';
+import{sitters}from'./sitters.js';
 import {haze,shared} from './sky.js';
 import {jolt} from './bounce.js';
 import {nearby} from './solids.js';
@@ -279,7 +280,7 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   this.fans.end();for(const p of this.all){if(p.r<0)continue;{const t=p.ws!=wet&&(p.ws||wet)?0:wet&&!p.sd?0:1;if(p.wf!=t){p.wf=t>p.wf?Math.min(t,p.wf+dt*1.2):Math.max(t,p.wf-dt*1.2);this.stand(p)}else if(!p.wf&&p.ws!=wet){p.ws=wet;if(!p.ex)p.lean=.16}}if(p.off||p.wf<=0)continue;if(p.ex&&((this.pgn+p.r)&31)==0&&!this.free(p.x,p.z,e.cars,-1.5)){p.off=1;continue}const d=Math.hypot(p.x-e.cam.x,p.z-e.cam.z);if(d>230||!seen(p.x,p.z,1))continue;bike(p.r,d);bl(p.r)}
   for(const k in L){const g=this[k].geometry;g.instanceCount=L[k];if(L[k]>0)g.attributes.iI.needsUpdate=true;this[k].visible=L[k]>0}this.bs.cnt(L.bs);
   if(F&&e.more)try{e.more(F)}catch(x){console.error(x)}
-  if(F){(this.lie||(this.lie=new Lying(this.o.low,this.o.solid))).tick(F,e,dt,uN.value,wet);this.o.ride?.(F,e,dt);F.end()}
+  if(F){(this.lie||(this.lie=new Lying(this.o.low,this.o.solid))).tick(F,e,dt,uN.value,wet);this.o.ride?.(F,e,dt);sitters(F,e,dt);F.end()}
   if(!F||L.pn+L.pf>0)this.P.t.needsUpdate=true;this.B.t.needsUpdate=true;this.disc.geometry.instanceCount=nd;this.disc.visible=nd>0&&night;if(nd>0)this.dA.needsUpdate=this.dB.needsUpdate=this.dC.needsUpdate=true;this.pool.geometry.instanceCount=this.np;if(this.np>0)this.pA.needsUpdate=this.pB.needsUpdate=true;this.pool.visible=this.np>0;this.trail.visible=this.cords.visible=night;if(night)this.tp.needsUpdate=this.cp.needsUpdate=true}
  sees(x,z,e){t3.set(x,1,z).applyMatrix4(e.cp);return t3.z<1&&t3.z>-1&&Math.abs(t3.x)<1.05&&Math.abs(t3.y)<1.3}
  // how fast each car moves, worked out from where it was a moment ago. still: seconds since it last rolled
@@ -398,6 +399,7 @@ void main(){float sd=fract(vA),R=length(v),pw=fwidth(R),t=uTime*(.7+.6*sd)+sd*50
   // a moving car: get out of its path in good time
   for(const c of cars){const av=c.sp;if(!(av>1))continue;const ux=c.vx/av,uz=c.vz/av,rx=a.x-c.x,rz=a.z-c.z,f=rx*ux+rz*uz,q=rx*-uz+rz*ux,w=c.box[2]+gy+1.5;if(f>-c.box[1]-1&&f<c.box[1]+av*2.4+4&&Math.abs(q)<w+av*.08){const sg=Math.sign(q)||1,k=1.4+2.2*(1-Math.abs(q)/(w+av*.08));px+=-uz*sg*k;pz+=ux*sg*k;if(f>0||Math.abs(q)<w-1){hurry=1;a.scare=1.2}}}
   a.scare=Math.max(0,(a.scare||0)-dt);
+  for(const c of shared.devils||[]){if(c.k<.03)continue;const ox=a.x-c.x,oz=a.z-c.z,d=Math.hypot(ox,oz)||1,M=24+c.r*3,m=9+c.r*2;if(d>M)continue;const k=clamp((M-d)/(M-m),0,1),t=Math.hypot(a.tx-c.x,a.tz-c.z);px+=ox/d*(.5+3*k);pz+=oz/d*(.5+3*k);if(k>.25)hurry=Math.max(hurry,.5+.8*k);if(t<M&&!a.fol&&!a.lead&&!(a.dvt>this.age)){a.dvt=this.age+4;this.goal(a,e)}if(d<m){const s=Math.min(m-d,dt*3.4*c.k);a.x+=ox/d*s;a.z+=oz/d*s}}
   if(!(a.calm>0)&&(rd?!a.cw:1)&&(rd||still&&!a.cw&&a.k!='dance'?this.inView(a.x,a.z,e,rd?1.5:.4):this.nearView(a.x,a.z,e,.2))){const ax=e.cam.x,az=e.cam.z,bx=this.fx-ax,bz=this.fz-az,L=Math.hypot(bx,bz)||1,sg=Math.sign((a.x-ax)*-bz+(a.z-az)*bx)||1;if(e.mode=='row'&&a.z>e.rowz-5&&Math.abs(a.x)<e.roww+12)a.out=1;if(rd||still||a.out)px+=-bz/L*sg*1.6,pz+=bx/L*sg*1.6;else slide(-bz/L*sg,bx/L*sg);hurry=Math.max(hurry,.4);if(still&&!a.cw&&!(a.fx&&a.k=='dance'))this.goal(a,e)}
   // room for each other
   {const G=this.pg,cx=Math.floor(a.x/PC),cz=Math.floor(a.z/PC);for(let gi=-1;gi<2;gi++)for(let gj=-1;gj<2;gj++){const l=G.get((cx+gi+4096)*8192+cz+gj+4096);if(l)for(let k=0;k<l.length;k++){const b=l[k];if(b.i<=a.i||b.hid)continue;const ox=a.x-b.x,oz=a.z-b.z,m=rd&&b.k=='ride'?1.25:a.wear&&b.wear?2.3:a.wear||b.wear?1.55:gy+.35;if(Math.abs(ox)<m&&Math.abs(oz)<m){const q=ox*ox+oz*oz;if(q<m*m&&q>1e-6){const d=Math.sqrt(q),u=(m-d)*.12;a.x+=ox/d*u;a.z+=oz/d*u;b.x-=ox/d*u;b.z-=oz/d*u}}}}}

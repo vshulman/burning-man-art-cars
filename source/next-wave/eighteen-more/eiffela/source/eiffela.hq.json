@@ -1,0 +1,3 @@
+{"surfaces":["eifsteel","eifplate","eifdeck"],"reach":1.6,"ao_min":{"eifsteel":0.34,"eifplate":0.42},
+"materials":{"eifsteel":["eifsteel",1,0,0.25,0,[0.235,0.167,0.111],0.62,1],"eifplate":["eifplate",2,0,0.2,0,[0.227,0.132,0.07],0.62,1],"eifdeck":["eifdeck",1,0,0,0,[0.142,0.118,0.097],0.8,0],
+"blackp":[null,1,0.42,0.1,0,[0.5,0.5,0.5],0.45,0],"webb":[null,1,0.8,0,0,[1,1,1],0.8,0],"lamr":[null,1,0.3,0,0.5,[1,1,1],0.3,0.85],"lamg":[null,1,0.1,0,0,[1,1,1],0.1,0]}}

@@ -1,5 +1,5 @@
-# Five pieces of 2026
-Above and Below, Behind Closed Eyes, Mebuyan Pulse, Mona Moon and Playa Penguins. Already in `site/` here.
+# Six pieces of 2026
+LOOKOUT!, Above and Below, Behind Closed Eyes, Mebuyan Pulse, Mona Moon and Playa Penguins. Already in `site/` here.
 
 `source/install.sh <site> [ids]` adds them to an older version, after [room-for-more](../room-for-more). It expects `models/`, `art-cards/` and `tex/` beside `source/`; those files are in `site/models/art`, `site/art-cards` and `site/tex/hq`.
 
@@ -8,6 +8,7 @@ Above and Below, Behind Closed Eyes, Mebuyan Pulse, Mona Moon and Playa Penguins
 - Phones get a lighter close-up of Mebuyan Pulse (`lite:1`, 145k triangles instead of 215k).
 
 ## Not in any photo, so guessed or left out
+- LOOKOUT!: sizes solved from three photos.
 - Above and Below: both homes are empty inside. The order of the beds in the fence is partly free.
 - Behind Closed Eyes: the back, and the room inside, are simplified. Night from one dusk photo.
 - Mebuyan Pulse: the spheres are empty inside, and the order of the night colors is a guess. No sound.

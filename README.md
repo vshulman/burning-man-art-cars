@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with forty-eight real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with sixty-seven real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 285 MB and takes about 605 MB on disk.
+You need Python and a recent browser. The download is about 320 MB and takes about 695 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -97,6 +97,7 @@ The year is the car's first year on the playa where we could find it, and otherw
 
 | Year | Piece | Made by |
 | --- | --- | --- |
+| 2003 | Temple of Gravity | Zachary Coffin |
 | 2005 | Dance Dance Immolation | Interpretive Arson |
 | 2006 | Serpent Mother | Flaming Lotus Girls |
 | 2006 | Uchronia | Arne Quinze and Jan Kriekels |
@@ -104,6 +105,9 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2007 | Homouroboros | Peter Hudson |
 | 2007 | Steampunk Tree House | Sean Orlando and the Five Ton Crane Arts Group |
 | 2009 | Raygun Gothic Rocketship | Sean Orlando, Nathaniel Taylor, David Shulman and crew |
+| 2010 | Future's Past | Kate Raudenbush |
+| 2011 | Aurora | Charles Gadeken |
+| 2011 | Charon | Peter Hudson |
 | 2011 | Trojan Horse | Douglas Bevans and team |
 | 2012 | The Pier and La Llorona | Matthew Schultz and the Pier Group |
 | 2013 | BELIEVE | Laura Kimpton and Jeff Schomberg |
@@ -116,12 +120,14 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2015 | LOVE | Alexander Milov |
 | 2015 | Mazu, Goddess of the Empty Sea | Dream Community and The Department of Public Arts |
 | 2015 | Medusa Madness | Kevin Clark |
+| 2016 | La Victrola | The La Victrola Society |
 | 2016 | Lord Snort | Bryan Tedrick |
 | 2016 | Mechan 9 | Tyler Fuqua |
 | 2016 | Shrumen Lumen | FoldHaus Art Collective |
 | 2016 | Sonic Runway | Rob Jensen, Warren Trezevant and team |
 | 2016 | The Black Rock Lighthouse Service | Jonny and Max Poynton |
 | 2016 | The Space Whale | The Pier Group with Matthew Schultz, Android Jones and Andy Tibbetts |
+| 2017 | Phoenicopterus Rex | Josh Zubkoff |
 | 2017 | Tree of Ténéré | Zachary Smith, Alexander Green, Mark Slee and Patrick Deegan, with Studio Drift |
 | 2017 | Ursa Mater | Mr. and Mrs. Ferguson |
 | 2018 | Baba Yaga’s House | Jessi Sprocket Janusee |
@@ -131,8 +137,15 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2019 | Head Maze | Matthew Schultz and The Pier Group |
 | 2019 | Stone 27 | Benjamin Langholz |
 | 2019 | The Flybrary | Christina Sporrong |
+| 2022 | Homage to Dalí | Jack Champion |
+| 2022 | Petaled Portal | David Oliver and Michelle Stevens |
+| 2023 | 1000 & 1 | Tyler FuQua Creations |
+| 2023 | Burden of the Beast | Walker Babington |
+| 2023 | Chalice to Eleusis | House of Fabl |
+| 2023 | Elder Mother | Charles Gadeken |
 | 2023 | Hot air balloon | Looners Camp |
 | 2023 | Mariposa | Christopher Schardt |
+| 2023 | NO DANCING | Cody Smith and Looking Up Arts |
 | 2024 | Dream Slide | William Nemitoff |
 | 2024 | I’m Fine | Oleksiy Sai, with Vitaliy Deynega and Anatoliy Tapolskyi |
 | 2024 | Naga and the Captainess | Cjay Roughgarden, Stephanie Shipman and Jacquelyn Scott |
@@ -142,13 +155,19 @@ The year is the car's first year on the playa where we could find it, and otherw
 | 2025 | VERTICA | Clayton Blake |
 | 2026 | Above and Below | Sean Orlando and team |
 | 2026 | Behind Closed Eyes | Spencer Hansen and team |
+| 2026 | CORREFOC | Daniel Nebot and Miguel Arraiz |
+| 2026 | Eiffela Broken Dream | Philippe Maindron |
+| 2026 | LOOKOUT! | Franzi Ponzi and the Homo Erectors |
 | 2026 | Mebuyan Pulse | Leeroy New, Luca Parolari and Sherif Koyes |
 | 2026 | Mona Moon | Miao He, Ricardo Solar and Bowei Wang |
 | 2026 | Playa Penguins | Paula Aranda |
+| 2026 | The Gothic Folly | Alex Noerpel and Hunter Keene |
+| 2026 | TITANIC | Titanic's End |
+| 2026 | ZARVAN | Gazelle Dasti |
 
 One more piece isn't real: The Sleeping Fox, which stands where the Temple would be, was dreamed up for this game.
 
-On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023. And somewhere in the deep playa, in a new spot every day, is the Dust City Diner (2008), after the one by David Cole and Michael Brown.
+On dry nights you may also meet Doloresaurus, Trevor Mead's walking dinosaur puppet from 2023. And somewhere in the deep playa, in a new spot every day, is the Dust City Diner (2008), after the one by David Cole and Michael Brown. By day a dust devil may cross your path.
 
 There is also a red hooded figure whose maker we couldn't find. If you know who made it, please open an issue.
 

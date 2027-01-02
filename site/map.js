@@ -23,14 +23,14 @@ export function makeMap(root,places,tap){let hit=[];
   const k=(m-2)/view,id=W+'|'+big+'|'+mid+'|'+k.toFixed(4);if(id!=key){key=id;city(k)}
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(base,0,0);g.setTransform(dp,0,0,dp,m*dp,(m-mid*k)*dp);
   const s=big?1.7:1;
-  for(const p of places){const x=p.x*k,y=p.z*k,c=p.temple?COL.temple:COL[p.k]||INK;if(p.k=='man'||p.temple){const q=3.6*s;g.fillStyle=c;g.beginPath();if(p.k=='man'){g.moveTo(x,y-q);g.lineTo(x+q,y);g.lineTo(x,y+q);g.lineTo(x-q,y)}else{g.moveTo(x,y-q);g.lineTo(x+q,y+q*.8);g.lineTo(x-q,y+q*.8)}g.fill()}else dot(x,y,1.9*s,c)}
+  for(const p of places){if(p.k=='lone')continue;const x=p.x*k,y=p.z*k,c=p.temple?COL.temple:COL[p.k]||INK;if(p.k=='man'||p.temple){const q=3.6*s;g.fillStyle=c;g.beginPath();if(p.k=='man'){g.moveTo(x,y-q);g.lineTo(x+q,y);g.lineTo(x,y+q);g.lineTo(x-q,y)}else{g.moveTo(x,y-q);g.lineTo(x+q,y+q*.8);g.lineTo(x-q,y+q*.8)}g.fill()}else dot(x,y,1.9*s,c)}
   if(to){const x=to.x*k,y=to.z*k;g.strokeStyle=HOT;g.lineWidth=big?2:1.5;g.setLineDash([3,4]);g.beginPath();g.moveTo(me.x*k,me.z*k);g.lineTo(x,y);g.stroke();g.setLineDash([]);dot(x,y,2.6*s,HOT);g.lineWidth=big?2.5:2;g.beginPath();g.arc(x,y,(W<90?4.5:6)*s,0,TAU);g.stroke()}
   // the other cars, on top of the places. The big sound cars stand out
   for(const c of cars)if(!c.col)dot(c.x*k,c.z*k,(c.music?2.4:1.7)*s*(W<90?.8:1),c.music?'#ffd24a':'#fbf1e2');
   for(const c of cars)if(c.col){const r=(W<90?3:3.8)*s;dot(c.x*k,c.z*k,r+1.3,'#140b07');dot(c.x*k,c.z*k,r,c.col)}
   const X=me.x*k,Y=me.z*k;
   // names: the nearest places first, and only where there is room
-  if(big){hit=[];g.font='600 15px '+F;g.textBaseline='middle';g.lineJoin='round';const used=[[X-9,Y-9,X+9,Y+9]];for(let c=2;c<=10;c++){const p=at(c,EDGE*k+13);used.push([p.x-14,p.z-7,p.x+14,p.z+7])}for(const p of places.filter(p=>p.n).sort((a,b)=>!!to&&(b.n==to.n)-(a.n==to.n)||(b.k=='man'||!!b.temple)-(a.k=='man'||!!a.temple)||Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))){const w=g.measureText(p.n).width,x=p.x*k,y=p.z*k;
+  if(big){hit=[];g.font='600 15px '+F;g.textBaseline='middle';g.lineJoin='round';const used=[[X-9,Y-9,X+9,Y+9]];for(let c=2;c<=10;c++){const p=at(c,EDGE*k+13);used.push([p.x-14,p.z-7,p.x+14,p.z+7])}for(const p of places.filter(p=>p.n&&p.k!='lone').sort((a,b)=>!!to&&(b.n==to.n)-(a.n==to.n)||(b.k=='man'||!!b.temple)-(a.k=='man'||!!a.temple)||Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z))){const w=g.measureText(p.n).width,x=p.x*k,y=p.z*k;
     for(const[a,b]of[[x+10,y],[x-10-w,y],[x-w/2,y-15],[x-w/2,y+16]]){const q=[a-2,b-8,a+w+2,b+8];if(q[0]<-m+2||q[2]>m-2||q[1]<mid*k-m||q[3]>mid*k+m||used.some(u=>q[0]<u[2]&&q[2]>u[0]&&q[1]<u[3]&&q[3]>u[1]))continue;used.push(q);hit.push({p,q});g.textAlign='left';g.strokeStyle='#1a100be0';g.lineWidth=4;g.strokeText(p.n,a,b);g.fillStyle=INK;g.fillText(p.n,a,b);break}}}
   g.save();g.translate(X,Y);g.rotate(-me.h);const q=big?9:6.5;g.beginPath();g.moveTo(q,0);g.lineTo(-q*.75,q*.68);g.lineTo(-q*.35,0);g.lineTo(-q*.75,-q*.68);g.closePath();g.strokeStyle='#1a100b';g.lineWidth=3;g.lineJoin='round';g.stroke();g.fillStyle=me.col||HOT;g.fill();g.restore()}
  document.fonts?.load('600 15px '+F).then(()=>key='').catch(()=>{});

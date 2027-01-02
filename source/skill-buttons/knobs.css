@@ -1,0 +1,33 @@
+/* the car's action buttons as real controls (knobs.js) */
+#hud .knob,#hud .knob:hover,#hud .knob[aria-pressed=true]{--s:104px;position:relative;width:var(--s);height:calc(var(--s) + 14px);padding:0;z-index:0;border-radius:18px;background:none;box-shadow:none;color:#fff;display:block;flex:none;opacity:1;text-shadow:none}
+#hud .acts:has(.knob){gap:14px;align-items:flex-end}
+.knob i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transition:filter .3s;filter:brightness(var(--day,1))}
+.knob b,.knob u{position:absolute;inset:0;background-repeat:no-repeat;will-change:transform,opacity;transition:transform .16s cubic-bezier(.3,.1,.3,1)}.knob .kbase{will-change:auto}.knob .klit{opacity:0;transition:opacity .08s}
+.knob .kturn{transform-origin:50% 50.3%;transform:rotate(var(--turn,0deg));transition:transform .24s cubic-bezier(.3,1.25,.5,1)}.knob .kball{transform:translateY(23.5%)}.knob u{left:46.7%;right:auto;width:6.6%;top:48.6%;height:22%;bottom:auto;transform-origin:50% 0;background:linear-gradient(90deg,#6e6253,#d8c9b2 40%,#8a7b68);border-radius:3px}.knob .karm{transform-origin:38.7% 54.3%}.knob .kbulb{transform-origin:62% 42%}
+/* the ghost's knob: only the lamp of its colour is lit */
+.knob em{pointer-events:none;position:absolute;left:calc(var(--s)*var(--lx));top:calc(var(--s)*var(--ly));width:calc(var(--s)*.096);height:calc(var(--s)*.096);margin:calc(var(--s)*-.048);border-radius:50%;background:radial-gradient(circle at 42% 36%,#fffc,color-mix(in srgb,var(--gl) 88%,#fff) 30%,var(--gl) 70%);box-shadow:0 0 5px 1px var(--gl),0 0 14px 3px color-mix(in srgb,var(--gl) 55%,#0000)}
+.knob.down i,.knob[aria-pressed=true] i{filter:none}.knob.down .klit,.knob[aria-pressed=true] .klit{opacity:1}
+.knob.down .kball{transform:translateY(-23.5%)}.knob.down u{transform:scaleY(-1)}.knob.down .karm{transform:rotate(19.5deg)}.knob.down .kpull{transform:translate(-1.8%,9.1%)}.knob.down .kbulb{transform:rotate(-35deg) scale(1.03,.68) rotate(35deg)}
+.knob::before{content:'';position:absolute;z-index:-1;left:4%;top:12%;width:92%;height:78%;border-radius:50%;background:radial-gradient(closest-side,#000a 62%,#0000)}
+.knob[data-knob=laser]::before,.knob[data-knob=lever]::before{left:20%;width:60%;top:16%;border-radius:20%;background:radial-gradient(closest-side,#0009 50%,#0000)}
+.knob::after{content:'';position:absolute;left:-45%;top:-45%;width:190%;height:calc(var(--s)*1.9);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .16s;z-index:-1;background:radial-gradient(closest-side,var(--gl,#ff7a1e) 0,color-mix(in srgb,var(--gl,#ff7a1e) 38%,#0000) 42%,#0000)}
+.knob.down::after,.knob[aria-pressed=true]::after{opacity:.55}
+.knob[data-knob=fire].down::after{animation:knobfire .34s infinite alternate}@keyframes knobfire{0%{opacity:.42}35%{opacity:.7}60%{opacity:.5}100%{opacity:.78}}
+.knob[data-knob=laser]{--gl:#1fd25c}.knob[data-knob=face]{--gl:#2ce06a}.knob[data-knob=pellet]{--gl:#3a62ff}.knob[data-knob=lights]{--gl:#b45cff}
+.knob[data-knob=horn]::after,.knob[data-knob=whistle]::after,.knob[data-knob=lever]::after{display:none}
+/* fire needs no name, its flame says it */
+#hud .knob[data-knob=fire],#hud .knob[data-knob=fire]:hover{height:var(--s)}.knob[data-knob=fire] span:not(.key){display:none}
+/* label tape */
+.knob span{position:absolute;left:50%;bottom:0;z-index:1;transform:translateX(-50%) rotate(var(--tilt,0deg));padding:3px 7px 3px;white-space:nowrap;font:700 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#f7f3ea;text-shadow:0 0 1px #fff8;background:linear-gradient(#fff3,#fff0 30%,#0000 70%,#0004),var(--tape,#17140f);border-radius:1.5px;box-shadow:0 1px 3px #000a}
+.knob span:not(.key){background:linear-gradient(100deg,#b99b7a66,#b99b7a1f 30%,#b99b7a00 55%,#b99b7a59),var(--tape,#17140f);color:#efe6d6;text-shadow:none}
+/* the key that works it, under the name on a bit of masking tape: only where there is a mouse, so also a keyboard */
+.knob .key{display:none}
+@media(hover:hover) and (pointer:fine){#hud .knob[data-key],#hud .knob[data-key]:hover,#hud .knob[data-key][aria-pressed=true]{height:calc(var(--s) + 32px)}.knob[data-key] span:not(.key){bottom:19px}#hud .knob[data-knob=fire],#hud .knob[data-knob=fire]:hover{height:calc(var(--s) + 16px)}.knob[data-key] .key{display:block;transform:translateX(-50%) rotate(calc(var(--tilt)*-.6));padding:2px 9px;font-size:12px;letter-spacing:.14em;color:#3b2c1e;text-shadow:none;border-radius:0;background:linear-gradient(90deg,#fff2,#0000 20% 82%,#0002),#d9c49c;box-shadow:0 1px 2px #0008}.knob.down .key{background:#f3e3bd}}
+.knob.wait{opacity:1!important}.knob.wait i{filter:brightness(.5) saturate(.5)}.knob.wait span{opacity:.6}
+@media(pointer:coarse){#hud .knob,#hud .knob:hover,#hud .knob[aria-pressed=true]{--s:96px}}
+@media(pointer:coarse) and (max-height:600px){#hud .knob,#hud .knob:hover,#hud .knob[aria-pressed=true]{--s:82px}}
+@media(pointer:coarse) and (max-height:480px){#hud .acts:has(.knob){flex-direction:row;margin-right:24px}}
+@media(pointer:coarse) and (max-width:350px){.knob span:not(.key){font-size:12px;letter-spacing:.05em;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){.knob[data-knob=fire].down::after{animation:none}}
+/* caked: the tape is dusty too */
+.knob span:not(.key){background:linear-gradient(100deg,#b99b7a8c,#b99b7a40 30%,#b99b7a26 60%,#b99b7a80),var(--tape,#17140f)}.knob .key{filter:saturate(.8) brightness(.94)}

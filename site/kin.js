@@ -3,7 +3,7 @@
 // 2  the light map of the playa (glow.js) also falls on everything that stands in it: from the side it comes from, and back up from the ground
 import * as THREE from 'three';
 import {shared} from './sky.js';
-const MAX=640,SM=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const MAX=2048,SM=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 export const kinU={tGl:{value:null},uGlC:{value:new THREE.Vector4(0,0,1/150,0)},uGlK:{value:1},uNkP:{value:new THREE.Vector3(0,-9,0)},uNkC:{value:new THREE.Vector3()}};
 // into a shader that has fog: vGl is the light arriving there, vGd points to where most of it comes from
 export function lightUp(s,key=''){const G=/^(folk|life)/.test(key)?[4.6,5]:[2.6,4];if(!s.vertexShader.includes('#include <fog_vertex>')||!s.fragmentShader.includes('#include <lights_fragment_end>'))return;Object.assign(s.uniforms,kinU);

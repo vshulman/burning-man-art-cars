@@ -5,7 +5,7 @@ export const feet=m=>{const f=Math.max(0,m)*3.281;return f<95?Math.max(10,Math.r
 // from where you are to the edge of a piece, in metres
 const gap=(p,me)=>Math.hypot(p.x-me.x,p.z-me.z)-p.rad;
 // me(): {x,z}, driving(): true while you drive, take(p): put the car beside p, lead(p): start driving towards p
-export function makeDirectory({PIECES,me,driving,take,lead,there}){const L=PIECES.filter(p=>p.n).sort((a,b)=>a.y-b.y||a.n.localeCompare(b.n));
+export function makeDirectory({PIECES,me,driving,take,lead,there}){const L=PIECES.filter(p=>p.n&&!p.lone).sort((a,b)=>a.y-b.y||a.n.localeCompare(b.n));
  const dir=el('dialog');dir.id='dir';dir.setAttribute('aria-labelledby','dirh');const hd=el('header'),h=el('h2','','Art on the playa'),x=el('button','alt','Close'),list=el('ul');
  h.id='dirh';x.onclick=()=>open(false);hd.append(h,el('p','',L.length+' pieces'),x);dir.append(hd,list);document.body.append(dir);
  const cards=L.map(p=>{const li=el('li'),pic=el('img'),t=el('div','at'),n=el('h3'),far=el('small'),r=el('div','ab'),a=el('button','go','Take me there'),b=el('button','alt','Guide me');

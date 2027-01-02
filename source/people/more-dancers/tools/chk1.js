@@ -1,0 +1,9 @@
+(async()=>{const L=A.life,r=A.comp.render;A.comp.render=()=>{};const go=(n,d=.04)=>{for(let i=0;i<n;i++)A.tick(d)};
+ const C=()=>{const k={};for(const a of L.a)if(!a.hid){const s=(a.cw?(a.cw.g.a?'fire':'car')+(a.k=='ride'?'-riding up':a.an?'-parking':a.at?'-there':'-walking'):a.fx&&a.k=='dance'?'leaving':a.k);k[s]=(k[s]||0)+1}return{k,bikes:L.ex.filter(p=>p.r>=0).length,g:(L.gr||[]).map(g=>[g.id,g.par|0,g.p.length,g.n])}};
+ const inCar=()=>{let n=0;for(const a of L.a){if(a.hid||a.fade<.5)continue;for(const c of L.e_.cars)if((a.x-c.x)**2+(a.z-c.z)**2<900&&L.gap(a.x,a.z,c)[0]<-.15){n++;break}}return n};
+ const close=()=>{let n=0;const P=L.a.filter(a=>!a.hid&&a.fade>.5&&a.k!='ride');for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z)<.45)n++;return n};
+ const stuck=T=>{const M=new Map();let sum=0,ppl=0;for(let i=0;i<T/.04;i++){go(1);if(i%25)continue;for(const a of L.a){if(a.k=='ride'||a.k=='spin'||a.k=='kite'||a.fade<.5||a.hid){M.delete(a);continue}const m=M.get(a);if(m){const d=Math.hypot(a.x-m.x,a.z-m.z),w=a.v>.3&&(a.gv==null||a.gv>.12);if(w&&d<.25)m.n++;else m.n=0;if(m.n>=2)sum++;m.x=a.x;m.z=a.z}else M.set(a,{x:a.x,z:a.z,n:0});ppl++}}return[sum,ppl]};
+ const out={};const spd=()=>{const v=L.a.filter(a=>a.k=='ride'&&!a.cw&&a.fade>.5).map(a=>a.v);return+(v.reduce((a,b)=>a+b,0)/Math.max(1,v.length)).toFixed(2)};
+ go(750);out.t30=C();go(2250);out.t120=C();out.stuck=stuck(60);out.t180=C();out.nan=L.nan||0;out.sleep=[L.nz,L.nc];out.inCar=inCar();out.close=close();out.rideSpeed=spd();
+ // drive off: the crowd lets go, some follow
+ A.keys.up=1;go(500);out.drove=+Math.hypot(A.S.pos.x,A.S.pos.z).toFixed(0);out.off=C();out.inCar2=inCar();A.keys.up=0;go(1500);out.stopped=C();out.inCar3=inCar();out.nan2=L.nan||0;out.sleep2=[L.nz,L.nc];A.comp.render=r;go(3);return out})()

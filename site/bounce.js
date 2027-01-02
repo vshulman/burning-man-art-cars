@@ -45,3 +45,4 @@ export function jolt(a,dt){const way=RIDE.way;if(!way){before(a,dt);a.st=a.sag=a
   p[9]+=(330*(ys-p[8])-11*p[9])*q;p[8]+=p[9]*q;p[11]+=(260*(1.5*(p[8]-yb)-p[10])-13*p[11])*q;p[10]+=p[11]*q;p[13]+=(-900*p[12]-17*p[13])*q;p[12]+=p[13]*q}
  a.by=(p[0]+p[4])/2;a.bp=(p[4]-p[0])/1.04;const ys=a.by+a.bp*SEAT;
  a.sag=cl(p[8]-ys,-.05,.05)*FEEL.body;a.nod=cl(p[10]*1.3+a.bp*.3,-.10,.10)*FEEL.body;a.sway=w*.7*k*FEEL.body;a.st=(cl(p[12],-.09,.09)+sin(t*1.7+a.seed*70)*.010*k-a.wob*.5)*FEEL.bar}
+export{high,KIND,N as noiseAt};

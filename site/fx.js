@@ -79,10 +79,10 @@ export class Sound{
  // car: its entry in cars.js. k is its size, el marks an electric car, walk one with legs instead of wheels
  tick(rpm,load,v,fire,bass,drive,rattle=0,wind=0,car=null){if(!this.c||this.c.state!='running')return;const t=this.c.currentTime,s=(p,x,k=.05)=>p.setTargetAtTime(x,t,k),big=Math.min(1,Math.max(0,((car?.k??1)-.9)/1.9)),el=car?.el,walk=car?.walk;
   const f=el?70+rpm*120:(27-5*big)+rpm*(44-16*big);for(const[o,k]of this.o)s(o.frequency,f*k,.09);s(this.am.frequency,el?6:f*.5,.09);s(this.lp.frequency,(el?230:190-40*big)+rpm*190+load*110,.09);
-  s(this.eg.gain,drive&&!walk?(el?.07:.15+.02*big)*(.62+.25*load+.35*rpm):0,.15);
+  s(this.eg.gain,drive&&!walk&&!car?.bike?(el?.07:.15+.02*big)*(.62+.25*load+.35*rpm):0,.15);
   s(this.wg.gain,.010+Math.min(.05,v*.0035),.25);s(this.wf.frequency,170+v*11);s(this.fg.gain,Math.min(1.1,fire),.05);s(this.bg.gain,bass,.4);
   // the suspension: one soft thump at the top of a real jolt, never a constant hiss
-  if(drive&&!walk&&this.r1>this.r0&&this.r1>=rattle&&this.r1>.085&&v>.7&&t-this.hitAt>.24+.25*Math.random()){this.hitAt=t;this.bump(Math.min(1,.22+this.r1*1.5),big)}this.r0=this.r1;this.r1=rattle;
+  if(drive&&!walk&&!car?.bike&&this.r1>this.r0&&this.r1>=rattle&&this.r1>.085&&v>.7&&t-this.hitAt>.24+.25*Math.random()){this.hitAt=t;this.bump(Math.min(1,.22+this.r1*1.5),big)}this.r0=this.r1;this.r1=rattle;
   if(walk&&drive&&v>.15){const n=Math.floor(this.legs=(this.legs||0)+Math.min(.1,t-(this.lt||t))*(1.6+v*2.2));if(n!=this.walked){this.walked=n;this.bump(n%3?.20:.30,.1)}}this.lt=t;
   s(this.wd.gain,wind*wind*(.10+.05*Math.sin(t*.7)*Math.sin(t*.23)),.4);s(this.wdf.frequency,270+90*Math.sin(t*.31),.4);this.music.tick()}
  bump(v,big){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),b=c.createBiquadFilter(),s=c.createBufferSource(),h=c.createGain(),f=(96-26*big)*(.92+.16*Math.random());o.frequency.setValueAtTime(f*1.5,t);o.frequency.exponentialRampToValueAtTime(f*.62,t+.11);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.34*v,t+.007);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+.26);

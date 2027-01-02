@@ -1,6 +1,6 @@
 # Art cars of the playa
 
-Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with sixty-seven real art pieces to find. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
+Thirty-two Burning Man art cars, rebuilt in 3D and set loose on the playa, with sixty-seven real art pieces to find and two bicycles to ride. Walk the lineup by year, look closer, then test drive them through sunrise, dust storms, rain and the lights of the city at night. It all runs in a web browser.
 
 **[Play it at driveplaya.com](https://driveplaya.com)**
 
@@ -15,7 +15,7 @@ An earlier version, with fifteen cars and no art, is at [driveplaya.com/cars](ht
 
 ## Run it
 
-You need Python and a recent browser. The download is about 320 MB and takes about 695 MB on disk.
+You need Python and a recent browser. The download is about 345 MB and takes about 750 MB on disk.
 
 ```sh
 git clone --depth 1 -b main https://github.com/vshulman/burning-man-art-cars.git
@@ -45,8 +45,11 @@ Want to add a car? Read [how to contribute](CONTRIBUTING.md).
 | R | Put the car back |
 | Esc | Back to the lineup |
 | P | Take a picture |
+| B | On a bike: change its lights |
 
 On a phone, use the buttons on screen. **Art tour** drives a car around the art pieces for you, and **Find art** lists them all. **Burn night** takes you through four burns in one night, ending with Embrace at sunrise. It asks a lot of the graphics card.
+
+Seventeen of the pieces and cars give you a foil sticker when you spend a few seconds near them. They go into an album beside the settings cog.
 
 Cars go up to 30 mph. Settings has a switch that removes the speed limit.
 
@@ -199,7 +202,8 @@ The scripts in `source/` have one working setup's folder paths in them (`~/work`
 - **Code:** [MIT](LICENSE). That covers the page, the Blender scripts and the music that is written as code. The four recorded songs on driveplaya.com are not part of it.
 - **Models, textures and pictures:** [CC BY-NC 4.0](LICENSE-MODELS.txt). That covers `site/models/`, `site/tex/`, `site/poster.webp`, `site/garage.webp`, `site/art-cards/`, `blend/`, `renders/`, and the images in `source/`. You can share and change them with credit to this project, but not for commercial use.
 - **Titanic's End:** the model `site/models/titanics-end.json`, its far copy inside `site/models/crowd.json`, and `source/next-cars/source/titanic.py` are an exception: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as the crew's data asks. The [notice](site/models/titanics-end.LICENSE.txt) sits beside the model.
-- **People:** `site/models/people.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
+- **Stickers:** `site/stickers/` and `source/stickers/source/art*.js` are our drawings after real stickers, patches and pins. Those designs, names and marks belong to their makers, so neither license covers them.
+- **People:** `site/models/people.json`, the bodies in `site/models/rider-*.json` and `site/tex/people/` are made from CC0 assets and freely usable recordings, so nothing extra is claimed on those parts.
 - **BAAAHS panel shapes:** the crew's own [MIT License](source/data/baaahs-model.LICENSE.txt).
 
 These licenses cover the work in this repository. The designs of the real cars belong to the people who made them.
